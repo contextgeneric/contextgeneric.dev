@@ -38,12 +38,13 @@ compile time, while Python both checks and dispatches at runtime.
 
 Ordinary Rust generics dispatch statically: a call through a `T: CanGreet` bound is compiled once for each concrete
 type and calls the implementation directly. CGP does not add
-[static dispatch](/docs/reference/glossary#static-dispatch), which Rust already has; it adds a choice that each
-context records in a table.
+[static dispatch](/docs/reference/glossary#static-dispatch), which Rust already has. Instead, it adds a choice that
+each context records in a table.
 
 The examples share one case. Two greeters serve several contexts: one reads a `name`, and the other reads a
 `salutation` and a `last_name`. Each context uses the greeter its fields suit, whatever other fields it carries.
-Giving a context the wrong greeter is the mistake, and each approach reports it at a different time.
+The examples also make one mistake on purpose, giving a context the wrong greeter, to show when each approach
+reports it.
 
 ### Names looked up at runtime
 
@@ -54,8 +55,8 @@ A JavaScript object can be read as a dictionary, as
 [MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Property_accessors) puts it: its
 property names are the keys, and a method is one of its entries. `context.greet()` finds the function under the name
 `greet` in the receiver and calls it with the receiver as `this`. The function reads the fields it names from whatever
-object that is, so objects of different shapes share it. Giving an object the wrong greeter is not an error here; the
-missing fields read as `undefined`, and an object without `greet` throws only when the call runs:
+object that is, so objects of different shapes share it. Giving an object the wrong greeter is not an error here: the
+missing fields read as `undefined`. An object without `greet` throws, but only when the call runs:
 
 ```js
 function greetHello() { return `Hello, ${this.name}!`; }
@@ -113,8 +114,8 @@ print(getattr(Person("Ada"), "name"))           # Ada: a field is looked up by a
 Wrong("Eve").greet()                            # AttributeError, raised only when this line runs
 ```
 
-The full lookup searches the instance's own dictionary and its class's method resolution order, where a data
-descriptor on the class comes first, and falls back to `__getattr__`, as Python's
+Python's full lookup searches the instance's own dictionary and its class's method resolution order, where a data
+descriptor on the class comes first, and falls back to `__getattr__`, as its
 [descriptor guide](https://docs.python.org/3/howto/descriptor.html) describes.
 
 When a JavaScript object lacks a property, the lookup asks its prototype, an ordinary object that `Object.create` links
@@ -155,8 +156,8 @@ the [JVM specification](https://docs.oracle.com/javase/specs/) sets out in §5.4
 implementation.
 
 Java checks at compile time that every `CanGreet` has a `greet`, and chooses the code at runtime from the receiver's
-class. Each value below is held as a `CanGreet`, so its call goes through the interface, and each class
-writes its own body, since each reads its own class's fields. The example is a compact source file, final since Java
+class. Each value below is held as a `CanGreet`, so its call goes through the interface. Each class writes its own
+body, because it reads its own fields. The example is a compact source file, final since Java
 25 under [JEP 512](https://openjdk.org/jeps/512), so it needs neither imports nor a wrapping class:
 
 ```java
@@ -247,8 +248,8 @@ declarations, which [Row polymorphism](./row-polymorphism.md) compares with CGP.
 
 ## How CGP expresses it
 
-Every family above is a lookup keyed by the receiver. The families differ in what chooses the code, when a missing
-method shows up, and whether the choice can change:
+Both families above are lookups keyed by the receiver, and so is CGP's wiring. They differ in what chooses the code,
+when a missing method shows up, and whether the choice can change:
 
 | Family | Code chosen by | A missing method | Can change |
 | --- | --- | --- | --- |
@@ -359,6 +360,8 @@ check_components! { Person { GreeterComponent } }
 checks nothing: the check, or a call to `greet`, makes the compiler verify the provider's requirements, as
 [Checking your wiring](/docs/concepts/check-traits#writing-a-check-trait) explains.
 
+Side by side, the three approaches read a field and report the wrong greeter like this:
+
 | Approach | A greeter reads a field by | Each context declares | The wrong greeter |
 | --- | --- | --- | --- |
 | JavaScript | Its name, at runtime | Nothing | Prints `undefined` |
@@ -413,6 +416,8 @@ let person = Person { name: "Ada".to_owned() };
 println!("{}", person.greet()); // Hello, Ada!: GreetHello reads Person's name
 ```
 
+The two lookups line up piece by piece:
+
 | In JavaScript | In CGP |
 | --- | --- |
 | `personPrototype = { greet() { ... } }` | `new PersonPrototype { GreeterComponent: GreetHello }` |
@@ -423,9 +428,9 @@ The lookup has the shape of a [prototype chain](/docs/reference/glossary#prototy
 two lookups differ in reach and in time. A JavaScript prototype answers every property the object lacks, while a CGP
 table delegates each component it names. And a JavaScript prototype can change while the program runs, while a CGP
 table is fixed when the program is built. `PersonPrototype` is not a context itself, so the check runs on `Person`, as
-[Aggregate providers](/docs/concepts/aggregate-providers#checking-a-bundle-as-a-context) explains;
+[Aggregate providers](/docs/concepts/aggregate-providers#checking-a-bundle-as-a-context) explains.
 [Delegating through a bundle](/docs/concepts/aggregate-providers#delegating-through-a-bundle) follows the call through
-it, and [Type-level tables](/docs/concepts/type-level-tables#prototype-chains) builds the chain in plain Rust.
+the bundle, and [Type-level tables](/docs/concepts/type-level-tables#prototype-chains) builds the chain in plain Rust.
 
 ### Runtime values inside a context
 
@@ -439,7 +444,8 @@ Dynamic dispatch buys runtime choice, and its costs come from choosing late. A m
 call runs, as a `TypeError` in JavaScript or an `AttributeError` in Python, and a missing JavaScript field reads as
 `undefined` without an error at all. JavaScript's `this` depends on the call, so a detached method loses its receiver.
 Dictionary lookup needs caches and hidden classes to run fast, and an indirect call through a vtable can limit
-optimization, though a compiler may devirtualize a call whose target it knows. Developers who add types to dynamic code report the other side: respondents to the
+optimization, though a compiler may devirtualize a call whose target it knows. Developers who add types to dynamic
+code report the other side: respondents to the
 [2024 Typed Python survey](https://engineering.fb.com/2024/12/09/developer-tools/typed-python-2024-survey-meta/),
 over 1,000 people asked about type hints, said they "value the ability to catch potential bugs early and the ease of
 refactoring code". Rust's trait objects keep compile-time checks, under the
@@ -461,7 +467,7 @@ costs with ordinary traits, generics, and trait objects.
 Runtime dispatch fits implementations chosen while the program runs: a collection of values of different types,
 services selected from configuration, plugins, and behavior changed on a live object. An enum fits a small closed set
 of cases. Plugin loading also needs a way to load code and agree on an interface, which a vtable alone does not
-provide. Runtime field access also reaches types the program does not own. CGP reads a field only where the context
+provide. Runtime field access reaches types the program does not own as well. CGP reads a field only where the context
 derives `HasField`, and the orphan rule rejects that implementation for a type from another crate, so such a type
 needs a local wrapper that holds its fields. Java's reflection and dynamic languages read the fields of objects whose
 classes the program does not own. CGP's wiring fits choices known when the program is built, where reusable
