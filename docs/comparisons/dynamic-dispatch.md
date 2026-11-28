@@ -62,8 +62,7 @@ impl Object {
 }
 ```
 
-For a small closed set this is often the clearest choice, as [Policy-based design](./policy-based-design.md)
-discusses.
+For a small closed set it is often the clearest choice, as [Policy-based design](./policy-based-design.md) discusses.
 
 ### Tables of function pointers
 
@@ -93,8 +92,8 @@ int main() {
 }
 ```
 
-Java works the same way for every instance method that is neither private nor static. The JVM selects the method
-from the receiver's class, then its superclasses, then a maximally specific default method of an interface, as the
+Java dispatches every instance method that is neither private nor static on its receiver. The JVM selects the
+method from the receiver's class, then its superclasses, then a maximally specific default method of an interface, as the
 [JVM specification](https://docs.oracle.com/javase/specs/) sets out in §5.4.6; the table layout is left to the
 implementation.
 
@@ -121,11 +120,13 @@ impl Describe for Parent {
     fn describe(&self) -> &'static str { self.proto.describe() } // forwarded by hand
 }
 
-let objects: Vec<Box<dyn Describe>> = vec![Box::new(Bar), Box::new(Parent { proto: Bar })];
+fn main() {
+    let objects: Vec<Box<dyn Describe>> = vec![Box::new(Bar), Box::new(Parent { proto: Bar })];
+}
 ```
 
-A trait object has rules of its own. A trait whose method takes no receiver cannot be one, and the compiler rejects
-`dyn Describe` with `E0038` when `describe` takes no `self`. A trait object must also fix its associated types in its
+A trait whose method takes no receiver cannot be a trait object: the compiler rejects `dyn Describe` with `E0038`
+when `describe` takes no `self`. A trait object must also fix its associated types in its
 own type: `dyn HasError` fails with `E0191` until it is written `dyn HasError<Error = String>`.
 
 Go pairs an interface value's data with an itab of method pointers for that interface and concrete type, as
@@ -183,9 +184,10 @@ console.log(outerTable.InnerKey.FooKey); // Bar, a lookup in two steps
 console.log(myTable.OtherKey);           // undefined: the missing key shows up at runtime
 ```
 
-Python searches the instance's class along its method resolution order, checking the instance's own dictionary and
-falling back to `__getattr__`, as its [descriptor guide](https://docs.python.org/3/howto/descriptor.html) describes,
-with multiple inheritance ordered by [C3 linearization](https://docs.python.org/3/howto/mro.html). Because a class is
+Python looks in the instance's own dictionary and along its class's method resolution order, where a data
+descriptor on the class comes first, and falls back to `__getattr__`, as its
+[descriptor guide](https://docs.python.org/3/howto/descriptor.html) describes, with multiple inheritance ordered by
+[C3 linearization](https://docs.python.org/3/howto/mro.html). Because a class is
 itself a value, the same lookup can choose a type:
 
 ```python
@@ -210,8 +212,8 @@ print(TestApp.Error.__name__)               # KeyError
 
 Smalltalk sends a message by consulting the receiver's class method dictionary, and Self delegates to prototype
 objects, the model [Lieberman described in 1986](https://web.media.mit.edu/~lieber/Lieberary/OOP/Delegation/Delegation.html),
-with `self` bound to the original receiver. Runtimes make these lookups fast by caching them: inline caches record
-the receiver's shape at a call site ([Hölzle, Chambers, and Ungar](https://bibliography.selflanguage.org/pics.html)),
+with `self` bound to the original receiver. Runtimes such as Self's and V8 speed these lookups up by caching them:
+inline caches record the receiver's shape at a call site ([Hölzle, Chambers, and Ungar](https://bibliography.selflanguage.org/pics.html)),
 and V8's [hidden classes](https://v8.dev/docs/hidden-classes) give objects of one layout a shared shape.
 
 ### Dictionaries passed as arguments
@@ -287,8 +289,9 @@ into a trait bound. The compiler checks it when the component is used or checked
 ### A prototype chain walked by the compiler
 
 A context's wiring is a table, as [Type-level tables](/docs/concepts/type-level-tables) shows in plain Rust, and the
-lookup through it has the shape of a [prototype chain](/docs/reference/glossary#prototype-chain). Every component's provider trait has a blanket implementation
-that reads a type's entry for the component and asks the value found there, which may be another table. In this
+lookup through it has the shape of a [prototype chain](/docs/reference/glossary#prototype-chain). Every component's
+provider trait has a blanket implementation that reads a type's entry for the component and asks the value found
+there, which may be another table. In this
 wiring, `Person` delegates to a shared table, `Defaults`, which names the provider:
 
 ```rust
@@ -315,8 +318,8 @@ delegate_components! {
 `name`. `Person` is a [value context](/docs/reference/glossary#value-context) here, the value being greeted, and it
 stays the context at every step of the chain, as `self` does in Lieberman's delegation. A provider called directly
 receives whatever context its caller passes, so the guarantee belongs to the chain rather than to the provider. The
-compiler resolves the chain before the program runs, and the compiled call is direct, the flattened result a vtable
-also reaches.
+compiler resolves the chain before the program runs, so the compiled call is direct, as a vtable's inherited slot is
+flattened when the classes are compiled.
 
 ### Choosing types too
 
@@ -371,14 +374,14 @@ choices made at runtime.
 
 ## What each approach costs
 
-Dynamic dispatch buys runtime choice, and its costs follow from choosing late. A missing method fails only when the
+Dynamic dispatch buys runtime choice, and its costs come from choosing late. A missing method fails only when the
 call runs, as a `TypeError` in JavaScript or an `AttributeError` in Python. JavaScript's `this` depends on
 the call, so a detached method loses its receiver. Dictionary lookup needs caches and hidden classes to run fast, and
 an indirect call through a vtable can limit optimization, though a compiler may devirtualize a call whose target it
 knows. Developers who add types to dynamic code report the other side: respondents to the
 [2024 Typed Python survey](https://engineering.fb.com/2024/12/09/developer-tools/typed-python-2024-survey-meta/),
 over 1,000 people asked about type hints, said they "value the ability to catch potential bugs early and the ease of
-refactoring code". Rust's trait objects keep compile-time checking but carry the dyn-compatibility rules above.
+refactoring code". Rust's trait objects keep compile-time checks, under the dyn-compatibility rules.
 
 CGP moves the choice into compilation and pays for it in declarations, wiring, and compile-time work. Static wiring
 cannot discover plugins, replace a provider on a live value, or handle an undeclared operation. A lookup that needs
@@ -398,7 +401,7 @@ a CGP context can hold `dyn Trait` values for the rest.
 
 ## What to expect that differs
 
-These differences follow from CGP resolving its lookup at compile time:
+These follow from CGP resolving its lookup at compile time:
 
 - **A direct call:** the running program needs neither a wiring table nor a lookup; the provider's own work still
   runs, and a static call is not guaranteed to inline.
@@ -413,7 +416,7 @@ These differences follow from CGP resolving its lookup at compile time:
 
 ## Where to go next
 
-These pages explain the static mechanisms and the neighbouring comparisons:
+These pages go further:
 
 - [Type-level tables](/docs/concepts/type-level-tables): Tables and the prototype chain in plain Rust.
 - [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits): How a call reaches its provider.
