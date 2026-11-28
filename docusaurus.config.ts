@@ -159,9 +159,10 @@ const config: Config = {
       respectPrefersColorScheme: true,
     },
     announcementBar: {
-      id: 'announcement',
+      // A new id shows the bar again to readers who closed the previous one.
+      id: 'incoherent-rust-today',
       content:
-        '🚀 <b>New Release:</b> <a href="/blog/v0.8.0-release">Group components with namespaces and paths in CGP v0.8.0</a> 🚀',
+        '📝 <b>New Post:</b> <a href="/blog/incoherent-rust-today">Trying Incoherent Rust today with Context-Generic Programming</a> 📝',
       // The bar's colours follow the theme through the tokens in src/css/custom.css.
       backgroundColor: 'var(--cgp-announce-bg)',
       textColor: 'var(--cgp-announce-text)',
