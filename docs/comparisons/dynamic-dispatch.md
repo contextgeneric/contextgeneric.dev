@@ -252,7 +252,7 @@ method shows up, and whether the choice can change:
 
 | Family | Code chosen by | A missing method | Can change |
 | --- | --- | --- | --- |
-| Dictionary (JavaScript, Python) | A name looked up in the receiver | Found when the line runs | Yes |
+| Name lookup (JavaScript, Python) | A name looked up in the receiver | Found when the line runs | Yes |
 | Method table (Java, Rust `dyn`, Go) | The receiver's class or vtable | A compile error | No |
 | CGP wiring | The context's table, read by the compiler | A compile error once used or checked | No, fixed at build |
 
@@ -260,7 +260,8 @@ Every context below is a [value context](/docs/reference/glossary#value-context)
 
 ### Calls on a generic receiver
 
-`CanGreet` is the interface callers use, as in Java, Rust, and Go above. The component adds providers: each names an
+`CanGreet` is the interface callers use, as in Java, Rust, and Go above. The
+[component](/docs/reference/glossary#component) adds providers: each names an
 implementation written against a context it does not name, like the Python functions. `GreetHello` reads `name` as
 `greet_hello` does, but its `#[implicit]` argument turns that trust into a requirement the compiler checks. Each
 provider reads its fields by names that are types rather than strings:
@@ -435,10 +436,10 @@ choices made at runtime.
 ## What each approach costs
 
 Dynamic dispatch buys runtime choice, and its costs come from choosing late. A missing method fails only when the
-call runs, as a `TypeError` in JavaScript or an `AttributeError` in Python. JavaScript's `this` depends on
-the call, so a detached method loses its receiver. Dictionary lookup needs caches and hidden classes to run fast, and
-an indirect call through a vtable can limit optimization, though a compiler may devirtualize a call whose target it
-knows. Developers who add types to dynamic code report the other side: respondents to the
+call runs, as a `TypeError` in JavaScript or an `AttributeError` in Python, and a missing JavaScript field reads as
+`undefined` without an error at all. JavaScript's `this` depends on the call, so a detached method loses its receiver.
+Dictionary lookup needs caches and hidden classes to run fast, and an indirect call through a vtable can limit
+optimization, though a compiler may devirtualize a call whose target it knows. Developers who add types to dynamic code report the other side: respondents to the
 [2024 Typed Python survey](https://engineering.fb.com/2024/12/09/developer-tools/typed-python-2024-survey-meta/),
 over 1,000 people asked about type hints, said they "value the ability to catch potential bugs early and the ease of
 refactoring code". Rust's trait objects keep compile-time checks, under the
