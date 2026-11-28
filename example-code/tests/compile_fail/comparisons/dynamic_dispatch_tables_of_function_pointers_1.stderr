@@ -1,0 +1,22 @@
+error[E0038]: the trait `Describe` is not dyn compatible
+ --> tests/compile_fail/comparisons/dynamic_dispatch_tables_of_function_pointers_1.rs:6:14
+  |
+6 | fn takes(_: &dyn Describe) {}
+  |              ^^^^^^^^^^^^ `Describe` is not dyn compatible
+  |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+ --> tests/compile_fail/comparisons/dynamic_dispatch_tables_of_function_pointers_1.rs:2:8
+  |
+1 | pub trait Describe {
+  |           -------- this trait is not dyn compatible...
+2 |     fn describe() -> &'static str;
+  |        ^^^^^^^^ ...because associated function `describe` has no `self` parameter
+help: consider turning `describe` into a method by giving it a `&self` argument, so that it is accessible through the trait object's vtable
+  |
+2 |     fn describe(&self) -> &'static str;
+  |                 +++++
+help: alternatively, consider constraining `describe` so it is explicitly marked as not applying to trait objects
+  |
+2 |     fn describe() -> &'static str where Self: Sized;
+  |                                   +++++++++++++++++

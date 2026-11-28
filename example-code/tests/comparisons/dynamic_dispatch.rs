@@ -1,5 +1,69 @@
 //! Code from `docs/comparisons/dynamic-dispatch.md` — *Dynamic dispatch, dynamic typing, and
 //! prototypal inheritance*.
+//!
+//! The page's foreign snippets (C++, JavaScript, Python, Go, Haskell, Julia) were run separately
+//! against the toolchains its Sources name; this file holds the Rust and CGP code.
+
+/// ## A tag and a match
+pub mod a_tag_and_a_match {
+    pub enum Object {
+        Bar,
+        Baz,
+    }
+
+    impl Object {
+        pub fn describe(&self) -> &'static str {
+            match self {
+                Object::Bar => "Bar",
+                Object::Baz => "Baz",
+            }
+        }
+    }
+
+    #[test]
+    fn the_match_chooses_at_runtime() {
+        let objects = [Object::Bar, Object::Baz];
+        assert_eq!(objects.map(|object| object.describe()), ["Bar", "Baz"]);
+    }
+}
+
+/// ## Tables of function pointers
+///
+/// A receiverless method and an unfixed associated type are rejected for trait objects:
+///
+/// Rejected snippets — trybuild fixtures
+/// `tests/compile_fail/comparisons/dynamic_dispatch_tables_of_function_pointers_1.rs` (`E0038`) and `_2.rs`
+/// (`E0191`).
+pub mod tables_of_function_pointers {
+    pub trait Describe {
+        fn describe(&self) -> &'static str;
+    }
+
+    pub struct Bar;
+    pub struct Parent {
+        pub proto: Bar,
+    }
+
+    impl Describe for Bar {
+        fn describe(&self) -> &'static str {
+            "Bar"
+        }
+    }
+
+    impl Describe for Parent {
+        fn describe(&self) -> &'static str {
+            self.proto.describe() // forwarded by hand
+        }
+    }
+
+    #[test]
+    fn each_object_reads_its_vtable() {
+        let objects: Vec<Box<dyn Describe>> = vec![Box::new(Bar), Box::new(Parent { proto: Bar })];
+        let described: Vec<&str> = objects.iter().map(|object| object.describe()).collect();
+        assert_eq!(described, ["Bar", "Bar"]);
+        assert_eq!(size_of::<&dyn Describe>(), 2 * size_of::<usize>());
+    }
+}
 
 /// ## Calls on a generic receiver
 pub mod calls_on_a_generic_receiver {
@@ -23,11 +87,6 @@ pub mod calls_on_a_generic_receiver {
         }
     }
 
-    #[cgp_fn]
-    pub fn greet_implicitly(&self, #[implicit] name: &str) -> String {
-        format!("Hello, {name}!")
-    }
-
     #[derive(HasField)]
     pub struct Person {
         pub name: String,
@@ -41,82 +100,70 @@ pub mod calls_on_a_generic_receiver {
     }
 
     #[test]
-    fn the_context_responds_to_the_message() {
+    fn the_context_answers_the_call() {
         let person = Person {
             name: "Ada".to_owned(),
         };
         assert_eq!(person.greet(), "Hello, Ada!");
-        assert_eq!(person.greet_implicitly(), "Hello, Ada!");
     }
 }
 
-/// ## Wiring as a vtable
-/// ## Delegation and the original context
-pub mod wiring_as_a_vtable {
+/// ## A prototype chain walked by the compiler
+/// ## Choosing types too
+pub mod a_prototype_chain_walked_by_the_compiler {
+    use cgp::core::error::ErrorTypeProviderComponent;
     use cgp::prelude::*;
 
-    #[cgp_component(AreaCalculator)]
-    pub trait CanCalculateArea {
-        fn area(&self) -> f64;
+    #[cgp_component(Greeter)]
+    pub trait CanGreet {
+        fn greet(&self) -> String;
     }
 
-    #[cgp_component(PerimeterCalculator)]
-    pub trait CanCalculatePerimeter {
-        fn perimeter(&self) -> f64;
-    }
-
-    #[cgp_impl(new RectangleArea)]
-    impl AreaCalculator {
-        fn area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
-            width * height
-        }
-    }
-
-    #[cgp_impl(new RectanglePerimeter)]
-    impl PerimeterCalculator {
-        fn perimeter(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
-            2.0 * (width + height)
+    #[cgp_impl(new GreetHello)]
+    impl Greeter {
+        fn greet(&self, #[implicit] name: &str) -> String {
+            format!("Hello, {name}!")
         }
     }
 
     delegate_components! {
-        new GeometryComponents {
-            AreaCalculatorComponent: RectangleArea,
-            PerimeterCalculatorComponent: RectanglePerimeter,
+        new Defaults {
+            GreeterComponent: GreetHello,
+            ErrorTypeProviderComponent: UseType<String>,
         }
     }
 
     #[derive(HasField)]
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
+    pub struct Person {
+        pub name: String,
     }
 
     delegate_components! {
-        Rectangle {
-            [AreaCalculatorComponent, PerimeterCalculatorComponent]: GeometryComponents,
+        Person {
+            [GreeterComponent, ErrorTypeProviderComponent]: Defaults,
         }
     }
 
-    mod check_rectangle {
+    mod check_person {
         use super::*;
         check_components! {
-            Rectangle {
-                AreaCalculatorComponent,
-                PerimeterCalculatorComponent,
+            Person {
+                GreeterComponent,
+                ErrorTypeProviderComponent,
             }
         }
     }
 
+    fn error_is_string<Context: HasErrorType<Error = String>>() {}
+
     #[test]
-    fn self_stays_bound_to_the_original_receiver() {
-        let rectangle = Rectangle {
-            width: 3.0,
-            height: 4.0,
+    fn the_chain_keeps_the_context_and_chooses_the_type() {
+        let person = Person {
+            name: "Ada".to_owned(),
         };
-        // `RectangleArea` reads `width` and `height` from `Rectangle`, not from the bundle.
-        assert_eq!(rectangle.area(), 12.0);
-        assert_eq!(rectangle.perimeter(), 14.0);
+        // `GreetHello` reads `name` from `Person`, not from `Defaults`.
+        assert_eq!(person.greet(), "Hello, Ada!");
+        error_is_string::<Person>();
     }
 }
 

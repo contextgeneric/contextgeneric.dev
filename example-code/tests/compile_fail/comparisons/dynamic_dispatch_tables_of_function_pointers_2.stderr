@@ -1,0 +1,13 @@
+error[E0191]: the value of the associated type `Error` in `HasError` must be specified
+ --> tests/compile_fail/comparisons/dynamic_dispatch_tables_of_function_pointers_2.rs:8:18
+  |
+2 |     type Error;
+  |     ---------- `Error` defined here
+...
+8 | fn takes(_: &dyn HasError) {}
+  |                  ^^^^^^^^
+  |
+help: specify the associated type
+  |
+8 | fn takes(_: &dyn HasError<Error = /* Type */>) {}
+  |                          ++++++++++++++++++++
