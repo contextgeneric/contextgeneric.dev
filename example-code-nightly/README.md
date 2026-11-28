@@ -29,7 +29,7 @@ The crate covers these pages:
 
 | Page | Coverage |
 |---|---|
-| `blog/2026-11-25-incoherent-rust-today.md` (draft) | the four sections that use the `Name` component, whose `RealName` provider calls `core::any::type_name` in a constant and so needs `const_type_name`; `tests/blog/incoherent_rust_today.rs`, with the struct-binding type error as a compile-fail fixture |
+| `blog/2026-11-29-incoherent-rust-today.md` | the four sections that use the `Name` component, whose `RealName` provider calls `core::any::type_name` in a constant and so needs `const_type_name`; `tests/blog/incoherent_rust_today.rs`, with the struct-binding type error as a compile-fail fixture |
 
 ## The toolchain
 

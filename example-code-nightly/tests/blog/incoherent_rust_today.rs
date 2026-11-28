@@ -1,4 +1,4 @@
-//! Compiled counterparts of the `Name` sections of `blog/2026-11-25-incoherent-rust-today.md`.
+//! Compiled counterparts of the `Name` sections of `blog/2026-11-29-incoherent-rust-today.md`.
 //! Modules follow the post's headings. The post's other CGP snippets are in `example-code`'s
 //! `tests/blog/incoherent_rust_today.rs`; the struct-binding type error is a compile-fail fixture
 //! under `tests/compile_fail/blog/`.

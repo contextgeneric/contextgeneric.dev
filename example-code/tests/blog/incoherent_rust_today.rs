@@ -1,4 +1,4 @@
-//! Compiled counterparts of `blog/2026-11-25-incoherent-rust-today.md`, the incoherent-Rust post.
+//! Compiled counterparts of `blog/2026-11-29-incoherent-rust-today.md`, the incoherent-Rust post.
 //! Modules follow the post's headings. Snippets written in Incoherent Rust or TIR syntax are
 //! pseudocode and have no counterpart. The sections that use the `Name` component need nightly's
 //! `const_type_name` feature, so they and the struct-binding type error are in

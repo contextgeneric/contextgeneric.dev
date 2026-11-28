@@ -4,7 +4,7 @@ sidebar_position: 9
 description: 'How vtables, prototype chains, and dictionary lookup choose a method at runtime, and how Context-Generic Programming makes the same choice at compile time with static dispatch, beside dyn Trait.'
 ---
 
-# Dynamic dispatch, dynamic typing, and prototypal inheritance
+# Dynamic dispatch
 
 How does a method call find the code it runs? [Context-Generic Programming](/docs/) (CGP) extends Rust with
 pluggable trait implementations, chosen at compile time: each context names its implementations in a table, and the
