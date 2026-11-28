@@ -234,17 +234,6 @@ func main() {
 }
 ```
 
-C++ virtual methods dispatch on the receiver as Java's methods do. Each object of a class with a virtual function
-stores a pointer to its class's vtable. Under the
-[Itanium C++ ABI](https://itanium-cxx-abi.github.io/cxx-abi/abi.html), which GCC and Clang use on Linux, the vtable
-also holds offset-to-top and type information; the standard fixes neither. A C++ template instead chooses at compile
-time, which [Policy-based design](./policy-based-design.md) compares with CGP.
-
-### Choosing on several arguments
-
-Multiple dispatch, as in CLOS and [Julia](https://docs.julialang.org/en/v1/manual/methods/), chooses a method from the
-runtime types of every argument rather than the receiver's alone.
-
 ### Reusing methods across fields
 
 Java, Rust, and Go reuse a method across types only through what the types share. Each class and type above writes its
@@ -264,8 +253,7 @@ method shows up, and whether the choice can change:
 | Family | Code chosen by | A missing method | Can change |
 | --- | --- | --- | --- |
 | Dictionary (JavaScript, Python) | A name looked up in the receiver | Found when the line runs | Yes |
-| Method table (Java, C++, Rust `dyn`, Go) | The receiver's class or vtable | A compile error | No |
-| Multiple dispatch (CLOS, Julia) | The runtime types of every argument | Found when the line runs | Yes, by adding methods |
+| Method table (Java, Rust `dyn`, Go) | The receiver's class or vtable | A compile error | No |
 | CGP wiring | The context's table, read by the compiler | A compile error once used or checked | No, fixed at build |
 
 Every context below is a [value context](/docs/reference/glossary#value-context), the value being greeted.
@@ -532,8 +520,6 @@ a `check_components!` assertion per wired context. The other snippets ran as sho
   objects and their vtables.
 - [Russ Cox, *Go Data Structures: Interfaces*](https://research.swtch.com/interfaces) and the
   [Go specification](https://go.dev/ref/spec): itabs and interface satisfaction.
-- [Itanium C++ ABI](https://itanium-cxx-abi.github.io/cxx-abi/abi.html): the vtable layout.
-- [Julia manual, *Methods*](https://docs.julialang.org/en/v1/manual/methods/): multiple dispatch.
 - [2024 Typed Python survey](https://engineering.fb.com/2024/12/09/developer-tools/typed-python-2024-survey-meta/):
   why developers add type hints.
 
