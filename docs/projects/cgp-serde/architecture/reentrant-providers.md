@@ -164,6 +164,6 @@ giving one of them a distinct type.
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-project's source. See [How AI is used in this
-project](/docs/ai/disclaimer#documentation-and-reference-pages).*
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the project's source. See
+[How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

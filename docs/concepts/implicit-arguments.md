@@ -1,7 +1,7 @@
 ---
 title: 'Read context values without extra parameters'
 sidebar_label: 'Implicit arguments'
-sidebar_position: 4
+sidebar_position: 5
 description: 'How implicit arguments read context fields through function parameters, how the declared type controls borrowing and cloning, and when a getter trait is the better fit.'
 ---
 
@@ -105,7 +105,8 @@ pub fn describe(
 
 An owned argument calls `.clone()` on the field, leaving the stored value in the context. A `&str`
 argument reads any field implementing `AsRef<str>` with `.as_ref()`, and `&Vec<String>` borrows the
-vector directly. Prefer a borrow when the body only needs to read the value, especially when cloning
+vector directly. The same rule applies to a field whose type is itself a reference: a field of type
+`&'a Config` is read by an argument of type `&&'a Config`, a borrow of the stored reference. Prefer a borrow when the body only needs to read the value, especially when cloning
 would allocate or copy substantial data.
 
 The macro supports specific access forms rather than arbitrary conversions between types. The
@@ -177,6 +178,6 @@ These pages connect implicit arguments to the rest of CGP:
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-library's source. See
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the library's source. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

@@ -1,7 +1,7 @@
 ---
 title: 'Represent a computation as a selectable component'
 sidebar_label: 'Handlers'
-sidebar_position: 11
+sidebar_position: 12
 description: 'How CGP represents computations as components, the synchronous, async, fallible, and borrowed forms, and how a wiring entry composes them into a pipeline.'
 ---
 
@@ -208,6 +208,6 @@ These pages explain composition and specify the handler interfaces:
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-library's source. See
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the library's source. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

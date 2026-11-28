@@ -235,6 +235,8 @@ Bind the provider at the registered path, `@app.GreeterComponent: GreetHello`, a
 
 The ideas behind it:
 
+- [Type-level tables](/docs/concepts/type-level-tables) — a lookup on a composite key, the plain-Rust form of this
+  provider.
 - [Namespaces](/docs/concepts/namespaces) — reusable, inheritable wiring tables, which this provider
   implements.
 
@@ -249,6 +251,6 @@ The ideas behind it:
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-library's source. See
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the library's source. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

@@ -1,7 +1,7 @@
 ---
 title: 'Handle every enum variant without a wildcard'
 sidebar_label: 'Extensible variants'
-sidebar_position: 14
+sidebar_position: 15
 description: 'How an enum variant list becomes a sum type, how extraction proves every variant is handled without a wildcard, and how one handler serves several enums.'
 ---
 
@@ -187,6 +187,6 @@ These pages explain the related representations and operations:
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-library's source. See
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the library's source. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

@@ -72,6 +72,6 @@ back out of a compiler error, since a diagnostic prints the raw list each expand
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-library's source. See
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the library's source. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

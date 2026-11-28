@@ -1,7 +1,7 @@
 ---
 title: 'Choose one error type for the whole context'
 sidebar_label: 'Modular error handling'
-sidebar_position: 10
+sidebar_position: 11
 description: 'How a context chooses one error type and the providers that raise and wrap it, so reusable code reports failures without fixing their representation.'
 ---
 
@@ -261,6 +261,6 @@ it needs. These pages explain the supporting mechanisms and available providers:
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-library's source. See
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the library's source. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

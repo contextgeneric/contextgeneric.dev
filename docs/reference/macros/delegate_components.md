@@ -820,6 +820,7 @@ namespace itself binds: see [`cgp_namespace!`](./cgp_namespace.md#common-mistake
 
 The ideas behind it:
 
+- [Type-level tables](/docs/concepts/type-level-tables) — the plain-Rust table each entry becomes.
 - [Bypassing coherence](/docs/concepts/coherence) — why a context chooses its providers through a
   table rather than through impls.
 - [Aggregate providers](/docs/concepts/aggregate-providers) — the `new`-keyword bundle, and why it
@@ -834,6 +835,6 @@ The ideas behind it:
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-library's source. See
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the library's source. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

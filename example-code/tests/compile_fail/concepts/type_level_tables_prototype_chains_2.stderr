@@ -1,0 +1,11 @@
+error[E0119]: conflicting implementations of trait `HasStaticStringFor<FooKey>` for type `Shadow`
+  --> tests/compile_fail/concepts/type_level_tables_prototype_chains_2.rs:36:1
+   |
+11 | / impl<Table> HasStaticStringFor<FooKey> for Table
+12 | | where
+13 | |     Table: HasEntry<FooKey>,
+14 | |     Table::Value: HasStaticStringFor<FooKey>,
+   | |_____________________________________________- first implementation here
+...
+36 |   impl HasStaticStringFor<FooKey> for Shadow {
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `Shadow`

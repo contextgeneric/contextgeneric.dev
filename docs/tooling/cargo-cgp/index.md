@@ -210,5 +210,6 @@ step by step.
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base, and its outputs were produced by running the
-commands. See [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*
+*This page was written by an AI agent from the CGP knowledge base. The outputs it shows were
+produced by running its commands. See
+[How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

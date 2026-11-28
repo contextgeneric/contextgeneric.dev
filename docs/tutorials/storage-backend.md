@@ -405,6 +405,6 @@ go further:
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base, and its examples were verified by
+*This page was written by an AI agent from the CGP knowledge base. Its examples were verified by
 compiling them. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

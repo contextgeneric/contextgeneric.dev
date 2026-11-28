@@ -1,7 +1,7 @@
 ---
 title: 'Build a struct field by field, checked at compile time'
 sidebar_label: 'Extensible records'
-sidebar_position: 13
+sidebar_position: 14
 description: 'How a struct field list becomes a type, how a builder records which fields are present, and how independent providers assemble a record the compiler checks.'
 ---
 
@@ -173,6 +173,6 @@ These pages explain related data operations and the traits used here:
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-library's source. See
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the library's source. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

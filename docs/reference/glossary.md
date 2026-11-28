@@ -104,6 +104,7 @@ a concrete type, so a context selects among them at compile time.
 An entry in a wiring table, mapping one component to the provider that supplies it. Delegating a
 component does not by itself check that the provider's dependencies hold; a check trait does that.
 
+[Type-level tables](/docs/concepts/type-level-tables) ·
 [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits) ·
 [`DelegateComponent`](./traits/wiring/delegate_component.md)
 
@@ -287,6 +288,7 @@ The type-level table on a context recording which provider supplies each compone
 resolves it during type checking, so a wired call compiles to a direct call without a runtime
 lookup.
 
+[Type-level tables](/docs/concepts/type-level-tables) ·
 [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits) ·
 [`delegate_components!`](./macros/delegate_components.md)
 
@@ -321,7 +323,8 @@ resolves the same way anywhere in a program. The overlap and orphan rules are wh
 
 ### dynamic dispatch
 
-Choosing an implementation at run time through a pointer to a method table, as `dyn Trait` does.
+Choosing the implementation a call runs at run time, from the receiver: through a table of function
+pointers, as `dyn Trait` does, or by name along a chain of dictionaries, as in JavaScript and Python.
 
 [Rust Book: Trait objects](https://doc.rust-lang.org/book/ch18-02-trait-objects.html)
 
@@ -523,6 +526,16 @@ arguments, so behavior is composed at compile time.
 [Comparison: Policy-based design](/docs/comparisons/policy-based-design) ·
 [Policy-based design](https://en.wikipedia.org/wiki/Policy-based_design)
 
+### prototype chain
+
+The sequence of objects a property lookup follows in a prototype-based language such as JavaScript: an
+object that lacks the property asks its prototype, which may ask its own. CGP's wiring has the same shape,
+walked by the compiler instead of at run time.
+
+[Comparison: Dynamic dispatch](/docs/comparisons/dynamic-dispatch) ·
+[Type-level tables](/docs/concepts/type-level-tables#prototype-chains) ·
+[MDN: Inheritance and the prototype chain](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain)
+
 ### reflection
 
 Inspecting a type's structure (its fields, variants, and names) from within the program. CGP's
@@ -591,6 +604,6 @@ the implementation. CGP wiring does not use one, because it resolves every call 
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-library's source. See
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the library's source. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

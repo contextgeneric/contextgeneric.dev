@@ -209,6 +209,7 @@ differently.
 
 The ideas behind it:
 
+- [Type-level tables](/docs/concepts/type-level-tables) — a nested table read in two steps, in plain Rust.
 - [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits) — the delegation table
   this reuses, keyed on a type parameter rather than a component name.
 
@@ -224,6 +225,6 @@ The ideas behind it:
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-library's source. See
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the library's source. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

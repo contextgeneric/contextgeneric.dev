@@ -1,7 +1,7 @@
 ---
 title: 'Represent a program as Rust types'
 sidebar_label: 'Type-level DSLs'
-sidebar_position: 16
+sidebar_position: 17
 description: 'How Rust types can represent a program, how providers give each syntax form meaning, and how the compiler resolves a whole expression through wiring.'
 ---
 
@@ -166,6 +166,6 @@ These pages explain the constructs used to build and package the language:
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-library's source. See
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the library's source. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

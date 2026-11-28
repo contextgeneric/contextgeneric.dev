@@ -1,7 +1,7 @@
 ---
 title: 'Recover a Send bound from an async trait method'
 sidebar_label: 'Recovering Send bounds'
-sidebar_position: 17
+sidebar_position: 18
 description: 'How a companion trait exposes a sendable future when an async CGP method leaves Send open, and why the forwarding implementation needs a concrete context.'
 ---
 
@@ -152,6 +152,6 @@ These pages explain the async components and the wiring checked by a concrete fo
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-library's source. See
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the library's source. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

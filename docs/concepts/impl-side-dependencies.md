@@ -1,7 +1,7 @@
 ---
 title: 'Keep provider dependencies out of the caller interface'
 sidebar_label: 'Impl-side dependencies'
-sidebar_position: 3
+sidebar_position: 4
 description: 'How a provider keeps its trait, value, and type requirements out of the caller interface, and how CGP checks them when a context selects the provider.'
 ---
 
@@ -309,6 +309,6 @@ check them:
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-library's source. See
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the library's source. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

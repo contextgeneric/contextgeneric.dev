@@ -1,7 +1,7 @@
 ---
 title: 'Choose how a pipeline continues on a result'
 sidebar_label: 'Monadic handlers'
-sidebar_position: 12
+sidebar_position: 13
 description: 'How monadic handlers put a pipeline continuation rule in a type, the err, ok, and identity monads, and how a monad transformer stacks two result layers.'
 ---
 
@@ -136,6 +136,6 @@ These pages cover the computations, applications, and traits behind the pipeline
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-library's source. See
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the library's source. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

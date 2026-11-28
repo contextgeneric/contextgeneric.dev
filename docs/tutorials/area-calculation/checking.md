@@ -245,6 +245,6 @@ context, gives its tests their own storage backend, and checks both wirings.
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its code and every diagnostic it quotes
-were produced by compiling and running the program. See
+*This page was written by an AI agent from the CGP knowledge base. Its code and every diagnostic it
+quotes were produced by compiling and running the program. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

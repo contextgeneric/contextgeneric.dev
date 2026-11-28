@@ -1,0 +1,15 @@
+error[E0119]: conflicting implementations of trait `HasStaticStringFor<_>` for type `Lookup<_>`
+  --> tests/compile_fail/concepts/type_level_tables_prototype_chains_1.rs:24:1
+   |
+14 | / impl<Table, Key> HasStaticStringFor<Key> for Lookup<Table>
+15 | | where
+16 | |     Table: HasEntry<Key>,
+   | |_________________________- first implementation here
+...
+24 | / impl<Table, Key> HasStaticStringFor<Key> for Table
+25 | | where
+26 | |     Table: HasEntry<Key>,
+27 | |     Table::Value: HasStaticStringFor<Key>,
+   | |__________________________________________^ conflicting implementation for `Lookup<_>`
+   |
+   = note: downstream crates may implement trait `HasEntry<_>` for type `Lookup<_>`

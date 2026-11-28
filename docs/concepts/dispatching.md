@@ -1,7 +1,7 @@
 ---
 title: 'Route fields and variants to their handlers'
 sidebar_label: 'Dispatching'
-sidebar_position: 15
+sidebar_position: 16
 description: 'How a dispatcher routes record fields and enum variants to the providers that process them, and how the compiler checks coverage and completeness.'
 ---
 
@@ -157,6 +157,6 @@ These pages explain the data operations and computation interfaces behind dispat
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-library's source. See
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the library's source. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

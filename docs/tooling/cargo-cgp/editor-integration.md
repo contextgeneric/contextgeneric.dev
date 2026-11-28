@@ -188,6 +188,6 @@ configuration formats, but those editors, macOS, and Windows have not been tried
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base, and checked its setup against the
-rust-analyzer language server. See
+*This page was written by an AI agent from the CGP knowledge base. The agent also checked the page's
+setup against the rust-analyzer language server. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

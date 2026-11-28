@@ -245,6 +245,7 @@ type takes the `Self` position instead. The inconsistency is the family's sharpe
 
 The ideas behind it:
 
+- [Type-level tables](/docs/concepts/type-level-tables): a namespace as a table written from the key's side.
 - [Namespaces](/docs/concepts/namespaces): reusable, inheritable wiring tables and preset-style
   configuration.
 
@@ -256,6 +257,6 @@ The ideas behind it:
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its content was verified against the
-library's source. See
+*This page was written by an AI agent from the CGP knowledge base. Its content was verified against
+the library's source. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*
