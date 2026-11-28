@@ -162,7 +162,9 @@ delegate_components! {
 
 Joining this namespace already generates a forwarding implementation for `GreeterComponent`.
 The local entry tries to implement the same lookup again, so Rust rejects the overlap. A child
-namespace that redefines an inherited key runs into the same conflict.
+namespace that redefines an inherited key runs into the same conflict. The same rule holds for a single
+table, where a type cannot both answer a component and delegate it, as
+[Prototype chains](./type-level-tables.md#prototype-chains) shows.
 
 Keep configurable paths unbound in the shared base. Returning to the path-based example, each
 configuration can bind the open greeter path in its own child namespace:

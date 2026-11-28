@@ -230,7 +230,9 @@ full expansion of a concrete component with [`cargo cgp expand`](/docs/tooling/c
 
 The table these implementations read is an ordinary use of Rust's trait system: a trait whose
 associated type names a value for each key. [Type-level tables](./type-level-tables.md) shows that
-mechanism in plain Rust, beside the value-level map it mirrors.
+mechanism in plain Rust, beside the value-level map it mirrors. The second implementation has the shape of a
+[prototype chain](/docs/reference/glossary#prototype-chain): a type without a provider of its own asks the one its entry names, and that one may delegate in
+turn, as [Prototype chains](./type-level-tables.md#prototype-chains) shows.
 
 ## Writing a component
 
@@ -358,7 +360,7 @@ model in practice:
 - [`#[cgp_component]`](/docs/reference/macros/cgp_component),
   [`#[cgp_impl]`](/docs/reference/macros/cgp_impl), and
   [`delegate_components!`](/docs/reference/macros/delegate_components): Exact syntax and generated code.
-- [Comparison: Dynamic dispatch](/docs/comparisons/dynamic-dispatch): How compile-time wiring compares with a runtime vtable.
+- [Comparison: Dynamic dispatch](/docs/comparisons/dynamic-dispatch): How compile-time wiring compares with vtables and prototype chains.
 - [Comparison: Policy-based design](/docs/comparisons/policy-based-design): The corresponding split in C++ policy classes and host templates.
 
 ---

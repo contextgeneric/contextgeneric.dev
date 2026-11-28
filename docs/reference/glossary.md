@@ -323,7 +323,8 @@ resolves the same way anywhere in a program. The overlap and orphan rules are wh
 
 ### dynamic dispatch
 
-Choosing an implementation at run time through a pointer to a method table, as `dyn Trait` does.
+Choosing the implementation a call runs at run time, from the receiver: through a table of function
+pointers, as `dyn Trait` does, or by name along a chain of dictionaries, as in JavaScript and Python.
 
 [Rust Book: Trait objects](https://doc.rust-lang.org/book/ch18-02-trait-objects.html)
 
@@ -524,6 +525,16 @@ arguments, so behavior is composed at compile time.
 
 [Comparison: Policy-based design](/docs/comparisons/policy-based-design) ·
 [Policy-based design](https://en.wikipedia.org/wiki/Policy-based_design)
+
+### prototype chain
+
+The sequence of objects a property lookup follows in a prototype-based language such as JavaScript: an
+object that lacks the property asks its prototype, which may ask its own. CGP's wiring has the same shape,
+walked by the compiler instead of at run time.
+
+[Comparison: Dynamic dispatch](/docs/comparisons/dynamic-dispatch) ·
+[Type-level tables](/docs/concepts/type-level-tables#prototype-chains) ·
+[MDN: Inheritance and the prototype chain](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain)
 
 ### reflection
 

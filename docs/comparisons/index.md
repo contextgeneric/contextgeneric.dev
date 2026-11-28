@@ -31,7 +31,7 @@ policy-based design and the comparison of trait systems without coherence.
 | Koka, OCaml 5, Flix, or Eff effect handlers | [Algebraic effects](./algebraic-effects.md) |
 | PureScript rows, OCaml polymorphic variants, or structural typing | [Row polymorphism](./row-polymorphism.md) |
 | Spring, Guice, Dagger, or constructor injection | [Dependency injection](./dependency-injection.md) |
-| Python, Ruby, JavaScript, Smalltalk, vtables, or prototypes | [Dynamic dispatch](./dynamic-dispatch.md) |
+| JavaScript, Python, Smalltalk, C++ or Java virtual methods, Go interfaces, vtables, prototypes, or multiple dispatch | [Dynamic dispatch](./dynamic-dispatch.md) |
 | Bevy reflection, Zig `comptime`, or Rust's reflection work | [Reflection](./reflection.md) |
 | Object capabilities, `cap-std`, WASI, Effekt, or Scala capture checking | [Capabilities](./capabilities.md) |
 | C++ templates, policy classes, CRTP, and concepts | [Policy-based design](./policy-based-design.md) |

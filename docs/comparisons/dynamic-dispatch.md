@@ -287,7 +287,7 @@ into a trait bound. The compiler checks it when the component is used or checked
 ### A prototype chain walked by the compiler
 
 A context's wiring is a table, as [Type-level tables](/docs/concepts/type-level-tables) shows in plain Rust, and the
-lookup through it has the shape of a prototype chain. Every component's provider trait has a blanket implementation
+lookup through it has the shape of a [prototype chain](/docs/reference/glossary#prototype-chain). Every component's provider trait has a blanket implementation
 that reads a type's entry for the component and asks the value found there, which may be another table. In this
 wiring, `Person` delegates to a shared table, `Defaults`, which names the provider:
 

@@ -521,7 +521,7 @@ In CGP, a [namespace](./namespaces.md#registering-from-the-components-side) entr
 
 A table cannot express a preference. Every overlap is an error, whether between two entries or
 between a generic entry and a specific one, so a table cannot hold a default beside the cases that
-override it. For the same reason, a table in a prototype chain cannot override what it inherits.
+override it. For the same reason, a table in a [prototype chain](/docs/reference/glossary#prototype-chain) cannot override what it inherits.
 
 Each lookup is a trait obligation, which the compiler proves rather than evaluates. A lookup that
 needs its own answer overflows the trait solver, as when a table's entry is a `Forward` back to the
