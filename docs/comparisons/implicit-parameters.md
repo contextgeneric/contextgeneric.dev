@@ -292,9 +292,7 @@ but two values of the same concrete context type share the same associated error
 
 An implicit argument selects a field by name and checks its type. Two fields of the same type can
 supply distinct arguments, such as `width` and `height`. Scala's contextual search instead resolves
-a requested type using its scope and priority rules. The blog post [Trying Incoherent Rust
-today](/blog/incoherent-rust-today#nested-dynamically-scoped-bindings) sets CGP's implicit arguments
-beside the scoped bindings proposed for Rust, which resemble Scala's implicit parameters.
+a requested type using its scope and priority rules.
 
 ## Where to go next
 

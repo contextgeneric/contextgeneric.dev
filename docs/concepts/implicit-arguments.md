@@ -59,12 +59,9 @@ impl Greeter {
 read. The body receives a local `name`, while a caller still writes `app.greet()`. Here, `&str`
 borrows the contents of any field that implements `AsRef<str>`, such as a `String` field.
 
-Implicit arguments are the usual choice for reading fields from a provider's own context. They keep
-each value's name and type beside the method that uses it, while the macro supplies the `HasField`
-bound and tagged access. Because the context carries these values beside its wiring, implicit
-arguments also give a way to try the *contexts and capabilities* proposed for Rust, which pass a
-value such as an arena to an implementation. The blog post [Trying Incoherent Rust
-today](/blog/incoherent-rust-today#contexts-and-capabilities) works through that example.
+Implicit arguments are the usual choice for reading fields from a provider's own context. They
+keep each value's name and type beside the method that uses it, while the macro supplies the
+`HasField` bound and tagged access.
 
 ## A trait from a function alone
 
@@ -174,8 +171,6 @@ These pages connect implicit arguments to the rest of CGP:
   [`#[cgp_fn]`](/docs/reference/macros/cgp_fn): Accepted forms and generated code.
 - [`HasField`](/docs/reference/traits/field-access/has_field): The field-access trait underlying
   implicit arguments and automatic getters.
-- [Blog post: Trying Incoherent Rust today](/blog/incoherent-rust-today#contexts-and-capabilities):
-  Implicit arguments as a way to try the contexts and capabilities proposed for Rust.
 - [Comparison: Implicit parameters](/docs/comparisons/implicit-parameters): How the design compares
   with Scala's `using` and Haskell's `ImplicitParams`.
 - [Comparison: Algebraic effects](/docs/comparisons/algebraic-effects): The relationship between

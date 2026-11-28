@@ -179,9 +179,7 @@ wiring, while the context must still meet the provider's requirements.
 
 Carrying the choice in a value's type suits data that must keep one implementation across contexts.
 Each choice the value fixes adds a type parameter, though, so a value that fixes several becomes
-harder to write than one that leaves them to its context. The blog post [Trying Incoherent Rust
-today](/blog/incoherent-rust-today#binding-an-implementation-to-a-struct) uses this arrangement to
-bind an implementation to a struct, and compares it with binding the whole context.
+harder to write than one that leaves them to its context.
 
 ## Other generic providers
 
@@ -238,9 +236,6 @@ These pages explain related forms of composition and their checks:
 - [`UseContext`](/docs/reference/providers/use_context): Forwarding to the context's consumer trait.
 - [`#[cgp_impl]`](/docs/reference/macros/cgp_impl): Provider definitions and explicit provider structs.
 - [`delegate_components!`](/docs/reference/macros/delegate_components): Wiring and `open` dispatch.
-- [Blog post: Trying Incoherent Rust
-  today](/blog/incoherent-rust-today#named-impls-as-provider-types): Higher-order providers compared
-  with the named impls of the Incoherent Rust discussion.
 - [Comparison: ML modules](/docs/comparisons/ml-modules): Higher-order providers as functors, with the wiring table in place of functor application.
 - [Comparison: Policy-based design](/docs/comparisons/policy-based-design): A host template with policy parameters as a higher-order provider.
 

@@ -104,9 +104,7 @@ caller names, as a value-level function would take the key as a second argument.
 In CGP, this trait is [`DelegateComponent<Key>`](/docs/reference/traits/wiring/delegate_component),
 with a context as the table and a component as the key. Its associated type is named `Delegate`, and
 [`delegate_components!`](/docs/reference/macros/delegate_components) writes one implementation per
-entry. A context read this way is a type-level dictionary of its providers, which the blog post
-[Trying Incoherent Rust today](/blog/incoherent-rust-today#context-as-dictionary) compares with the
-dictionaries of dictionary-passing style.
+entry.
 
 ## Duplicate and missing keys
 
@@ -554,8 +552,6 @@ These pages show the same tables in CGP's wiring:
 - [`RedirectLookup`](/docs/reference/providers/redirect_lookup),
   [`UseDelegate`](/docs/reference/providers/use_delegate), [`Path!`](/docs/reference/macros/path), and
   [`PathCons`](/docs/reference/types/path_cons): Path keys and nested tables.
-- [Blog post: Trying Incoherent Rust today](/blog/incoherent-rust-today#context-as-dictionary): The
-  context as a type-level dictionary, compared with dictionary-passing style.
 - [Comparison: Rust's own proposals](/docs/comparisons/rust-language-proposals): The context as a
   dictionary of providers, and the cycles it cannot yet express.
 

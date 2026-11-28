@@ -133,10 +133,7 @@ example uses a single method to make the relationship easier to see.
 The structs `FetchS3Object` and `FetchLocalObject` serve only as names for implementations. They are
 zero-sized, and CGP neither constructs values of them nor stores application data in them. Instead,
 that data stays in the context, while explicit method arguments supply inputs such as the object's
-ID. These names are ordinary Rust types, unlike the named impls sketched for an Incoherent Rust, so
-a provider can appear wherever a type can, such as in a type alias or a type-level list. The blog
-post [Trying Incoherent Rust today](/blog/incoherent-rust-today#named-impls-as-provider-types)
-compares the two.
+ID.
 
 Because the state belongs to the context, it helps to distinguish the two meanings of `Self`
 when reading provider code. In [`#[cgp_impl]`](/docs/reference/macros/cgp_impl), the method's
@@ -363,9 +360,6 @@ model in practice:
 - [`#[cgp_component]`](/docs/reference/macros/cgp_component),
   [`#[cgp_impl]`](/docs/reference/macros/cgp_impl), and
   [`delegate_components!`](/docs/reference/macros/delegate_components): Exact syntax and generated code.
-- [Blog post: Trying Incoherent Rust
-  today](/blog/incoherent-rust-today#named-impls-as-provider-types): Providers compared with the
-  named impls of the Incoherent Rust discussion.
 - [Comparison: Dynamic dispatch](/docs/comparisons/dynamic-dispatch): How compile-time wiring compares with vtables and prototype chains.
 - [Comparison: Policy-based design](/docs/comparisons/policy-based-design): The corresponding split in C++ policy classes and host templates.
 
