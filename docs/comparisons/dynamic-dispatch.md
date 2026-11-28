@@ -76,7 +76,7 @@ A slot table gives each method a fixed position, and each implementation supplie
 call site knows the slot when it is compiled and reads the pointer when it runs. C++ stores a pointer to its class's
 vtable in each object of a class with a virtual function. Under the
 [Itanium C++ ABI](https://itanium-cxx-abi.github.io/cxx-abi/abi.html), which GCC and Clang use on Linux, the vtable
-also holds offset-to-top and type information; the standard fixes neither. Here each key is an interface, and
+also holds offset-to-top and type information; the standard fixes neither. Here each key has its own interface, and
 `MyTable` implements one for each key it answers:
 
 ```cpp
@@ -145,7 +145,7 @@ A trait whose method takes no receiver cannot be a trait object: the compiler re
 its own type: `dyn HasError` fails with `E0191` until it is written `dyn HasError<Error = String>`.
 
 Go pairs an interface value's data with an itab of method pointers for that interface and concrete type, as
-[Russ Cox explains](https://research.swtch.com/interfaces), and a Go interface asks one question:
+[Russ Cox explains](https://research.swtch.com/interfaces). Here one interface covers the `FooKey` lookup:
 
 ```go
 type HasFooValue interface{ FooValue() string } // one interface for the FooKey question
@@ -314,7 +314,7 @@ into a trait bound. The compiler checks it when the component is used or checked
 ### A table on the context
 
 A context's wiring is the keyed lookup of [Type-level tables](/docs/concepts/type-level-tables) under CGP's names: each
-entry is one implementation of the table trait, keyed by the component, which the compiler reads.
+entry is one implementation of the table trait, keyed by the component, and the compiler reads it.
 `Rectangle` is a [value context](/docs/reference/glossary#value-context) here, the shape whose area is computed:
 
 ```rust
@@ -352,8 +352,8 @@ delegate_components! {
 ```
 
 `Person` is a value context too, the value being greeted. `person.greet()` resolves through `Defaults` to
-`GreetHello`, which reads `Person`'s `name`, so `Person` stays the context at every step, as `self` does in Lieberman's delegation. The compiled call is direct, as a vtable's inherited
-slot is.
+`GreetHello`, which reads `Person`'s `name`, so `Person` stays the context at every step, as `self` does in
+Lieberman's delegation. The compiled call is direct, as a vtable's inherited slot is.
 
 ### Choosing types too
 
