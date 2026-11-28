@@ -151,8 +151,10 @@ call site knows the slot when it is compiled and reads the pointer when it runs.
 Java dispatches every instance method that is neither private nor static on its receiver. The JVM selects the
 method from the receiver's class, then its superclasses, then a maximally specific default method of an interface, as
 the [JVM specification](https://docs.oracle.com/javase/specs/) sets out in §5.4.6; the table layout is left to the
-implementation. Java checks at compile time that every `CanGreet` has a `greet`, and chooses the code at runtime from
-the receiver's class. Each value below is held as a `CanGreet`, so its call goes through the interface, and each class
+implementation.
+
+Java checks at compile time that every `CanGreet` has a `greet`, and chooses the code at runtime from the receiver's
+class. Each value below is held as a `CanGreet`, so its call goes through the interface, and each class
 writes its own body, since each reads its own class's fields. The example is a compact source file, final since Java
 25 under [JEP 512](https://openjdk.org/jeps/512), so it needs neither imports nor a wrapping class:
 
@@ -428,8 +430,8 @@ println!("{}", person.greet()); // Hello, Ada!: GreetHello reads Person's name
 | `this` | The context, `Person` at every step |
 
 The lookup has the shape of a [prototype chain](/docs/reference/glossary#prototype-chain), walked by the compiler. The
-two lookups differ in reach and in time. A JavaScript prototype answers every property the object lacks, while a CGP table delegates each
-component it names. And a JavaScript prototype can change while the program runs, while a CGP table is fixed when the
+two lookups differ in reach and in time. A JavaScript prototype answers every property the object lacks, while a CGP
+table delegates each component it names. And a JavaScript prototype can change while the program runs, while a CGP table is fixed when the
 program is built. `PersonPrototype` is not a context itself, so the check runs on `Person`, as
 [Aggregate providers](/docs/concepts/aggregate-providers#checking-a-bundle-as-a-context) explains;
 [Delegating through a bundle](/docs/concepts/aggregate-providers#delegating-through-a-bundle) follows the call through
