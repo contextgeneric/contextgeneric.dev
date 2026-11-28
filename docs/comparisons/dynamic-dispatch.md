@@ -9,7 +9,7 @@ description: 'How vtables, prototype chains, and dictionary lookup choose a meth
 How does a method call find the code it runs? [Context-Generic Programming](/docs/) (CGP) extends Rust with
 pluggable trait implementations, chosen at compile time: each context names its implementations in a table, and the
 compiler resolves a call through that table to a direct call, with static dispatch in place of a vtable lookup.
-Dynamic dispatch answers the same question at runtime. This page is for readers who know vtables in C++ and Java,
+Dynamic dispatch answers the same question at runtime. This page is for readers who know vtables in Java,
 Go's interfaces, or Rust's `dyn Trait`, or prototypes and classes in JavaScript and Python. It explains each answer,
 then shows where CGP's lookup matches and differs. CGP is a library on stable Rust, its consumer traits are ordinary
 traits, and it works beside runtime dispatch rather than replacing it.
