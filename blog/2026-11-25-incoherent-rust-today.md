@@ -621,7 +621,7 @@ Passing the context through `&self` pays off here: the same value that selects t
 
 ### Zero-arity traits
 
-As the section on [incoherent traits](#incoherent-traits) showed, CGP desugars an incoherent trait into a CGP trait whose `Self` is the context, moving the original `Self` type into a generic parameter, as `Serialize<T>` does. CGP code also commonly defines traits with no extra generic parameter, such as:
+As the section on [incoherent traits](#incoherent-traits) showed, CGP desugars an incoherent trait into a CGP trait whose `Self` is the context, and moves the original `Self` type into a generic parameter, as `Serialize<T>` does. CGP code also commonly defines traits with no generic parameter besides the context, such as:
 
 ```rust title="CGP"
 #[cgp_component(GreetImpl)]
@@ -630,7 +630,11 @@ pub trait Greet {
 }
 ```
 
-These traits are what Nadrieril, in [**Capabilities using Plain Traits**](https://nadrieril.github.io/blog/2026/06/07/capabilities-with-plain-traits.html), calls *selfless traits*: traits without a `Self` type, which he writes with a `#[selfless]` attribute. His selfless traits state facts about the environment, such as `Unix`, and he notes that a capability is "just a ZST context", calling his capability traits "a bit of an effect system". The platform fixes those facts, while an incoherent selfless trait would leave its implementation to the context. In Incoherent Rust, the `Greet` trait above would be such a zero-arity trait. The Incoherent Rust snippets in this section are my own sketches, combining Boxy's named impls with Nadrieril's `#[selfless]` attribute:
+Nadrieril's [**Capabilities using Plain Traits**](https://nadrieril.github.io/blog/2026/06/07/capabilities-with-plain-traits.html) arrives at traits of a similar shape from another direction. His post uses *capability* in a narrower sense than this one: a permission that carries no value, such as being allowed to call Unix-only APIs or to unwind. He expresses each capability as an ordinary trait bound on a zero-sized `Env` type. A function that calls Unix-only APIs declares `where Env: Unix`, and in his sketch, the standard library implements `Unix` for `Env` only when compiling for Unix. In his terms, a capability is a zero-sized context. He also observes that a standard set of such capability traits, covering I/O, allocation, unwinding, and the like, amounts to a small effect system.
+
+Because `Env` serves only as a placeholder, he goes on to imagine dropping it. *Selfless traits* are traits without a `Self` type, marked with a `#[selfless]` attribute, and with them the bound `Env: Unix` becomes just `Unix`.
+
+His capability traits have no methods. Each one only states whether something is allowed, and the target platform, or a runtime check such as CPU feature detection, decides whether it holds. An incoherent selfless trait would instead carry methods, with an implementation that the context chooses. In Incoherent Rust, the `Greet` trait above would be such a trait: a zero-arity trait, with neither a `Self` type nor a generic parameter. The Incoherent Rust snippets in this section are my own sketches, combining Boxy's named impls with Nadrieril's `#[selfless]` attribute:
 
 ```rust title="Incoherent Rust"
 #[selfless]
@@ -639,7 +643,7 @@ pub incoherent trait Greet {
 }
 ```
 
-Incoherence and capabilities together suggest a useful pattern: zero-arity incoherent traits whose implementations work only with the ambient context. For example, the `Greet` trait could be implemented with:
+Incoherence and value-carrying capabilities together suggest a useful pattern: zero-arity incoherent traits whose implementations work only with the ambient context. For example, the `Greet` trait could be implemented with:
 
 ```rust title="Incoherent Rust"
 impl GreetHello = Greet
@@ -652,7 +656,7 @@ with
 }
 ```
 
-With CGP, since the context type is explicit, zero-arity incoherent traits become unary CGP traits, which need no new syntax:
+In CGP, the context type is explicit, so a zero-arity incoherent trait becomes a CGP trait whose only type is the context, and that trait needs no new syntax. The provider reads the name from the context through an implicit argument:
 
 ```rust title="CGP"
 #[cgp_impl(new GreetHello)]
