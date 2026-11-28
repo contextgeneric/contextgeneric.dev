@@ -195,6 +195,8 @@ pub mod prototype_chains {
     use std::collections::HashMap;
     use std::sync::LazyLock;
 
+    use core::any::type_name;
+
     use super::a_lookup_as_a_type::HasStaticStringFor;
     use super::a_table_and_its_entries::{Bar, FooKey, HasEntry, MyTable};
 
@@ -210,7 +212,7 @@ pub mod prototype_chains {
 
     impl HasStaticStringFor<FooKey> for Bar {
         fn static_string() -> &'static str {
-            "Bar"
+            type_name::<Self>()
         }
     }
 
@@ -227,9 +229,9 @@ pub mod prototype_chains {
 
     #[test]
     fn the_chain_reaches_bar() {
-        assert_eq!(<Child as HasStaticStringFor<FooKey>>::static_string(), "Bar");
+        assert_eq!(<Child as HasStaticStringFor<FooKey>>::static_string(), type_name::<Bar>());
         // `MyTable`'s entry for `FooKey` is `Bar`, so it answers through the same implementation.
-        assert_eq!(<MyTable as HasStaticStringFor<FooKey>>::static_string(), "Bar");
+        assert_eq!(<MyTable as HasStaticStringFor<FooKey>>::static_string(), type_name::<Bar>());
     }
 
     pub struct Object {

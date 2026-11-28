@@ -291,7 +291,7 @@ where
 
 impl HasStaticStringFor<FooKey> for Bar {
     fn static_string() -> &'static str {
-        "Bar"
+        type_name::<Self>()
     }
 }
 
@@ -308,7 +308,7 @@ impl HasEntry<FooKey> for Child {
 
 #[test]
 fn the_chain_reaches_bar() {
-    assert_eq!(<Child as HasStaticStringFor<FooKey>>::static_string(), "Bar");
+    assert_eq!(<Child as HasStaticStringFor<FooKey>>::static_string(), type_name::<Bar>());
 }
 ```
 

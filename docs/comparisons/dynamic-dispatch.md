@@ -34,7 +34,7 @@ Dynamic dispatch chooses the code a call runs from a value known only at runtime
 question, about when the call's validity is checked: Rust's `dyn Trait` dispatches at runtime but is checked at
 compile time, while Python both checks and dispatches at runtime.
 
-Ordinary Rust generics dispatch statically: a call through a `T: Describe` bound is compiled once for each concrete
+Ordinary Rust generics dispatch statically: a call through a `T: HasStaticStringFor<FooKey>` bound is compiled once for each concrete
 type and calls the implementation directly. CGP does not add static dispatch, which Rust already has; it adds a
 choice that each context records in a table.
 
