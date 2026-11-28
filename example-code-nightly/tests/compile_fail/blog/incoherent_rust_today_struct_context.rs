@@ -1,4 +1,4 @@
-// `blog/2026-11-29-incoherent-rust-today.md`, "Use of incoherent trait bounds within a struct":
+// `blog/2026-11-29-incoherent-rust-today.md`, "Binding an implementation to a struct":
 // a `Foo` built for `ContextA` cannot be passed to `ContextB`'s `do_stuff`.
 #![feature(const_type_name)]
 use cgp::prelude::*;
