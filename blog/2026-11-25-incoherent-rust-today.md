@@ -160,7 +160,7 @@ The added context type only partly solves the [orphan rules problem](https://www
 
 CGP is currently a library on stable Rust. Behind it is a small set of design patterns, which the website's [Concepts pages](/docs/concepts/) explain. The patterns are deliberately minimal, and they work within the existing rules of Rust's type system rather than requiring changes to it.
 
-The sections below desugar Incoherent Rust into CGP, but I am not suggesting that the compiler should implement Incoherent Rust this way. If rustc computes [explicit trait proofs](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html), a named impl is already a value the compiler can pass around. Translating it first into CGP's provider traits and wiring, and then elaborating those traits into proofs, would only add a detour through the coherence rules that incoherent traits set out to relax.
+The [sections below](#expressing-incoherence-with-cgp) desugar Incoherent Rust into CGP, but I am not suggesting that the compiler should implement Incoherent Rust this way. If rustc computes [explicit trait proofs](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html), a named impl is already a value the compiler can pass around. Translating it first into CGP's provider traits and wiring, and then elaborating those traits into proofs, would only add a detour through the coherence rules that incoherent traits set out to relax.
 
 What CGP offers instead is a place to try these ideas now. The desugarings below are ordinary CGP code that compiles today, so Rust programmers can write code in the style Incoherent Rust envisions without waiting for incoherent traits to reach the language. The experience from real CGP projects can then feed into the design questions that [Boxy's post](https://www.boxyuwu.blog/posts/an-incoherent-rust/#closing-thoughts) leaves open, such as syntax, ergonomics, and whether the complexity is worth it.
 
@@ -324,7 +324,7 @@ fn main() {
 
 In the desugared code, the incoherent `Name` trait becomes a CGP component `Name<T>`, with the provider trait `NameImpl`. The generic function `do_stuff` becomes a context-generic CGP function, written with [`#[cgp_fn]`](/docs/reference/macros/cgp_fn), that uses `Name<T>` through the [`#[uses]`](/docs/reference/attributes/uses) attribute and accepts `&self` as the implicit context parameter. Each anonymous call site in the original code, such as `MyImpl<_ + DummyName<_>>`, desugars into a locally scoped `Context` struct with a [`delegate_components!`](/docs/reference/macros/delegate_components) block that wires the chosen provider.
 
-The constant stays an associated constant, since a CGP component can declare one just as an ordinary trait does. Only `RealName`'s constant needs care: it calls `core::any::type_name`, which is not yet stable as a `const fn`. That is why the snippet opens with `#![feature(const_type_name)]` and needs a nightly compiler, as do the later examples that reuse `Name`. The requirement comes from the standard library, not from CGP.
+The constant stays an associated constant, since a CGP component can declare one just as an ordinary trait does. Only `RealName`'s constant needs care: it calls `core::any::type_name`, which is not yet stable as a `const fn`. That is why the snippet opens with `#![feature(const_type_name)]` and needs a nightly compiler, as do the [later examples](#binding-an-implementation-to-a-struct) that reuse `Name`. The requirement comes from the standard library, not from CGP.
 
 `do_stuff` takes `&self` because the context type, `Self`, carries the implementation choice at the type level. As we will see later, the same `&self` can also carry runtime values, which makes context-generic functions suitable for expressing [contexts and capabilities](#contexts-and-capabilities).
 
@@ -394,7 +394,7 @@ fn main() {
 }
 ```
 
-Because the `Context` type is part of the struct's type signature, a value of type `Foo<ContextA, i32>` and a value of type `Foo<ContextB, i32>` are distinct types. This distinction is the property Boxy describes: once a struct is created with a particular incoherent implementation bound to it, that binding cannot be silently swapped out at another call site.
+Because the `Context` type is part of the struct's type signature, a value of type `Foo<ContextA, i32>` and a value of type `Foo<ContextB, i32>` are distinct types. This distinction is the property [Boxy describes](https://www.boxyuwu.blog/posts/an-incoherent-rust/#incoherent-traits): once a struct is created with a particular incoherent implementation bound to it, that binding cannot be silently swapped out at another call site.
 
 This property is especially useful for the [hash table problem](https://www.boxyuwu.blog/posts/an-incoherent-rust/#the-hashmap-problem-revisited) that Boxy's post raises. A hash map can include the `Context` type in its definition, becoming `HashMap<Context, Key, Value>`, to ensure that the same `Hash` implementation is always used when inserting or looking up entries.
 
@@ -432,13 +432,13 @@ fn main() {
 
 In this version, the struct carries the provider type directly, so the choice of `Name` implementation is locked to `RealName` regardless of which context is used to call `do_stuff`. This provider binding is more flexible than the full-context binding, because any context can interact with the struct without needing to match the exact context type that created it.
 
-The trade-off is that this approach only fixes the binding for one specific trait. If multiple incoherent traits are involved and you want each one to be bound independently, the struct would need a separate provider parameter for each trait. Depending on how many traits are involved, those parameters can become verbose. The full-context approach described earlier handles several traits more uniformly, at the cost of tying the struct to a single concrete context type.
+The trade-off is that this approach only fixes the binding for one specific trait. If multiple incoherent traits are involved and you want each one to be bound independently, the struct would need a separate provider parameter for each trait. Depending on how many traits are involved, those parameters can become verbose. The [full-context approach](#binding-an-implementation-to-a-struct) described earlier handles several traits more uniformly, at the cost of tying the struct to a single concrete context type.
 
 ---
 
 ## Context as dictionary
 
-In the desugared CGP code of the previous sections, the additional generic `Context` type works in a similar way to the dictionaries described in Nadrieril's post on [**Elaborating Rust Traits to Explicit Trait Proofs**](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html).
+In the desugared CGP code of the [previous sections](#expressing-incoherence-with-cgp), the additional generic `Context` type works in a similar way to the dictionaries described in Nadrieril's post on [**Elaborating Rust Traits to Explicit Trait Proofs**](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html).
 
 That post rewrites Rust code in dictionary-passing style: a trait becomes a struct of function pointers, each impl becomes a constant of that struct, and a trait bound becomes a const generic argument that passes one of those constants along.
 
@@ -542,7 +542,7 @@ fn main() -> Result<(), Error> {
 }
 ```
 
-As my [`cgp-serde` blog post](/blog/cgp-serde-release) explains, CGP's incoherent traits already pass runtime values alongside trait implementations through the `Context` type. CGP's [**implicit arguments**](/docs/concepts/implicit-arguments) make the values in the context's fields easier to read.
+As my [`cgp-serde` blog post](/blog/cgp-serde-release) explains, CGP's [incoherent traits](#incoherent-traits) already pass runtime values alongside trait implementations through the `Context` type. CGP's [**implicit arguments**](/docs/concepts/implicit-arguments) make the values in the context's fields easier to read.
 
 With them, the example above desugars into this CGP code:
 
@@ -731,7 +731,7 @@ CGP already has a static form of this inheritance for wiring: a [namespace](/doc
 
 Readers who know Scala may notice that this kind of code strongly resembles Scala's [implicit parameters](/docs/comparisons/implicit-parameters), which Rust might not want to support. CGP's [implicit arguments](/docs/concepts/implicit-arguments) differ from them: every implicit argument must come from one flattened context type.
 
-These limitations raise the question of whether Rust should let users bind capabilities or incoherent trait implementations anywhere in the code. Such code might desugar into dictionary-passing style in other ways, but those ways may make Incoherent Rust code much harder to reason about.
+These limitations raise the question of whether Rust should let users bind [capabilities](#contexts-and-capabilities) or [incoherent trait implementations](#named-impls) anywhere in the code. Such code might desugar into dictionary-passing style in other ways, but those ways may make Incoherent Rust code much harder to reason about.
 
 On the other hand, the restricted Incoherent Rust that CGP provides may encourage more disciplined code. Because every binding is made where a context type is defined, a reader can usually find the implementations a context uses in one place, its [`delegate_components!`](/docs/reference/macros/delegate_components) block, which keeps the semantics of context-generic code within a specific context relatively simple.
 
@@ -739,11 +739,11 @@ On the other hand, the restricted Incoherent Rust that CGP provides may encourag
 
 ## Where CGP diverges from Incoherent Rust
 
-So far, this post has covered how CGP can express Incoherent Rust. This section turns to the other direction: what CGP's providers and contexts can do that the current designs of Incoherent Rust do not support directly. The [dictionary model](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html) behind those designs can express several of these ideas, since its dictionaries can take other dictionaries and hold types, so I offer them in the hope that Incoherent Rust will support what CGP users already rely on. The Incoherent Rust snippets in this section are my own sketches of how the current designs might extend, not syntax from the proposals.
+So far, this post has covered [how CGP can express Incoherent Rust](#expressing-incoherence-with-cgp). This section turns to the other direction: what CGP's providers and contexts can do that the current designs of Incoherent Rust do not support directly. The [dictionary model](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html) behind those designs can express several of these ideas, since its dictionaries can take other dictionaries and hold types, so I offer them in the hope that Incoherent Rust will support what CGP users already rely on. The Incoherent Rust snippets in this section are my own sketches of how the current designs might extend, not syntax from the proposals.
 
 ### Named impls as provider types
 
-The most notable difference is that [Boxy's](https://www.boxyuwu.blog/posts/an-incoherent-rust/#named-impls-and-trait-bound-parameters) and [Nadrieril's](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html) posts treat named implementations as a different kind of entity from ordinary Rust types. Given named impls like:
+The most notable difference is that [Boxy's](https://www.boxyuwu.blog/posts/an-incoherent-rust/#named-impls-and-trait-bound-parameters) and [Nadrieril's](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html) posts treat [named implementations](#named-impls) as a different kind of entity from ordinary Rust types. Given named impls like:
 
 ```rust title="Incoherent Rust"
 impl Impl1 = Clone for MyType { ... }
@@ -851,7 +851,7 @@ pub async fn build_app_from_config(
 }
 ```
 
-With Incoherent Rust, it might be possible to implement something like `query_user` through named impls and capabilities, but each binding would be explicit, so developers may need more code to bridge into concrete contexts:
+With Incoherent Rust, it might be possible to implement something like `query_user` through [named impls](#named-impls) and [capabilities](#contexts-and-capabilities), but each binding would be explicit, so developers may need more code to bridge into concrete contexts:
 
 ```rust title="Incoherent Rust"
 impl App {
@@ -885,7 +885,7 @@ The rest of CGP's divergences are ideas the current designs could take up: [func
 
 The CGP functions annotated with [`#[cgp_fn]`](/docs/reference/macros/cgp_fn), [seen earlier](#using-incoherent-trait-bounds), suggest a new concept that I call **incoherent functions**: functions that use an incoherent trait without knowing which implementation is chosen, leaving that choice to a coherent caller.
 
-Take the `do_stuff` CGP function from earlier:
+Take the `do_stuff` CGP function [from earlier](#using-incoherent-trait-bounds):
 
 ```rust title="CGP"
 #[cgp_fn]
@@ -978,7 +978,7 @@ pub incoherent trait HasNameType {
 }
 ```
 
-Since abstract types are built on top of zero-arity traits, using them requires new syntax to bind and reference the abstract type:
+Since abstract types are built on top of [zero-arity traits](#zero-arity-traits), using them requires new syntax to bind and reference the abstract type:
 
 ```rust title="Incoherent Rust"
 impl GreetHello = Greet
@@ -1020,7 +1020,7 @@ Here, `UseFullNameType` is chosen as the incoherent implementation for `HasNameT
 
 #### Using abstract types across incoherent traits
 
-The `Name` example leaves open why an associated type on a zero-arity trait is better than one on an ordinary trait. Consider a `touch` function that sets the `last_modified` field of any type that supports it. With plain Rust traits, the time type either becomes an extra generic parameter, which still ties `touch` to `SystemTime::now()`, or becomes an associated type of `UpdateLastModified`, which gives every value type its own time type and clock, so swapping in a mock clock for a test means changing each of them.
+The [`Name` example](#abstract-types) leaves open why an associated type on a [zero-arity trait](#zero-arity-traits) is better than one on an ordinary trait. Consider a `touch` function that sets the `last_modified` field of any type that supports it. With plain Rust traits, the time type either becomes an extra generic parameter, which still ties `touch` to `SystemTime::now()`, or becomes an associated type of `UpdateLastModified`, which gives every value type its own time type and clock, so swapping in a mock clock for a test means changing each of them.
 
 With zero-arity traits and Incoherent Rust, we can write the following instead:
 
@@ -1093,7 +1093,7 @@ pub fn touch<T>(&self, value: &mut T) {
 }
 ```
 
-CGP converts zero-arity traits into single-arity traits that are bound to the generic context, while the original `Self` type from the Incoherent Rust version becomes an explicit generic parameter `T`. With this structure, traits like `HasTimeType` and `CurrentTime` are bound to the context rather than to any particular value type. The example shows the benefit of anchoring abstract types to the context: several value types share one interchangeable choice, and none of them carries its own copy.
+CGP converts [zero-arity traits](#zero-arity-traits) into single-arity traits that are bound to the generic context, while the original `Self` type from the Incoherent Rust version becomes an explicit generic parameter `T`. With this structure, traits like `HasTimeType` and `CurrentTime` are bound to the context rather than to any particular value type. The example shows the benefit of anchoring abstract types to the context: several value types share one interchangeable choice, and none of them carries its own copy.
 
 ---
 
@@ -1103,9 +1103,9 @@ Other languages have already given up global coherence, each in its own way. [Ca
 
 ### Lessons for Rust
 
-The designs that give up global coherence share three problems. Call sites can resolve the same type differently, a choice can change with what a module imports, and a data structure such as a hash map needs one implementation used consistently. They answer these problems in different ways. Haskell keeps one answer for the whole program and relaxes it only by exception. Cairo, Scala, and modular implicits infer the choice from what is in scope. [Boxy's sketch](https://www.boxyuwu.blog/posts/an-incoherent-rust/#named-impls-and-trait-bound-parameters) names it explicitly at each call, and CGP centralizes it on a context type that is defined once.
+The designs that give up global coherence share three problems. Call sites can resolve the same type differently, a choice can change with what a module imports, and a data structure such as a hash map needs one implementation used consistently. They answer these problems in different ways. Haskell keeps one answer for the whole program and relaxes it only by exception. Cairo, Scala, and modular implicits infer the choice from what is in scope. [Boxy's sketch](https://www.boxyuwu.blog/posts/an-incoherent-rust/#named-impls-and-trait-bound-parameters) names it explicitly at each call, and CGP centralizes it on a [context type](#contexts-as-explicit-types) that is defined once.
 
-A single global answer needs no wiring at all, but where Haskell's [overlap extensions](/docs/comparisons/type-classes#overlapping-instances) apply, GHC's manual warns that different parts of a program can choose different instances. Inference from scope is convenient in small programs, but it ties the choice to imports. Scala, for one, has reworked its mechanism: Scala 3 separates `given` definitions from `using` parameters, where Scala 2 wrote `implicit` for both. Explicit naming is precise, but it repeats the choice at every call. CGP's centralized context is more verbose up front, yet every call through a context uses the same choice, and a reader finds that choice in one [`delegate_components!`](/docs/reference/macros/delegate_components) block. If Incoherent Rust adopts scoped or inferred impls, a context-like mechanism that fixes the choices for a whole program, alongside the lower-level machinery, is worth considering too.
+A single global answer needs no wiring at all, but where Haskell's [overlap extensions](/docs/comparisons/type-classes#overlapping-instances) apply, GHC's manual warns that different parts of a program can choose different instances. Inference from scope is convenient in small programs, but it ties the choice to imports. Scala, for one, has reworked its mechanism: Scala 3 separates `given` definitions from `using` parameters, where Scala 2 wrote `implicit` for both. Explicit naming is precise, but it repeats the choice at every call. CGP's centralized context is more verbose up front, yet every call through a context uses the same choice, and a reader finds that choice in one [`delegate_components!`](/docs/reference/macros/delegate_components) block. If Incoherent Rust adopts [scoped](#nested-dynamically-scoped-bindings) or inferred impls, a context-like mechanism that fixes the choices for a whole program, alongside the lower-level machinery, is worth considering too.
 
 ---
 
@@ -1117,7 +1117,7 @@ This post has explored how CGP relates to the discussion of [dictionary-passing 
 
 #### A testing ground for Incoherent Rust
 
-The most direct takeaway is that CGP already lets programmers try, on stable Rust, many of the ideas in [Boxy's blog post](https://www.boxyuwu.blog/posts/an-incoherent-rust/): overlapping implementations become named providers, and a concrete context chooses among them through [`delegate_components!`](/docs/reference/macros/delegate_components). CGP's design has been refined across several releases and used in projects such as [cgp-serde](/docs/projects/cgp-serde/) and [Hypershell](/docs/projects/hypershell/), so its patterns have already met real code. CGP does not show how the compiler should implement these features: with [explicit trait proofs](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html), the compiler could desugar named impls into proofs directly, without going through CGP's traits. What CGP can show is how code written in this style feels in practice, and which features real programs come to need.
+The most direct takeaway is that CGP already lets programmers try, on stable Rust, many of the ideas in [Boxy's blog post](https://www.boxyuwu.blog/posts/an-incoherent-rust/): overlapping implementations become [named providers](#named-impls), and a [concrete context chooses among them](#using-incoherent-trait-bounds) through [`delegate_components!`](/docs/reference/macros/delegate_components). CGP's design has been refined across several releases and used in projects such as [cgp-serde](/docs/projects/cgp-serde/) and [Hypershell](/docs/projects/hypershell/), so its patterns have already met real code. CGP does not show how the compiler should implement these features: with [explicit trait proofs](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html), the compiler could desugar named impls into proofs directly, without going through CGP's traits. What CGP can show is how code written in this style feels in practice, and which features real programs come to need.
 
 #### Trying contexts and capabilities today
 
@@ -1127,7 +1127,7 @@ CGP's implicit arguments and field-carrying contexts also provide a way to try T
 
 #### Ecosystem evolution
 
-[Boxy's blog post](https://www.boxyuwu.blog/posts/an-incoherent-rust/#stunted-ecosystem-development) shows how the orphan rules hold back ecosystem evolution around foundational traits, with serde's `Serialize` as the example. CGP partially addresses this problem by allowing incoherent traits to be defined from scratch with an explicit context parameter. What CGP cannot do is retroactively fix existing traits in the ecosystem that were designed without one.
+[Boxy's blog post](https://www.boxyuwu.blog/posts/an-incoherent-rust/#stunted-ecosystem-development) shows how the orphan rules hold back ecosystem evolution around foundational traits, with serde's `Serialize` as the example. CGP partially addresses this problem by allowing incoherent traits to be defined from scratch with an [explicit context parameter](#bypassing-coherence). What CGP cannot do is retroactively fix existing traits in the ecosystem that were designed without one.
 
 For traits that are already widely used, such as `Serialize` or `Hash`, adopting CGP's approach would require breaking changes to those trait definitions. Such breaking changes are not a realistic path in the short term. CGP offers a model for designing new incoherent traits, but it does not address the ecosystem fragmentation that already exists.
 
@@ -1151,7 +1151,7 @@ The two [limitations](#limitations-and-open-challenges) described earlier also r
 
 If features like [Incoherent Rust](https://www.boxyuwu.blog/posts/an-incoherent-rust/) and [contexts and capabilities](https://tmandry.gitlab.io/blog/posts/2021-12-21-context-capabilities/) are eventually implemented in Rust, they would likely make parts of the CGP library unnecessary. The boilerplate of defining [provider traits](/docs/concepts/consumer-and-provider-traits), implementing [`DelegateComponent`](/docs/reference/traits/wiring/delegate_component), and wiring components through [`delegate_components!`](/docs/reference/macros/delegate_components) exists precisely because today's Rust does not support incoherent traits natively.
 
-However, the underlying design patterns that CGP promotes, such as writing generic code against a context type, deferring implementation choices to a top-level context, and separating the definition of an interface from its wiring, would remain valuable regardless of how the language evolves. CGP's goal has never been to create a framework that developers depend on indefinitely. The goal is to enable [context-generic programming patterns](/docs/concepts/) in Rust, and ideally those patterns should eventually become idiomatic Rust that requires no special library support.
+However, the underlying design patterns that CGP promotes, such as writing generic code against a context type, [deferring implementation choices to a top-level context](#incoherent-functions), and separating the definition of an interface from its wiring, would remain valuable regardless of how the language evolves. CGP's goal has never been to create a framework that developers depend on indefinitely. The goal is to enable [context-generic programming patterns](/docs/concepts/) in Rust, and ideally those patterns should eventually become idiomatic Rust that requires no special library support.
 
 Several of CGP's features go beyond the current sketches of Incoherent Rust, such as [providers that can be named and composed as types](#named-impls-as-provider-types), [incoherent functions](#incoherent-functions), and [abstract types chosen by a context](#abstract-types). I would like to work with the Rust project on the design of these language features, so that Incoherent Rust can support what CGP users rely on today. If it does not, CGP will keep its library encoding for those features, on top of the coherent trait system, beside the language features that cover the rest.
 
