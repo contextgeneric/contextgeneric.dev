@@ -9,16 +9,16 @@ description: 'How vtables, prototype chains, and dictionary lookup choose a meth
 How does a method call find the code it runs? [Context-Generic Programming](/docs/) (CGP) extends Rust with
 pluggable trait implementations, chosen at compile time: each context names its implementations in a table, and the
 compiler resolves a call through that table to a direct call, with static dispatch in place of a vtable lookup.
-Dynamic dispatch answers the same question at runtime. This page is for readers who know vtables in C++, Java, Go, or
-Rust's `dyn Trait`, or prototypes and classes in JavaScript and Python. It explains each answer, then shows where CGP's
-lookup matches and differs. CGP is a library on stable Rust, its consumer traits are ordinary traits, and it works
-beside runtime dispatch rather than replacing it.
+Dynamic dispatch answers the same question at runtime. This page is for readers who know vtables in C++ and Java,
+Go's interfaces, or Rust's `dyn Trait`, or prototypes and classes in JavaScript and Python. It explains each answer,
+then shows where CGP's lookup matches and differs. CGP is a library on stable Rust, its consumer traits are ordinary
+traits, and it works beside runtime dispatch rather than replacing it.
 
 ## In your terms
 
 A **[context](/docs/reference/glossary#context)** is the type a CGP method runs on, supplying data through its fields
-and implementations through its wiring. It plays the receiver's role. The page follows one greeting through every
-language, and this table maps each runtime piece of it onto CGP and the Concepts page that explains it:
+and implementations through its wiring. It plays the receiver's role. The page follows one greeting through the
+languages it compares, and this table maps each runtime piece of it onto CGP and the Concepts page that explains it:
 
 | At runtime | In CGP | Explained in |
 | --- | --- | --- |
@@ -37,8 +37,9 @@ question, about when the call's validity is checked: Rust's `dyn Trait` dispatch
 compile time, while Python both checks and dispatches at runtime.
 
 Ordinary Rust generics dispatch statically: a call through a `T: CanGreet` bound is compiled once for each concrete
-type and calls the implementation directly. CGP does not add [static dispatch](/docs/reference/glossary#static-dispatch),
-which Rust already has; it adds a choice that each context records in a table.
+type and calls the implementation directly. CGP does not add
+[static dispatch](/docs/reference/glossary#static-dispatch), which Rust already has; it adds a choice that each
+context records in a table.
 
 The examples share one case. Two greeters serve several contexts: one reads a `name`, and the other reads a
 `salutation` and a `last_name`. Each context uses the greeter its fields suit, whatever other fields it carries.
@@ -54,7 +55,7 @@ A JavaScript object can be read as a dictionary, as
 property names are the keys, and a method is one of its entries. `context.greet()` finds the function under the name
 `greet` in the receiver and calls it with the receiver as `this`. The function reads the fields it names from whatever
 object that is, so objects of different shapes share it. Giving an object the wrong greeter is not an error here; the
-missing fields read as `undefined`:
+missing fields read as `undefined`, and an object without `greet` throws only when the call runs:
 
 ```js
 function greetHello() { return `Hello, ${this.name}!`; }
@@ -271,7 +272,7 @@ Every context below is a [value context](/docs/reference/glossary#value-context)
 
 ### Calls on a generic receiver
 
-`CanGreet` is the interface callers use, as in Java and Rust above. The component adds providers: each names an
+`CanGreet` is the interface callers use, as in Java, Rust, and Go above. The component adds providers: each names an
 implementation written against a context it does not name, like the Python functions. `GreetHello` reads `name` as
 `greet_hello` does, but its `#[implicit]` argument turns that trust into a requirement the compiler checks. Each
 provider reads its fields by names that are types rather than strings:
@@ -431,8 +432,8 @@ println!("{}", person.greet()); // Hello, Ada!: GreetHello reads Person's name
 
 The lookup has the shape of a [prototype chain](/docs/reference/glossary#prototype-chain), walked by the compiler. The
 two lookups differ in reach and in time. A JavaScript prototype answers every property the object lacks, while a CGP
-table delegates each component it names. And a JavaScript prototype can change while the program runs, while a CGP table is fixed when the
-program is built. `PersonPrototype` is not a context itself, so the check runs on `Person`, as
+table delegates each component it names. And a JavaScript prototype can change while the program runs, while a CGP
+table is fixed when the program is built. `PersonPrototype` is not a context itself, so the check runs on `Person`, as
 [Aggregate providers](/docs/concepts/aggregate-providers#checking-a-bundle-as-a-context) explains;
 [Delegating through a bundle](/docs/concepts/aggregate-providers#delegating-through-a-bundle) follows the call through
 it, and [Type-level tables](/docs/concepts/type-level-tables#prototype-chains) builds the chain in plain Rust.
@@ -452,11 +453,13 @@ an indirect call through a vtable can limit optimization, though a compiler may 
 knows. Developers who add types to dynamic code report the other side: respondents to the
 [2024 Typed Python survey](https://engineering.fb.com/2024/12/09/developer-tools/typed-python-2024-survey-meta/),
 over 1,000 people asked about type hints, said they "value the ability to catch potential bugs early and the ease of
-refactoring code". Rust's trait objects keep compile-time checks, under the dyn-compatibility rules.
+refactoring code". Rust's trait objects keep compile-time checks, under the
+[dyn-compatibility rules](https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility).
 
 CGP moves the choice into compilation and pays for it in declarations, wiring, and compile-time work. Static wiring
 cannot discover plugins, replace a provider on a live value, or handle an undeclared operation. A lookup that needs
-its own answer overflows the trait solver, as the cycle on *Type-level tables* shows. Reading fields by name has costs
+its own answer overflows the trait solver, as the cycle on
+[Type-level tables](/docs/concepts/type-level-tables#what-it-costs) shows. Reading fields by name has costs
 of its own, as [Implicit arguments](/docs/concepts/implicit-arguments#what-it-costs) states: renaming a field breaks
 the providers that read it, the struct does not list those providers, and Rust cannot tell whether two fields with the
 same name and type mean the same thing. CGP's raw diagnostics expose generated traits and types;
