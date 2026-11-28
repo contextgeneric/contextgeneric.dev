@@ -267,13 +267,145 @@ fn forward(
 assert_eq!(forward(&OUTER_TABLE, "InnerKey", "FooKey"), "Bar");
 ```
 
-In CGP, the provider blanket implementation that every component generates works as a `Forward`: it
-reads the context's entry for the component and asks the provider it finds there, as the
+In CGP, an entry whose value is a [`UseDelegate`](/docs/reference/providers/use_delegate) has this
+nested shape: the context's entry for a component names a `UseDelegate` table, which is then asked
+about the component's type parameter, just as `OuterTable`'s `Lookup` entry is asked about `FooKey`.
+
+## Prototype chains
+
+The tables so far answer questions through a separate reader type, such as `Lookup` or `Forward`. A
+table can also answer a question itself, by asking the value in one of its own entries. Prototype-based
+languages such as JavaScript look up a method the same way: an object that lacks the method asks its
+prototype, which may ask its own prototype in turn.
+
+```rust
+pub struct KeyForDescribe;
+
+pub trait Describe {
+    fn describe() -> &'static str;
+}
+
+impl<Table> Describe for Table
+where
+    Table: HasEntry<KeyForDescribe>,
+    Table::Value: Describe,
+{
+    fn describe() -> &'static str {
+        Table::Value::describe()
+    }
+}
+
+pub struct Bar;
+
+impl Describe for Bar {
+    fn describe() -> &'static str {
+        "Bar"
+    }
+}
+
+pub struct Parent;
+pub struct Child;
+
+impl HasEntry<KeyForDescribe> for Parent {
+    type Value = Bar;
+}
+
+impl HasEntry<KeyForDescribe> for Child {
+    type Value = Parent;
+}
+
+#[test]
+fn the_chain_reaches_bar() {
+    assert_eq!(Child::describe(), "Bar");
+}
+```
+
+`Bar` answers with an implementation of its own. `Parent` has none, so the blanket implementation
+answers for it by asking `Bar`, the value of its entry for `KeyForDescribe`. `Child` asks `Parent` in the
+same way, and the lookup walks the chain from `Child` to `Bar`.
+
+`Describe` has no key parameter, unlike `HasStaticStringFor<Key>`. Its blanket implementation reads one
+fixed key, `KeyForDescribe`, which the crate that defines `Describe` owns. Because the key is fixed, the
+blanket implementation can coexist with leaves such as `Bar`. With a key parameter, the blanket
+implementation overlaps a reader such as `Lookup`, because another crate could give the reader an entry
+under a key of its own:
+
+```rust
+impl<Table, Key> HasStaticStringFor<Key> for Table
+where
+    Table: HasEntry<Key>,
+    Table::Value: HasStaticStringFor<Key>,
+{
+    fn static_string() -> &'static str {
+        <Table::Value as HasStaticStringFor<Key>>::static_string()
+    }
+}
+
+// error[E0119]: conflicting implementations of trait `HasStaticStringFor<_>` for type `Lookup<_>`
+//   note: downstream crates may implement trait `HasEntry<_>` for type `Lookup<_>`
+```
+
+That overlap is also why `Lookup`, `Forward`, and `Redirect` are reader types rather than tables.
+
+A JavaScript object can also define a property of its own that hides the one its prototype supplies.
+A table cannot do that. An implementation of its own beside an entry for the same key is a second
+implementation that could apply, and coherence rejects it:
+
+```rust
+pub struct Shadow;
+
+impl HasEntry<KeyForDescribe> for Shadow {
+    type Value = Bar;
+}
+
+// error[E0119]: conflicting implementations of trait `Describe` for type `Shadow`
+impl Describe for Shadow {
+    fn describe() -> &'static str {
+        "Shadow"
+    }
+}
+```
+
+Each table therefore either answers the question itself or delegates it through its entry.
+
+At the value level, the same chain is a set of global objects, each with entries of its own and an
+optional link to the next object:
+
+```rust
+pub struct Object {
+    pub own: HashMap<&'static str, &'static str>,
+    pub proto: Option<&'static Object>,
+}
+
+fn get(object: &Object, key: &str) -> Option<&'static str> {
+    match object.own.get(key) {
+        Some(value) => Some(*value),
+        None => object.proto.and_then(|proto| get(proto, key)),
+    }
+}
+
+static BAR: LazyLock<Object> = LazyLock::new(|| Object {
+    own: HashMap::from([("describe", "Bar")]),
+    proto: None,
+});
+
+static PARENT: LazyLock<Object> =
+    LazyLock::new(|| Object { own: HashMap::new(), proto: Some(&*BAR) });
+
+static CHILD: LazyLock<Object> =
+    LazyLock::new(|| Object { own: HashMap::new(), proto: Some(&*PARENT) });
+
+assert_eq!(get(&CHILD, "describe"), Some("Bar"));
+```
+
+The value-level `get` checks an object's own entries first, so it would let an object override what it
+inherits. The type-level chain refuses that override.
+
+In CGP, every component's provider trait has this blanket implementation, with the component's
+marker type as the key, so a context answers through its wiring entry as `Child` answers through its
+own. An [aggregate provider](./aggregate-providers.md) is a table in the middle of such a chain, and the
 call trace on [Consumer and provider traits](./consumer-and-provider-traits.md#how-a-call-finds-its-provider)
-shows. Two kinds of CGP entry have the nested shape as well. An entry whose value is a
-`UseDelegate` looks like `OuterTable`'s `Lookup` entry, and an
-[aggregate provider](./aggregate-providers.md) is an entry whose value is another table, which is
-asked about the same key.
+follows one.
 
 ## Composite keys
 
@@ -389,7 +521,7 @@ In CGP, a [namespace](./namespaces.md#registering-from-the-components-side) entr
 
 A table cannot express a preference. Every overlap is an error, whether between two entries or
 between a generic entry and a specific one, so a table cannot hold a default beside the cases that
-override it.
+override it. For the same reason, a table in a prototype chain cannot override what it inherits.
 
 Each lookup is a trait obligation, which the compiler proves rather than evaluates. A lookup that
 needs its own answer overflows the trait solver, as when a table's entry is a `Forward` back to the

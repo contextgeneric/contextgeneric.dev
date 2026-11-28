@@ -1,0 +1,11 @@
+error[E0119]: conflicting implementations of trait `Describe` for type `Shadow`
+  --> tests/compile_fail/concepts/type_level_tables_prototype_chains_2.rs:36:1
+   |
+11 | / impl<Table> Describe for Table
+12 | | where
+13 | |     Table: HasEntry<KeyForDescribe>,
+14 | |     Table::Value: Describe,
+   | |___________________________- first implementation here
+...
+36 |   impl Describe for Shadow {
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `Shadow`

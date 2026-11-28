@@ -184,6 +184,88 @@ pub mod nested_tables {
     }
 }
 
+/// ## Prototype chains
+///
+/// The generic-key overlap and the implementation beside an entry are rejected:
+///
+/// Rejected snippets — trybuild fixtures
+/// `tests/compile_fail/concepts/type_level_tables_prototype_chains_1.rs` (a blanket implementation with a key
+/// parameter beside `Lookup`) and `_2.rs` (an implementation of its own beside an entry).
+pub mod prototype_chains {
+    use std::collections::HashMap;
+    use std::sync::LazyLock;
+
+    use super::a_table_and_its_entries::HasEntry;
+
+    pub struct KeyForDescribe;
+
+    pub trait Describe {
+        fn describe() -> &'static str;
+    }
+
+    impl<Table> Describe for Table
+    where
+        Table: HasEntry<KeyForDescribe>,
+        Table::Value: Describe,
+    {
+        fn describe() -> &'static str {
+            Table::Value::describe()
+        }
+    }
+
+    pub struct Bar;
+
+    impl Describe for Bar {
+        fn describe() -> &'static str {
+            "Bar"
+        }
+    }
+
+    pub struct Parent;
+    pub struct Child;
+
+    impl HasEntry<KeyForDescribe> for Parent {
+        type Value = Bar;
+    }
+
+    impl HasEntry<KeyForDescribe> for Child {
+        type Value = Parent;
+    }
+
+    #[test]
+    fn the_chain_reaches_bar() {
+        assert_eq!(Child::describe(), "Bar");
+    }
+
+    pub struct Object {
+        pub own: HashMap<&'static str, &'static str>,
+        pub proto: Option<&'static Object>,
+    }
+
+    pub fn get(object: &Object, key: &str) -> Option<&'static str> {
+        match object.own.get(key) {
+            Some(value) => Some(*value),
+            None => object.proto.and_then(|proto| get(proto, key)),
+        }
+    }
+
+    pub static BAR: LazyLock<Object> = LazyLock::new(|| Object {
+        own: HashMap::from([("describe", "Bar")]),
+        proto: None,
+    });
+
+    pub static PARENT: LazyLock<Object> =
+        LazyLock::new(|| Object { own: HashMap::new(), proto: Some(&*BAR) });
+
+    pub static CHILD: LazyLock<Object> =
+        LazyLock::new(|| Object { own: HashMap::new(), proto: Some(&*PARENT) });
+
+    #[test]
+    fn the_value_level_chain_reaches_bar() {
+        assert_eq!(get(&CHILD, "describe"), Some("Bar"));
+    }
+}
+
 /// ## Composite keys
 ///
 /// A generic position overlapping a specific pair is rejected:
