@@ -1166,3 +1166,7 @@ If [explicit trait proofs](https://nadrieril.github.io/blog/2026/03/20/dictionar
 The current discussions of Incoherent Rust and dictionary-passing style point the same way CGP is headed, and I hope the two efforts keep learning from each other.
 
 I am grateful to Nadrieril, Boxy, Tyler Mandry, and Niko Matsakis for writing these ideas down in public, and to the [types team](https://www.rust-lang.org/governance/teams/compiler#team-types) for turning them into [project work](https://github.com/rust-lang/goals/issues/630). This post reads their designs from the outside, so I may have misread some of them. If I have, I would like to hear about it.
+
+---
+
+*This post was drafted by the human author and then revised by an AI agent. The agent also checked the post's code and claims against the CGP knowledge base. See [How AI is used in this project](/docs/ai/disclaimer#blog-posts-and-tutorials).*
