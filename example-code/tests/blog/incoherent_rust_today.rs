@@ -255,7 +255,7 @@ mod context_and_capabilities {
     }
 }
 
-mod zero_arity_traits {
+mod selfless_traits {
     use cgp::prelude::*;
 
     #[cgp_component(GreetImpl)]

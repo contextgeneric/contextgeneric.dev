@@ -35,7 +35,7 @@ Nadrieril's first post reads trait solving as building explicit proofs. A trait 
 
 His second post, [What If Traits Carried Values](https://nadrieril.github.io/blog/2026/03/22/what-if-traits-carried-values.html), lets those dictionaries carry runtime values. It credits Tyler Mandry, the author of the 2021 [**contexts and capabilities**](https://tmandry.gitlab.io/blog/posts/2021-12-21-context-capabilities/) proposal, with pointing out that the idea resembles that proposal. [Boxy's post](https://www.boxyuwu.blog/posts/an-incoherent-rust/) then explores how the same model could enable [**incoherent traits**](https://www.boxyuwu.blog/posts/an-incoherent-rust/#incoherent-traits), which opt out of Rust's coherence rules. That post starts from the problem of [ecosystem evolution](https://www.boxyuwu.blog/posts/an-incoherent-rust/#stunted-ecosystem-development), with `serde` as its example, and works through what such traits would mean for [`HashMap`](https://www.boxyuwu.blog/posts/an-incoherent-rust/#the-hashmap-problem-revisited) and associated types. I use **Incoherent Rust** for this envisioned version of Rust, broadly covering the features that Nadrieril, Boxy, and Tyler Mandry explore, none of which are settled yet.
 
-Since March, the work has become the types team's [**Dictionary Passing Style Experiment**](https://github.com/rust-lang/goals/issues/630), with a [project repository](https://github.com/rust-lang/project-dictionary-passing) whose reading list gives Boxy's post as its entry on incoherence. Nadrieril's [**When can Traits Depend on Themselves?**](https://nadrieril.github.io/blog/2026/05/14/when-can-traits-depend-on-themselves.html) and Niko Matsakis's [**series on cyclic trait impls**](https://smallcultfollowing.com/babysteps/series/cyclic-trait-impls/), which takes perfect derive as its motivating case, study which cycles between trait impls are sound, a question the section on [context as dictionary](#context-as-dictionary) takes up again. Nadrieril's other recent post, [**Capabilities using Plain Traits**](https://nadrieril.github.io/blog/2026/06/07/capabilities-with-plain-traits.html), expresses `cfg` and target features as traits, including *selfless* traits without a `Self` type, which the section on [zero-arity traits](#zero-arity-traits) comes back to.
+Since March, the work has become the types team's [**Dictionary Passing Style Experiment**](https://github.com/rust-lang/goals/issues/630), with a [project repository](https://github.com/rust-lang/project-dictionary-passing) whose reading list gives Boxy's post as its entry on incoherence. Nadrieril's [**When can Traits Depend on Themselves?**](https://nadrieril.github.io/blog/2026/05/14/when-can-traits-depend-on-themselves.html) and Niko Matsakis's [**series on cyclic trait impls**](https://smallcultfollowing.com/babysteps/series/cyclic-trait-impls/), which takes perfect derive as its motivating case, study which cycles between trait impls are sound, a question the section on [context as dictionary](#context-as-dictionary) takes up again. Nadrieril's other recent post, [**Capabilities using Plain Traits**](https://nadrieril.github.io/blog/2026/06/07/capabilities-with-plain-traits.html), expresses `cfg` and target features as traits, including *selfless* traits without a `Self` type, which [a later section](#selfless-traits) comes back to.
 
 These discussions now run along three lines. The [types team's experiment](https://github.com/rust-lang/goals/issues/630) asks whether rustc can compute each trait proof once, during type checking, instead of solving the same bounds again during borrow checking and code generation. Nadrieril's [vision for a formal specification](https://nadrieril.github.io/blog/2026/06/16/formal-spec-vision.html) translates Rust into PolyMiniRust, where every trait proof is explicit, and the project has since accepted a related goal for an [**executable specification**](https://goals.rust-lang.org/2026/executable-spec.html), built on [a-mir-formality](https://github.com/rust-lang/a-mir-formality) and MiniRust. And the feature posts show what explicit proofs would enable, such as [incoherent traits](https://www.boxyuwu.blog/posts/an-incoherent-rust/#incoherent-traits) and [traits that carry values](https://nadrieril.github.io/blog/2026/03/22/what-if-traits-carried-values.html).
 
@@ -619,7 +619,7 @@ fn main() -> Result<(), anyhow::Error> {
 
 Passing the context through `&self` pays off here: the same value that selects the implementations also carries the arena they need. [cgp-serde](/docs/projects/cgp-serde/)'s [context services](/docs/projects/cgp-serde/architecture/context-services) page explains how a deserializer takes a service such as an arena from its context.
 
-### Zero-arity traits
+### Selfless traits
 
 As the section on [incoherent traits](#incoherent-traits) showed, CGP desugars an incoherent trait into a CGP trait whose `Self` is the context, and moves the original `Self` type into a generic parameter, as `Serialize<T>` does. CGP code also commonly defines traits with no generic parameter besides the context, such as:
 
@@ -634,7 +634,7 @@ Nadrieril's [**Capabilities using Plain Traits**](https://nadrieril.github.io/bl
 
 Because `Env` serves only as a placeholder, he goes on to imagine dropping it. *Selfless traits* are traits without a `Self` type, marked with a `#[selfless]` attribute, and with them the bound `Env: Unix` becomes just `Unix`.
 
-His capability traits have no methods. Each one only states whether something is allowed, and the target platform, or a runtime check such as CPU feature detection, decides whether it holds. An incoherent selfless trait would instead carry methods, with an implementation that the context chooses. In Incoherent Rust, the `Greet` trait above would be such a trait: a zero-arity trait, with neither a `Self` type nor a generic parameter. The Incoherent Rust snippets in this section are my own sketches, combining Boxy's [named impls](https://www.boxyuwu.blog/posts/an-incoherent-rust/#named-impls-and-trait-bound-parameters) with Nadrieril's [`#[selfless]`](https://nadrieril.github.io/blog/2026/06/07/capabilities-with-plain-traits.html#selfless-traits) attribute:
+His capability traits have no methods. Each one only states whether something is allowed, and the target platform, or a runtime check such as CPU feature detection, decides whether it holds. An incoherent selfless trait would instead carry methods, with an implementation that the context chooses. In Incoherent Rust, the `Greet` trait above would be such a trait, with neither a `Self` type nor a generic parameter. The Incoherent Rust snippets in this section are my own sketches, combining Boxy's [named impls](https://www.boxyuwu.blog/posts/an-incoherent-rust/#named-impls-and-trait-bound-parameters) with Nadrieril's [`#[selfless]`](https://nadrieril.github.io/blog/2026/06/07/capabilities-with-plain-traits.html#selfless-traits) attribute:
 
 ```rust title="Incoherent Rust"
 #[selfless]
@@ -643,7 +643,7 @@ pub incoherent trait Greet {
 }
 ```
 
-Incoherence and [value-carrying capabilities](#contexts-and-capabilities) together suggest a useful pattern: zero-arity incoherent traits whose implementations work only with the ambient context. For example, the `Greet` trait could be implemented with:
+Incoherence and [value-carrying capabilities](#contexts-and-capabilities) together suggest a useful pattern: incoherent selfless traits whose implementations work only with the ambient context. For example, the `Greet` trait could be implemented with:
 
 ```rust title="Incoherent Rust"
 impl GreetHello = Greet
@@ -656,7 +656,7 @@ with
 }
 ```
 
-In CGP, the context type is explicit, so a zero-arity incoherent trait becomes a CGP trait whose only type is the context, and that trait needs no new syntax. The provider reads the name from the context through an [implicit argument](/docs/concepts/implicit-arguments), written with [`#[implicit]`](/docs/reference/attributes/implicit):
+In CGP, the context type is explicit, so an incoherent selfless trait becomes a CGP trait whose only type is the context, and that trait needs no new syntax. The provider reads the name from the context through an [implicit argument](/docs/concepts/implicit-arguments), written with [`#[implicit]`](/docs/reference/attributes/implicit):
 
 ```rust title="CGP"
 #[cgp_impl(new GreetHello)]
@@ -939,7 +939,7 @@ For readers familiar with monads and algebraic effects, the incoherent world of 
 
 ### Abstract types
 
-Associated types within [zero-arity traits](#zero-arity-traits) give CGP's [abstract types](/docs/concepts/abstract-types). For example, we can introduce an abstract type called `Name` with the following trait, written with [`#[cgp_type]`](/docs/reference/macros/cgp_type):
+Associated types within [selfless traits](#selfless-traits) give CGP's [abstract types](/docs/concepts/abstract-types). For example, we can introduce an abstract type called `Name` with the following trait, written with [`#[cgp_type]`](/docs/reference/macros/cgp_type):
 
 ```rust title="CGP"
 #[cgp_type]
@@ -948,7 +948,7 @@ pub trait HasNameType {
 }
 ```
 
-An abstract type is not tied to any particular value type. The context chooses its concrete form. The [earlier `GreetHello` implementation](#zero-arity-traits) can use the abstract `Name` type instead, imported with [`#[use_type]`](/docs/reference/attributes/use_type):
+An abstract type is not tied to any particular value type. The context chooses its concrete form. The [earlier `GreetHello` implementation](#selfless-traits) can use the abstract `Name` type instead, imported with [`#[use_type]`](/docs/reference/attributes/use_type):
 
 ```rust title="CGP"
 #[cgp_impl(new GreetHello)]
@@ -969,7 +969,7 @@ A context then chooses the concrete type in its wiring through [`UseType`](/docs
 
 #### Abstract types in Incoherent Rust
 
-In Incoherent Rust, abstract types would start from `HasNameType` as a zero-arity trait:
+In Incoherent Rust, abstract types would start from `HasNameType` as a selfless trait:
 
 ```rust title="Incoherent Rust"
 #[selfless]
@@ -978,7 +978,7 @@ pub incoherent trait HasNameType {
 }
 ```
 
-Since abstract types are built on top of [zero-arity traits](#zero-arity-traits), using them requires new syntax to bind and reference the abstract type:
+Since abstract types are built on top of [selfless traits](#selfless-traits), using them requires new syntax to bind and reference the abstract type:
 
 ```rust title="Incoherent Rust"
 impl GreetHello = Greet
@@ -1020,18 +1020,18 @@ Here, `UseFullNameType` is chosen as the incoherent implementation for `HasNameT
 
 #### Using abstract types across incoherent traits
 
-The [`Name` example](#abstract-types) leaves open why an associated type on a [zero-arity trait](#zero-arity-traits) is better than one on an ordinary trait. Consider a `touch` function that sets the `last_modified` field of any type that supports it. With plain Rust traits, the time type either becomes an extra generic parameter, which still ties `touch` to `SystemTime::now()`, or becomes an associated type of `UpdateLastModified`, which gives every value type its own time type and clock, so swapping in a mock clock for a test means changing each of them.
+The [`Name` example](#abstract-types) leaves open why an associated type on a [selfless trait](#selfless-traits) is better than one on an ordinary trait. Consider a `touch` function that sets the `last_modified` field of any type that supports it. With plain Rust traits, the time type either becomes an extra generic parameter, which still ties `touch` to `SystemTime::now()`, or becomes an associated type of `UpdateLastModified`, which gives every value type its own time type and clock, so swapping in a mock clock for a test means changing each of them.
 
-With zero-arity traits and Incoherent Rust, we can write the following instead:
+With selfless traits and Incoherent Rust, we can write the following instead:
 
 ```rust title="Incoherent Rust"
-// An abstract type trait is a zero-arity trait with an associated type
+// An abstract type trait is a selfless trait with an associated type
 #[selfless]
 pub incoherent trait HasTimeType {
     type Time;
 }
 
-// The current time is provided by the ambient context using a zero-arity trait
+// The current time is provided by the ambient context using a selfless trait
 #[selfless]
 pub incoherent trait CurrentTime
 where
@@ -1063,7 +1063,7 @@ where
 }
 ```
 
-With zero-arity traits, implementations need not be bound to any particular `Self` type or generic parameter. When two value types, such as `Folder` and `File`, both need `touch`, they can share one time implementation through the ambient context instead of each carrying its own.
+With selfless traits, implementations need not be bound to any particular `Self` type or generic parameter. When two value types, such as `Folder` and `File`, both need `touch`, they can share one time implementation through the ambient context instead of each carrying its own.
 
 The same example can be expressed in CGP today as:
 
@@ -1093,7 +1093,7 @@ pub fn touch<T>(&self, value: &mut T) {
 }
 ```
 
-CGP converts [zero-arity traits](#zero-arity-traits) into single-arity traits that are bound to the generic context, while the original `Self` type from the Incoherent Rust version becomes an explicit generic parameter `T`. With this structure, traits like `HasTimeType` and `CurrentTime` are bound to the context rather than to any particular value type. The example shows the benefit of anchoring abstract types to the context: several value types share one interchangeable choice, and none of them carries its own copy.
+CGP converts [selfless traits](#selfless-traits) into traits that are bound to the generic context, while the original `Self` type from the Incoherent Rust version becomes an explicit generic parameter `T`. With this structure, traits like `HasTimeType` and `CurrentTime` are bound to the context rather than to any particular value type. The example shows the benefit of anchoring abstract types to the context: several value types share one interchangeable choice, and none of them carries its own copy.
 
 ---
 
