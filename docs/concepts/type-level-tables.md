@@ -552,6 +552,8 @@ These pages show the same tables in CGP's wiring:
 - [`RedirectLookup`](/docs/reference/providers/redirect_lookup),
   [`UseDelegate`](/docs/reference/providers/use_delegate), [`Path!`](/docs/reference/macros/path), and
   [`PathCons`](/docs/reference/types/path_cons): Path keys and nested tables.
+- [Blog post: Trying Incoherent Rust today](/blog/incoherent-rust-today#context-as-dictionary): The
+  context as a type-level dictionary, compared with dictionary-passing style.
 - [Comparison: Rust's own proposals](/docs/comparisons/rust-language-proposals): The context as a
   dictionary of providers, and the cycles it cannot yet express.
 

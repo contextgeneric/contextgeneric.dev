@@ -360,6 +360,9 @@ model in practice:
 - [`#[cgp_component]`](/docs/reference/macros/cgp_component),
   [`#[cgp_impl]`](/docs/reference/macros/cgp_impl), and
   [`delegate_components!`](/docs/reference/macros/delegate_components): Exact syntax and generated code.
+- [Blog post: Trying Incoherent Rust
+  today](/blog/incoherent-rust-today#named-impls-as-provider-types): Providers compared with the
+  named impls of the Incoherent Rust discussion.
 - [Comparison: Dynamic dispatch](/docs/comparisons/dynamic-dispatch): How compile-time wiring compares with vtables and prototype chains.
 - [Comparison: Policy-based design](/docs/comparisons/policy-based-design): The corresponding split in C++ policy classes and host templates.
 

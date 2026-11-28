@@ -198,6 +198,8 @@ These pages explain related dependencies and the constructs used here:
   [`UseType`](/docs/reference/providers/use_type): Declaring and selecting an abstract type.
 - [`#[use_type]`](/docs/reference/attributes/use_type): Importing an associated type into a definition.
 - [`HasType`](/docs/reference/components/has_type): The built-in component for tagged type choices.
+- [Blog post: Trying Incoherent Rust today](/blog/incoherent-rust-today#abstract-types): Abstract
+  types chosen by a context, proposed as an idea for Incoherent Rust.
 - [Comparison: ML modules](/docs/comparisons/ml-modules): Abstract-type components beside a signature's abstract `type t`, and the sealing CGP does not provide.
 - [Comparison: Implicit parameters](/docs/comparisons/implicit-parameters): An abstract type as a functional dependency, a type the context determines.
 

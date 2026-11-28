@@ -171,6 +171,8 @@ These pages connect implicit arguments to the rest of CGP:
   [`#[cgp_fn]`](/docs/reference/macros/cgp_fn): Accepted forms and generated code.
 - [`HasField`](/docs/reference/traits/field-access/has_field): The field-access trait underlying
   implicit arguments and automatic getters.
+- [Blog post: Trying Incoherent Rust today](/blog/incoherent-rust-today#contexts-and-capabilities):
+  Implicit arguments as a way to try the contexts and capabilities proposed for Rust.
 - [Comparison: Implicit parameters](/docs/comparisons/implicit-parameters): How the design compares
   with Scala's `using` and Haskell's `ImplicitParams`.
 - [Comparison: Algebraic effects](/docs/comparisons/algebraic-effects): The relationship between

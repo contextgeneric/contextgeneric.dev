@@ -392,6 +392,8 @@ These pages explain the mechanisms and develop working examples:
 - [Area calculation](/docs/tutorials/area-calculation/): A tutorial progressing from functions to
   components and composition.
 - [`#[cgp_component]`](/docs/reference/macros/cgp_component): Component definitions and generated traits.
+- [Blog post: Trying Incoherent Rust today](/blog/incoherent-rust-today#bypassing-coherence): Two
+  levels of bypassing coherence, worked through serde's `Serialize`.
 - [Comparison: Type classes](/docs/comparisons/type-classes): How context-based selection changes
   the scope of implementation choices.
 
