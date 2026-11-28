@@ -93,13 +93,13 @@ pub mod a_lookup_as_a_type {
 
     use super::a_table_and_its_entries::{Bar, BarKey, Baz, FooKey, HasEntry, MyTable, MY_TABLE};
 
-    pub trait HasStaticString<Key> {
+    pub trait HasStaticStringFor<Key> {
         fn static_string() -> &'static str;
     }
 
     pub struct Lookup<Table>(pub PhantomData<Table>);
 
-    impl<Table, Key> HasStaticString<Key> for Lookup<Table>
+    impl<Table, Key> HasStaticStringFor<Key> for Lookup<Table>
     where
         Table: HasEntry<Key>,
     {
@@ -111,11 +111,11 @@ pub mod a_lookup_as_a_type {
     #[test]
     fn lookup_reads_the_table() {
         assert_eq!(
-            <Lookup<MyTable> as HasStaticString<FooKey>>::static_string(),
+            <Lookup<MyTable> as HasStaticStringFor<FooKey>>::static_string(),
             type_name::<Bar>(),
         );
         assert_eq!(
-            <Lookup<MyTable> as HasStaticString<BarKey>>::static_string(),
+            <Lookup<MyTable> as HasStaticStringFor<BarKey>>::static_string(),
             type_name::<Baz>(),
         );
     }
@@ -137,18 +137,18 @@ pub mod nested_tables {
     use std::collections::HashMap;
     use std::sync::LazyLock;
 
-    use super::a_lookup_as_a_type::{HasStaticString, Lookup};
+    use super::a_lookup_as_a_type::{HasStaticStringFor, Lookup};
     use super::a_table_and_its_entries::{Bar, FooKey, HasEntry, MyTable, MY_TABLE};
 
     pub struct Forward<Table, KeyB>(pub PhantomData<(Table, KeyB)>);
 
-    impl<Table, KeyA, KeyB> HasStaticString<KeyA> for Forward<Table, KeyB>
+    impl<Table, KeyA, KeyB> HasStaticStringFor<KeyA> for Forward<Table, KeyB>
     where
         Table: HasEntry<KeyB>,
-        Table::Value: HasStaticString<KeyA>,
+        Table::Value: HasStaticStringFor<KeyA>,
     {
         fn static_string() -> &'static str {
-            <Table::Value as HasStaticString<KeyA>>::static_string()
+            <Table::Value as HasStaticStringFor<KeyA>>::static_string()
         }
     }
 
@@ -162,7 +162,7 @@ pub mod nested_tables {
     #[test]
     fn forward_reads_both_tables() {
         assert_eq!(
-            <Forward<OuterTable, InnerKey> as HasStaticString<FooKey>>::static_string(),
+            <Forward<OuterTable, InnerKey> as HasStaticStringFor<FooKey>>::static_string(),
             type_name::<Bar>(),
         );
     }
@@ -195,7 +195,7 @@ pub mod composite_keys {
     use std::collections::HashMap;
     use std::sync::LazyLock;
 
-    use super::a_lookup_as_a_type::HasStaticString;
+    use super::a_lookup_as_a_type::HasStaticStringFor;
     use super::a_table_and_its_entries::{BarKey, Baz, FooKey, HasEntry, MyTable};
 
     impl HasEntry<(FooKey, BarKey)> for MyTable {
@@ -204,7 +204,7 @@ pub mod composite_keys {
 
     pub struct Redirect<Table, Prefix>(pub PhantomData<(Table, Prefix)>);
 
-    impl<Table, Prefix, Key> HasStaticString<Key> for Redirect<Table, Prefix>
+    impl<Table, Prefix, Key> HasStaticStringFor<Key> for Redirect<Table, Prefix>
     where
         Table: HasEntry<(Prefix, Key)>,
     {
@@ -216,7 +216,7 @@ pub mod composite_keys {
     #[test]
     fn redirect_reads_the_pair() {
         assert_eq!(
-            <Redirect<MyTable, FooKey> as HasStaticString<BarKey>>::static_string(),
+            <Redirect<MyTable, FooKey> as HasStaticStringFor<BarKey>>::static_string(),
             type_name::<Baz>(),
         );
     }

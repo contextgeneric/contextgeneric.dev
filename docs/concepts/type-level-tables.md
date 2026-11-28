@@ -161,19 +161,19 @@ show the errors that a missing entry and a duplicate entry produce there.
 
 ## A lookup as a type
 
-A type can also answer a question by reading a table it is given. The trait `HasStaticString<Key>`
+A type can also answer a question by reading a table it is given. The trait `HasStaticStringFor<Key>`
 works as a function from a key to a string, and `Lookup<Table>` implements it by reading `Table`:
 
 ```rust
 use core::marker::PhantomData;
 
-pub trait HasStaticString<Key> {
+pub trait HasStaticStringFor<Key> {
     fn static_string() -> &'static str;
 }
 
 pub struct Lookup<Table>(pub PhantomData<Table>);
 
-impl<Table, Key> HasStaticString<Key> for Lookup<Table>
+impl<Table, Key> HasStaticStringFor<Key> for Lookup<Table>
 where
     Table: HasEntry<Key>,
 {
@@ -185,7 +185,7 @@ where
 #[test]
 fn lookup_reads_the_table() {
     assert_eq!(
-        <Lookup<MyTable> as HasStaticString<FooKey>>::static_string(),
+        <Lookup<MyTable> as HasStaticStringFor<FooKey>>::static_string(),
         type_name::<Bar>(),
     );
 }
@@ -219,13 +219,13 @@ An entry's value can itself answer a question, which gives a lookup in two steps
 ```rust
 pub struct Forward<Table, KeyB>(pub PhantomData<(Table, KeyB)>);
 
-impl<Table, KeyA, KeyB> HasStaticString<KeyA> for Forward<Table, KeyB>
+impl<Table, KeyA, KeyB> HasStaticStringFor<KeyA> for Forward<Table, KeyB>
 where
     Table: HasEntry<KeyB>,
-    Table::Value: HasStaticString<KeyA>,
+    Table::Value: HasStaticStringFor<KeyA>,
 {
     fn static_string() -> &'static str {
-        <Table::Value as HasStaticString<KeyA>>::static_string()
+        <Table::Value as HasStaticStringFor<KeyA>>::static_string()
     }
 }
 
@@ -239,7 +239,7 @@ impl HasEntry<InnerKey> for OuterTable {
 #[test]
 fn forward_reads_both_tables() {
     assert_eq!(
-        <Forward<OuterTable, InnerKey> as HasStaticString<FooKey>>::static_string(),
+        <Forward<OuterTable, InnerKey> as HasStaticStringFor<FooKey>>::static_string(),
         type_name::<Bar>(),
     );
 }
@@ -287,7 +287,7 @@ impl HasEntry<(FooKey, BarKey)> for MyTable {
 
 pub struct Redirect<Table, Prefix>(pub PhantomData<(Table, Prefix)>);
 
-impl<Table, Prefix, Key> HasStaticString<Key> for Redirect<Table, Prefix>
+impl<Table, Prefix, Key> HasStaticStringFor<Key> for Redirect<Table, Prefix>
 where
     Table: HasEntry<(Prefix, Key)>,
 {
@@ -299,7 +299,7 @@ where
 #[test]
 fn redirect_reads_the_pair() {
     assert_eq!(
-        <Redirect<MyTable, FooKey> as HasStaticString<BarKey>>::static_string(),
+        <Redirect<MyTable, FooKey> as HasStaticStringFor<BarKey>>::static_string(),
         type_name::<Baz>(),
     );
 }
@@ -402,8 +402,8 @@ impl HasEntry<FooKey> for Loop {
     type Value = Forward<Loop, FooKey>;
 }
 
-// error[E0275]: overflow evaluating the requirement `Forward<Loop, FooKey>: HasStaticString<FooKey>`
-<Forward<Loop, FooKey> as HasStaticString<FooKey>>::static_string();
+// error[E0275]: overflow evaluating the requirement `Forward<Loop, FooKey>: HasStaticStringFor<FooKey>`
+<Forward<Loop, FooKey> as HasStaticStringFor<FooKey>>::static_string();
 ```
 
 CGP meets the same limit with recursive types.
