@@ -1,0 +1,24 @@
+error[E0277]: the trait bound `Person: CanUseComponent<GreeterComponent>` is not satisfied
+  --> tests/compile_fail/comparisons/dynamic_dispatch_a_table_on_the_context_1.rs:28:30
+   |
+28 | check_components! { Person { GreeterComponent } }
+   |                              ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `HasField<Symbol<10, Chars<'s', Chars<'a', Chars<'l', Chars<'u', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'n', Nil>>>>>>>>>>>>` is not implemented for `Person`
+      but trait `HasField<Symbol<4, Chars<'n', Chars<'a', Chars<'m', Chars<'e', Nil>>>>>>` is implemented for it
+  --> tests/compile_fail/comparisons/dynamic_dispatch_a_table_on_the_context_1.rs:23:25
+   |
+23 | pub struct Person { pub name: String }
+   |                         ^^^^
+note: required for `GreetFormally` to implement `IsProviderFor<GreeterComponent, Person>`
+  --> tests/compile_fail/comparisons/dynamic_dispatch_a_table_on_the_context_1.rs:15:1
+   |
+15 | #[cgp_impl(new GreetFormally)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `Person` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckPerson`
+  --> tests/compile_fail/comparisons/dynamic_dispatch_a_table_on_the_context_1.rs:28:1
+   |
+28 | check_components! { Person { GreeterComponent } }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckPerson`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

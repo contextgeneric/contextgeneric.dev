@@ -265,8 +265,6 @@ These pages cover simpler grouping and the namespace constructs:
   using `open`.
 - [`RedirectLookup`](/docs/reference/providers/redirect_lookup) and
   [`Path!`](/docs/reference/macros/path): The routing provider and path types.
-- [Comparison: Dynamic dispatch](/docs/comparisons/dynamic-dispatch): Shared defaults and the
-  differences between namespace inheritance and runtime prototype lookup.
 
 ---
 

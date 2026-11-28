@@ -1,0 +1,28 @@
+error[E0277]: the trait bound `Stranger: CanUseComponent<GreeterComponent>` is not satisfied
+  --> tests/compile_fail/comparisons/dynamic_dispatch_a_table_on_the_context_2.rs:28:32
+   |
+28 | check_components! { Stranger { GreeterComponent } }
+   |                                ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<GreeterComponent>` is not implemented for `Stranger`
+  --> tests/compile_fail/comparisons/dynamic_dispatch_a_table_on_the_context_2.rs:23:1
+   |
+23 | pub struct Stranger {
+   | ^^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `DelegateComponent<Key>`:
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerRefComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerRefComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerRefComponent>`
+             `MatchFirstWithFieldHandlersInputs<Provider>` implements `DelegateComponent<(Input, Args)>`
+             `MatchFirstWithFieldHandlersInputsMut<Provider>` implements `DelegateComponent<(&'a mut Input, Args)>`
+           and $N others
+   = note: required for `Stranger` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckStranger`
+  --> tests/compile_fail/comparisons/dynamic_dispatch_a_table_on_the_context_2.rs:28:1
+   |
+28 | check_components! { Stranger { GreeterComponent } }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckStranger`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
