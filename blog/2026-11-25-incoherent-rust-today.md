@@ -173,7 +173,7 @@ Trying the ideas through CGP has its costs, though. CGP's wiring adds compile-ti
 
 ## Expressing incoherence with CGP
 
-With these concepts in place, we can look at how CGP expresses the features that [Boxy](https://www.boxyuwu.blog/posts/an-incoherent-rust/) and [Nadrieril](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html) propose.
+With these concepts in place, we can look at how CGP expresses the features that [Boxy](https://www.boxyuwu.blog/posts/an-incoherent-rust/), [Nadrieril](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html), and [Tyler Mandry](https://tmandry.gitlab.io/blog/posts/2021-12-21-context-capabilities/) propose.
 
 ### Incoherent traits
 
@@ -549,7 +549,7 @@ That post rewrites Rust code in dictionary-passing style: a trait becomes a stru
 
 ### Context-aware dictionaries
 
-Suppose that we want to combine the earlier ideas and make `Clone` an [incoherent trait](#incoherent-traits). [Nadrieril's post](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html#trait-solving-is-elaboration) writes a `Clone` example in made-up notation for explicit trait proofs, which names each impl and passes it explicitly:
+Suppose that we want to combine Nadrieril's dictionaries with Boxy's incoherence, and make `Clone` an [incoherent trait](#incoherent-traits). [Nadrieril's post](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html#trait-solving-is-elaboration) writes a `Clone` example in made-up notation for explicit trait proofs, which names each impl and passes it explicitly:
 
 ```rust title="Explicit trait proofs"
 trait Clone {
@@ -684,7 +684,7 @@ I point out the resemblance not to advocate OOP-style inheritance in Rust, but t
 
 CGP already has a static form of this inheritance for wiring: a [namespace](/docs/concepts/namespaces) lets a context inherit a shared table, but a context [cannot replace a binding it inherits](/docs/concepts/namespaces#overriding-a-bound-entry), and scoped impls need exactly that override.
 
-Readers who know Scala may notice that this kind of code strongly resembles Scala's [implicit parameters](/docs/comparisons/implicit-parameters), which Rust might not want to support. CGP's [implicit arguments](/docs/concepts/implicit-arguments) differ from them: every implicit argument must come from one flattened context type.
+Readers who know Scala may notice that the scoped bindings above strongly resemble Scala's [implicit parameters](/docs/comparisons/implicit-parameters), which Rust might not want to support. CGP's [implicit arguments](/docs/concepts/implicit-arguments) differ from them: every implicit argument must come from one flattened context type.
 
 These limitations raise the question of whether Rust should let users bind [capabilities](#contexts-and-capabilities) or [incoherent trait implementations](#named-impls) anywhere in the code. Such code might desugar into dictionary-passing style in other ways, but those ways may make Incoherent Rust code much harder to reason about.
 
@@ -1026,7 +1026,7 @@ Here, the `with` block chooses `UseFullNameType` as the incoherent implementatio
 
 #### Using abstract types across incoherent traits
 
-The [`Name` example](#abstract-types) leaves open why an associated type on a [selfless trait](#selfless-traits) is better than one on an ordinary trait. Consider a `touch` function that sets the `last_modified` field of any type that supports it. With plain Rust traits, the time type either becomes an extra generic parameter, which still ties `touch` to `SystemTime::now()`, or becomes an associated type of `UpdateLastModified`, which gives every value type its own time type and clock, so swapping in a mock clock for a test means changing each of them.
+The [`Name` example](#abstract-types) leaves open why an associated type on a [selfless trait](#selfless-traits) is better than one on an ordinary trait. Consider a `touch` function that sets the `last_modified` field of any type that supports it. With plain Rust traits, the time type either becomes an extra generic parameter, which still ties `touch` to `SystemTime::now()`, or becomes an associated type of `UpdateLastModified`. That associated type gives every value type its own time type and clock, so swapping in a mock clock for a test means changing each of them.
 
 With selfless traits and Incoherent Rust, we can write the following instead:
 
