@@ -16,7 +16,7 @@ This post was first drafted in April, after Boxy's and Nadrieril's posts from Ma
 
 ## Outline
 
-This post first sets out the background and a short introduction to CGP. It then [desugars several features of Incoherent Rust into CGP code](#expressing-incoherence-with-cgp), [compares CGP's context type with the dictionaries](#context-as-dictionary) of dictionary-passing style, and states the [limitations](#limitations-and-open-challenges) of expressing it this way. The later sections cover what CGP's providers and contexts [can do beyond the current designs](#where-cgp-diverges-from-incoherent-rust), the [ideas CGP suggests](#ideas-from-cgp-for-incoherent-rust) for Incoherent Rust, and how [other languages](#related-work) handle the same trade-offs.
+This post first sets out the background and a short introduction to CGP. It then [desugars several features of Incoherent Rust into CGP code](#expressing-incoherence-with-cgp), [compares CGP's context type with the dictionaries](#context-as-dictionary) of dictionary-passing style, and states the [limitations](#limitations-and-open-challenges) of expressing Incoherent Rust this way. The later sections cover what CGP's providers and contexts [can do beyond the current designs](#where-cgp-diverges-from-incoherent-rust), the [ideas CGP suggests](#ideas-from-cgp-for-incoherent-rust) for Incoherent Rust, and how [other languages](#related-work) handle the same trade-offs.
 
 In summary, CGP:
 
@@ -31,15 +31,15 @@ In summary, CGP:
 
 This section summarizes the discussion as I read it from public writing, so it may miss context that the participants have. The website's [Rust's own proposals](/docs/comparisons/rust-language-proposals) page summarizes each proposal on its own terms.
 
-Nadrieril's first post reads trait solving as building explicit proofs. A trait is like a struct of methods, an impl is like a value of that struct, and a trait bound is how such values are passed along. This way of passing impls is called dictionary-passing style in the Haskell literature, where [type classes pass their implementations this way](/docs/comparisons/implicit-parameters#type-classes-as-implicit-dictionary-passing). Making the proofs explicit turns each trait choice into a value that can be checked. A footnote in the post connects the idea to his [**Rust via Desugarings**](https://nadrieril.github.io/rust-via-desugarings/) book, which explains Rust by translating it into a simpler subset of the language. His later post on [**a formal specification**](https://nadrieril.github.io/blog/2026/06/16/formal-spec-vision.html) builds on that approach. The language it translates into, **PolyMiniRust**, makes every trait proof explicit: it is Ralf Jung's [MiniRust](https://github.com/minirust/minirust), an interpreter for Rust's runtime semantics, extended with generics and trait proofs.
+Nadrieril's first post reads trait solving as building explicit proofs. A trait is like a struct of methods, an impl is like a value of that struct, and a trait bound is how such values are passed along. This way of passing impls is called dictionary-passing style in the Haskell literature, where [type classes pass their implementations this way](/docs/comparisons/implicit-parameters#type-classes-as-implicit-dictionary-passing). Making the proofs explicit turns each trait choice into a value that can be checked. A footnote in the post connects the idea to his [**Rust via Desugarings**](https://nadrieril.github.io/rust-via-desugarings/) book, which explains Rust by translating it into a simpler subset of the language. His later post on [**a formal specification**](https://nadrieril.github.io/blog/2026/06/16/formal-spec-vision.html) builds on that approach. The language that post translates Rust into, **PolyMiniRust**, makes every trait proof explicit: it is Ralf Jung's [MiniRust](https://github.com/minirust/minirust), an interpreter for Rust's runtime semantics, extended with generics and trait proofs.
 
 His second post, [What If Traits Carried Values](https://nadrieril.github.io/blog/2026/03/22/what-if-traits-carried-values.html), lets those dictionaries carry runtime values. It credits Tyler Mandry, the author of the 2021 [**contexts and capabilities**](https://tmandry.gitlab.io/blog/posts/2021-12-21-context-capabilities/) proposal, with pointing out that the idea resembles that proposal. [Boxy's post](https://www.boxyuwu.blog/posts/an-incoherent-rust/) then explores how the same model could enable [**incoherent traits**](https://www.boxyuwu.blog/posts/an-incoherent-rust/#incoherent-traits), which opt out of Rust's coherence rules. That post starts from the problem of [ecosystem evolution](https://www.boxyuwu.blog/posts/an-incoherent-rust/#stunted-ecosystem-development), with `serde` as its example, and works through what such traits would mean for [`HashMap`](https://www.boxyuwu.blog/posts/an-incoherent-rust/#the-hashmap-problem-revisited) and associated types. I use **Incoherent Rust** for this envisioned version of Rust, broadly covering the features that Nadrieril, Boxy, and Tyler Mandry explore, none of which are settled yet.
 
-Since March, the work has become the types team's [**Dictionary Passing Style Experiment**](https://github.com/rust-lang/goals/issues/630), with a [project repository](https://github.com/rust-lang/project-dictionary-passing) whose reading list gives Boxy's post as its entry on incoherence. Nadrieril's [**When can Traits Depend on Themselves?**](https://nadrieril.github.io/blog/2026/05/14/when-can-traits-depend-on-themselves.html) and Niko Matsakis's [**series on cyclic trait impls**](https://smallcultfollowing.com/babysteps/series/cyclic-trait-impls/), which takes perfect derive as its motivating case, study which cycles between trait impls are sound, a question the section on [context as dictionary](#context-as-dictionary) takes up again. Nadrieril's other recent post, [**Capabilities using Plain Traits**](https://nadrieril.github.io/blog/2026/06/07/capabilities-with-plain-traits.html), expresses `cfg` and target features as traits, including *selfless* traits without a `Self` type, which [a later section](#selfless-traits) comes back to.
+Since March, the work has become the types team's [**Dictionary Passing Style Experiment**](https://github.com/rust-lang/goals/issues/630), with a [project repository](https://github.com/rust-lang/project-dictionary-passing) whose reading list gives Boxy's post as its entry on incoherence. Nadrieril's [**When can Traits Depend on Themselves?**](https://nadrieril.github.io/blog/2026/05/14/when-can-traits-depend-on-themselves.html) and Niko Matsakis's [**series on cyclic trait impls**](https://smallcultfollowing.com/babysteps/series/cyclic-trait-impls/) study which cycles between trait impls are sound. Niko Matsakis's series takes perfect derive as its motivating case, and the section on [context as dictionary](#context-as-dictionary) takes the question up again. Nadrieril's other recent post, [**Capabilities using Plain Traits**](https://nadrieril.github.io/blog/2026/06/07/capabilities-with-plain-traits.html), expresses `cfg` and target features as traits, including *selfless* traits without a `Self` type, which [a later section](#selfless-traits) comes back to.
 
 These discussions now run along three lines. The [types team's experiment](https://github.com/rust-lang/goals/issues/630) asks whether rustc can compute each trait proof once, during type checking, instead of solving the same bounds again during borrow checking and code generation. Nadrieril's [vision for a formal specification](https://nadrieril.github.io/blog/2026/06/16/formal-spec-vision.html) translates Rust into PolyMiniRust, where every trait proof is explicit, and the project has since accepted a related goal for an [**executable specification**](https://goals.rust-lang.org/2026/executable-spec.html), built on [a-mir-formality](https://github.com/rust-lang/a-mir-formality) and MiniRust. And the feature posts show what explicit proofs would enable, such as [incoherent traits](https://www.boxyuwu.blog/posts/an-incoherent-rust/#incoherent-traits) and [traits that carry values](https://nadrieril.github.io/blog/2026/03/22/what-if-traits-carried-values.html).
 
-The three need not go together. The compiler might compute proofs once without ever exposing incoherent traits, and a feature like Incoherent Rust could be designed before the compiler supports it. This post therefore treats them separately, so that how feasible one is does not decide how we think about another.
+The three need not go together. The compiler might compute proofs once without ever exposing incoherent traits, and a feature like Incoherent Rust could be designed before the compiler supports it. This post therefore treats them separately, so that the feasibility of one does not decide how we judge another.
 
 ---
 
@@ -152,7 +152,7 @@ delegate_components! {
 
 The [`open` statement](/docs/reference/macros/delegate_components#choosing-a-provider-per-type-the-open-statement) lets the context choose a provider for each value of the component's generic parameter, and each `@`-path key names one such value.
 
-With this approach, third-party crates can define their own contexts like `MyApp`, and locally rewire the `Serialize` implementation for a value type without affecting global coherence. The [modularity hierarchy](/docs/concepts/modularity-hierarchy#tier-4-one-provider-per-target-type) page explains this pattern in more depth, as one tier among the ways CGP can arrange contexts and providers.
+With this approach, third-party crates can define their own contexts like `MyApp` and locally rewire the `Serialize` implementation for a value type without affecting global coherence. The [modularity hierarchy](/docs/concepts/modularity-hierarchy#tier-4-one-provider-per-target-type) page explains this pattern in more depth, as one tier among the ways CGP can arrange contexts and providers.
 
 The added context type only partly solves the [orphan rules problem](https://www.boxyuwu.blog/posts/an-incoherent-rust/#why-orphan-rules), though. Every trait involved must adopt CGP and include the context parameter in its definition, so the approach cannot be applied to existing traits like `serde::Serialize` without breaking changes across the entire Rust ecosystem. It suits new traits well, since they can take the context parameter from the start without breaking anything.
 
@@ -170,7 +170,7 @@ Trying the ideas through CGP has its costs, though. CGP's wiring adds compile-ti
 
 ## Expressing incoherence with CGP
 
-With these concepts in place, we can look at how the features that [Boxy](https://www.boxyuwu.blog/posts/an-incoherent-rust/) and [Nadrieril](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html) propose can be expressed in CGP.
+With these concepts in place, we can look at how CGP expresses the features that [Boxy](https://www.boxyuwu.blog/posts/an-incoherent-rust/) and [Nadrieril](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html) propose.
 
 ### Incoherent traits
 
@@ -193,11 +193,11 @@ pub trait Serialize<T> {
 }
 ```
 
-The original `Self` type, which represents the value being serialized, becomes the explicit generic parameter `T`. The new `Self` position is now the context type, which carries the implementation choices and lets multiple overlapping implementations coexist without violating coherence.
+The original `Self` type, which represents the value being serialized, becomes the explicit generic parameter `T`. The `Self` position now holds the context type, which carries the implementation choices and lets multiple overlapping implementations coexist without violating coherence.
 
 ### Named impls
 
-In the [proposed Incoherent Rust syntax](https://www.boxyuwu.blog/posts/an-incoherent-rust/#named-impls-and-trait-bound-parameters), each implementation is given a name. For example:
+In the [proposed Incoherent Rust syntax](https://www.boxyuwu.blog/posts/an-incoherent-rust/#named-impls-and-trait-bound-parameters), each implementation gets a name. For example:
 
 ```rust title="Incoherent Rust"
 // crate b
@@ -438,7 +438,7 @@ The trade-off is that this approach only fixes the binding for one specific trai
 
 ## Context as dictionary
 
-In the desugared CGP code of the [previous sections](#expressing-incoherence-with-cgp), the additional generic `Context` type works in a similar way to the dictionaries described in Nadrieril's post on [**Elaborating Rust Traits to Explicit Trait Proofs**](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html).
+In the desugared CGP code of the [previous sections](#expressing-incoherence-with-cgp), the additional generic `Context` type works much like the dictionaries described in Nadrieril's post on [**Elaborating Rust Traits to Explicit Trait Proofs**](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html).
 
 That post rewrites Rust code in dictionary-passing style: a trait becomes a struct of function pointers, each impl becomes a constant of that struct, and a trait bound becomes a const generic argument that passes one of those constants along.
 
@@ -520,7 +520,7 @@ Cycles are the exception. CGP's lookups are trait obligations, so a provider tha
 
 ### Contexts and capabilities
 
-Nadrieril's follow-up blog post, [**What If Traits Carried Values**](https://nadrieril.github.io/blog/2026/03/22/what-if-traits-carried-values.html), explores how Tyler Mandry's [**contexts and capabilities**](https://tmandry.gitlab.io/blog/posts/2021-12-21-context-capabilities/) proposal could be implemented using dictionary-passing style. The motivating example is passing a `BasicArena` value into an implementation of `Deserialize`:
+Nadrieril's follow-up blog post, [**What If Traits Carried Values**](https://nadrieril.github.io/blog/2026/03/22/what-if-traits-carried-values.html), explores how Tyler Mandry's [**contexts and capabilities**](https://tmandry.gitlab.io/blog/posts/2021-12-21-context-capabilities/) proposal could be implemented using dictionary-passing style. Its motivating example passes a `BasicArena` value into an implementation of `Deserialize`:
 
 ```rust title="Incoherent Rust"
 capability arena;
@@ -721,7 +721,7 @@ fn deserialize_and_print_upper_foo(json_string: &str) {
 }
 ```
 
-With a single context, changing its bindings according to where it is called would be very hard. The compiler would have to choose one place to define the context, such as inside `deserialize_and_print_foo`. That anonymous context would then be out of reach of `deserialize_and_print_upper_foo`, which could not override the implementation of `Deserialize` for `String`.
+With a single context, varying its bindings from one call site to another would be very hard. The compiler would have to choose one place to define the context, such as inside `deserialize_and_print_foo`. That anonymous context would then be out of reach of `deserialize_and_print_upper_foo`, which could not override the implementation of `Deserialize` for `String`.
 
 Supporting such scoped bindings through a single context type might lead to something that resembles **inheritance** in OOP: to modify the trait bindings at different scopes, the context would need some kind of inheritance relationship with a parent context.
 
@@ -739,7 +739,7 @@ On the other hand, the restricted Incoherent Rust that CGP provides may encourag
 
 ## Where CGP diverges from Incoherent Rust
 
-So far, this post has covered [how CGP can express Incoherent Rust](#expressing-incoherence-with-cgp). This section turns to the other direction: what CGP's providers and contexts can do that the current designs of Incoherent Rust do not support directly. The [dictionary model](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html) behind those designs can express several of these ideas, since its dictionaries can take other dictionaries and hold types, so I offer them in the hope that Incoherent Rust will support what CGP users already rely on. The Incoherent Rust snippets in this section are my own sketches of how the current designs might extend, not syntax from the proposals.
+So far, this post has covered [how CGP can express Incoherent Rust](#expressing-incoherence-with-cgp). This section turns to the other direction: what CGP's providers and contexts can do that the current designs of Incoherent Rust do not support directly. The [dictionary model](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html) behind those designs can express several of these ideas, since its dictionaries can take other dictionaries and hold types. I offer the ideas in the hope that Incoherent Rust will support what CGP users already rely on. The Incoherent Rust snippets in this section are my own sketches of how the current designs might extend, not syntax from the proposals.
 
 ### Named impls as provider types
 
@@ -816,7 +816,7 @@ In CGP, `SerializeIterator<ItemSerializer>` is a plain struct with the inner pro
 
 Since CGP's named implementations are just types, higher-order providers also enable design patterns that go beyond what the current sketches of Incoherent Rust describe. [Hypershell](/docs/projects/hypershell/), for example, uses higher-order providers to build a type-level DSL for shell scripting in Rust, a pattern the [type-level DSLs](/docs/concepts/type-level-dsls) page explains.
 
-After desugaring, a [Hypershell program is a plain Rust type](/docs/projects/hypershell/#a-program-that-is-a-type), as the [Hypershell announcement](/blog/hypershell-release) explains in depth: the shell command `echo hello world!` becomes a `Pipe` of higher-order providers that names the command, its arguments as type-level strings, and where its output goes. If Incoherent Rust treats named implementations differently from Rust types, such type-level DSLs would be much more difficult to build from named impls.
+After desugaring, a [Hypershell program is a plain Rust type](/docs/projects/hypershell/#a-program-that-is-a-type): the shell command `echo hello world!` becomes a `Pipe` of higher-order providers that names the command, its arguments as type-level strings, and where its output goes. The [Hypershell announcement](/blog/hypershell-release) explains this design in depth. If Incoherent Rust treats named implementations differently from Rust types, such type-level DSLs would be much more difficult to build from named impls.
 
 ### Contexts as explicit types
 
@@ -1016,7 +1016,7 @@ fn main() {
 }
 ```
 
-Here, `UseFullNameType` is chosen as the incoherent implementation for `HasNameType`, and the capability `name` is bound to a `FullName` value. When `GreetHello` is called, both the type implementation and the name value are provided through the trait system, and the greeting is printed.
+Here, the `with` block chooses `UseFullNameType` as the incoherent implementation for `HasNameType` and binds the capability `name` to a `FullName` value. When `GreetHello::greet()` runs, the trait system supplies both the type implementation and the name value, and the greeting prints.
 
 #### Using abstract types across incoherent traits
 
@@ -1155,7 +1155,7 @@ However, the underlying design patterns that CGP promotes, such as writing gener
 
 Several of CGP's features go beyond the current sketches of Incoherent Rust, such as [providers that can be named and composed as types](#named-impls-as-provider-types), [incoherent functions](#incoherent-functions), and [abstract types chosen by a context](#abstract-types). I would like to work with the Rust project on the design of these language features, so that Incoherent Rust can support what CGP users rely on today. If it does not, CGP will keep its library encoding for those features, on top of the coherent trait system, beside the language features that cover the rest.
 
-If the Rust project adopts [explicit trait proofs](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html), and nightly Rust lets programs write them directly, I would like to experiment with desugaring CGP code into them. The experiment would be independent of Incoherent Rust, not as a rival to it, but because explicit proofs suit CGP whatever design Incoherent Rust settles on. CGP's macros could then emit named impls and explicit proofs in place of provider traits and wiring tables. The experiment would also test whether [recursive providers](#context-aware-dictionaries), which today's trait solver rejects, become expressible.
+If the Rust project adopts [explicit trait proofs](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html), and nightly Rust lets programs write them directly, I would like to experiment with desugaring CGP code into them. I would run the experiment independently of Incoherent Rust, not as a rival to it, but because explicit proofs suit CGP whatever design Incoherent Rust settles on. CGP's macros could then emit named impls and explicit proofs in place of provider traits and wiring tables. The experiment would also test whether [recursive providers](#context-aware-dictionaries), which today's trait solver rejects, become expressible.
 
 The current discussions of Incoherent Rust and dictionary-passing style point the same way CGP is headed, and I hope the two efforts keep learning from each other.
 
