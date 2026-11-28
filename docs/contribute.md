@@ -63,9 +63,3 @@ If you appreciate my work and want to see CGP gain wider adoption, the best way 
 CGP is created by [Soares Chen](https://maybevoid.com/), with inspiration drawn from various programming languages and paradigms, particularly Haskell typeclasses.
 
 The development of CGP would not have been possible without the strong support of my employer, [Informal Systems](https://informal.systems/). CGP was initially introduced and refined as part of the Hermes SDK project, which leverages CGP to build a highly modular relayer for inter-blockchain communication.
-
----
-
-*An AI agent rewrote this page, apart from the sponsorship section and the acknowledgement, which are
-the author's own. See
-[How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

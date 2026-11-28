@@ -145,6 +145,6 @@ one may still have been written with AI assistance.
 
 ---
 
-*An AI agent wrote and revised this page using the
+*This page was written and revised by an AI agent from the
 [CGP knowledge base](https://github.com/contextgeneric/cgp-knowledge-base). See
 [Documentation and reference pages](#documentation-and-reference-pages).*

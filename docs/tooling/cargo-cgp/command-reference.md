@@ -157,5 +157,6 @@ shows how to supply it.
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base, and checked it against the tool's source.
-See [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*
+*This page was written by an AI agent from the CGP knowledge base. The agent also checked the page
+against the tool's source. See
+[How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

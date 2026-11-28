@@ -531,6 +531,7 @@ a `check_components!` assertion per wired context. The other snippets ran as sho
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. Its CGP code was verified against the library's source,
-and its other snippets against the toolchains named in Sources. See
+*This page was written by an AI agent from the CGP knowledge base. Its CGP code was verified against
+the library's source, and its other snippets were verified against the toolchains named in its
+Sources section. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

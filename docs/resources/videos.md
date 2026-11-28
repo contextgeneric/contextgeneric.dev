@@ -25,5 +25,5 @@ the blog.
 
 ---
 
-*An AI agent wrote this page using the CGP knowledge base. See
+*This page was written by an AI agent from the CGP knowledge base. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*

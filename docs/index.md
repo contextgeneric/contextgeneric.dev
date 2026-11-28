@@ -66,5 +66,5 @@ library as it was when they were published, so for CGP as it is today, rely on t
 
 ---
 
-*An AI agent revised this page using the CGP knowledge base. See
+*This page was revised by an AI agent from the CGP knowledge base. See
 [How AI is used in this project](/docs/ai/disclaimer#documentation-and-reference-pages).*
