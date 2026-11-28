@@ -262,10 +262,10 @@ Every context below is a [value context](/docs/reference/glossary#value-context)
 ### Calls on a generic receiver
 
 `CanGreet` is the interface callers use, as in Java, Rust, and Go above. The
-[component](/docs/reference/glossary#component) adds providers: each names an
-implementation written against a context it does not name, like the Python functions. `GreetHello` reads `name` as
-`greet_hello` does, but its `#[implicit]` argument turns that trust into a requirement the compiler checks. Each
-provider reads its fields by names that are types rather than strings:
+[component](/docs/reference/glossary#component) adds providers: each names an implementation written against a
+context it does not name, like the Python functions. `GreetHello` reads `name` as `greet_hello` does, but its
+`#[implicit]` argument turns that trust into a requirement the compiler checks. Each provider reads its fields by
+names that are types rather than strings:
 
 ```rust
 #[cgp_component(Greeter)]
@@ -368,8 +368,7 @@ Side by side, the three approaches read a field and report the wrong greeter lik
 | Python | Its name, at runtime | Nothing | `AttributeError` when it runs |
 | CGP | Its name, as a type | `#[derive(HasField)]` | A compile error once used or checked |
 
-A context without an entry fails the same check, where JavaScript found an object without `greet` only when the call
-ran:
+A context without an entry fails the same check. JavaScript found an object without `greet` only when the call ran:
 
 ```rust
 #[derive(HasField)]
@@ -381,7 +380,7 @@ pub struct Stranger {
 check_components! { Stranger { GreeterComponent } }
 ```
 
-`cargo cgp check` reports "`[CGP-E001]` missing wiring for `GreeterComponent` on `Stranger`";
+`cargo cgp check` reports "`[CGP-E001]` missing wiring for `GreeterComponent` on `Stranger`".
 [Reading the errors with cargo-cgp](/docs/concepts/check-traits#reading-the-errors-with-cargo-cgp) walks through such
 reports.
 
@@ -424,7 +423,7 @@ The two lookups line up piece by piece:
 | `person = Object.create(personPrototype)` | `Person { GreeterComponent: PersonPrototype }` |
 | `this` | The context, `Person` at every step |
 
-The lookup has the shape of a [prototype chain](/docs/reference/glossary#prototype-chain), walked by the compiler. The
+CGP's lookup has the shape of a [prototype chain](/docs/reference/glossary#prototype-chain), walked by the compiler. The
 two lookups differ in reach and in time. A JavaScript prototype answers every property the object lacks, while a CGP
 table delegates each component it names. And a JavaScript prototype can change while the program runs, while a CGP
 table is fixed when the program is built. `PersonPrototype` is not a context itself, so the check runs on `Person`, as
@@ -435,7 +434,7 @@ the bundle, and [Type-level tables](/docs/concepts/type-level-tables#prototype-c
 ### Runtime values inside a context
 
 Static wiring and runtime dispatch work together. A dyn-compatible consumer trait can be a `dyn Trait` over
-different CGP contexts, each using its own wiring inside the call, and a context can hold trait objects or enums for
+different CGP contexts, each using its own wiring inside the call. A context can also hold trait objects or enums for
 choices made at runtime.
 
 ## What each approach costs
@@ -448,7 +447,7 @@ optimization, though a compiler may devirtualize a call whose target it knows. D
 code report the other side: respondents to the
 [2024 Typed Python survey](https://engineering.fb.com/2024/12/09/developer-tools/typed-python-2024-survey-meta/),
 over 1,000 people asked about type hints, said they "value the ability to catch potential bugs early and the ease of
-refactoring code". Rust's trait objects keep compile-time checks, under the
+refactoring code". Rust's trait objects dispatch at runtime but keep compile-time checks, under the
 [dyn-compatibility rules](https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility).
 
 CGP moves the choice into compilation and pays for it in declarations, wiring, and compile-time work. Static wiring
@@ -467,10 +466,10 @@ costs with ordinary traits, generics, and trait objects.
 Runtime dispatch fits implementations chosen while the program runs: a collection of values of different types,
 services selected from configuration, plugins, and behavior changed on a live object. An enum fits a small closed set
 of cases. Plugin loading also needs a way to load code and agree on an interface, which a vtable alone does not
-provide. Runtime field access reaches types the program does not own as well. CGP reads a field only where the context
-derives `HasField`, and the orphan rule rejects that implementation for a type from another crate, so such a type
-needs a local wrapper that holds its fields. Java's reflection and dynamic languages read the fields of objects whose
-classes the program does not own. CGP's wiring fits choices known when the program is built, where reusable
+provide. Runtime field access reaches further as well. Java's reflection and dynamic languages read the fields of
+objects whose classes the program does not own, while CGP reads a field only where the context derives `HasField`.
+The orphan rule rejects that implementation for a type from another crate, so such a type needs a local wrapper that
+holds its fields. CGP's wiring fits choices known when the program is built, where reusable
 providers justify the tables, and a CGP context can hold `dyn Trait` values for the rest.
 
 ## What to expect that differs
