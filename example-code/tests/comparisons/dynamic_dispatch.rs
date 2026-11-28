@@ -6,24 +6,24 @@
 
 /// ## A tag and a match
 pub mod a_tag_and_a_match {
-    pub enum Object {
-        Bar,
-        Baz,
+    pub enum Table {
+        MyTable,
+        OtherTable,
     }
 
-    impl Object {
-        pub fn describe(&self) -> &'static str {
+    impl Table {
+        pub fn foo_value(&self) -> &'static str {
             match self {
-                Object::Bar => "Bar",
-                Object::Baz => "Baz",
+                Table::MyTable => "Bar",
+                Table::OtherTable => "Qux",
             }
         }
     }
 
     #[test]
     fn the_match_chooses_at_runtime() {
-        let objects = [Object::Bar, Object::Baz];
-        assert_eq!(objects.map(|object| object.describe()), ["Bar", "Baz"]);
+        let tables = [Table::MyTable, Table::OtherTable];
+        assert_eq!(tables.map(|table| table.foo_value()), ["Bar", "Qux"]);
     }
 }
 
@@ -35,33 +35,32 @@ pub mod a_tag_and_a_match {
 /// `tests/compile_fail/comparisons/dynamic_dispatch_tables_of_function_pointers_1.rs` (`E0038`) and `_2.rs`
 /// (`E0191`).
 pub mod tables_of_function_pointers {
-    pub trait Describe {
-        fn describe(&self) -> &'static str;
+    pub trait HasStaticStringFor<Key> {
+        fn static_string(&self) -> &'static str;
     }
 
-    pub struct Bar;
-    pub struct Parent {
-        pub proto: Bar,
-    }
+    pub struct FooKey;
+    pub struct MyTable;
+    pub struct OtherTable;
 
-    impl Describe for Bar {
-        fn describe(&self) -> &'static str {
+    impl HasStaticStringFor<FooKey> for MyTable {
+        fn static_string(&self) -> &'static str {
             "Bar"
         }
     }
 
-    impl Describe for Parent {
-        fn describe(&self) -> &'static str {
-            self.proto.describe() // forwarded by hand
+    impl HasStaticStringFor<FooKey> for OtherTable {
+        fn static_string(&self) -> &'static str {
+            "Qux"
         }
     }
 
     #[test]
-    fn each_object_reads_its_vtable() {
-        let objects: Vec<Box<dyn Describe>> = vec![Box::new(Bar), Box::new(Parent { proto: Bar })];
-        let described: Vec<&str> = objects.iter().map(|object| object.describe()).collect();
-        assert_eq!(described, ["Bar", "Bar"]);
-        assert_eq!(size_of::<&dyn Describe>(), 2 * size_of::<usize>());
+    fn each_table_reads_its_vtable() {
+        let tables: Vec<Box<dyn HasStaticStringFor<FooKey>>> = vec![Box::new(MyTable), Box::new(OtherTable)];
+        let answers: Vec<&str> = tables.iter().map(|table| table.static_string()).collect();
+        assert_eq!(answers, ["Bar", "Qux"]);
+        assert_eq!(size_of::<&dyn HasStaticStringFor<FooKey>>(), 2 * size_of::<usize>());
     }
 }
 
@@ -108,7 +107,47 @@ pub mod calls_on_a_generic_receiver {
     }
 }
 
-/// ## A prototype chain walked by the compiler
+/// ## A table on the context
+pub mod a_table_on_the_context {
+    use cgp::prelude::*;
+
+    #[cgp_component(AreaCalculator)]
+    pub trait CanCalculateArea {
+        fn area(&self) -> f64;
+    }
+
+    #[cgp_impl(new RectangleArea)]
+    impl AreaCalculator {
+        fn area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
+            width * height
+        }
+    }
+
+    #[derive(HasField)]
+    pub struct Rectangle {
+        pub width: f64,
+        pub height: f64,
+    }
+
+    delegate_components! {
+        Rectangle {
+            AreaCalculatorComponent: RectangleArea,
+        }
+    }
+
+    mod check_rectangle {
+        use super::*;
+        check_components! { Rectangle { AreaCalculatorComponent } }
+    }
+
+    #[test]
+    fn the_entry_selects_the_provider() {
+        let rectangle = Rectangle { width: 3.0, height: 4.0 };
+        assert_eq!(rectangle.area(), 12.0);
+    }
+}
+
+/// ## A chain walked by the compiler
 /// ## Choosing types too
 pub mod a_prototype_chain_walked_by_the_compiler {
     use cgp::core::error::ErrorTypeProviderComponent;
