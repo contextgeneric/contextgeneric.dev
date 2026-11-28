@@ -179,7 +179,9 @@ wiring, while the context must still meet the provider's requirements.
 
 Carrying the choice in a value's type suits data that must keep one implementation across contexts.
 Each choice the value fixes adds a type parameter, though, so a value that fixes several becomes
-harder to write than one that leaves them to its context.
+harder to write than one that leaves them to its context. The blog post [Trying Incoherent Rust
+today](/blog/incoherent-rust-today#binding-an-implementation-to-a-struct) uses this arrangement to
+bind an implementation to a struct, and compares it with binding the whole context.
 
 ## Other generic providers
 

@@ -208,6 +208,8 @@ one component for one type coexist and Rust's overlap check accepts both. The co
 through that context gets the same one. The examples wire an
 **[environmental context](/docs/reference/glossary#environmental-context)**, `App`, for a
 [parameter-targeted](/docs/reference/glossary#parameter-targeted-component) serializer component.
+The blog post [Trying Incoherent Rust today](/blog/incoherent-rust-today#named-impls) desugars the
+named impls proposed for Rust the same way.
 
 ### Assembling the chain at the call
 
@@ -322,7 +324,9 @@ Each of the other systems fits a setting better than CGP does:
 - **Cairo's and Scala's inference** keeps a small program free of wiring when it needs only one
   choice per type and its imports are easy to follow.
 - **A language feature,** such as an incoherent Rust, would reach existing traits like
-  `serde::Serialize`, which a library cannot.
+  `serde::Serialize`, which a library cannot. The blog post [Trying Incoherent Rust
+  today](/blog/incoherent-rust-today#ideas-from-cgp-for-incoherent-rust) proposes features from CGP
+  for such a language.
 
 CGP fits a program that needs several valid implementations of a trait and wants each application
 to make its choice once, in a table it can read, on stable Rust today.
@@ -353,6 +357,8 @@ These pages develop the ideas this comparison rests on:
   impls, and contexts and capabilities.
 - [Type classes](./type-classes.md), [Implicit parameters](./implicit-parameters.md), and
   [ML modules](./ml-modules.md): the full comparisons with Haskell, Scala, and OCaml.
+- [Blog post: Trying Incoherent Rust today](/blog/incoherent-rust-today): CGP set against the named
+  impls and incoherent traits proposed for Rust.
 
 ## Sources
 

@@ -59,9 +59,12 @@ impl Greeter {
 read. The body receives a local `name`, while a caller still writes `app.greet()`. Here, `&str`
 borrows the contents of any field that implements `AsRef<str>`, such as a `String` field.
 
-Implicit arguments are the usual choice for reading fields from a provider's own context. They
-keep each value's name and type beside the method that uses it, while the macro supplies the
-`HasField` bound and tagged access.
+Implicit arguments are the usual choice for reading fields from a provider's own context. They keep
+each value's name and type beside the method that uses it, while the macro supplies the `HasField`
+bound and tagged access. Because the context carries these values beside its wiring, implicit
+arguments also give a way to try the *contexts and capabilities* proposed for Rust, which pass a
+value such as an arena to an implementation. The blog post [Trying Incoherent Rust
+today](/blog/incoherent-rust-today#contexts-and-capabilities) works through that example.
 
 ## A trait from a function alone
 

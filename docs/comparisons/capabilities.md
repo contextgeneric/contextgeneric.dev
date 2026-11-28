@@ -149,9 +149,11 @@ CGP's declared requirements resemble part of this structure, but CGP does not su
 Rust discussions use capability terminology for implicit dependencies, sandboxed resources, and
 ownership tokens. The intended guarantee matters more than the shared word:
 
-- **Implicit dependencies:** the contexts-and-capabilities proposal supplies values such as an
-  arena through a context, reducing parameter forwarding. See
-  [Mandry's proposal](https://tmandry.gitlab.io/blog/posts/2021-12-21-context-capabilities/).
+- **Implicit dependencies:** the contexts-and-capabilities proposal supplies values such as an arena
+  through a context, reducing parameter forwarding. See [Mandry's
+  proposal](https://tmandry.gitlab.io/blog/posts/2021-12-21-context-capabilities/). The blog post
+  [Trying Incoherent Rust today](/blog/incoherent-rust-today#contexts-and-capabilities) writes the
+  proposal's arena example in CGP.
 - **Sandboxed resources:** `cap-std` and WASI express access through handles, with different
   enforcement boundaries.
 - **Ownership tokens:** a value with a controlled constructor represents access to a resource,

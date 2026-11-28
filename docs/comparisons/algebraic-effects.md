@@ -317,11 +317,12 @@ what it needs from its context, rather than operations it performs for an enclos
 interpret, and the context carries both the implementation choices and the values that satisfy them.
 Those requirements are resolved all at once, when a concrete context is defined: once its wiring is
 complete, the code runs with fixed implementations, much as a computation returns a pure value once
-all its effects are handled. The same wiring also chooses types, as
-[Configuring abstract types through the same wiring](#configuring-abstract-types-through-the-same-wiring)
-shows, while the effect handlers compared on this page pass operations and values rather than types.
-This describes how requirements flow into CGP code, not a formal correspondence with a coeffect
-calculus.
+all its effects are handled. The same wiring also chooses types, as [Configuring abstract types
+through the same wiring](#configuring-abstract-types-through-the-same-wiring) shows, while the
+effect handlers compared on this page pass operations and values rather than types. This describes
+how requirements flow into CGP code, not a formal correspondence with a coeffect calculus. The blog
+post [Trying Incoherent Rust today](/blog/incoherent-rust-today#incoherent-functions) applies this
+reading to the generic context of CGP functions.
 
 ## What each approach costs
 

@@ -218,12 +218,14 @@ Ownership of the context satisfies Rust's rules for the wiring implementation. T
 turns the value type into part of the lookup key, as
 [Namespaces](./namespaces.md#presets-and-per-type-dispatch) explains.
 
-Making the value a parameter enables these independent application choices. A self-targeted
-trait cannot gain that separation through wiring alone, because its interface still treats the
-context as the value. With the parameter-targeted interface, each context must cover the target
-types it uses, although generic entries can supply providers for whole families of targets. The
-parameter also has to be in the trait from the start: it cannot be retrofitted onto an existing
-trait such as `serde::Serialize` without a breaking change.
+Making the value a parameter enables these independent application choices. A self-targeted trait
+cannot gain that separation through wiring alone, because its interface still treats the context as
+the value. With the parameter-targeted interface, each context must cover the target types it uses,
+although generic entries can supply providers for whole families of targets. The parameter also has
+to be in the trait from the start: it cannot be retrofitted onto an existing trait such as
+`serde::Serialize` without a breaking change. The blog post [Trying Incoherent Rust
+today](/blog/incoherent-rust-today#bypassing-coherence) redefines `Serialize` both ways, first as a
+self-targeted component and then as a parameter-targeted one.
 
 ## Tier 5: an inner provider chosen locally
 

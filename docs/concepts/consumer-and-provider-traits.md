@@ -133,7 +133,10 @@ example uses a single method to make the relationship easier to see.
 The structs `FetchS3Object` and `FetchLocalObject` serve only as names for implementations. They are
 zero-sized, and CGP neither constructs values of them nor stores application data in them. Instead,
 that data stays in the context, while explicit method arguments supply inputs such as the object's
-ID.
+ID. These names are ordinary Rust types, unlike the named impls sketched for an Incoherent Rust, so
+a provider can appear wherever a type can, such as in a type alias or a type-level list. The blog
+post [Trying Incoherent Rust today](/blog/incoherent-rust-today#named-impls-as-provider-types)
+compares the two.
 
 Because the state belongs to the context, it helps to distinguish the two meanings of `Self`
 when reading provider code. In [`#[cgp_impl]`](/docs/reference/macros/cgp_impl), the method's
