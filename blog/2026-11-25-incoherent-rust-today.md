@@ -55,11 +55,56 @@ This section covers only what the rest of the post needs. My RustLab 2025 talk, 
 
 CGP bypasses coherence restrictions at two levels.
 
-The first level lets a trait have multiple overlapping implementations, through a layer of indirection called a provider trait. The [`#[cgp_component]`](/docs/reference/macros/cgp_component) macro turns a trait into a component with its own provider trait, and each implementation becomes a named provider: a struct that is the `Self` type of its impl, so the impls cannot conflict with each other. A concrete context then chooses one provider per trait, one line each, through [`delegate_components!`](/docs/reference/macros/delegate_components), which turns the wiring into a type-level lookup table, written as impls of the [`DelegateComponent`](/docs/reference/traits/wiring/delegate_component) trait. The [Bypassing coherence](/docs/concepts/coherence) page walks through this level with an encoder example, and [Type-level tables](/docs/concepts/type-level-tables) explains how the compiler looks the table up.
+The first level lets a trait have multiple overlapping implementations through a layer of indirection called a provider trait. For example, serde's `Serialize` trait could be redefined with CGP as follows:
 
-This first level bypasses the overlap rule, but not the orphan rule: the wiring must still live in a crate that owns either the context or the trait. So this level alone does not solve the ecosystem evolution problem that [**Incoherent Rust**](https://www.boxyuwu.blog/posts/an-incoherent-rust/) addresses. As my [**RustLab presentation**](/blog/rustlab-2025-coherence) explains, though, CGP has a more advanced pattern that handles overlapping and orphan implementations together: a new type parameter becomes the context, in the `Self` position, and the original `Self` type moves into a generic parameter of the consumer trait.
+```rust
+#[cgp_component(SerializeImpl)]
+pub trait Serialize {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error>;
+}
+```
 
-For example, a fully incoherent version of serde's `Serialize` would be defined as follows:
+The main difference from serde's definition is the [`#[cgp_component]`](/docs/reference/macros/cgp_component) macro. It generates a provider trait called `SerializeImpl`, along with the constructs that let overlapping implementations coexist. With the provider trait, we can define an implementation that serializes a value as its `Display` string:
+
+```rust
+#[cgp_impl(new SerializeWithDisplay)]
+#[uses(Display)]
+impl SerializeImpl {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        // serde's own `Serialize`, implemented by `String`
+        serde::Serialize::serialize(&self.to_string(), serializer)
+    }
+}
+```
+
+The [`#[cgp_impl]`](/docs/reference/macros/cgp_impl) macro implements the `SerializeImpl` provider trait on a new named provider, `SerializeWithDisplay`, for any context that implements `Display`. In the generated code, `SerializeWithDisplay` is the `Self` type of that impl, so the impl cannot conflict with other implementations of `SerializeImpl`, each of which has its own provider as `Self`.
+
+A concrete context then needs one more step: wiring, written with [`delegate_components!`](/docs/reference/macros/delegate_components). Here the context is `Person`, which is also the value being serialized:
+
+```rust
+pub struct Person {
+    pub first_name: String,
+    pub last_name: String,
+}
+
+impl Display for Person {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error> {
+        write!(f, "{} {}", self.first_name, self.last_name)
+    }
+}
+
+delegate_components! {
+    Person {
+        SerializeImplComponent: SerializeWithDisplay,
+    }
+}
+```
+
+The `delegate_components!` macro turns this wiring into a type-level lookup table, written as impls of the [`DelegateComponent`](/docs/reference/traits/wiring/delegate_component) trait. The blanket implementations that `#[cgp_component]` generated then look up that table at compile time and implement `Serialize` for `Person` through `SerializeWithDisplay`. Any number of overlapping providers can be defined this way, and each context selects the ones it reuses, one line per trait. The [Bypassing coherence](/docs/concepts/coherence) page walks through this level in more depth, and [Type-level tables](/docs/concepts/type-level-tables) explains how the compiler looks the table up.
+
+This first level bypasses the overlap rule, but not the orphan rule. To implement `Serialize` for `Person`, the `delegate_components!` call must still live in a crate that owns either `Person` or the trait. So this level alone does not solve the ecosystem evolution problem that [**Incoherent Rust**](https://www.boxyuwu.blog/posts/an-incoherent-rust/) addresses. As my [**RustLab presentation**](/blog/rustlab-2025-coherence) explains, though, CGP has a more advanced pattern that handles overlapping and orphan implementations together: a new type parameter becomes the context, in the `Self` position, and the original `Self` type moves into a generic parameter of the consumer trait.
+
+For example, a fully incoherent version of `Serialize` would be defined as follows:
 
 ```rust
 #[cgp_component(SerializeImpl)]
@@ -72,7 +117,7 @@ pub trait Serialize<T> {
 }
 ```
 
-Compared to serde's definition, this version uses an additional `Context` type as `Self` and moves the original `Self` type to the generic `T` parameter. A `Display`-based provider, written with [`#[cgp_impl]`](/docs/reference/macros/cgp_impl), then takes the value as an argument:
+Unlike the first version, this one takes the value type as the generic parameter `T`, and its `Self` becomes a separate context type. `Person` is then no longer the context but the value being serialized. The `Display`-based provider now takes the value as an argument instead of reading it from `self`:
 
 ```rust
 #[cgp_impl(new SerializeWithDisplay)]
@@ -87,7 +132,7 @@ impl<T: Display> SerializeImpl<T> {
 }
 ```
 
-Implementations of this `Serialize` are wired on a central context type, which does not need to live in the same crate as the value type or the trait. Here the value type is `Person`, a struct with first and last name fields that implements `Display`:
+Implementations of this `Serialize` are wired on a central context type, which does not need to live in the same crate as `Person` or the trait:
 
 ```rust
 // inside a third party crate

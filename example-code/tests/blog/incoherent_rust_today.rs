@@ -6,56 +6,92 @@
 #![allow(dead_code, unused_variables)]
 
 mod bypassing_coherence {
-    use cgp::prelude::*;
-    use core::fmt::{Display, Error, Formatter};
-    use serde::Serializer;
+    /// The first level: `Serialize` keeps the value as `Self`, and `Person` is its own context.
+    pub mod overlapping {
+        use cgp::prelude::*;
+        use core::fmt::{Display, Error, Formatter};
+        use serde::Serializer;
 
-    #[cgp_component(SerializeImpl)]
-    pub trait Serialize<T> {
-        fn serialize<S: Serializer>(
-            &self,
-            value: &T,
-            serializer: S,
-        ) -> Result<S::Ok, S::Error>;
-    }
+        #[cgp_component(SerializeImpl)]
+        pub trait Serialize {
+            fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error>;
+        }
 
-    #[cgp_impl(new SerializeWithDisplay)]
-    impl<T: Display> SerializeImpl<T> {
-        fn serialize<S: Serializer>(
-            &self,
-            value: &T,
-            serializer: S,
-        ) -> Result<S::Ok, S::Error> {
-            serde::Serialize::serialize(&value.to_string(), serializer)
+        #[cgp_impl(new SerializeWithDisplay)]
+        #[uses(Display)]
+        impl SerializeImpl {
+            fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+                // serde's own `Serialize`, implemented by `String`
+                serde::Serialize::serialize(&self.to_string(), serializer)
+            }
+        }
+
+        pub struct Person {
+            pub first_name: String,
+            pub last_name: String,
+        }
+
+        impl Display for Person {
+            fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error> {
+                write!(f, "{} {}", self.first_name, self.last_name)
+            }
+        }
+
+        delegate_components! {
+            Person {
+                SerializeImplComponent: SerializeWithDisplay,
+            }
+        }
+
+        check_components! {
+            Person {
+                SerializeImplComponent,
+            }
         }
     }
 
-    // `Person` as the post describes it: first and last name fields, with `Display`.
-    pub struct Person {
-        pub first_name: String,
-        pub last_name: String,
-    }
+    /// The second level: the fully incoherent `Serialize<T>`, wired on a separate context.
+    pub mod orphan {
+        use super::overlapping::Person;
+        use cgp::prelude::*;
+        use core::fmt::Display;
+        use serde::Serializer;
 
-    impl Display for Person {
-        fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error> {
-            write!(f, "{} {}", self.first_name, self.last_name)
+        #[cgp_component(SerializeImpl)]
+        pub trait Serialize<T> {
+            fn serialize<S: Serializer>(
+                &self,
+                value: &T,
+                serializer: S,
+            ) -> Result<S::Ok, S::Error>;
         }
-    }
 
-    // inside a third party crate
-    pub struct MyApp;
-
-    delegate_components! {
-        MyApp {
-            open SerializeImplComponent;
-
-            @SerializeImplComponent.Person: SerializeWithDisplay,
+        #[cgp_impl(new SerializeWithDisplay)]
+        impl<T: Display> SerializeImpl<T> {
+            fn serialize<S: Serializer>(
+                &self,
+                value: &T,
+                serializer: S,
+            ) -> Result<S::Ok, S::Error> {
+                serde::Serialize::serialize(&value.to_string(), serializer)
+            }
         }
-    }
 
-    check_components! {
-        MyApp {
-            SerializeImplComponent: Person,
+        // inside a third party crate
+        pub struct MyApp;
+
+        delegate_components! {
+            MyApp {
+                open SerializeImplComponent;
+
+                @SerializeImplComponent.Person: SerializeWithDisplay,
+            }
+        }
+
+        check_components! {
+            MyApp {
+                SerializeImplComponent: Person,
+            }
         }
     }
 }
