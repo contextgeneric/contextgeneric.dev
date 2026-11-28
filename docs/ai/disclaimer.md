@@ -136,13 +136,6 @@ it. Report a problem in the knowledge base on its
 [GitHub Discussions](https://github.com/orgs/contextgeneric/discussions) or on the repository it
 concerns.
 
-## How pages are marked
-
-A new or substantially rewritten page carries a short note at the bottom, linking to the section
-of this page that describes how it was made. The front page is the one exception and carries no
-note. An older page gets a note only once its provenance has been established, so a page without
-one may still have been written with AI assistance.
-
 ---
 
 *This page was written and revised by an AI agent from the
