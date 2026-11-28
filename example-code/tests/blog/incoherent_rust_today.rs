@@ -102,6 +102,7 @@ mod incoherent_traits_and_named_impls {
     pub mod a {
         use cgp::prelude::*;
 
+        // A revised `Serialize<T>`, following the simpler signature of Boxy's example
         #[cgp_component(SerializeImpl)]
         pub trait Serialize<T> {
             fn serialize(&self, value: &T) -> String;
@@ -136,56 +137,6 @@ mod incoherent_traits_and_named_impls {
                 format!("{} rows", value.0.len())
             }
         }
-    }
-}
-
-mod context_aware_dictionaries {
-    use cgp::prelude::*;
-
-    #[cgp_component(CloneImpl)]
-    trait Clone<T> {
-        fn clone(&self, value: &T) -> T;
-    }
-
-    #[cgp_impl(new CloneU32)]
-    impl CloneImpl<u32> {
-        fn clone(&self, value: &u32) -> u32 {
-            // The post elides this body.
-            *value
-        }
-    }
-
-    #[cgp_impl(new CloneVec)]
-    #[uses(Clone<T>)]
-    impl<T> CloneImpl<Vec<T>> {
-        fn clone(&self, values: &Vec<T>) -> Vec<T> {
-            values.iter().map(|value| self.clone(value)).collect()
-        }
-    }
-
-    #[test]
-    fn the_context_clones_a_vec() {
-        struct Context;
-
-        delegate_components! {
-            Context {
-                open CloneImplComponent;
-
-                @CloneImplComponent.u32: CloneU32,
-                @CloneImplComponent.Vec<u32>: CloneVec,
-            }
-        }
-
-        check_components! {
-            Context {
-                CloneImplComponent: [u32, Vec<u32>],
-            }
-        }
-
-        let my_vec: Vec<u32> = vec![0, 1, 2];
-        let cloned_vec = Context.clone(&my_vec);
-
-        assert_eq!(cloned_vec, my_vec);
     }
 }
 
@@ -255,37 +206,53 @@ mod context_and_capabilities {
     }
 }
 
-mod selfless_traits {
+mod context_aware_dictionaries {
     use cgp::prelude::*;
 
-    #[cgp_component(GreetImpl)]
-    pub trait Greet {
-        fn greet(&self);
+    #[cgp_component(CloneImpl)]
+    trait Clone<T> {
+        fn clone(&self, value: &T) -> T;
     }
 
-    #[cgp_impl(new GreetHello)]
-    impl GreetImpl {
-        fn greet(&self, #[implicit] name: &String) {
-            println!("Hello, {}!", name);
+    #[cgp_impl(new CloneU32)]
+    impl CloneImpl<u32> {
+        fn clone(&self, value: &u32) -> u32 {
+            // The post elides this body.
+            *value
         }
     }
 
-    // A context for the provider, which the post leaves out.
-    #[derive(HasField)]
-    pub struct Context {
-        pub name: String,
-    }
-
-    delegate_components! {
-        Context {
-            GreetImplComponent: GreetHello,
+    #[cgp_impl(new CloneVec)]
+    #[uses(Clone<T>)]
+    impl<T> CloneImpl<Vec<T>> {
+        fn clone(&self, values: &Vec<T>) -> Vec<T> {
+            values.iter().map(|value| self.clone(value)).collect()
         }
     }
 
-    check_components! {
-        Context {
-            GreetImplComponent,
+    #[test]
+    fn the_context_clones_a_vec() {
+        struct Context;
+
+        delegate_components! {
+            Context {
+                open CloneImplComponent;
+
+                @CloneImplComponent.u32: CloneU32,
+                @CloneImplComponent.Vec<u32>: CloneVec,
+            }
         }
+
+        check_components! {
+            Context {
+                CloneImplComponent: [u32, Vec<u32>],
+            }
+        }
+
+        let my_vec: Vec<u32> = vec![0, 1, 2];
+        let cloned_vec = Context.clone(&my_vec);
+
+        assert_eq!(cloned_vec, my_vec);
     }
 }
 
@@ -321,6 +288,108 @@ mod multiple_implementations_on_the_same_name {
         fn deserialize(&self, serialized: &str) -> Matrix {
             // The post elides this body.
             Matrix
+        }
+    }
+}
+
+mod contexts_as_explicit_types {
+    use cgp::prelude::*;
+
+    // Stand-ins for the clients, domain types, and operation the post names without defining.
+    pub struct Database;
+    pub struct S3Client;
+    pub struct RedisClient;
+    pub struct UserId(pub u64);
+    pub struct User;
+    #[derive(Debug)]
+    pub struct Error;
+    pub struct Config;
+
+    #[cgp_component(UserQuerier)]
+    pub trait CanQueryUser {
+        fn query_user(&self, user_id: &UserId) -> Result<User, Error>;
+    }
+
+    #[cgp_impl(new QueryUserWithDatabase)]
+    impl UserQuerier {
+        fn query_user(&self, #[implicit] database: &Database, user_id: &UserId) -> Result<User, Error> {
+            // The post elides this body.
+            Ok(User)
+        }
+    }
+
+    #[cgp_impl(new CachedQueryUser<InnerQuerier>)]
+    #[use_provider(InnerQuerier: UserQuerier)]
+    impl<InnerQuerier> UserQuerier {
+        fn query_user(&self, #[implicit] redis_cache: &RedisClient, user_id: &UserId) -> Result<User, Error> {
+            // The post elides this body: a cache lookup before the inner query.
+            InnerQuerier::query_user(self, user_id)
+        }
+    }
+
+    #[derive(HasField)]
+    pub struct App {
+        // Runtime values accessible by providers
+        pub database: Database,
+        pub s3_client: S3Client,
+        pub redis_cache: RedisClient,
+    }
+
+    delegate_components! {
+        App {
+            // Use higher-order provider to provide caching middlewares
+            UserQuerierComponent:
+                CachedQueryUser<QueryUserWithDatabase>,
+        }
+    }
+
+    check_components! {
+        App {
+            UserQuerierComponent,
+        }
+    }
+
+    // App is used in the return type
+    pub async fn build_app_from_config(config: &Config) -> Result<App, Error> {
+        // The post elides this body.
+        Ok(App {
+            database: Database,
+            s3_client: S3Client,
+            redis_cache: RedisClient,
+        })
+    }
+}
+
+mod selfless_traits {
+    use cgp::prelude::*;
+
+    #[cgp_component(GreetImpl)]
+    pub trait Greet {
+        fn greet(&self);
+    }
+
+    #[cgp_impl(new GreetHello)]
+    impl GreetImpl {
+        fn greet(&self, #[implicit] name: &String) {
+            println!("Hello, {}!", name);
+        }
+    }
+
+    // A context for the provider, which the post leaves out.
+    #[derive(HasField)]
+    pub struct Context {
+        pub name: String,
+    }
+
+    delegate_components! {
+        Context {
+            GreetImplComponent: GreetHello,
+        }
+    }
+
+    check_components! {
+        Context {
+            GreetImplComponent,
         }
     }
 }
@@ -421,73 +490,5 @@ mod using_abstract_types_across_incoherent_traits {
         let mut file = File { last_modified: 0 };
         App.touch(&mut file);
         assert_eq!(file.last_modified, 42);
-    }
-}
-
-mod contexts_as_explicit_types {
-    use cgp::prelude::*;
-
-    // Stand-ins for the clients, domain types, and operation the post names without defining.
-    pub struct Database;
-    pub struct S3Client;
-    pub struct RedisClient;
-    pub struct UserId(pub u64);
-    pub struct User;
-    #[derive(Debug)]
-    pub struct Error;
-    pub struct Config;
-
-    #[cgp_component(UserQuerier)]
-    pub trait CanQueryUser {
-        fn query_user(&self, user_id: &UserId) -> Result<User, Error>;
-    }
-
-    #[cgp_impl(new QueryUserWithDatabase)]
-    impl UserQuerier {
-        fn query_user(&self, #[implicit] database: &Database, user_id: &UserId) -> Result<User, Error> {
-            // The post elides this body.
-            Ok(User)
-        }
-    }
-
-    #[cgp_impl(new CachedQueryUser<InnerQuerier>)]
-    #[use_provider(InnerQuerier: UserQuerier)]
-    impl<InnerQuerier> UserQuerier {
-        fn query_user(&self, #[implicit] redis_cache: &RedisClient, user_id: &UserId) -> Result<User, Error> {
-            // The post elides this body: a cache lookup before the inner query.
-            InnerQuerier::query_user(self, user_id)
-        }
-    }
-
-    #[derive(HasField)]
-    pub struct App {
-        // Runtime values accessible by providers
-        pub database: Database,
-        pub s3_client: S3Client,
-        pub redis_cache: RedisClient,
-    }
-
-    delegate_components! {
-        App {
-            // Use higher-order provider to provide caching middlewares
-            UserQuerierComponent:
-                CachedQueryUser<QueryUserWithDatabase>,
-        }
-    }
-
-    check_components! {
-        App {
-            UserQuerierComponent,
-        }
-    }
-
-    // App is used in the return type
-    pub async fn build_app_from_config(config: &Config) -> Result<App, Error> {
-        // The post elides this body.
-        Ok(App {
-            database: Database,
-            s3_client: S3Client,
-            redis_cache: RedisClient,
-        })
     }
 }

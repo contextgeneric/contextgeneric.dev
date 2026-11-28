@@ -1,5 +1,8 @@
 ---
+slug: 'incoherent-rust-today'
 authors: [soares]
+tags: [deepdive]
+description: 'How CGP lets parts of Incoherent Rust, from the 2026 Rust discussion of incoherent traits, be tried on stable Rust today, and where it falls short.'
 ---
 
 # Trying Incoherent Rust today with Context-Generic Programming
@@ -35,7 +38,7 @@ Nadrieril's first post reads trait solving as building explicit proofs. A trait 
 
 His second post, [What If Traits Carried Values](https://nadrieril.github.io/blog/2026/03/22/what-if-traits-carried-values.html), lets those dictionaries carry runtime values. It credits Tyler Mandry, the author of the 2021 [**contexts and capabilities**](https://tmandry.gitlab.io/blog/posts/2021-12-21-context-capabilities/) proposal, with pointing out that the idea resembles that proposal. [Boxy's post](https://www.boxyuwu.blog/posts/an-incoherent-rust/) then explores how the same model could enable [**incoherent traits**](https://www.boxyuwu.blog/posts/an-incoherent-rust/#incoherent-traits), which opt out of Rust's coherence rules. That post starts from the problem of [ecosystem evolution](https://www.boxyuwu.blog/posts/an-incoherent-rust/#stunted-ecosystem-development), with `serde` as its example, and works through what such traits would mean for [`HashMap`](https://www.boxyuwu.blog/posts/an-incoherent-rust/#the-hashmap-problem-revisited) and associated types. I use **Incoherent Rust** for this envisioned version of Rust, broadly covering the features that Nadrieril, Boxy, and Tyler Mandry explore, none of which are settled yet.
 
-Since March, the work has become the types team's [**Dictionary Passing Style Experiment**](https://github.com/rust-lang/goals/issues/630), with a [project repository](https://github.com/rust-lang/project-dictionary-passing) whose reading list gives Boxy's post as its entry on incoherence. Nadrieril's [**When can Traits Depend on Themselves?**](https://nadrieril.github.io/blog/2026/05/14/when-can-traits-depend-on-themselves.html) and Niko Matsakis's [**series on cyclic trait impls**](https://smallcultfollowing.com/babysteps/series/cyclic-trait-impls/) study which cycles between trait impls are sound. Niko Matsakis's series takes perfect derive as its motivating case, and the section on [context as dictionary](#context-as-dictionary) takes the question up again. Nadrieril's other recent post, [**Capabilities using Plain Traits**](https://nadrieril.github.io/blog/2026/06/07/capabilities-with-plain-traits.html), expresses `cfg` and target features as traits, including *selfless* traits without a `Self` type, which [a later section](#selfless-traits) comes back to.
+Since March, the work has become the types team's [**Dictionary Passing Style Experiment**](https://github.com/rust-lang/goals/issues/630), with a [project repository](https://github.com/rust-lang/project-dictionary-passing) whose reading list gives Boxy's post as its entry on incoherence. Nadrieril's [**When can Traits Depend on Themselves?**](https://nadrieril.github.io/blog/2026/05/14/when-can-traits-depend-on-themselves.html) and Niko Matsakis's [**series on cyclic trait impls**](https://smallcultfollowing.com/babysteps/series/cyclic-trait-impls/) study which cycles between trait impls are sound. Niko Matsakis's series takes perfect derive as its motivating case, and the section on [cyclic providers](#cyclic-providers) takes the question up again. Nadrieril's other recent post, [**Capabilities using Plain Traits**](https://nadrieril.github.io/blog/2026/06/07/capabilities-with-plain-traits.html), expresses `cfg` and target features as traits, including *selfless* traits without a `Self` type, which [a later section](#selfless-traits) comes back to.
 
 These discussions now run along three lines. The [types team's experiment](https://github.com/rust-lang/goals/issues/630) asks whether rustc can compute each trait proof once, during type checking, instead of solving the same bounds again during borrow checking and code generation. Nadrieril's [vision for a formal specification](https://nadrieril.github.io/blog/2026/06/16/formal-spec-vision.html) translates Rust into PolyMiniRust, where every trait proof is explicit, and the project has since accepted a related goal for an [**executable specification**](https://goals.rust-lang.org/2026/executable-spec.html), built on [a-mir-formality](https://github.com/rust-lang/a-mir-formality) and MiniRust. And the feature posts show what explicit proofs would enable, such as [incoherent traits](https://www.boxyuwu.blog/posts/an-incoherent-rust/#incoherent-traits) and [traits that carry values](https://nadrieril.github.io/blog/2026/03/22/what-if-traits-carried-values.html).
 
@@ -187,6 +190,7 @@ With CGP, an incoherent trait like this desugars into a [component](/docs/refere
 
 ```rust title="CGP"
 // crate a
+// A revised `Serialize<T>`, following the simpler signature of Boxy's example
 #[cgp_component(SerializeImpl)]
 pub trait Serialize<T> {
     fn serialize(&self, value: &T) -> String;
@@ -434,93 +438,9 @@ In this version, the struct carries the provider type directly, so the choice of
 
 The trade-off is that this approach only fixes the binding for one specific trait. If multiple incoherent traits are involved and you want each one to be bound independently, the struct would need a separate provider parameter for each trait. Depending on how many traits are involved, those parameters can become verbose. The [full-context approach](#binding-an-implementation-to-a-struct) described earlier handles several traits more uniformly, at the cost of tying the struct to a single concrete context type.
 
----
-
-## Context as dictionary
-
-In the desugared CGP code of the [previous sections](#expressing-incoherence-with-cgp), the additional generic `Context` type works much like the dictionaries described in Nadrieril's post on [**Elaborating Rust Traits to Explicit Trait Proofs**](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html).
-
-That post rewrites Rust code in dictionary-passing style: a trait becomes a struct of function pointers, each impl becomes a constant of that struct, and a trait bound becomes a const generic argument that passes one of those constants along.
-
-### Context-aware dictionaries
-
-Suppose that we want to combine the earlier ideas and make `Clone` an [incoherent trait](#incoherent-traits). [Nadrieril's post](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html#trait-solving-is-elaboration) writes a `Clone` example in made-up notation for explicit trait proofs, which names each impl and passes it explicitly:
-
-```rust title="Explicit trait proofs"
-trait Clone {
-    fn clone(&self) -> Self;
-}
-
-// This syntax gives a name to the impl.
-impl "clone_u32" Clone for u32 { ... }
-
-// This takes two arguments: the explicit `T`, and the implicit `T: Clone`.
-impl<T> "clone_vec" Clone for Vec<T>
-where
-    clone_t: (T: Clone) // weird syntax don't @ me
-{
-    fn clone(&self) -> Self {
-        vec
-            .iter()
-            // We use the trait bound explicitly here
-            .map(|x: &T| clone_t::clone(x))
-            .collect()
-    }
-}
-
-let my_vec: Vec<u32> = vec![0, 1, 2];
-// square brackets is my syntax for passing implicit params:
-clone_vec::<u32>[clone_u32]::clone(&my_vec);
-```
-
-Following the [earlier sections](#expressing-incoherence-with-cgp), the CGP translation is:
-
-```rust title="CGP"
-#[cgp_component(CloneImpl)]
-trait Clone<T> {
-    fn clone(&self, value: &T) -> T;
-}
-
-#[cgp_impl(new CloneU32)]
-impl CloneImpl<u32> { ... }
-
-#[cgp_impl(new CloneVec)]
-#[uses(Clone<T>)]
-impl<T> CloneImpl<Vec<T>> {
-    fn clone(&self, values: &Vec<T>) -> Vec<T> {
-        values
-            .iter()
-            .map(|value| self.clone(value))
-            .collect()
-    }
-}
-
-fn main() {
-    struct Context;
-
-    delegate_components! {
-        Context {
-            open CloneImplComponent;
-
-            @CloneImplComponent.u32: CloneU32,
-            @CloneImplComponent.Vec<u32>: CloneVec,
-        }
-    }
-
-    let my_vec: Vec<u32> = vec![0, 1, 2];
-    let cloned_vec = Context.clone(&my_vec);
-}
-```
-
-Set beside Nadrieril's version, the CGP code shows its `Context` type acting as a [type-level dictionary](/docs/concepts/type-level-tables). Each [`delegate_components!`](/docs/reference/macros/delegate_components) entry plays the part of one of Nadrieril's dictionaries, and the context holds them all, so CGP already follows the programming model of dictionary-passing style closely.
-
-Because of that closeness, CGP code could be desugared naturally into [dictionary-passing style](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html), as in Nadrieril's [PolyMiniRust](https://nadrieril.github.io/blog/2026/06/16/formal-spec-vision.html), where every trait proof is explicit. The context would become a dictionary that holds the other dictionaries as fields, almost one per `delegate_components!` entry. Each of those dictionaries would take the context as an extra parameter and look up the others through it. The dictionaries would then need no fixed order of instantiation, because the context would be a single root from which every dependency can be reached.
-
-Cycles are the exception. CGP's lookups are trait obligations, so a provider that needs the very instance it is defining overflows the trait solver with `E0275`. A serializer for a linked list that serializes its tail through the context is one such provider. [Rust's own proposals](/docs/comparisons/rust-language-proposals#the-context-as-a-dictionary) explains this limit and its usual workaround: a provider written for the concrete context. Recursive providers like this are a concrete use case for the cyclic impls that [Nadrieril](https://nadrieril.github.io/blog/2026/05/14/when-can-traits-depend-on-themselves.html) and [Niko Matsakis](https://smallcultfollowing.com/babysteps/series/cyclic-trait-impls/) study. The linked list has the shape of [perfect derive](https://nadrieril.github.io/blog/2026/05/14/when-can-traits-depend-on-themselves.html#perfect-derive), the motivating example in Niko Matsakis's series, and sound cyclic impls of that kind could remove the workaround.
-
 ### Contexts and capabilities
 
-Nadrieril's follow-up blog post, [**What If Traits Carried Values**](https://nadrieril.github.io/blog/2026/03/22/what-if-traits-carried-values.html), explores how Tyler Mandry's [**contexts and capabilities**](https://tmandry.gitlab.io/blog/posts/2021-12-21-context-capabilities/) proposal could be implemented using dictionary-passing style. Its motivating example passes a `BasicArena` value into an implementation of `Deserialize`:
+Nadrieril's second post, [**What If Traits Carried Values**](https://nadrieril.github.io/blog/2026/03/22/what-if-traits-carried-values.html), explores how Tyler Mandry's [**contexts and capabilities**](https://tmandry.gitlab.io/blog/posts/2021-12-21-context-capabilities/) proposal could be implemented using dictionary-passing style. Its motivating example passes a `BasicArena` value into an implementation of `Deserialize`:
 
 ```rust title="Incoherent Rust"
 capability arena;
@@ -619,56 +539,91 @@ fn main() -> Result<(), anyhow::Error> {
 
 Passing the context through `&self` pays off here: the same value that selects the implementations also carries the arena they need. [cgp-serde](/docs/projects/cgp-serde/)'s [context services](/docs/projects/cgp-serde/architecture/context-services) page explains how a deserializer takes a service such as an arena from its context.
 
-### Selfless traits
+---
 
-As the section on [incoherent traits](#incoherent-traits) showed, CGP desugars an incoherent trait into a CGP trait whose `Self` is the context, and moves the original `Self` type into a generic parameter, as `Serialize<T>` does. CGP code also commonly defines traits with no generic parameter besides the context, such as:
+## Context as dictionary
 
-```rust title="CGP"
-#[cgp_component(GreetImpl)]
-pub trait Greet {
-    fn greet(&self);
+In the desugared CGP code of the [previous sections](#expressing-incoherence-with-cgp), the additional generic `Context` type works much like the dictionaries described in Nadrieril's post on [**Elaborating Rust Traits to Explicit Trait Proofs**](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html).
+
+That post rewrites Rust code in dictionary-passing style: a trait becomes a struct of function pointers, each impl becomes a constant of that struct, and a trait bound becomes a const generic argument that passes one of those constants along.
+
+### Context-aware dictionaries
+
+Suppose that we want to combine the earlier ideas and make `Clone` an [incoherent trait](#incoherent-traits). [Nadrieril's post](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html#trait-solving-is-elaboration) writes a `Clone` example in made-up notation for explicit trait proofs, which names each impl and passes it explicitly:
+
+```rust title="Explicit trait proofs"
+trait Clone {
+    fn clone(&self) -> Self;
 }
-```
 
-Nadrieril's [**Capabilities using Plain Traits**](https://nadrieril.github.io/blog/2026/06/07/capabilities-with-plain-traits.html) arrives at traits of a similar shape from another direction. His post uses *capability* in a narrower sense than this one: a permission that carries no value, such as being allowed to call Unix-only APIs or to unwind. He expresses each capability as an ordinary trait bound on a zero-sized `Env` type. A function that calls Unix-only APIs declares `where Env: Unix`, and in his sketch, the standard library implements `Unix` for `Env` only when compiling for Unix. In his terms, a capability is a zero-sized context. He also observes that a standard set of such capability traits, covering I/O, allocation, unwinding, and the like, amounts to a small effect system.
+// This syntax gives a name to the impl.
+impl "clone_u32" Clone for u32 { ... }
 
-Because `Env` serves only as a placeholder, he goes on to imagine dropping it. *Selfless traits* are traits without a `Self` type, marked with a `#[selfless]` attribute, and with them the bound `Env: Unix` becomes just `Unix`.
-
-His capability traits have no methods. Each one only states whether something is allowed, and the target platform, or a runtime check such as CPU feature detection, decides whether it holds. An incoherent selfless trait would instead carry methods, with an implementation that the context chooses. In Incoherent Rust, the `Greet` trait above would be such a trait, with neither a `Self` type nor a generic parameter. The Incoherent Rust snippets in this section are my own sketches, combining Boxy's [named impls](https://www.boxyuwu.blog/posts/an-incoherent-rust/#named-impls-and-trait-bound-parameters) with Nadrieril's [`#[selfless]`](https://nadrieril.github.io/blog/2026/06/07/capabilities-with-plain-traits.html#selfless-traits) attribute:
-
-```rust title="Incoherent Rust"
-#[selfless]
-pub incoherent trait Greet {
-    fn greet(); // no use of `self` or `Self`
-}
-```
-
-Incoherence and [value-carrying capabilities](#contexts-and-capabilities) together suggest a useful pattern: incoherent selfless traits whose implementations work only with the ambient context. For example, the `Greet` trait could be implemented with:
-
-```rust title="Incoherent Rust"
-impl GreetHello = Greet
-with
-    name: &String,
+// This takes two arguments: the explicit `T`, and the implicit `T: Clone`.
+impl<T> "clone_vec" Clone for Vec<T>
+where
+    clone_t: (T: Clone) // weird syntax don't @ me
 {
-    fn greet() {
-        println!("Hello, {}!", name);
+    fn clone(&self) -> Self {
+        vec
+            .iter()
+            // We use the trait bound explicitly here
+            .map(|x: &T| clone_t::clone(x))
+            .collect()
     }
 }
+
+let my_vec: Vec<u32> = vec![0, 1, 2];
+// square brackets is my syntax for passing implicit params:
+clone_vec::<u32>[clone_u32]::clone(&my_vec);
 ```
 
-In CGP, the context type is explicit, so an incoherent selfless trait becomes a CGP trait whose only type is the context, and that trait needs no new syntax. The provider reads the name from the context through an [implicit argument](/docs/concepts/implicit-arguments), written with [`#[implicit]`](/docs/reference/attributes/implicit):
+Following the [earlier sections](#expressing-incoherence-with-cgp), the CGP translation is:
 
 ```rust title="CGP"
-#[cgp_impl(new GreetHello)]
-impl GreetImpl {
-    fn greet(
-        &self,
-        #[implicit] name: &String,
-    ) {
-        println!("Hello, {}!", name);
+#[cgp_component(CloneImpl)]
+trait Clone<T> {
+    fn clone(&self, value: &T) -> T;
+}
+
+#[cgp_impl(new CloneU32)]
+impl CloneImpl<u32> { ... }
+
+#[cgp_impl(new CloneVec)]
+#[uses(Clone<T>)]
+impl<T> CloneImpl<Vec<T>> {
+    fn clone(&self, values: &Vec<T>) -> Vec<T> {
+        values
+            .iter()
+            .map(|value| self.clone(value))
+            .collect()
     }
 }
+
+fn main() {
+    struct Context;
+
+    delegate_components! {
+        Context {
+            open CloneImplComponent;
+
+            @CloneImplComponent.u32: CloneU32,
+            @CloneImplComponent.Vec<u32>: CloneVec,
+        }
+    }
+
+    let my_vec: Vec<u32> = vec![0, 1, 2];
+    let cloned_vec = Context.clone(&my_vec);
+}
 ```
+
+Set beside Nadrieril's version, the CGP code shows its `Context` type acting as a [type-level dictionary](/docs/concepts/type-level-tables). Each [`delegate_components!`](/docs/reference/macros/delegate_components) entry plays the part of one of Nadrieril's dictionaries, and the context holds them all, so CGP already follows the programming model of dictionary-passing style closely.
+
+Because of that closeness, CGP code could be desugared naturally into [dictionary-passing style](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html), as in Nadrieril's [PolyMiniRust](https://nadrieril.github.io/blog/2026/06/16/formal-spec-vision.html), where every trait proof is explicit. The context would become a dictionary that holds the other dictionaries as fields, almost one per `delegate_components!` entry. Each of those dictionaries would take the context as an extra parameter and look up the others through it. The dictionaries would then need no fixed order of instantiation, because the context would be a single root from which every dependency can be reached.
+
+### Cyclic providers
+
+The context stops serving as a single root for every dependency when a provider depends on itself. CGP's lookups are trait obligations, so a provider that needs the very instance it is defining overflows the trait solver with `E0275`. A serializer for a linked list that serializes its tail through the context is one such provider. [Rust's own proposals](/docs/comparisons/rust-language-proposals#the-context-as-a-dictionary) explains this limit and its usual workaround: a provider written for the concrete context. Recursive providers like this are a concrete use case for the cyclic impls that [Nadrieril](https://nadrieril.github.io/blog/2026/05/14/when-can-traits-depend-on-themselves.html) and [Niko Matsakis](https://smallcultfollowing.com/babysteps/series/cyclic-trait-impls/) study. The linked list has the shape of [perfect derive](https://nadrieril.github.io/blog/2026/05/14/when-can-traits-depend-on-themselves.html#perfect-derive), the motivating example in Niko Matsakis's series, and sound cyclic impls of that kind could remove the workaround.
 
 ---
 
@@ -676,7 +631,7 @@ impl GreetImpl {
 
 Passing every dependency through one generic `Context` type has several advantages. It keeps the desugaring simple, and it makes the semantics of Incoherent Rust code easy to reason about: the context maintains a locally scoped coherence, so all code that uses the same `Context` type receives the same trait implementation.
 
-Because the context serves as a top-level dictionary for the other trait dictionaries, it also simplifies how they are instantiated with their dependencies, though not when those dependencies form cycles, as the [context as dictionary](#context-as-dictionary) section explains.
+Because the context serves as a top-level dictionary for the other trait dictionaries, it also simplifies how they are instantiated with their dependencies, though not when those dependencies form cycles, as the section on [cyclic providers](#cyclic-providers) explains.
 
 That said, several limitations may prevent the single-context approach from working in the general case.
 
@@ -879,7 +834,7 @@ Because CGP works with concrete Rust types, an explicit context type avoids the 
 
 ## Ideas from CGP for Incoherent Rust
 
-The rest of CGP's divergences are ideas the current designs could take up: [functions that defer their implementation choices](#incoherent-functions) and [types chosen by the context](#abstract-types).
+The rest of CGP's divergences are ideas the current designs could take up: [functions that defer their implementation choices](#incoherent-functions), [traits without a `Self` type whose implementation the context chooses](#selfless-traits), and [types chosen by the context](#abstract-types).
 
 ### Incoherent functions
 
@@ -936,6 +891,57 @@ In CGP, the incoherent world is any code that works with a generic context. Each
 As [noted earlier](#nested-dynamically-scoped-bindings), this clean separation holds only without dynamically scoped impls and capabilities. A full version of Incoherent Rust may not keep such a clear boundary, and its semantics would then differ considerably from CGP's.
 
 For readers familiar with monads and algebraic effects, the incoherent world of a generic context can be understood as a form of effect, or more precisely as a coeffect, which describes what a computation requires from its environment. The [algebraic effects comparison](/docs/comparisons/algebraic-effects#coeffects) develops that reading.
+
+### Selfless traits
+
+As the section on [incoherent traits](#incoherent-traits) showed, CGP desugars an incoherent trait into a CGP trait whose `Self` is the context, and moves the original `Self` type into a generic parameter, as `Serialize<T>` does. CGP code also commonly defines traits with no generic parameter besides the context, such as:
+
+```rust title="CGP"
+#[cgp_component(GreetImpl)]
+pub trait Greet {
+    fn greet(&self);
+}
+```
+
+Nadrieril's [**Capabilities using Plain Traits**](https://nadrieril.github.io/blog/2026/06/07/capabilities-with-plain-traits.html) arrives at traits of a similar shape from another direction. His post uses *capability* in a narrower sense than this one: a permission that carries no value, such as being allowed to call Unix-only APIs or to unwind. He expresses each capability as an ordinary trait bound on a zero-sized `Env` type. A function that calls Unix-only APIs declares `where Env: Unix`, and in his sketch, the standard library implements `Unix` for `Env` only when compiling for Unix. In his terms, a capability is a zero-sized context. He also observes that a standard set of such capability traits, covering I/O, allocation, unwinding, and the like, amounts to a small effect system.
+
+Because `Env` serves only as a placeholder, he goes on to imagine dropping it. *Selfless traits* are traits without a `Self` type, marked with a `#[selfless]` attribute, and with them the bound `Env: Unix` becomes just `Unix`.
+
+His capability traits have no methods. Each one only states whether something is allowed, and the target platform, or a runtime check such as CPU feature detection, decides whether it holds. An incoherent selfless trait would instead carry methods, with an implementation that the context chooses. In Incoherent Rust, the `Greet` trait above would be such a trait, with neither a `Self` type nor a generic parameter. The Incoherent Rust snippets in this section are my own sketches, combining Boxy's [named impls](https://www.boxyuwu.blog/posts/an-incoherent-rust/#named-impls-and-trait-bound-parameters) with Nadrieril's [`#[selfless]`](https://nadrieril.github.io/blog/2026/06/07/capabilities-with-plain-traits.html#selfless-traits) attribute:
+
+```rust title="Incoherent Rust"
+#[selfless]
+pub incoherent trait Greet {
+    fn greet(); // no use of `self` or `Self`
+}
+```
+
+Incoherence and [value-carrying capabilities](#contexts-and-capabilities) together suggest a useful pattern: incoherent selfless traits whose implementations work only with the ambient context. For example, the `Greet` trait could be implemented with:
+
+```rust title="Incoherent Rust"
+impl GreetHello = Greet
+with
+    name: &String,
+{
+    fn greet() {
+        println!("Hello, {}!", name);
+    }
+}
+```
+
+In CGP, the context type is explicit, so an incoherent selfless trait becomes a CGP trait whose only type is the context, and that trait needs no new syntax. The provider reads the name from the context through an [implicit argument](/docs/concepts/implicit-arguments), written with [`#[implicit]`](/docs/reference/attributes/implicit):
+
+```rust title="CGP"
+#[cgp_impl(new GreetHello)]
+impl GreetImpl {
+    fn greet(
+        &self,
+        #[implicit] name: &String,
+    ) {
+        println!("Hello, {}!", name);
+    }
+}
+```
 
 ### Abstract types
 
