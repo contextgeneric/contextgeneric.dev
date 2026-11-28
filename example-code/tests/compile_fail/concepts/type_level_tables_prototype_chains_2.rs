@@ -2,39 +2,39 @@ pub trait HasEntry<Key> {
     type Value;
 }
 
-pub struct KeyForDescribe;
-
-pub trait Describe {
-    fn describe() -> &'static str;
+pub trait HasStaticStringFor<Key> {
+    fn static_string() -> &'static str;
 }
 
-impl<Table> Describe for Table
+pub struct FooKey;
+
+impl<Table> HasStaticStringFor<FooKey> for Table
 where
-    Table: HasEntry<KeyForDescribe>,
-    Table::Value: Describe,
+    Table: HasEntry<FooKey>,
+    Table::Value: HasStaticStringFor<FooKey>,
 {
-    fn describe() -> &'static str {
-        Table::Value::describe()
+    fn static_string() -> &'static str {
+        <Table::Value as HasStaticStringFor<FooKey>>::static_string()
     }
 }
 
 pub struct Bar;
 
-impl Describe for Bar {
-    fn describe() -> &'static str {
+impl HasStaticStringFor<FooKey> for Bar {
+    fn static_string() -> &'static str {
         "Bar"
     }
 }
 
 pub struct Shadow;
 
-impl HasEntry<KeyForDescribe> for Shadow {
+impl HasEntry<FooKey> for Shadow {
     type Value = Bar;
 }
 
 // An implementation of its own, beside the entry:
-impl Describe for Shadow {
-    fn describe() -> &'static str {
+impl HasStaticStringFor<FooKey> for Shadow {
+    fn static_string() -> &'static str {
         "Shadow"
     }
 }

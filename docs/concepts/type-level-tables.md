@@ -279,26 +279,18 @@ languages such as JavaScript look up a method the same way: an object that lacks
 prototype, which may ask its own prototype in turn.
 
 ```rust
-pub struct KeyForDescribe;
-
-pub trait Describe {
-    fn describe() -> &'static str;
-}
-
-impl<Table> Describe for Table
+impl<Table> HasStaticStringFor<FooKey> for Table
 where
-    Table: HasEntry<KeyForDescribe>,
-    Table::Value: Describe,
+    Table: HasEntry<FooKey>,
+    Table::Value: HasStaticStringFor<FooKey>,
 {
-    fn describe() -> &'static str {
-        Table::Value::describe()
+    fn static_string() -> &'static str {
+        <Table::Value as HasStaticStringFor<FooKey>>::static_string()
     }
 }
 
-pub struct Bar;
-
-impl Describe for Bar {
-    fn describe() -> &'static str {
+impl HasStaticStringFor<FooKey> for Bar {
+    fn static_string() -> &'static str {
         "Bar"
     }
 }
@@ -306,29 +298,29 @@ impl Describe for Bar {
 pub struct Parent;
 pub struct Child;
 
-impl HasEntry<KeyForDescribe> for Parent {
+impl HasEntry<FooKey> for Parent {
     type Value = Bar;
 }
 
-impl HasEntry<KeyForDescribe> for Child {
+impl HasEntry<FooKey> for Child {
     type Value = Parent;
 }
 
 #[test]
 fn the_chain_reaches_bar() {
-    assert_eq!(Child::describe(), "Bar");
+    assert_eq!(<Child as HasStaticStringFor<FooKey>>::static_string(), "Bar");
 }
 ```
 
-`Bar` answers with an implementation of its own. `Parent` has none, so the blanket implementation
-answers for it by asking `Bar`, the value of its entry for `KeyForDescribe`. `Child` asks `Parent` in the
-same way, and the lookup walks the chain from `Child` to `Bar`.
+`Bar` answers `FooKey` with an implementation of its own. `Parent` has none, so the blanket
+implementation answers for it by asking `Bar`, the value of its entry for `FooKey`. `Child` asks `Parent`
+in the same way, and the lookup walks the chain from `Child` to `Bar`. `MyTable` answers too, since its
+entry for `FooKey` is `Bar`.
 
-`Describe` has no key parameter, unlike `HasStaticStringFor<Key>`. Its blanket implementation reads one
-fixed key, `KeyForDescribe`, which the crate that defines `Describe` owns. Because the key is fixed, the
-blanket implementation can coexist with leaves such as `Bar`. With a key parameter, the blanket
-implementation overlaps a reader such as `Lookup`, because another crate could give the reader an entry
-under a key of its own:
+The blanket implementation covers one fixed key, `FooKey`, which the crate that defines the tables owns.
+Because the key is fixed, the implementation can coexist with leaves such as `Bar` and with the reader
+`Lookup`. Over every key at once, it would overlap `Lookup`, because another crate could give the reader
+an entry under a key of its own:
 
 ```rust
 impl<Table, Key> HasStaticStringFor<Key> for Table
@@ -354,13 +346,13 @@ implementation that could apply, and coherence rejects it:
 ```rust
 pub struct Shadow;
 
-impl HasEntry<KeyForDescribe> for Shadow {
+impl HasEntry<FooKey> for Shadow {
     type Value = Bar;
 }
 
-// error[E0119]: conflicting implementations of trait `Describe` for type `Shadow`
-impl Describe for Shadow {
-    fn describe() -> &'static str {
+// error[E0119]: conflicting implementations of trait `HasStaticStringFor<FooKey>` for type `Shadow`
+impl HasStaticStringFor<FooKey> for Shadow {
+    fn static_string() -> &'static str {
         "Shadow"
     }
 }
@@ -385,7 +377,7 @@ fn get(object: &Object, key: &str) -> Option<&'static str> {
 }
 
 static BAR: LazyLock<Object> = LazyLock::new(|| Object {
-    own: HashMap::from([("describe", "Bar")]),
+    own: HashMap::from([("FooKey", "Bar")]),
     proto: None,
 });
 
@@ -395,7 +387,7 @@ static PARENT: LazyLock<Object> =
 static CHILD: LazyLock<Object> =
     LazyLock::new(|| Object { own: HashMap::new(), proto: Some(&*PARENT) });
 
-assert_eq!(get(&CHILD, "describe"), Some("Bar"));
+assert_eq!(get(&CHILD, "FooKey"), Some("Bar"));
 ```
 
 The value-level `get` checks an object's own entries first, so it would let an object override what it

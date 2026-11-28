@@ -195,28 +195,21 @@ pub mod prototype_chains {
     use std::collections::HashMap;
     use std::sync::LazyLock;
 
-    use super::a_table_and_its_entries::HasEntry;
+    use super::a_lookup_as_a_type::HasStaticStringFor;
+    use super::a_table_and_its_entries::{Bar, FooKey, HasEntry, MyTable};
 
-    pub struct KeyForDescribe;
-
-    pub trait Describe {
-        fn describe() -> &'static str;
-    }
-
-    impl<Table> Describe for Table
+    impl<Table> HasStaticStringFor<FooKey> for Table
     where
-        Table: HasEntry<KeyForDescribe>,
-        Table::Value: Describe,
+        Table: HasEntry<FooKey>,
+        Table::Value: HasStaticStringFor<FooKey>,
     {
-        fn describe() -> &'static str {
-            Table::Value::describe()
+        fn static_string() -> &'static str {
+            <Table::Value as HasStaticStringFor<FooKey>>::static_string()
         }
     }
 
-    pub struct Bar;
-
-    impl Describe for Bar {
-        fn describe() -> &'static str {
+    impl HasStaticStringFor<FooKey> for Bar {
+        fn static_string() -> &'static str {
             "Bar"
         }
     }
@@ -224,17 +217,19 @@ pub mod prototype_chains {
     pub struct Parent;
     pub struct Child;
 
-    impl HasEntry<KeyForDescribe> for Parent {
+    impl HasEntry<FooKey> for Parent {
         type Value = Bar;
     }
 
-    impl HasEntry<KeyForDescribe> for Child {
+    impl HasEntry<FooKey> for Child {
         type Value = Parent;
     }
 
     #[test]
     fn the_chain_reaches_bar() {
-        assert_eq!(Child::describe(), "Bar");
+        assert_eq!(<Child as HasStaticStringFor<FooKey>>::static_string(), "Bar");
+        // `MyTable`'s entry for `FooKey` is `Bar`, so it answers through the same implementation.
+        assert_eq!(<MyTable as HasStaticStringFor<FooKey>>::static_string(), "Bar");
     }
 
     pub struct Object {
@@ -250,7 +245,7 @@ pub mod prototype_chains {
     }
 
     pub static BAR: LazyLock<Object> = LazyLock::new(|| Object {
-        own: HashMap::from([("describe", "Bar")]),
+        own: HashMap::from([("FooKey", "Bar")]),
         proto: None,
     });
 
@@ -262,7 +257,7 @@ pub mod prototype_chains {
 
     #[test]
     fn the_value_level_chain_reaches_bar() {
-        assert_eq!(get(&CHILD, "describe"), Some("Bar"));
+        assert_eq!(get(&CHILD, "FooKey"), Some("Bar"));
     }
 }
 
