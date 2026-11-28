@@ -223,9 +223,9 @@ cannot gain that separation through wiring alone, because its interface still tr
 the value. With the parameter-targeted interface, each context must cover the target types it uses,
 although generic entries can supply providers for whole families of targets. The parameter also has
 to be in the trait from the start: it cannot be retrofitted onto an existing trait such as
-`serde::Serialize` without a breaking change. The blog post [Trying Incoherent Rust
-today](/blog/incoherent-rust-today#bypassing-coherence) redefines `Serialize` both ways, first as a
-self-targeted component and then as a parameter-targeted one.
+`serde::Serialize` without a breaking change. `Serialize` is redefined both ways in the blog post
+[Trying Incoherent Rust today](/blog/incoherent-rust-today#bypassing-coherence): first as a
+self-targeted component, then as a parameter-targeted one.
 
 ## Tier 5: an inner provider chosen locally
 

@@ -185,9 +185,9 @@ assert_eq!(<EncodeAsHex as Encoder<String>>::encode(&value), b"6869");
 The provider struct also gives its crate a local implementing type, so the crate can supply a
 provider even when both the trait and the context type are defined elsewhere. Distinct provider
 types avoid overlap, and local ownership satisfies the orphan rule, so the generated code follows
-both coherence rules. The same split lets CGP express the *incoherent traits* proposed for Rust in
-2026, which allow overlapping implementations of one trait, as the blog post [Trying Incoherent Rust
-today](/blog/incoherent-rust-today#incoherent-traits) shows.
+both coherence rules. The same split also lets CGP express the *incoherent traits* proposed for Rust
+in 2026, whose implementations may overlap. The blog post [Trying Incoherent Rust
+today](/blog/incoherent-rust-today#incoherent-traits) shows the translation.
 
 ## Selecting one provider for each type {#coherence-comes-back-one-type-at-a-time}
 

@@ -155,8 +155,8 @@ Values*](https://nadrieril.github.io/blog/2026/03/22/what-if-traits-carried-valu
 CGP records provider choices on a context. Named-impl designs can instead select an impl at a call
 site, and capability designs can bind a value within a scope. The examples below show the practical
 effect of that difference. The blog post [Trying Incoherent Rust
-today](/blog/incoherent-rust-today#expressing-incoherence-with-cgp) works through Boxy's,
-Nadrieril's, and Mandry's examples in CGP at greater length.
+today](/blog/incoherent-rust-today#expressing-incoherence-with-cgp) translates Boxy's, Nadrieril's,
+and Mandry's own examples into CGP at greater length.
 
 ### Naming implementations with providers {#a-named-impl-is-a-provider}
 
@@ -303,8 +303,8 @@ A CGP context serves a role similar to a root dictionary: it connects generic co
 dependencies. Each provider receives the context, whose wiring selects other providers. The analogy
 describes how dependencies are organized; CGP resolves the selections statically and does not store
 a runtime record of function pointers. The blog post [Trying Incoherent Rust
-today](/blog/incoherent-rust-today#context-as-dictionary) sets a CGP translation beside Nadrieril's
-notation for explicit trait proofs.
+today](/blog/incoherent-rust-today#context-as-dictionary) sets the CGP translation of Nadrieril's
+`Clone` example beside his notation for explicit trait proofs.
 
 Providers can refer to each other's operations through the shared context. This avoids a manual
 order for constructing separate dictionaries. Rust still checks the resulting trait dependencies.
