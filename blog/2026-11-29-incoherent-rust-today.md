@@ -746,7 +746,7 @@ impl MyAppSerde = Serialize for Scalar = MyScalarSerialize;
 impl MyAppSerde = Deserialize for Scalar = MyScalarDeserialize;
 ```
 
-CGP has dedicated notation for such grouping: [`delegate_components!` with the `new` keyword](/docs/reference/macros/delegate_components#defining-the-target-at-the-same-time) declares the aggregate provider and its table in one block, and an [`open` statement](/docs/reference/macros/delegate_components#choosing-a-provider-per-type-the-open-statement) inside it keys each entry by component and value type:
+CGP has dedicated notation for such grouping. [`delegate_components!` with the `new` keyword](/docs/reference/macros/delegate_components#defining-the-target-at-the-same-time) declares the aggregate provider and its table in one block, and an [`open` statement](/docs/reference/macros/delegate_components#choosing-a-provider-per-type-the-open-statement) inside it keys each entry by component and value type:
 
 ```rust title="CGP"
 delegate_components! {
@@ -765,6 +765,8 @@ delegate_components! {
 }
 ```
 
+Because `MyAppSerde` is itself a provider, a context takes all four implementations from it in one entry: `[SerializeImplComponent, DeserializeImplComponent]: MyAppSerde`.
+
 #### Higher-order providers
 
 CGP also supports [higher-order providers](/docs/concepts/higher-order-providers), where a provider explicitly accepts other providers as generic parameters. A higher-order provider binds its inner providers directly, rather than through the context as other providers do.
@@ -782,7 +784,7 @@ where
 
 Here the named impl `SerializeIterator` takes an inner named impl, `ItemSerializer`, which serializes the `<T as IntoIterator>::Item` type.
 
-In CGP, `SerializeIterator<ItemSerializer>` is a plain struct with the inner provider as a phantom type parameter, and its implementation binds that parameter with [`#[use_provider]`](/docs/reference/attributes/use_provider):
+In CGP, the `SerializeIterator` provider binds its inner provider with [`#[use_provider]`](/docs/reference/attributes/use_provider):
 
 ```rust title="CGP"
 // A higher-order provider is just a struct with phantom generic parameters
@@ -803,7 +805,7 @@ The [higher-order providers](/docs/concepts/higher-order-providers#wrapping-a-pr
 
 Since CGP's named implementations are just types, higher-order providers also enable design patterns that go beyond what the current sketches of Incoherent Rust describe. [Hypershell](/docs/projects/hypershell/), for example, uses higher-order providers to build a type-level DSL for shell scripting in Rust, a pattern the [type-level DSLs](/docs/concepts/type-level-dsls) page explains.
 
-After desugaring, a [Hypershell program is a plain Rust type](/docs/projects/hypershell/#a-program-that-is-a-type):
+Hypershell programs are written in a shell-like syntax, which the `hypershell!` macro rewrites into a Rust type. The [smallest Hypershell program](/docs/projects/hypershell/#a-program-that-is-a-type) becomes this type:
 
 ```rust title="CGP"
 // A Hypershell program is just a type containing higher-order providers
@@ -819,7 +821,9 @@ pub type Program = Pipe<Product![
 ]>;
 ```
 
-This type corresponds to the shell command `echo hello world!`. It is a `Pipe` of higher-order providers that names the command, its arguments as type-level strings, and where its output goes. The [Hypershell announcement](/blog/hypershell-release) explains this design in depth. If Incoherent Rust treats named implementations differently from Rust types, such type-level DSLs would be much more difficult to build from named impls.
+This type corresponds to the shell command `echo hello world!`. `SimpleExec` runs `echo` with its arguments, written as type-level strings, and `Pipe` sends the output to `StreamToStdout`, which prints it. The [Hypershell announcement](/blog/hypershell-release) explains Hypershell's design in depth.
+
+So if Incoherent Rust treats named implementations differently from Rust types, such type-level DSLs would be much more difficult to build from named impls.
 
 ### Contexts as explicit types
 
