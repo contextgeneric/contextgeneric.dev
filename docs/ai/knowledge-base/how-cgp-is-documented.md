@@ -95,8 +95,8 @@ index of every document, to find the documents the task needs.
 
 Public writing follows written rules too. The `communication-strategy/` section sets out how to
 present CGP, including the voice and tone of each kind of page, the vocabulary, where to state costs,
-and how to describe other projects. The `website/` section provides a writing guide for
-each kind of page on this site. It also records which documents each page draws on, how it was
+and how to describe other projects. The `website/` section provides a writing guide for each kind of
+page on this site. It also records which documents each page draws on, how it was
 written, and what a revision must preserve.
 
 ## Who directs the work

@@ -51,11 +51,11 @@ pages that carry the argument:
   the skill pages and the published blog posts are exempt.
 - Never publish an invented benchmark, adoption figure, or quotation.
 - Never disparage another crate, language, or community.
-- Set each page's tone and its cost statements by the knowledge base's
-  [tone-and-costs table](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/communication-strategy/messaging.md#tone-and-costs-by-surface):
-  enthusiastic at first contact, objective in the technical material, and the learning curve, the
-  verbose diagnostics, the young ecosystem, and where a simpler tool wins stated in full only on the
-  evaluation pages it names.
+- Set each page's tone and cost statements by the knowledge base's
+  [tone-and-costs table](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/communication-strategy/messaging.md#tone-and-costs-by-surface).
+  Pages are enthusiastic at first contact and objective in the technical material, and only the
+  evaluation pages the table names state the learning curve, the verbose diagnostics, the young
+  ecosystem, and where a simpler tool wins in full.
 - Write every page in natural-writing's natural style by default, the front page and every page under
   `docs/` included; follow a page kind's writing guide where it names another style.
 - Let agents draft the pages, and have the author read in full before publication the pages the
