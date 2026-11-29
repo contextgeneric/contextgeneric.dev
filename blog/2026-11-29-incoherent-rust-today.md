@@ -746,7 +746,24 @@ impl MyAppSerde = Serialize for Scalar = MyScalarSerialize;
 impl MyAppSerde = Deserialize for Scalar = MyScalarDeserialize;
 ```
 
-CGP has dedicated notation for such grouping: [`delegate_components!` with the `new` keyword](/docs/reference/macros/delegate_components#defining-the-target-at-the-same-time) declares the aggregate provider and its table in one block, and an [`open` statement](/docs/reference/macros/delegate_components#choosing-a-provider-per-type-the-open-statement) inside it keys each entry by component and value type, as in `@SerializeImplComponent.Matrix: MyMatrixSerialize`.
+CGP has dedicated notation for such grouping: [`delegate_components!` with the `new` keyword](/docs/reference/macros/delegate_components#defining-the-target-at-the-same-time) declares the aggregate provider and its table in one block, and an [`open` statement](/docs/reference/macros/delegate_components#choosing-a-provider-per-type-the-open-statement) inside it keys each entry by component and value type:
+
+```rust title="CGP"
+delegate_components! {
+    new MyAppSerde {
+        open { SerializeImplComponent, DeserializeImplComponent };
+
+        @SerializeImplComponent.Matrix:
+            MyMatrixSerialize,
+        @DeserializeImplComponent.Matrix:
+            MyMatrixDeserialize,
+        @SerializeImplComponent.Scalar:
+            MyScalarSerialize,
+        @DeserializeImplComponent.Scalar:
+            MyScalarDeserialize,
+    }
+}
+```
 
 #### Higher-order providers
 

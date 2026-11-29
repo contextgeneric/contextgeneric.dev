@@ -292,6 +292,83 @@ mod multiple_implementations_on_the_same_name {
     }
 }
 
+mod grouping_named_impls {
+    use cgp::prelude::*;
+
+    pub struct Matrix;
+    pub struct Scalar;
+
+    #[cgp_component(SerializeImpl)]
+    pub trait Serialize<T> {
+        fn serialize(&self, value: &T) -> String;
+    }
+
+    #[cgp_component(DeserializeImpl)]
+    pub trait Deserialize<T> {
+        fn deserialize(&self, serialized: &str) -> T;
+    }
+
+    // The four providers the post names without defining.
+    #[cgp_impl(new MyMatrixSerialize)]
+    impl SerializeImpl<Matrix> {
+        fn serialize(&self, value: &Matrix) -> String {
+            "matrix".to_owned()
+        }
+    }
+
+    #[cgp_impl(new MyMatrixDeserialize)]
+    impl DeserializeImpl<Matrix> {
+        fn deserialize(&self, serialized: &str) -> Matrix {
+            Matrix
+        }
+    }
+
+    #[cgp_impl(new MyScalarSerialize)]
+    impl SerializeImpl<Scalar> {
+        fn serialize(&self, value: &Scalar) -> String {
+            "scalar".to_owned()
+        }
+    }
+
+    #[cgp_impl(new MyScalarDeserialize)]
+    impl DeserializeImpl<Scalar> {
+        fn deserialize(&self, serialized: &str) -> Scalar {
+            Scalar
+        }
+    }
+
+    delegate_components! {
+        new MyAppSerde {
+            open { SerializeImplComponent, DeserializeImplComponent };
+
+            @SerializeImplComponent.Matrix:
+                MyMatrixSerialize,
+            @DeserializeImplComponent.Matrix:
+                MyMatrixDeserialize,
+            @SerializeImplComponent.Scalar:
+                MyScalarSerialize,
+            @DeserializeImplComponent.Scalar:
+                MyScalarDeserialize,
+        }
+    }
+
+    // A context that delegates to the aggregate provider checks it.
+    pub struct App;
+
+    delegate_components! {
+        App {
+            [SerializeImplComponent, DeserializeImplComponent]: MyAppSerde,
+        }
+    }
+
+    check_components! {
+        App {
+            SerializeImplComponent: [Matrix, Scalar],
+            DeserializeImplComponent: [Matrix, Scalar],
+        }
+    }
+}
+
 mod contexts_as_explicit_types {
     use cgp::prelude::*;
 
