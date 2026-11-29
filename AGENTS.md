@@ -42,17 +42,20 @@ Each kind of task has a guide in the knowledge base's `website/` section. Read i
 Every page follows the communication strategy's claims, name, and style, and the author reads the
 pages that carry the argument:
 
-- Read the knowledge base's `communication-strategy/message.md` whenever a page makes a claim about
+- Read the knowledge base's `communication-strategy/claims.md` whenever a page makes a claim about
   what CGP is good for, satisfying its pain, strength, objection, and boundary, and read any strategy
   document whole when the page makes a claim its reading-map row does not cover.
 - Name Context-Generic Programming in each page's prose and relate a short form of the tag line to
   its content, following the knowledge base's
-  [naming rule](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/communication-strategy/identity.md#the-naming-rule);
+  [naming rule](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/communication-strategy/messaging.md#the-naming-rule);
   the skill pages and the published blog posts are exempt.
 - Never publish an invented benchmark, adoption figure, or quotation.
-- Never disparage another crate, language, or community; say where a simpler tool is the better choice.
-- Concede the learning curve, the verbose diagnostics, and the young ecosystem where a reader looks for
-  them.
+- Never disparage another crate, language, or community.
+- Set each page's tone and its cost statements by the knowledge base's
+  [tone-and-costs table](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/communication-strategy/messaging.md#tone-and-costs-by-surface):
+  enthusiastic at first contact, objective in the technical material, and the learning curve, the
+  verbose diagnostics, the young ecosystem, and where a simpler tool wins stated in full only on the
+  evaluation pages it names.
 - Write every page in natural-writing's natural style by default, the front page and every page under
   `docs/` included; follow a page kind's writing guide where it names another style.
 - Let agents draft the pages, and have the author read in full before publication the pages the
