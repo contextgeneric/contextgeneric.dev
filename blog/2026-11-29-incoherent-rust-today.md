@@ -782,13 +782,44 @@ where
 
 Here the named impl `SerializeIterator` takes an inner named impl, `ItemSerializer`, which serializes the `<T as IntoIterator>::Item` type.
 
-In CGP, `SerializeIterator<ItemSerializer>` is a plain struct with the inner provider as a phantom type parameter, and its implementation binds that parameter with [`#[use_provider]`](/docs/reference/attributes/use_provider), as the [higher-order providers](/docs/concepts/higher-order-providers#wrapping-a-provider) page shows with a scaling wrapper.
+In CGP, `SerializeIterator<ItemSerializer>` is a plain struct with the inner provider as a phantom type parameter, and its implementation binds that parameter with [`#[use_provider]`](/docs/reference/attributes/use_provider):
+
+```rust title="CGP"
+// A higher-order provider is just a struct with phantom generic parameters
+pub struct SerializeIterator<ItemSerializer>(pub PhantomData<ItemSerializer>);
+
+#[cgp_impl(SerializeIterator<ItemSerializer>)]
+// Inner provider import
+#[use_provider(ItemSerializer: SerializeImpl<T::Item>)]
+impl<T, ItemSerializer> SerializeImpl<T>
+where
+    T: IntoIterator,
+{ ... }
+```
+
+The [higher-order providers](/docs/concepts/higher-order-providers#wrapping-a-provider) page shows the same pattern with a scaling wrapper.
 
 #### Type-level DSLs
 
 Since CGP's named implementations are just types, higher-order providers also enable design patterns that go beyond what the current sketches of Incoherent Rust describe. [Hypershell](/docs/projects/hypershell/), for example, uses higher-order providers to build a type-level DSL for shell scripting in Rust, a pattern the [type-level DSLs](/docs/concepts/type-level-dsls) page explains.
 
-After desugaring, a [Hypershell program is a plain Rust type](/docs/projects/hypershell/#a-program-that-is-a-type): the shell command `echo hello world!` becomes a `Pipe` of higher-order providers that names the command, its arguments as type-level strings, and where its output goes. The [Hypershell announcement](/blog/hypershell-release) explains this design in depth. If Incoherent Rust treats named implementations differently from Rust types, such type-level DSLs would be much more difficult to build from named impls.
+After desugaring, a [Hypershell program is a plain Rust type](/docs/projects/hypershell/#a-program-that-is-a-type):
+
+```rust title="CGP"
+// A Hypershell program is just a type containing higher-order providers
+pub type Program = Pipe<Product![
+    SimpleExec<
+        StaticArg<Symbol!("echo")>,
+        WithStaticArgs<Product![
+            Symbol!("hello"),
+            Symbol!("world!"),
+        ]>,
+    >,
+    StreamToStdout,
+]>;
+```
+
+This type corresponds to the shell command `echo hello world!`. It is a `Pipe` of higher-order providers that names the command, its arguments as type-level strings, and where its output goes. The [Hypershell announcement](/blog/hypershell-release) explains this design in depth. If Incoherent Rust treats named implementations differently from Rust types, such type-level DSLs would be much more difficult to build from named impls.
 
 ### Contexts as explicit types
 

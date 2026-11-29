@@ -369,6 +369,48 @@ mod grouping_named_impls {
     }
 }
 
+mod higher_order_providers {
+    use cgp::prelude::*;
+    use core::marker::PhantomData;
+
+    #[cgp_component(SerializeImpl)]
+    pub trait Serialize<T> {
+        fn serialize(&self, value: &T) -> String;
+    }
+
+    // A higher-order provider is just a struct with phantom generic parameters
+    pub struct SerializeIterator<ItemSerializer>(pub PhantomData<ItemSerializer>);
+
+    #[cgp_impl(SerializeIterator<ItemSerializer>)]
+    // Inner provider import
+    #[use_provider(ItemSerializer: SerializeImpl<T::Item>)]
+    impl<T, ItemSerializer> SerializeImpl<T>
+    where
+        T: IntoIterator,
+    {
+        fn serialize(&self, value: &T) -> String {
+            // The post elides this body.
+            String::new()
+        }
+    }
+}
+
+mod type_level_dsls {
+    use hypershell::prelude::*;
+
+    // A Hypershell program is just a type containing higher-order providers
+    pub type Program = Pipe<Product![
+        SimpleExec<
+            StaticArg<Symbol!("echo")>,
+            WithStaticArgs<Product![
+                Symbol!("hello"),
+                Symbol!("world!"),
+            ]>,
+        >,
+        StreamToStdout,
+    ]>;
+}
+
 mod contexts_as_explicit_types {
     use cgp::prelude::*;
 
