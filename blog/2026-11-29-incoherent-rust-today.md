@@ -938,7 +938,39 @@ Together, incoherent functions set up an incoherent world, isolated from the coh
 
 This separation between the incoherent and coherent worlds is essential, because it simplifies the semantics and creates a clear boundary for where the bindings for incoherent implementations can be specified.
 
-In CGP, the incoherent world is any code that works with a generic context. Each `#[cgp_fn]` function desugars into a trait with a blanket implementation over the context, as [Impl-side dependencies](/docs/concepts/impl-side-dependencies) explains, and those impl-side dependencies hide each function's use of other CGP functions behind its trait's interface. The boundary between the two worlds lies where a top-level context type is defined. Once that type is defined, every incoherent binding is final, and we are back in the coherent world, which needs no generic context.
+In CGP, the incoherent world is any code that works with a generic context. Each [`#[cgp_fn]`](/docs/reference/macros/cgp_fn#under-the-hood) function desugars into a trait with a blanket implementation over the context. The `do_stuff` and `do_more_stuff` functions, for instance, desugar as follows:
+
+```rust title="Rust"
+pub trait DoStuff<T> {
+    fn do_stuff(&self, foo: &Foo<T>);
+}
+
+impl<Context, T> DoStuff<T> for Context
+where
+    Context: Name<T>,
+{
+    fn do_stuff(&self, foo: &Foo<T>) {
+        println!("{}", Self::NAME);
+    }
+}
+
+pub trait DoMoreStuff<T> {
+    fn do_more_stuff(&self, foo: &Foo<T>);
+}
+
+impl<Context, T> DoMoreStuff<T> for Context
+where
+    Context: DoStuff<T>,
+{
+    fn do_more_stuff(&self, foo: &Foo<T>) {
+        self.do_stuff(foo);
+    }
+}
+```
+
+Each blanket implementation states what it needs as [impl-side dependencies](/docs/concepts/impl-side-dependencies): bounds on the impl that its trait does not show. Those dependencies hide each function's use of other CGP functions behind its trait's interface. `DoMoreStuff<T>` requires only `DoStuff<T>`, so `do_more_stuff` never restates the `Name<T>` bound that `do_stuff` needs, as in the Incoherent Rust version.
+
+In CGP, the boundary between the two worlds lies where a top-level context type is defined. Once that type is defined, every incoherent binding is final, and we are back in the coherent world, which needs no generic context.
 
 As [noted earlier](#nested-dynamically-scoped-bindings), this clean separation holds only without dynamically scoped impls and capabilities. A full version of Incoherent Rust may not keep such a clear boundary, and its semantics would then differ considerably from CGP's.
 

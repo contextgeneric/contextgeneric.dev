@@ -196,6 +196,37 @@ mod incoherent_functions {
         self.do_stuff(foo);
     }
 
+    /// The post's hand-written rendering of what the two functions expand to.
+    mod expansion {
+        use super::{Foo, Name};
+
+        pub trait DoStuff<T> {
+            fn do_stuff(&self, foo: &Foo<T>);
+        }
+
+        impl<Context, T> DoStuff<T> for Context
+        where
+            Context: Name<T>,
+        {
+            fn do_stuff(&self, foo: &Foo<T>) {
+                println!("{}", Self::NAME);
+            }
+        }
+
+        pub trait DoMoreStuff<T> {
+            fn do_more_stuff(&self, foo: &Foo<T>);
+        }
+
+        impl<Context, T> DoMoreStuff<T> for Context
+        where
+            Context: DoStuff<T>,
+        {
+            fn do_more_stuff(&self, foo: &Foo<T>) {
+                self.do_stuff(foo);
+            }
+        }
+    }
+
     #[test]
     fn the_caller_never_names_the_inner_bound() {
         struct Context;
