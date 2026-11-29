@@ -778,13 +778,13 @@ impl<T, ItemSerializer> SerializeIterator<ItemSerializer> =
     Serialize for T
 where
     T: IntoIterator,
-    ItemSerializer: Serialize for T::Item,
+    impl ItemSerializer: Serialize for T::Item,
 { ... }
 ```
 
-Here the named impl `SerializeIterator` takes an inner named impl, `ItemSerializer`, which serializes the `<T as IntoIterator>::Item` type.
+Here the named impl `SerializeIterator` takes an inner named impl, `ItemSerializer`, which serializes the `<T as IntoIterator>::Item` type. The sketch writes the inner bound as `impl ItemSerializer: Serialize for T::Item`, in [Boxy's syntax](https://www.boxyuwu.blog/posts/an-incoherent-rust/#named-impls-and-trait-bound-parameters) for naming the impl that satisfies a bound. But the sketch also makes `ItemSerializer` a parameter of `SerializeIterator`, and that step goes beyond Boxy's design. Passing one named impl as a parameter of another treats it as a type, a use the current designs do not describe.
 
-In CGP, the `SerializeIterator` provider binds its inner provider with [`#[use_provider]`](/docs/reference/attributes/use_provider):
+CGP needs no such extension, because its providers are already types. The `SerializeIterator` provider binds its inner provider with [`#[use_provider]`](/docs/reference/attributes/use_provider):
 
 ```rust title="CGP"
 // A higher-order provider is just a struct with phantom generic parameters
