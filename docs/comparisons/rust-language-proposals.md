@@ -154,7 +154,7 @@ Values*](https://nadrieril.github.io/blog/2026/03/22/what-if-traits-carried-valu
 
 CGP records provider choices on a context. Named-impl designs can instead select an impl at a call
 site, and capability designs can bind a value within a scope. The examples below show the practical
-effect of that difference. The blog post [Trying Incoherent Rust
+effect of that difference. The blog post [Try incoherent traits on stable Rust
 today](/blog/incoherent-rust-today#expressing-incoherence-with-cgp) translates Boxy's, Nadrieril's,
 and Mandry's own examples into CGP at greater length.
 
@@ -302,7 +302,7 @@ the wiring. `App` is an environmental context; the greeter is
 A CGP context serves a role similar to a root dictionary: it connects generic code to its
 dependencies. Each provider receives the context, whose wiring selects other providers. The analogy
 describes how dependencies are organized; CGP resolves the selections statically and does not store
-a runtime record of function pointers. The blog post [Trying Incoherent Rust
+a runtime record of function pointers. The blog post [Try incoherent traits on stable Rust
 today](/blog/incoherent-rust-today#context-as-dictionary) sets the CGP translation of Nadrieril's
 `Clone` example beside his notation for explicit trait proofs.
 
@@ -380,8 +380,9 @@ These pages develop the constructs and the neighbouring comparisons:
   choose among several impls of one trait, compared with CGP.
 - [RustLab 2025 talk](/blog/rustlab-2025-coherence): why coherence exists and why specialization does
   not remove the overlap problem, argued on a hash-table example.
-- [Blog post: Trying Incoherent Rust today](/blog/incoherent-rust-today): the proposals' examples
-  written in CGP, the context read as a dictionary, and where CGP diverges from the proposals.
+- [Blog post: Try incoherent traits on stable Rust today](/blog/incoherent-rust-today): the
+  proposals' examples written in CGP, the context read as a dictionary, and where CGP diverges from
+  the proposals.
 
 ## Sources
 

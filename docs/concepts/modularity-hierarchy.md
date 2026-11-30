@@ -224,8 +224,8 @@ the value. With the parameter-targeted interface, each context must cover the ta
 although generic entries can supply providers for whole families of targets. The parameter also has
 to be in the trait from the start: it cannot be retrofitted onto an existing trait such as
 `serde::Serialize` without a breaking change. `Serialize` is redefined both ways in the blog post
-[Trying Incoherent Rust today](/blog/incoherent-rust-today#bypassing-coherence): first as a
-self-targeted component, then as a parameter-targeted one.
+[Try incoherent traits on stable Rust today](/blog/incoherent-rust-today#bypassing-coherence):
+first as a self-targeted component, then as a parameter-targeted one.
 
 ## Tier 5: an inner provider chosen locally
 
@@ -394,8 +394,8 @@ These pages explain the mechanisms and develop working examples:
 - [Area calculation](/docs/tutorials/area-calculation/): A tutorial progressing from functions to
   components and composition.
 - [`#[cgp_component]`](/docs/reference/macros/cgp_component): Component definitions and generated traits.
-- [Blog post: Trying Incoherent Rust today](/blog/incoherent-rust-today#bypassing-coherence): Two
-  levels of bypassing coherence, worked through serde's `Serialize`.
+- [Blog post: Try incoherent traits on stable Rust today](/blog/incoherent-rust-today#bypassing-coherence):
+  Two levels of bypassing coherence, worked through serde's `Serialize`.
 - [Comparison: Type classes](/docs/comparisons/type-classes): How context-based selection changes
   the scope of implementation choices.
 

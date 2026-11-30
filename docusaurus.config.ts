@@ -162,7 +162,7 @@ const config: Config = {
       // A new id shows the bar again to readers who closed the previous one.
       id: 'incoherent-rust-today',
       content:
-        '📝 <b>New Post:</b> <a href="/blog/incoherent-rust-today">Trying Incoherent Rust today with Context-Generic Programming</a> 📝',
+        '📝 <b>New Post:</b> <a href="/blog/incoherent-rust-today">Try incoherent traits on stable Rust today with CGP</a> 📝',
       // The bar's colours follow the theme through the tokens in src/css/custom.css.
       backgroundColor: 'var(--cgp-announce-bg)',
       textColor: 'var(--cgp-announce-text)',

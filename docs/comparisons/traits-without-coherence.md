@@ -208,8 +208,8 @@ one component for one type coexist and Rust's overlap check accepts both. The co
 through that context gets the same one. The examples wire an
 **[environmental context](/docs/reference/glossary#environmental-context)**, `App`, for a
 [parameter-targeted](/docs/reference/glossary#parameter-targeted-component) serializer component.
-The blog post [Trying Incoherent Rust today](/blog/incoherent-rust-today#named-impls) turns the
-named impls proposed for Rust into providers in the same way.
+The blog post [Try incoherent traits on stable Rust today](/blog/incoherent-rust-today#named-impls)
+turns the named impls proposed for Rust into providers in the same way.
 
 ### Assembling the chain at the call
 
@@ -324,7 +324,7 @@ Each of the other systems fits a setting better than CGP does:
 - **Cairo's and Scala's inference** keeps a small program free of wiring when it needs only one
   choice per type and its imports are easy to follow.
 - **A language feature,** such as an incoherent Rust, would reach existing traits like
-  `serde::Serialize`, which a library cannot. The blog post [Trying Incoherent Rust
+  `serde::Serialize`, which a library cannot. The blog post [Try incoherent traits on stable Rust
   today](/blog/incoherent-rust-today#ideas-from-cgp-for-incoherent-rust) suggests which of CGP's
   features such a language could adopt.
 
@@ -357,8 +357,8 @@ These pages develop the ideas this comparison rests on:
   impls, and contexts and capabilities.
 - [Type classes](./type-classes.md), [Implicit parameters](./implicit-parameters.md), and
   [ML modules](./ml-modules.md): the full comparisons with Haskell, Scala, and OCaml.
-- [Blog post: Trying Incoherent Rust today](/blog/incoherent-rust-today): CGP set against the named
-  impls and incoherent traits proposed for Rust.
+- [Blog post: Try incoherent traits on stable Rust today](/blog/incoherent-rust-today): CGP set
+  against the named impls and incoherent traits proposed for Rust.
 
 ## Sources
 

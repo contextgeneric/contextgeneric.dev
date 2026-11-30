@@ -5,7 +5,7 @@ tags: [deepdive]
 description: 'How CGP lets parts of Incoherent Rust, from the 2026 Rust discussion of incoherent traits, be tried on stable Rust today, and where it falls short.'
 ---
 
-# Trying Incoherent Rust today with Context-Generic Programming
+# Try incoherent traits on stable Rust today with CGP
 
 In March, three blog posts started a discussion about traits and coherence in Rust. Nadrieril's [**Elaborating Rust Traits to Explicit Trait Proofs**](https://nadrieril.github.io/blog/2026/03/20/dictionary-passing-style.html) and [**What If Traits Carried Values**](https://nadrieril.github.io/blog/2026/03/22/what-if-traits-carried-values.html) read trait impls as values passed through a program, and Boxy's [**An Incoherent Rust**](https://www.boxyuwu.blog/posts/an-incoherent-rust/) used that reading to ask what Rust would look like if traits could opt out of coherence. The discussion has since become a [Rust project goal](https://github.com/rust-lang/goals/issues/630), and Nadrieril and Niko Matsakis have turned to the question of [when trait impls may depend on themselves](https://nadrieril.github.io/blog/2026/05/14/when-can-traits-depend-on-themselves.html).
 

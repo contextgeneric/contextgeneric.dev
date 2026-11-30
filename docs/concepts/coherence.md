@@ -186,7 +186,7 @@ The provider struct also gives its crate a local implementing type, so the crate
 provider even when both the trait and the context type are defined elsewhere. Distinct provider
 types avoid overlap, and local ownership satisfies the orphan rule, so the generated code follows
 both coherence rules. The same split also lets CGP express the *incoherent traits* proposed for Rust
-in 2026, whose implementations may overlap. The blog post [Trying Incoherent Rust
+in 2026, whose implementations may overlap. The blog post [Try incoherent traits on stable Rust
 today](/blog/incoherent-rust-today#incoherent-traits) shows the translation.
 
 ## Selecting one provider for each type {#coherence-comes-back-one-type-at-a-time}
@@ -262,8 +262,9 @@ with related approaches:
   [`#[cgp_impl]`](/docs/reference/macros/cgp_impl), and
   [`delegate_components!`](/docs/reference/macros/delegate_components): The constructs used here.
 - [RustLab 2025 talk](/blog/rustlab-2025-coherence): A longer account of coherence and CGP's approach.
-- [Blog post: Trying Incoherent Rust today](/blog/incoherent-rust-today): Which parts of the Rust
-  discussion of incoherent traits CGP can express on stable Rust, and where it falls short.
+- [Blog post: Try incoherent traits on stable Rust today](/blog/incoherent-rust-today): Which parts
+  of the Rust discussion of incoherent traits CGP can express on stable Rust, and where it falls
+  short.
 - [Comparison: Type classes](/docs/comparisons/type-classes): How Haskell, Agda, and Lean handle coherence.
 - [Comparison: Rust's own proposals](/docs/comparisons/rust-language-proposals): Changes Rust has considered for its coherence rules.
 - [Comparison: Traits without coherence](/docs/comparisons/traits-without-coherence): How Cairo, Scala, OCaml, and Haskell choose among several impls of one trait.
