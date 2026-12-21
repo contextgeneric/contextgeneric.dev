@@ -81,7 +81,8 @@ function subscribeBox(substack) {
     );
   }
   // The inner element holds the grid, because the panel is the container its width query reads.
-  return el('aside', {className: ['cgp-subscribe']}, [
+  // The label names the panel among the page's other asides, such as the blog's sidebar.
+  return el('aside', {className: ['cgp-subscribe'], ariaLabel: 'Newsletter'}, [
     el('div', {className: ['cgp-subscribe__inner']}, children),
   ]);
 }

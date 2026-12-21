@@ -137,12 +137,13 @@ const config: Config = {
             type: ['rss', 'atom'],
             xslt: true,
             // Feed readers already follow the blog, so the feeds leave out the subscribe box. The
-            // pattern matches the box's opening tag in `plugins/rehype-subscribe-box.mjs`.
+            // pattern matches the box's opening tag in `plugins/rehype-subscribe-box.mjs`, whose
+            // class comes first.
             createFeedItems: async ({defaultCreateFeedItems, ...params}) => {
               const items = await defaultCreateFeedItems(params);
               return items.map((item) => ({
                 ...item,
-                content: item.content?.replace(/<aside class="cgp-subscribe">[\s\S]*?<\/aside>/g, ''),
+                content: item.content?.replace(/<aside class="cgp-subscribe"[^>]*>[\s\S]*?<\/aside>/g, ''),
               }));
             },
           },
