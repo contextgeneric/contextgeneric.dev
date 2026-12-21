@@ -123,8 +123,11 @@ function Hero(): ReactNode {
             <Link className={styles.primaryButton} to="/docs/quickstart">
               Quickstart
             </Link>
-            <Link className={styles.secondaryButton} to="#costs">
-              Costs and maturity
+            {/* Docusaurus opens an external link in a new tab. */}
+            <Link
+              className={styles.secondaryButton}
+              href="https://contextgeneric.substack.com/subscribe">
+              Subscribe
             </Link>
             <iframe
               className={styles.starButton}
