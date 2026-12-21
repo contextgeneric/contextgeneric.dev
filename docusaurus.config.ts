@@ -1,6 +1,7 @@
 import {lightTheme as prismLight, darkTheme as prismDark} from './src/prism/themes';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import rehypeSubscribeBox from './plugins/rehype-subscribe-box.mjs';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -130,9 +131,21 @@ const config: Config = {
         blog: {
           showLastUpdateTime: true,
           showReadingTime: true,
+          // Replaces each post's truncate marker with the newsletter's subscribe panel.
+          rehypePlugins: [rehypeSubscribeBox],
           feedOptions: {
             type: ['rss', 'atom'],
             xslt: true,
+            // Leaves the subscribe panel out of the feeds, whose readers already follow the blog.
+            // The pattern matches the panel's opening tag from `plugins/rehype-subscribe-box.mjs`
+            // by its leading `class` attribute.
+            createFeedItems: async ({defaultCreateFeedItems, ...params}) => {
+              const items = await defaultCreateFeedItems(params);
+              return items.map((item) => ({
+                ...item,
+                content: item.content?.replace(/<aside class="cgp-subscribe"[^>]*>[\s\S]*?<\/aside>/g, ''),
+              }));
+            },
           },
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.
@@ -244,6 +257,23 @@ const config: Config = {
             {
               label: 'GitHub',
               href: 'https://github.com/contextgeneric/cgp',
+            },
+          ],
+        },
+        {
+          title: 'Newsletter',
+          items: [
+            {
+              // Repeats the subscribe form of `plugins/rehype-subscribe-box.mjs`, which
+              // `custom.css` restyles for the footer's red band. Change both copies together.
+              html: `<form class="cgp-subscribe__form cgp-subscribe__form--footer" action="https://contextgeneric.substack.com/subscribe" method="get" target="_blank" rel="noopener"><input class="cgp-subscribe__email" type="email" name="email" autocomplete="email" required placeholder="Your email" aria-label="Email address for the Context-Generic Programming newsletter"><button class="cgp-subscribe__button" type="submit">Subscribe</button></form>`,
+            },
+            {
+              // Links the Atom feed in the reader's tab. The feed is a file rather than a route, so
+              // `pathname://` keeps it out of the broken-link check, and `_self` keeps the tab.
+              label: 'RSS/Atom',
+              to: 'pathname:///blog/atom.xml',
+              target: '_self',
             },
           ],
         },

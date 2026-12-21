@@ -406,6 +406,17 @@ kbd {
   color: var(--cgp-footer-link);
 }
 
+/* The footer's links and its newsletter form take a white focus ring, because the site's red ring
+   reaches only about 2.6:1 on the footer's red in the light theme. */
+.footer--dark :focus-visible,
+.footer--dark .cgp-subscribe__form:focus-within {
+  outline-color: var(--cgp-footer-title);
+}
+
+.footer--dark .cgp-subscribe__form :focus-visible {
+  outline: none;
+}
+
 /* Content images keep their light backgrounds, because an image loaded by <img> follows the operating
    system's colour scheme rather than the site's switch. In the dark theme each one sits in a
    paper-coloured frame, so it reads as a tile rather than a bright hole in the page. */
@@ -413,6 +424,121 @@ html[data-theme='dark'] .markdown img {
   background-color: var(--cgp-image-frame);
   border-radius: 12px;
   padding: 0.5rem;
+}
+
+/* The newsletter's subscribe panel at each blog post's truncate marker sets its heading beside the
+   form when the panel is wide enough, and above it otherwise. The panel's own width decides,
+   because the blog's content column narrows between its sidebars at laptop widths. A line under
+   both links the post's Substack copy when it has one. */
+.cgp-subscribe {
+  container-type: inline-size;
+  margin: 1.75rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--cgp-border);
+  border-radius: 12px;
+  background-color: var(--cgp-surface);
+}
+
+.cgp-subscribe__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+@container (min-width: 38rem) {
+  .cgp-subscribe__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  }
+}
+
+.cgp-subscribe p {
+  margin: 0;
+}
+
+.cgp-subscribe__title {
+  font-family: var(--ifm-heading-font-family);
+  font-weight: 600;
+  color: var(--cgp-heading);
+}
+
+.cgp-subscribe__note,
+.cgp-subscribe__copy {
+  font-size: 0.9rem;
+  color: var(--cgp-text-muted);
+}
+
+.cgp-subscribe__copy {
+  grid-column: 1 / -1;
+}
+
+/* The subscribe form joins its email field and button in one rounded control, like Substack's
+   widget. */
+.cgp-subscribe__form {
+  display: flex;
+  width: 100%;
+  border: 1px solid var(--cgp-red);
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: var(--cgp-surface-raised);
+}
+
+/* The dark theme outlines the panel's field in warm grey, at about 3.5:1, because the red border
+   reaches only about 2:1 against the dark field. */
+html[data-theme='dark'] .cgp-subscribe__form:not(.cgp-subscribe__form--footer) {
+  border-color: var(--ifm-color-emphasis-500);
+}
+
+.cgp-subscribe__form:focus-within {
+  outline: 2px solid var(--cgp-focus);
+  outline-offset: 2px;
+}
+
+.cgp-subscribe__email {
+  flex: 1;
+  min-width: 0;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--cgp-text);
+  font: inherit;
+}
+
+.cgp-subscribe__email::placeholder {
+  color: var(--cgp-text-muted);
+}
+
+.cgp-subscribe__button {
+  padding: 0.55rem 1rem;
+  border: 0;
+  background-color: var(--cgp-red);
+  color: var(--cgp-on-red);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cgp-subscribe__button:hover {
+  background-color: var(--cgp-red-700);
+}
+
+/* The footer's form is a white control on the red band: a white field with the footer's dark red
+   text, beside the panel's red button. */
+.cgp-subscribe__form--footer {
+  max-width: 20rem;
+  margin-bottom: 0.5rem;
+  border-color: var(--cgp-footer-title);
+  background-color: var(--cgp-footer-title);
+}
+
+.cgp-subscribe__form--footer .cgp-subscribe__email {
+  color: var(--cgp-footer-bg);
+}
+
+.cgp-subscribe__form--footer .cgp-subscribe__email::placeholder {
+  color: var(--cgp-footer-bg);
+  opacity: 0.7;
 }
 
 /* The footer's links share its text colour, so the links inside the licence line are underlined. */

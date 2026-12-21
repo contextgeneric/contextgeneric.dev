@@ -31,8 +31,9 @@ If a page confuses you or contradicts the code, the Contribute page's
 
 News of CGP's development appears on Bluesky, at
 [@contextgeneric.dev](https://bsky.app/profile/contextgeneric.dev). Release announcements and longer
-articles appear on the [blog](/blog), which you can also follow through its
-[RSS feed](https://contextgeneric.dev/blog/rss.xml).
+articles appear on the [blog](/blog). You can get each new post by email through the
+[Context-Generic Programming newsletter](https://contextgeneric.substack.com/) on Substack, or in a
+feed reader through the blog's [RSS/Atom feed](https://contextgeneric.dev/blog/atom.xml).
 
 ## Help with CGP
 
