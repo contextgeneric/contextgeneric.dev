@@ -126,8 +126,8 @@ function Hero(): ReactNode {
             {/* Docusaurus opens an external link in a new tab. */}
             <Link
               className={styles.secondaryButton}
-              href="https://contextgeneric.substack.com/subscribe">
-              Subscribe
+              href="https://contextgeneric.substack.com/">
+              Newsletter
             </Link>
             <iframe
               className={styles.starButton}
