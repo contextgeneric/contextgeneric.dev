@@ -1,6 +1,7 @@
 import {lightTheme as prismLight, darkTheme as prismDark} from './src/prism/themes';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import rehypeSubscribeBox from './plugins/rehype-subscribe-box.mjs';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -130,9 +131,20 @@ const config: Config = {
         blog: {
           showLastUpdateTime: true,
           showReadingTime: true,
+          // Replaces each post's truncate marker with the newsletter's subscribe box.
+          rehypePlugins: [rehypeSubscribeBox],
           feedOptions: {
             type: ['rss', 'atom'],
             xslt: true,
+            // Feed readers already follow the blog, so the feeds leave out the subscribe box. The
+            // pattern matches the box's opening tag in `plugins/rehype-subscribe-box.mjs`.
+            createFeedItems: async ({defaultCreateFeedItems, ...params}) => {
+              const items = await defaultCreateFeedItems(params);
+              return items.map((item) => ({
+                ...item,
+                content: item.content?.replace(/<aside class="cgp-subscribe">[\s\S]*?<\/aside>/g, ''),
+              }));
+            },
           },
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.

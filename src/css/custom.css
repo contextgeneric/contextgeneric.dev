@@ -425,6 +425,33 @@ html[data-theme='dark'] .markdown img {
   border: 0;
 }
 
+/* The subscribe box that replaces each blog post's truncate marker. */
+.cgp-subscribe {
+  margin: 2rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--cgp-border);
+  border-radius: 12px;
+  background-color: var(--cgp-surface);
+}
+
+.cgp-subscribe .cgp-subscribe-frame {
+  margin: 0 auto 1rem;
+}
+
+.cgp-subscribe p:last-child {
+  margin-bottom: 0;
+}
+
+.cgp-subscribe__caption {
+  font-weight: 600;
+}
+
+/* The box holds a form for each theme, because the frame cannot follow the site's switch. */
+html[data-theme='dark'] .cgp-subscribe-frame--light,
+html:not([data-theme='dark']) .cgp-subscribe-frame--dark {
+  display: none;
+}
+
 /* Beside the other footer columns, the Newsletter column takes twice their width, so the form keeps
    its 20rem at a tablet's width. Below 997px the columns stack at full width. */
 @media (min-width: 997px) {
