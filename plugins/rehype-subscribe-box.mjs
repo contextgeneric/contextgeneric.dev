@@ -1,5 +1,4 @@
-// Replaces a blog post's `<!--truncate-->` marker with a box that offers the newsletter and the
-// feed.
+// Replaces a blog post's `<!--truncate-->` marker with a box that offers the newsletter.
 //
 // The blog compiles each post twice through the same rehype plugins: once as the post's page, and
 // once as the list view's excerpt, cut before the marker, with the same `file.path`. The page
@@ -14,7 +13,7 @@ import fs from 'node:fs';
 
 const MARKER = /^\s*truncate\s*$/;
 const SOURCE_MARKER = /<!--\s*truncate\s*-->/;
-const EMBED = 'https://contextgeneric.substack.com/embed?transparent=1';
+const SUBSCRIBE = 'https://contextgeneric.substack.com/subscribe';
 
 export default function rehypeSubscribeBox() {
   return (tree, file) => {
@@ -38,30 +37,22 @@ function text(value) {
   return {type: 'text', value};
 }
 
-// The frame cannot follow the site's theme switch, so the box holds one form per theme, and
-// `custom.css` hides the other. A hidden frame with `loading="lazy"` is never requested.
-function form(theme, src) {
-  return el('iframe', {
-    className: ['cgp-subscribe-frame', `cgp-subscribe-frame--${theme}`],
-    src,
-    title: 'Subscribe to Context-Generic Programming by email',
-    loading: 'lazy',
-  });
-}
-
+// A one-row form that opens Substack's subscribe page in a new tab, where Substack fills its email
+// field from `?email=` and the reader confirms beside Substack's terms. Unlike Substack's embedded
+// form, it shows no logo or name, and the page requests nothing from Substack until a reader
+// submits.
 function subscribeBox(substack) {
   const children = [
-    el('p', {className: ['cgp-subscribe__caption']}, [
-      text('Subscribe for free to get new posts on Context-Generic Programming (CGP) by email.'),
-    ]),
-    form('light', EMBED),
-    form('dark', `${EMBED}&light=1`),
-    // The feed is a file rather than a route, so `pathname://` keeps it out of the broken-link
-    // check, and `_self` keeps it in the reader's tab.
-    el('p', {}, [
-      text('You can also follow the blog in a feed reader through its '),
-      el('a', {href: 'pathname:///blog/atom.xml', target: '_self'}, [text('RSS/Atom feed')]),
-      text('.'),
+    el('form', {className: ['cgp-subscribe__form'], action: SUBSCRIBE, method: 'get', target: '_blank'}, [
+      el('input', {
+        className: ['cgp-subscribe__email'],
+        type: 'email',
+        name: 'email',
+        required: true,
+        placeholder: 'Email for new posts',
+        ariaLabel: 'Email address for the Context-Generic Programming newsletter',
+      }),
+      el('button', {className: ['cgp-subscribe__button'], type: 'submit'}, [text('Subscribe')]),
     ]),
   ];
   if (substack) {

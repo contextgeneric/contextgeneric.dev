@@ -425,31 +425,46 @@ html[data-theme='dark'] .markdown img {
   border: 0;
 }
 
-/* The subscribe box that replaces each blog post's truncate marker. */
+/* The subscribe box that replaces each blog post's truncate marker: an email field and a button in
+   one row, and a line linking the post's Substack copy when it has one. */
 .cgp-subscribe {
-  margin: 2rem 0;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--cgp-border);
-  border-radius: 12px;
-  background-color: var(--cgp-surface);
+  margin: 1.5rem 0;
 }
 
-.cgp-subscribe .cgp-subscribe-frame {
-  margin: 0 auto 1rem;
+.cgp-subscribe__form {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 30rem;
 }
 
-.cgp-subscribe p:last-child {
-  margin-bottom: 0;
+.cgp-subscribe__email {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--ifm-color-emphasis-400);
+  border-radius: 8px;
+  background-color: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  font: inherit;
 }
 
-.cgp-subscribe__caption {
+.cgp-subscribe__button {
+  padding: 0.5rem 1.1rem;
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--cgp-red);
+  color: var(--cgp-on-red);
+  font: inherit;
   font-weight: 600;
+  cursor: pointer;
 }
 
-/* The box holds a form for each theme, because the frame cannot follow the site's switch. */
-html[data-theme='dark'] .cgp-subscribe-frame--light,
-html:not([data-theme='dark']) .cgp-subscribe-frame--dark {
-  display: none;
+.cgp-subscribe__button:hover {
+  background-color: var(--cgp-red-700);
+}
+
+.cgp-subscribe p {
+  margin: 0.5rem 0 0;
 }
 
 /* Beside the other footer columns, the Newsletter column takes twice their width, so the form keeps
