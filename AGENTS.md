@@ -160,7 +160,7 @@ The site stays a stock Docusaurus build that fails on a broken link or anchor:
 - Keep the site stock: do not add plugins, and do not add React beyond the landing page.
 - Keep the newsletter's subscription as the one exception, which the author approved: the rehype
   plugin `plugins/rehype-subscribe-box.mjs`, which replaces each blog post's truncate marker with a
-  subscribe form, and the footer's Newsletter column, which embeds Substack's signup form.
+  subscribe form, and the same form in the footer's Newsletter column.
 - Use the theme's tokens from `src/css/custom.css` in page styles, never a hex colour.
 - Treat `notes/` as working material, not site content; do not edit or copy from it.
 
