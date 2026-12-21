@@ -247,6 +247,24 @@ const config: Config = {
             },
           ],
         },
+        {
+          title: 'Newsletter',
+          className: 'cgp-footer-newsletter',
+          items: [
+            {
+              // Substack's signup form, transparent with light text on the footer's red band.
+              // It loads only when a reader scrolls near the footer.
+              html: `<iframe class="cgp-subscribe-frame" src="https://contextgeneric.substack.com/embed?transparent=1&light=1" title="Subscribe to Context-Generic Programming by email" loading="lazy"></iframe>`,
+            },
+            {
+              // The feed is a file rather than a route, so `pathname://` keeps it out of the
+              // broken-link check, and `_self` keeps it in the reader's tab.
+              label: 'RSS/Atom',
+              to: 'pathname:///blog/atom.xml',
+              target: '_self',
+            },
+          ],
+        },
       ],
       copyright: `Licensed by <a href="https://maybevoid.com">MaybeVoid</a> under a <a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.`,
     },

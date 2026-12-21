@@ -415,6 +415,24 @@ html[data-theme='dark'] .markdown img {
   padding: 0.5rem;
 }
 
+/* Substack's signup form in the footer's Newsletter column. The frame cannot report its content's
+   height, so its width is fixed at 20rem and its height fits the form at that width. */
+.cgp-subscribe-frame {
+  display: block;
+  width: 20rem;
+  max-width: 100%;
+  height: 26rem;
+  border: 0;
+}
+
+/* Beside the other footer columns, the Newsletter column takes twice their width, so the form keeps
+   its 20rem at a tablet's width. Below 997px the columns stack at full width. */
+@media (min-width: 997px) {
+  .footer__col.cgp-footer-newsletter {
+    flex-grow: 2;
+  }
+}
+
 /* The footer's links share its text colour, so the links inside the licence line are underlined. */
 .footer__copyright a {
   text-decoration: underline;
