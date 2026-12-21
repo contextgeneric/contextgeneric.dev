@@ -471,6 +471,12 @@ html[data-theme='dark'] .markdown img {
   background-color: var(--cgp-surface-raised);
 }
 
+/* The red border reaches only about 2:1 on the dark field, so the dark theme outlines the field in
+   the warm grey that reaches 3:1. */
+html[data-theme='dark'] .cgp-subscribe__form:not(.cgp-subscribe__form--footer) {
+  border-color: var(--ifm-color-emphasis-500);
+}
+
 .cgp-subscribe__form:focus-within {
   outline: 2px solid var(--cgp-focus);
   outline-offset: 2px;

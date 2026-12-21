@@ -45,8 +45,8 @@ function text(value) {
 function subscribeBox(substack) {
   const children = [
     el('div', {className: ['cgp-subscribe__text']}, [
-      el('p', {className: ['cgp-subscribe__title']}, [text('Subscribe to the CGP newsletter')]),
-      el('p', {className: ['cgp-subscribe__note']}, [text('New posts by email, through Substack.')]),
+      el('p', {className: ['cgp-subscribe__title']}, [text('Get new CGP posts by email')]),
+      el('p', {className: ['cgp-subscribe__note']}, [text('A free newsletter on Substack.')]),
     ]),
     el(
       'form',
