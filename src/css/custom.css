@@ -505,30 +505,22 @@ html[data-theme='dark'] .markdown img {
   background-color: var(--cgp-red-700);
 }
 
-/* In the footer, the form takes the footer's own colours, so it reads on the red band. */
+/* In the footer, the form is a white control on the red band: a white field with the footer's dark
+   red text, and the posts' red button. */
 .cgp-subscribe__form--footer {
   max-width: 20rem;
   margin-bottom: 0.5rem;
-  border-color: var(--cgp-footer-link);
-  background-color: transparent;
+  border-color: var(--cgp-footer-title);
+  background-color: var(--cgp-footer-title);
 }
 
 .cgp-subscribe__form--footer .cgp-subscribe__email {
-  color: var(--cgp-footer-title);
-}
-
-.cgp-subscribe__form--footer .cgp-subscribe__email::placeholder {
-  color: var(--cgp-footer-text);
-  opacity: 0.75;
-}
-
-.cgp-subscribe__form--footer .cgp-subscribe__button {
-  background-color: var(--cgp-footer-title);
   color: var(--cgp-footer-bg);
 }
 
-.cgp-subscribe__form--footer .cgp-subscribe__button:hover {
-  background-color: var(--cgp-footer-link);
+.cgp-subscribe__form--footer .cgp-subscribe__email::placeholder {
+  color: var(--cgp-footer-bg);
+  opacity: 0.7;
 }
 
 /* The footer's links share its text colour, so the links inside the licence line are underlined. */
