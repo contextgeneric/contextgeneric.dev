@@ -37,12 +37,17 @@ function text(value) {
   return {type: 'text', value};
 }
 
-// A one-row form that opens Substack's subscribe page in a new tab, where Substack fills its email
-// field from `?email=` and the reader confirms beside Substack's terms. Unlike Substack's embedded
-// form, it shows no logo or name, and the page requests nothing from Substack until a reader
-// submits.
+// A panel with a heading and a one-row form: an email field and a button joined in one control,
+// like Substack's own widget. The form opens Substack's subscribe page in a new tab, where Substack
+// fills its email field from `?email=` and the reader confirms beside Substack's terms. The page
+// requests nothing from Substack until a reader submits. The footer's Newsletter column in
+// `docusaurus.config.ts` repeats the form, so keep the two in step.
 function subscribeBox(substack) {
   const children = [
+    el('div', {className: ['cgp-subscribe__text']}, [
+      el('p', {className: ['cgp-subscribe__title']}, [text('Subscribe to the CGP newsletter')]),
+      el('p', {className: ['cgp-subscribe__note']}, [text('New posts by email, through Substack.')]),
+    ]),
     el(
       'form',
       {
@@ -58,7 +63,7 @@ function subscribeBox(substack) {
           type: 'email',
           name: 'email',
           required: true,
-          placeholder: 'Email for new posts',
+          placeholder: 'Your email',
           ariaLabel: 'Email address for the Context-Generic Programming newsletter',
         }),
         el('button', {className: ['cgp-subscribe__button'], type: 'submit'}, [text('Subscribe')]),
@@ -67,12 +72,15 @@ function subscribeBox(substack) {
   ];
   if (substack) {
     children.push(
-      el('p', {}, [
+      el('p', {className: ['cgp-subscribe__copy']}, [
         text('This post is also '),
         el('a', {href: substack}, [text('on Substack')]),
         text(', where you can comment on it and share it.'),
       ]),
     );
   }
-  return el('aside', {className: ['cgp-subscribe']}, children);
+  // The inner element holds the grid, because the panel is the container its width query reads.
+  return el('aside', {className: ['cgp-subscribe']}, [
+    el('div', {className: ['cgp-subscribe__inner']}, children),
+  ]);
 }

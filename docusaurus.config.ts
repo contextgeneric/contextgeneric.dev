@@ -261,12 +261,11 @@ const config: Config = {
         },
         {
           title: 'Newsletter',
-          className: 'cgp-footer-newsletter',
           items: [
             {
-              // Substack's signup form, transparent with light text on the footer's red band.
-              // It loads only when a reader scrolls near the footer.
-              html: `<iframe class="cgp-subscribe-frame" src="https://contextgeneric.substack.com/embed?transparent=1&light=1" title="Subscribe to Context-Generic Programming by email" loading="lazy"></iframe>`,
+              // The blog post's subscribe form from `plugins/rehype-subscribe-box.mjs`, recoloured
+              // for the footer's red band in `custom.css`; keep the two in step.
+              html: `<form class="cgp-subscribe__form cgp-subscribe__form--footer" action="https://contextgeneric.substack.com/subscribe" method="get" target="_blank" rel="noopener"><input class="cgp-subscribe__email" type="email" name="email" required placeholder="Your email" aria-label="Email address for the Context-Generic Programming newsletter"><button class="cgp-subscribe__button" type="submit">Subscribe</button></form>`,
             },
             {
               // The feed is a file rather than a route, so `pathname://` keeps it out of the

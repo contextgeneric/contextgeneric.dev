@@ -415,43 +415,85 @@ html[data-theme='dark'] .markdown img {
   padding: 0.5rem;
 }
 
-/* Substack's signup form in the footer's Newsletter column. The frame cannot report its content's
-   height, so its width is fixed at 20rem and its height fits the form at that width. */
-.cgp-subscribe-frame {
-  display: block;
-  width: 20rem;
-  max-width: 100%;
-  height: 26rem;
-  border: 0;
-}
-
-/* The subscribe box that replaces each blog post's truncate marker: an email field and a button in
-   one row, and a line linking the post's Substack copy when it has one. */
+/* The newsletter's subscribe box, which replaces each blog post's truncate marker: a framed panel
+   with the heading beside the form when the panel is wide enough, stacked otherwise, and a line
+   linking the post's Substack copy when it has one. The panel's own width decides, because the
+   blog's content column narrows between its sidebars at laptop widths. */
 .cgp-subscribe {
-  margin: 1.5rem 0;
+  container-type: inline-size;
+  margin: 1.75rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--cgp-border);
+  border-radius: 12px;
+  background-color: var(--cgp-surface);
 }
 
+.cgp-subscribe__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+@container (min-width: 38rem) {
+  .cgp-subscribe__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  }
+}
+
+.cgp-subscribe p {
+  margin: 0;
+}
+
+.cgp-subscribe__title {
+  font-family: var(--ifm-heading-font-family);
+  font-weight: 600;
+  color: var(--cgp-heading);
+}
+
+.cgp-subscribe__note,
+.cgp-subscribe__copy {
+  font-size: 0.9rem;
+  color: var(--cgp-text-muted);
+}
+
+.cgp-subscribe__copy {
+  grid-column: 1 / -1;
+}
+
+/* The form: an email field and a button joined in one rounded control, like Substack's widget. */
 .cgp-subscribe__form {
   display: flex;
-  gap: 0.5rem;
-  max-width: 30rem;
+  width: 100%;
+  border: 1px solid var(--cgp-red);
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: var(--cgp-surface-raised);
+}
+
+.cgp-subscribe__form:focus-within {
+  outline: 2px solid var(--cgp-focus);
+  outline-offset: 2px;
 }
 
 .cgp-subscribe__email {
   flex: 1;
   min-width: 0;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--ifm-color-emphasis-400);
-  border-radius: 8px;
-  background-color: var(--ifm-background-color);
-  color: var(--ifm-font-color-base);
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--cgp-text);
   font: inherit;
 }
 
+.cgp-subscribe__email::placeholder {
+  color: var(--cgp-text-muted);
+}
+
 .cgp-subscribe__button {
-  padding: 0.5rem 1.1rem;
+  padding: 0.55rem 1rem;
   border: 0;
-  border-radius: 8px;
   background-color: var(--cgp-red);
   color: var(--cgp-on-red);
   font: inherit;
@@ -463,16 +505,30 @@ html[data-theme='dark'] .markdown img {
   background-color: var(--cgp-red-700);
 }
 
-.cgp-subscribe p {
-  margin: 0.5rem 0 0;
+/* In the footer, the form takes the footer's own colours, so it reads on the red band. */
+.cgp-subscribe__form--footer {
+  max-width: 20rem;
+  margin-bottom: 0.5rem;
+  border-color: var(--cgp-footer-link);
+  background-color: transparent;
 }
 
-/* Beside the other footer columns, the Newsletter column takes twice their width, so the form keeps
-   its 20rem at a tablet's width. Below 997px the columns stack at full width. */
-@media (min-width: 997px) {
-  .footer__col.cgp-footer-newsletter {
-    flex-grow: 2;
-  }
+.cgp-subscribe__form--footer .cgp-subscribe__email {
+  color: var(--cgp-footer-title);
+}
+
+.cgp-subscribe__form--footer .cgp-subscribe__email::placeholder {
+  color: var(--cgp-footer-text);
+  opacity: 0.75;
+}
+
+.cgp-subscribe__form--footer .cgp-subscribe__button {
+  background-color: var(--cgp-footer-title);
+  color: var(--cgp-footer-bg);
+}
+
+.cgp-subscribe__form--footer .cgp-subscribe__button:hover {
+  background-color: var(--cgp-footer-link);
 }
 
 /* The footer's links share its text colour, so the links inside the licence line are underlined. */
