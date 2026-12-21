@@ -406,6 +406,17 @@ kbd {
   color: var(--cgp-footer-link);
 }
 
+/* The site's red focus ring reaches only about 2.6:1 on the footer's red in the light theme, so the
+   footer's links and its newsletter form take a white ring. */
+.footer--dark :focus-visible,
+.footer--dark .cgp-subscribe__form:focus-within {
+  outline-color: var(--cgp-footer-title);
+}
+
+.footer--dark .cgp-subscribe__form :focus-visible {
+  outline: none;
+}
+
 /* Content images keep their light backgrounds, because an image loaded by <img> follows the operating
    system's colour scheme rather than the site's switch. In the dark theme each one sits in a
    paper-coloured frame, so it reads as a tile rather than a bright hole in the page. */
