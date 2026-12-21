@@ -141,6 +141,8 @@ A published post is a dated artifact, so a correction goes beside it rather than
 - Annotate a misleading post, supersede it with a new one, or record the drift in its record, as the
   author decides; record the drift by default for release posts.
 - Never change a published post's `slug`, and never rewrite a snippet in it.
+- Add a `substack` front-matter field to a published post once its copy is on Substack; the field
+  links the copy from the post's subscribe form and changes none of the post's text.
 - Correct a page under `docs/` in place, without a changelog note, except a page under
   `docs/release-notes/`: it is dated like a post, so correct it only where it misstates its own
   release, and record a later change on the later release's page.
@@ -156,6 +158,9 @@ The site stays a stock Docusaurus build that fails on a broken link or anchor:
 - Take a page's position from `sidebar_position` and its directory's `_category_.json`.
 - Update the announcement bar in `docusaurus.config.ts` by hand with every release announcement.
 - Keep the site stock: do not add plugins, and do not add React beyond the landing page.
+- Keep the newsletter's subscription as the one exception, which the author approved: the rehype
+  plugin `plugins/rehype-subscribe-box.mjs`, which replaces each blog post's truncate marker with a
+  subscribe form, and the footer's Newsletter column, which embeds Substack's signup form.
 - Use the theme's tokens from `src/css/custom.css` in page styles, never a hex colour.
 - Treat `notes/` as working material, not site content; do not edit or copy from it.
 
