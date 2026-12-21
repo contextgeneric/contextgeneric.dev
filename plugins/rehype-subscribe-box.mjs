@@ -43,17 +43,27 @@ function text(value) {
 // submits.
 function subscribeBox(substack) {
   const children = [
-    el('form', {className: ['cgp-subscribe__form'], action: SUBSCRIBE, method: 'get', target: '_blank'}, [
-      el('input', {
-        className: ['cgp-subscribe__email'],
-        type: 'email',
-        name: 'email',
-        required: true,
-        placeholder: 'Email for new posts',
-        ariaLabel: 'Email address for the Context-Generic Programming newsletter',
-      }),
-      el('button', {className: ['cgp-subscribe__button'], type: 'submit'}, [text('Subscribe')]),
-    ]),
+    el(
+      'form',
+      {
+        className: ['cgp-subscribe__form'],
+        action: SUBSCRIBE,
+        method: 'get',
+        target: '_blank',
+        rel: ['noopener'],
+      },
+      [
+        el('input', {
+          className: ['cgp-subscribe__email'],
+          type: 'email',
+          name: 'email',
+          required: true,
+          placeholder: 'Email for new posts',
+          ariaLabel: 'Email address for the Context-Generic Programming newsletter',
+        }),
+        el('button', {className: ['cgp-subscribe__button'], type: 'submit'}, [text('Subscribe')]),
+      ],
+    ),
   ];
   if (substack) {
     children.push(
