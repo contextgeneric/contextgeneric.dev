@@ -62,6 +62,7 @@ function subscribeBox(substack) {
           className: ['cgp-subscribe__email'],
           type: 'email',
           name: 'email',
+          autoComplete: 'email',
           required: true,
           placeholder: 'Your email',
           ariaLabel: 'Email address for the Context-Generic Programming newsletter',
