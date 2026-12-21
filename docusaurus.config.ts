@@ -131,14 +131,14 @@ const config: Config = {
         blog: {
           showLastUpdateTime: true,
           showReadingTime: true,
-          // Replaces each post's truncate marker with the newsletter's subscribe box.
+          // Replaces each post's truncate marker with the newsletter's subscribe panel.
           rehypePlugins: [rehypeSubscribeBox],
           feedOptions: {
             type: ['rss', 'atom'],
             xslt: true,
-            // Feed readers already follow the blog, so the feeds leave out the subscribe box. The
-            // pattern matches the box's opening tag in `plugins/rehype-subscribe-box.mjs`, whose
-            // class comes first.
+            // Leaves the subscribe panel out of the feeds, whose readers already follow the blog.
+            // The pattern matches the panel's opening tag from `plugins/rehype-subscribe-box.mjs`
+            // by its leading `class` attribute.
             createFeedItems: async ({defaultCreateFeedItems, ...params}) => {
               const items = await defaultCreateFeedItems(params);
               return items.map((item) => ({
@@ -264,13 +264,13 @@ const config: Config = {
           title: 'Newsletter',
           items: [
             {
-              // The blog post's subscribe form from `plugins/rehype-subscribe-box.mjs`, recoloured
-              // for the footer's red band in `custom.css`; keep the two in step.
+              // Repeats the subscribe form of `plugins/rehype-subscribe-box.mjs`, which
+              // `custom.css` restyles for the footer's red band. Change both copies together.
               html: `<form class="cgp-subscribe__form cgp-subscribe__form--footer" action="https://contextgeneric.substack.com/subscribe" method="get" target="_blank" rel="noopener"><input class="cgp-subscribe__email" type="email" name="email" autocomplete="email" required placeholder="Your email" aria-label="Email address for the Context-Generic Programming newsletter"><button class="cgp-subscribe__button" type="submit">Subscribe</button></form>`,
             },
             {
-              // The feed is a file rather than a route, so `pathname://` keeps it out of the
-              // broken-link check, and `_self` keeps it in the reader's tab.
+              // Links the Atom feed in the reader's tab. The feed is a file rather than a route, so
+              // `pathname://` keeps it out of the broken-link check, and `_self` keeps the tab.
               label: 'RSS/Atom',
               to: 'pathname:///blog/atom.xml',
               target: '_self',

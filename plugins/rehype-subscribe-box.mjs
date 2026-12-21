@@ -1,13 +1,13 @@
-// Replaces a blog post's `<!--truncate-->` marker with a box that offers the newsletter.
+// Replaces a blog post's `<!--truncate-->` marker with the newsletter's subscribe panel.
 //
-// The blog compiles each post twice through the same rehype plugins: once as the post's page, and
-// once as the list view's excerpt, cut before the marker, with the same `file.path`. The page
-// holds the marker as a root-level comment node, which the box replaces. The excerpt lacks the
-// marker while its source file holds one, so it stays without a box. A post without a marker
-// shows whole in the list, so it gets the box at its end in both compilations.
+// The plugin adds the panel to a post's page and leaves the list view's excerpt without one. The
+// blog compiles each post twice through the same rehype plugins, with the same `file.path`: once
+// as the page, which holds the marker as a root-level comment node, and once as the excerpt, cut
+// before the marker. The excerpt therefore lacks the marker while its source file holds one. A
+// post without a marker shows whole in the list, so it gets the panel at its end in both.
 //
-// The blog's `feedOptions.createFeedItems` removes the box from the feeds, so keep its opening
-// tag in step with the pattern there.
+// The blog's `feedOptions.createFeedItems` removes the panel from the feeds by its opening tag, so
+// change that pattern with the tag.
 
 import fs from 'node:fs';
 
@@ -37,11 +37,11 @@ function text(value) {
   return {type: 'text', value};
 }
 
-// A panel with a heading and a one-row form: an email field and a button joined in one control,
-// like Substack's own widget. The form opens Substack's subscribe page in a new tab, where Substack
-// fills its email field from `?email=` and the reader confirms beside Substack's terms. The page
-// requests nothing from Substack until a reader submits. The footer's Newsletter column in
-// `docusaurus.config.ts` repeats the form, so keep the two in step.
+// Builds the subscribe panel: a heading, and a form whose email field and button share one
+// control, like Substack's own widget. The form opens Substack's subscribe page in a new tab, which
+// fills its email field from `?email=`, and the reader confirms there beside Substack's terms. No
+// request reaches Substack before a reader submits. The footer's Newsletter column in
+// `docusaurus.config.ts` repeats the form, so change both copies together.
 function subscribeBox(substack) {
   const children = [
     el('div', {className: ['cgp-subscribe__text']}, [
@@ -80,8 +80,8 @@ function subscribeBox(substack) {
       ]),
     );
   }
-  // The inner element holds the grid, because the panel is the container its width query reads.
-  // The label names the panel among the page's other asides, such as the blog's sidebar.
+  // The inner element holds the grid, because the panel is the container that its width query
+  // reads. The label names the panel among the page's other asides, such as the blog's sidebar.
   return el('aside', {className: ['cgp-subscribe'], ariaLabel: 'Newsletter'}, [
     el('div', {className: ['cgp-subscribe__inner']}, children),
   ]);

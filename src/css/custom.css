@@ -406,8 +406,8 @@ kbd {
   color: var(--cgp-footer-link);
 }
 
-/* The site's red focus ring reaches only about 2.6:1 on the footer's red in the light theme, so the
-   footer's links and its newsletter form take a white ring. */
+/* The footer's links and its newsletter form take a white focus ring, because the site's red ring
+   reaches only about 2.6:1 on the footer's red in the light theme. */
 .footer--dark :focus-visible,
 .footer--dark .cgp-subscribe__form:focus-within {
   outline-color: var(--cgp-footer-title);
@@ -426,10 +426,10 @@ html[data-theme='dark'] .markdown img {
   padding: 0.5rem;
 }
 
-/* The newsletter's subscribe box, which replaces each blog post's truncate marker: a framed panel
-   with the heading beside the form when the panel is wide enough, stacked otherwise, and a line
-   linking the post's Substack copy when it has one. The panel's own width decides, because the
-   blog's content column narrows between its sidebars at laptop widths. */
+/* The newsletter's subscribe panel at each blog post's truncate marker sets its heading beside the
+   form when the panel is wide enough, and above it otherwise. The panel's own width decides,
+   because the blog's content column narrows between its sidebars at laptop widths. A line under
+   both links the post's Substack copy when it has one. */
 .cgp-subscribe {
   container-type: inline-size;
   margin: 1.75rem 0;
@@ -472,7 +472,8 @@ html[data-theme='dark'] .markdown img {
   grid-column: 1 / -1;
 }
 
-/* The form: an email field and a button joined in one rounded control, like Substack's widget. */
+/* The subscribe form joins its email field and button in one rounded control, like Substack's
+   widget. */
 .cgp-subscribe__form {
   display: flex;
   width: 100%;
@@ -482,8 +483,8 @@ html[data-theme='dark'] .markdown img {
   background-color: var(--cgp-surface-raised);
 }
 
-/* The red border reaches only about 2:1 on the dark field, so the dark theme outlines the field in
-   the warm grey that reaches 3:1. */
+/* The dark theme outlines the panel's field in warm grey, at about 3.5:1, because the red border
+   reaches only about 2:1 against the dark field. */
 html[data-theme='dark'] .cgp-subscribe__form:not(.cgp-subscribe__form--footer) {
   border-color: var(--ifm-color-emphasis-500);
 }
@@ -522,8 +523,8 @@ html[data-theme='dark'] .cgp-subscribe__form:not(.cgp-subscribe__form--footer) {
   background-color: var(--cgp-red-700);
 }
 
-/* In the footer, the form is a white control on the red band: a white field with the footer's dark
-   red text, and the posts' red button. */
+/* The footer's form is a white control on the red band: a white field with the footer's dark red
+   text, beside the panel's red button. */
 .cgp-subscribe__form--footer {
   max-width: 20rem;
   margin-bottom: 0.5rem;
