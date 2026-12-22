@@ -32,8 +32,10 @@ Each kind of task has its reading in the knowledge base's `website/` section:
   levels](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/website/writing-guides/README.md#before-writing-a-page)
   give. A correction needs this file, the page's record, and the source of the fact. A revision adds
   the guide for that kind of page and the strategy section behind the passage. A new page, a
-  rewrite, or a new claim adds the page kind's row of the [reading
-  map](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/website/writing-guides/README.md#the-reading-map).
+  rewrite, or a new claim adds the strategy's `messaging.md` and `voice.md` and the page kind's row
+  of the [reading
+  map](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/website/writing-guides/README.md#the-reading-map),
+  which gives reference, tooling, and release-notes pages a shorter set.
 - **Adding or moving a page, or writing a blog post:** `writing-guides/README.md` and
   `information-architecture.md`.
 - **Changing the theme or a page's styles:** `visual-design.md`.
