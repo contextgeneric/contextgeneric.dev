@@ -5,7 +5,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './styles.module.css';
 
 // The first four headline features, in the order and with the titles the knowledge base's
-// identity.md fixes; the hero's reassurance line carries the fifth, Still Ordinary Rust, so no card
+// messaging.md fixes; the hero's reassurance line carries the fifth, Still Ordinary Rust, so no card
 // repeats it. Each card is one link to the page that answers it, and each illustration is decorative
 // beside its title, so its alt text is empty.
 type Feature = {

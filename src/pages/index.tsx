@@ -11,11 +11,11 @@ import FeatureCards from '@site/src/components/HomepageFeatures';
 import styles from './index.module.css';
 
 // The front page is written as its own markup and stylesheet on the site theme's tokens, inside the
-// Docusaurus layout. Its copy, code, and art follow the knowledge base's homepage guide.
+// Docusaurus layout. Its copy, code, and art follow the page's record in the knowledge base.
 
 // The page's code. `example-code/tests/front_page.rs` compiles each block and compares the text
 // between each pair of `front-page:` markers with the same markers in its own sources, so a change
-// here needs the same change there. The knowledge base's homepage guide specifies the blocks.
+// here needs the same change there. The page's record in the knowledge base specifies the blocks.
 
 // front-page:rejected-block:begin
 const REJECTED_BLOCK = `// Rust allows only one of these. \`String\` is both \`Display\` and

@@ -97,11 +97,13 @@ just the pages that changed.
 
 ## Writing a page
 
-Read the knowledge base's [website section](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/website/README.md)
-for the page you are about to touch before writing. It records, for every page the site publishes,
-what that page says, which knowledge-base documents own its content, and how far its code has drifted
-from the current release. The [writing guides](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/website/writing-guides/README.md)
-say how each kind of page should be written.
+Before you change a page, read its record in the knowledge base's [website
+section](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/website/README.md). The
+record says what a revision must keep, how the page's code is checked, and what the page still
+lacks. How much more to read depends on the size of the change, as [Before writing a
+page](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/website/writing-guides/README.md#before-writing-a-page)
+explains: a corrected link needs only the record, while a new page also needs its guide and the
+communication strategy.
 
 The site documents `cgp` v0.8.0 and `cargo-cgp` v0.1.0. Verify every snippet against the current
 release, the `cgp` source, or its tests, and prefer code already verified in the knowledge base's

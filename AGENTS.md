@@ -1,14 +1,16 @@
 # AGENTS.md: the CGP website
 
-Follow these rules for every change to this repository. Read the knowledge base's
-[website section](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/website/README.md)
-before writing, from the checkout at `../cgp-knowledge-base`, or on GitHub when it is absent.
+Follow these rules for every change to this repository. The knowledge base's [website
+section](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/website/README.md) holds
+each page's record. Read it from the checkout at `../cgp-knowledge-base`, or on GitHub when it is
+absent.
 
 ## Universal rules
 
-These rules hold in every CGP repository. The
-[knowledge base's AGENTS.md](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/AGENTS.md)
-holds their canonical wording: read it first, and change a rule there before updating this block:
+These rules hold in every CGP repository. The [knowledge base's
+AGENTS.md](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/AGENTS.md) holds their
+canonical wording. Read it before a change that reaches the knowledge base, and change a rule there
+before updating this block:
 
 - Learn CGP and its tools from the `/cgp` skill and the knowledge base; never restate them in this
   file.
@@ -24,12 +26,14 @@ holds their canonical wording: read it first, and change a rule there before upd
 
 ## Task guides
 
-Each kind of task has a guide in the knowledge base's `website/` section. Read it before the task:
+Each kind of task has its reading in the knowledge base's `website/` section:
 
-- **Writing or revising a page:** the page kind's guide in `writing-guides/`, with the shared set
-  and the page kind's row of its
-  [reading map](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/website/writing-guides/README.md#the-reading-map),
-  and the page's record.
+- **Changing a page:** what the size of the change needs, as [the reading
+  levels](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/website/writing-guides/README.md#before-writing-a-page)
+  give. A correction needs this file, the page's record, and the source of the fact. A revision adds
+  the guide for that kind of page and the strategy section behind the passage. A new page, a
+  rewrite, or a new claim adds the page kind's row of the [reading
+  map](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/website/writing-guides/README.md#the-reading-map).
 - **Adding or moving a page, or writing a blog post:** `writing-guides/README.md` and
   `information-architecture.md`.
 - **Changing the theme or a page's styles:** `visual-design.md`.
@@ -44,11 +48,13 @@ pages that carry the argument:
 
 - Read the knowledge base's `communication-strategy/claims.md` whenever a page makes a claim about
   what CGP is good for, and give the claim its problem and its strength. Raise an objection or CGP's
-  boundary only on the evaluation pages. Read any strategy document whole when the page makes a
-  claim its reading-map row does not cover.
+  boundary only on the evaluation pages.
+- Give every page a written `title` and `description`, as the knowledge base's [title
+  rules](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/website/seo.md#titles-and-descriptions)
+  set.
 - Name Context-Generic Programming in each page's prose and relate a short form of the tag line to
-  its content, following the knowledge base's
-  [naming rule](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/communication-strategy/messaging.md#the-naming-rule);
+  its content, following the knowledge base's [naming
+  rule](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/communication-strategy/messaging.md#the-naming-rule);
   the skill pages and the published blog posts are exempt.
 - Never publish an invented benchmark, adoption figure, or quotation.
 - Never disparage another crate, language, or community.
@@ -57,17 +63,19 @@ pages that carry the argument:
   Pages are enthusiastic at first contact and objective in the technical material, and only the
   evaluation pages the table names state the learning curve, the verbose diagnostics, the young
   ecosystem, and where a simpler tool wins in full.
-- Write every page in natural-writing's natural style by default, the front page and every page under
-  `docs/` included; follow a page kind's writing guide where it names another style.
+- Write every page in natural-writing's natural style by default, the front page and every page
+  under `docs/` included; the release notes alone use point-first style.
 - Let agents draft the pages, and have the author read in full before publication the pages the
   knowledge base's
   [AI disclosure policy](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/communication-strategy/ai-disclosure.md#authorship-and-review-claims)
   lists; ship everything else on its guide plus a spot check, and flag a judgement call for the
   author's reading rather than deciding alone.
-- Add one provenance line at the foot of each page written or substantially rewritten, linking the
-  section of the AI disclosure page that matches how it was made, and record the level in the page's
-  record; leave the front page without one, add none to an existing page unless the author asks, and
-  add none to a scaffolded stub.
+- Add one provenance line at the foot of each page written or substantially rewritten, in the
+  [wording for its
+  kind](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/communication-strategy/ai-disclosure.md#the-wording-by-page-kind),
+  linking the section of the AI disclosure page that matches how it was made, and record the level
+  in the page's record; leave the front page without one, add none to an existing page unless the
+  author asks, and add none to a scaffolded stub.
 
 ## Code
 
