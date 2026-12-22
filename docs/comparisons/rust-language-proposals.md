@@ -163,9 +163,9 @@ and Mandry's own examples into CGP at greater length.
 A CGP provider corresponds to an impl named with `impl Name<T> = Trait<T> for T` in Boxy's proposal.
 Each implementation has its own zero-sized type. Overlapping implementations of one trait can
 therefore coexist, because each implements the provider trait for its own type. The encoder pair
-from the [Introduction](/docs/) shows this. Rust rejects two blanket impls of one trait for
-`T: Display` and `T: AsRef<[u8]>`, since `String` satisfies both. Written as providers, both
-compile:
+from [Bypassing coherence](/docs/concepts/coherence) shows this. Rust rejects two blanket impls of
+one trait for `T: Display` and `T: AsRef<[u8]>`, since `String` satisfies both. Written as
+providers, both compile:
 
 ```rust
 #[cgp_component(Encoder)]
