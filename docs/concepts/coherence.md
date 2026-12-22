@@ -236,9 +236,6 @@ recognizes. [Checking your wiring](./check-traits.md) explains those diagnostics
 
 These choices also apply only to the component interface you define. They do not give an existing
 trait such as `Ord` multiple implementations or change which ordering standard collections use.
-Ordinary traits remain a good fit when one consistent implementation per type expresses the intended
-contract. The provider split becomes useful when you need the combination illustrated here: several
-reusable implementations and an explicit way to select one for normal method calls.
 
 ## Where to go next
 
