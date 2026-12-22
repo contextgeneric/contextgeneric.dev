@@ -168,9 +168,8 @@ fields `width` and `height`. The tree beneath shows how the requirement arrived 
 fields, which would compile, but a circle has no width or height, so here the tree points at the better fix.
 
 One thing to keep in mind as you use it: `cargo cgp check` leads with the root cause for the classes
-it recognizes, and the tool does not yet reshape every class. When you meet an
-error it has not rewritten, you will be reading the raw compiler output, which is why the previous
-section is worth understanding rather than skipping.
+it recognizes. When you meet an error it has not rewritten, you will be reading the raw compiler
+output, which is why the previous section is worth understanding rather than skipping.
 
 ## Fixing the wiring
 

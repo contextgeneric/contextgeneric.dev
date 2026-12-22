@@ -163,8 +163,8 @@ error[E0277]: [CGP-E001] missing wiring for `@ComputerRefComponent.ToLisp.MathPl
 
 Supporting it would be a second group of `ToLisp` entries beside the `Eval` ones, with a provider
 for each new operator, an entry binding the context's Lisp type, and a `DispatchToLisp` wrapper, as
-[`add_mult`](./add-mult.md) has. `cargo cgp check` leads with the root cause
-for the classes it recognizes, and the tool does not yet reshape every class.
+[`add_mult`](./add-mult.md) has. `cargo cgp check` leads with the root cause for the classes it
+recognizes.
 
 ## The pattern
 

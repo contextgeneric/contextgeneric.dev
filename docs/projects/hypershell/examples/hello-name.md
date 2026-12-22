@@ -152,8 +152,7 @@ error[E0277]: [CGP-E001] missing field `name` on `HypershellCli`
 The full output continues with the dependency chain that leads there, from the pipeline through
 `SimpleExec`, the command's argument list, and the `FieldArg` that asked for the field. The fix is
 the one `MyApp` already applies: run the program on a context that derives `HasField` and has the
-field. `cargo cgp check` leads with the root cause for the classes it recognizes, and the tool does
-not yet reshape every class.
+field. `cargo cgp check` leads with the root cause for the classes it recognizes.
 
 ## The pattern
 

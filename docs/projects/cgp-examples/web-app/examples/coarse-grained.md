@@ -168,7 +168,7 @@ needs, so the whole manager goes with the censor. The context has lost `get_user
 `update_user_data` as well as `create_user`, though neither calls the censor, because the three
 methods share one provider and one set of requirements. The block elides the module paths. Compare
 the same change in the [next stage](./fine-grained.md#try-a-change). `cargo cgp check` leads with
-the root cause for the classes it recognizes, and the tool does not yet reshape every class.
+the root cause for the classes it recognizes.
 
 ## The pattern
 

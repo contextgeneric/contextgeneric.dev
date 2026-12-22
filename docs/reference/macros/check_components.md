@@ -181,14 +181,14 @@ check_components! {
 }
 ```
 
-The `delegate_components!` block compiles on its own, because wiring is lazy. The `check_components!` block
-does not. It fails *here*, with `E0277` at the `GreeterComponent` entry, and the compiler's help names
-the cause: `Person` does not implement `HasField` for the `name` tag, which rustc prints as the nested
-`Symbol<4, Chars<'n', …>>` type. The mismatch is reported at the wiring rather than at some later
-`person.greet()` in another file. [`cargo cgp check`](/docs/tooling/cargo-cgp/check) reports the same failure
-with the root cause first, as ``[CGP-E110] missing field `name` on `Person` ``. `cargo cgp check`
-leads with the root cause for the classes it recognizes, and the tool does not yet reshape every
-class.
+The `delegate_components!` block compiles on its own, because wiring is lazy. The
+`check_components!` block does not. It fails *here*, with `E0277` at the `GreeterComponent` entry,
+and the compiler's help names the cause: `Person` does not implement `HasField` for the `name` tag,
+which rustc prints as the nested `Symbol<4, Chars<'n', …>>` type. The mismatch is reported at the
+wiring rather than at some later `person.greet()` in another file.
+[`cargo cgp check`](/docs/tooling/cargo-cgp/check) reports the same failure with the root cause
+first, as ``[CGP-E110] missing field `name` on `Person` ``. `cargo cgp check` leads with the root
+cause for the classes it recognizes.
 
 A generic component supplies its parameters, and the bracketed form checks several at once:
 

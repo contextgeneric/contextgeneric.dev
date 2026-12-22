@@ -741,12 +741,12 @@ does not accept attributes anywhere and rejects any it finds.
 
 ## Common mistakes
 
-**Wiring is lazy.** A table with a missing entry, or one naming a provider whose own dependencies are
-unmet, still compiles. The failure appears later, at the place where code uses the trait, often as a
-long error naming types you did not write. The answer is to check the table (see
+**Wiring is lazy.** A table with a missing entry, or one naming a provider whose own dependencies
+are unmet, still compiles. The failure appears later, at the place where code uses the trait, often
+as a long error naming types you did not write. The answer is to check the table (see
 [`check_components!`](./check_components.md)) and to read failures through
-[`cargo cgp check`](/docs/tooling/cargo-cgp/check) in place of `cargo check`. `cargo cgp check` leads with the
-root cause for the classes it recognizes, and the tool does not yet reshape every class.
+[`cargo cgp check`](/docs/tooling/cargo-cgp/check) in place of `cargo check`. `cargo cgp check`
+leads with the root cause for the classes it recognizes.
 
 **Statements must lead the block**, and getting it wrong produces a misleading message. Once the parser
 has consumed the statements it expects only mappings, so it reads the `open` keyword as a *key* and

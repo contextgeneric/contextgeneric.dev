@@ -305,8 +305,7 @@ A second, longer error, `[CGP-E002]`, points at the wrapper's call to `MatchWith
 because the dispatcher's chain cannot provide a `Times` operand either. The first error is the one
 to read, and the block elides the module paths, which name the context's module. Removing the entry
 leaves `EvalMultiply` unused, so the output carries a warning about that import. `cargo cgp check`
-leads with the root cause for the classes it recognizes, and the tool does not yet reshape every
-class. Put the line back, and the check passes.
+leads with the root cause for the classes it recognizes. Put the line back, and the check passes.
 
 ## The pattern
 

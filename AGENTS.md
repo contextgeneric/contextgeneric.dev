@@ -43,8 +43,9 @@ Every page follows the communication strategy's claims, name, and style, and the
 pages that carry the argument:
 
 - Read the knowledge base's `communication-strategy/claims.md` whenever a page makes a claim about
-  what CGP is good for, satisfying its pain, strength, objection, and boundary, and read any strategy
-  document whole when the page makes a claim its reading-map row does not cover.
+  what CGP is good for, and give the claim its problem and its strength. Raise an objection or CGP's
+  boundary only on the evaluation pages. Read any strategy document whole when the page makes a
+  claim its reading-map row does not cover.
 - Name Context-Generic Programming in each page's prose and relate a short form of the tag line to
   its content, following the knowledge base's
   [naming rule](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/communication-strategy/messaging.md#the-naming-rule);

@@ -381,8 +381,8 @@ error[E0277]: [CGP-E001] missing field `local_dir` on `App`
    = help: add the field `local_dir` to `App`
 ```
 
-`cargo cgp check` leads with the root cause for the classes it recognizes, and the tool does not
-yet reshape every class. Put the field back, and both checks pass.
+`cargo cgp check` leads with the root cause for the classes it recognizes. Put the field back, and
+both checks pass.
 
 ## Where to go next
 

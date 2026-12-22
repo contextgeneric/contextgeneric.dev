@@ -6,17 +6,17 @@ description: 'The common mistakes in a Hypershell program or its wiring, each wi
 
 # Debugging a program
 
-A mistake in a Hypershell program or its wiring is a compile error, and the raw compiler output
-for one spans every layer of wiring between the context, the type the program runs on, and the
-part that failed. [Hypershell](../index.md) is a shell-scripting language whose programs are Rust
-types, built with [Context-Generic Programming](/docs/) (CGP), a Rust library whose wiring selects
-the implementation behind each trait. This guide shows the common mistakes, each with the code
-that triggers it, the root cause [`cargo cgp check`](/docs/tooling/cargo-cgp/check) reports, and the fix.
+A mistake in a Hypershell program or its wiring is a compile error, and the raw compiler output for
+one spans every layer of wiring between the context, the type the program runs on, and the part that
+failed. [Hypershell](../index.md) is a shell-scripting language whose programs are Rust types, built
+with [Context-Generic Programming](/docs/) (CGP), a Rust library whose wiring selects the
+implementation behind each trait. This guide shows the common mistakes, each with the code that
+triggers it, the root cause [`cargo cgp check`](/docs/tooling/cargo-cgp/check) reports, and the fix.
 Each output below comes from compiling the program against `cargo-cgp` built from its current
 source, sometimes through a `check_components!` and sometimes at the `handle` call, and is trimmed
 to its headline and root cause. Long type paths are abridged with an ellipsis, and the dependency
 chain the tool prints below the root cause is left out. `cargo cgp check` leads with the root cause
-for the classes it recognizes, and the tool does not yet reshape every class.
+for the classes it recognizes.
 
 ## Check the program first
 

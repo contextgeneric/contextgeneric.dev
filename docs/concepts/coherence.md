@@ -223,22 +223,16 @@ and explains when the additional choice is useful.
 
 ## What it costs
 
-Separating implementations adds declarations: a provider trait, a
-[component marker](/docs/reference/glossary#component-marker), and wiring for the types that use
-it. When a trait only needs one implementation, a plain trait or
-[`#[cgp_fn]`](/docs/reference/macros/cgp_fn) may provide enough reuse on its own.
+Every wired type needs an entry naming its provider, and that wiring has to be read and maintained.
+Shared bundles and namespaces can reduce the repetition, but tracing a choice then means following
+it through their additional definitions.
 
-The wiring itself also has to be read and maintained, since every wired type needs an entry naming
-its provider. Shared bundles and namespaces can reduce that repetition, but tracing a choice then
-means following it through their additional definitions.
-
-Recording the choice leaves another question open: whether the provider's requirements hold for
-the context. Rust checks those requirements when the trait is checked or used, so a table can
-compile even though a later call will fail. To check beside the wiring, use
+Recording the choice leaves another question open: whether the provider's requirements hold for the
+context. Rust checks those requirements when the trait is checked or used, so a table can compile
+even though a later call will fail. To check beside the wiring, use
 [`check_components!`](/docs/reference/macros/check_components). If the check fails,
-[`cargo cgp check`](/docs/tooling/cargo-cgp/check) leads with the root cause for the classes it recognizes,
-though it does not yet reshape every class. [Checking your wiring](./check-traits.md) explains
-those diagnostics and their limits.
+[`cargo cgp check`](/docs/tooling/cargo-cgp/check) leads with the root cause for the classes it
+recognizes. [Checking your wiring](./check-traits.md) explains those diagnostics and their limits.
 
 These choices also apply only to the component interface you define. They do not give an existing
 trait such as `Ord` multiple implementations or change which ordering standard collections use.

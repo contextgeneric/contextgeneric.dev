@@ -166,7 +166,7 @@ help: the trait `HasField<Symbol<5, Chars<'w', Chars<'i', Chars<'d', Chars<'t', 
 
 [`cargo cgp check`](/docs/tooling/cargo-cgp/check) reads the chain back into the name, and reports
 ``[CGP-E110] missing field `width` on `Rectangle` `` as the root cause. `cargo cgp check` leads with
-the root cause for the classes it recognizes, and the tool does not yet reshape every class.
+the root cause for the classes it recognizes.
 
 **The `LEN` in a wrapping `Symbol` is bytes, not characters.** For ASCII the two counts agree, so the
 difference shows only on a non-ASCII field name. There `LEN` does not match the visible character count,

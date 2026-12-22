@@ -326,17 +326,12 @@ overlap with a usable wired implementation of the same consumer trait, so it can
 
 ## What it costs
 
-For an operation with one implementation, the trait pair and wiring may add more machinery than
-you need. Use a plain trait or consider [`#[cgp_fn]`](/docs/reference/macros/cgp_fn), which generates
-a trait and blanket implementation from a function without component wiring.
-
-When you do use wiring, the compiler checks whether it supplies a usable implementation once
-code requires the trait. Until then, a missing entry or unsatisfied provider dependency may remain
-undetected. [`check_components!`](/docs/reference/macros/check_components) brings those checks to
-a place you choose, usually beside the table. If one fails,
-[`cargo cgp check`](/docs/tooling/cargo-cgp/check) leads with the root cause for the classes it recognizes,
-though it does not yet reshape every class. [Checking your wiring](./check-traits.md) explains
-those diagnostics and their limits.
+The compiler checks whether the wiring supplies a usable implementation once code requires the
+trait. Until then, a missing entry or unsatisfied provider dependency may remain undetected.
+[`check_components!`](/docs/reference/macros/check_components) brings those checks to a place you
+choose, usually beside the table. If one fails, [`cargo cgp check`](/docs/tooling/cargo-cgp/check)
+leads with the root cause for the classes it recognizes. [Checking your wiring](./check-traits.md)
+explains those diagnostics and their limits.
 
 Even with static dispatch, a reader tracing the call has to find the table entry and follow it
 to the provider. The split is useful when it lets several contexts reuse a provider or select

@@ -177,10 +177,9 @@ error[E0277]: [CGP-E001] missing wiring for `UsernameCensorComponent` on `…Pro
 
 The chain runs from the creator, through the bundle and the wrapper that filters it, to the censor
 only `create_user` needs. Getting and updating users still check, because their providers need only
-the database. The block elides the module paths and the bundle hop above the wrapper. In the
-[coarse stage](./coarse-grained.md#try-a-change) the same change took the whole user manager with
-it. `cargo cgp check` leads with the root cause for the classes it recognizes, and the tool does not
-yet reshape every class.
+the database. The block elides the module paths and the bundle hop above the wrapper. In the [coarse
+stage](./coarse-grained.md#try-a-change) the same change took the whole user manager with it.
+`cargo cgp check` leads with the root cause for the classes it recognizes.
 
 ## The pattern
 

@@ -167,9 +167,8 @@ help: import the component
 ```
 
 The fix is a suggestion that an editor running `cargo cgp check` offers on the trait's name, as
-[Editor integration](/docs/tooling/cargo-cgp/editor-integration#importing-a-component-key) describes.
-`cargo cgp check` leads with the root cause for the classes it recognizes, and the tool does not yet
-reshape every class.
+[Editor integration](/docs/tooling/cargo-cgp/editor-integration#importing-a-component-key)
+describes. `cargo cgp check` leads with the root cause for the classes it recognizes.
 
 A key the header cannot derive goes in the `: ComponentType` part, and that key must be in scope
 too. That covers a trait imported under another name, as in

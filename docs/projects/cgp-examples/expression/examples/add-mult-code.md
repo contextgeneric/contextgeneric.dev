@@ -169,8 +169,7 @@ error[E0277]: [CGP-E001] missing wiring for `@ComputerRefComponent.ToLisp.Plus<â
 Evaluating a `Plus` still has its entry, so only conversion is broken. A second error, `E0271`,
 points at the `ToLisp` wrapper's call to the dispatcher, where the missing entry leaves the output
 types unresolved. The block elides the module paths and the last hop of the chain, which ends at the
-same missing entry. `cargo cgp check` leads with the root cause for the classes it recognizes, and
-the tool does not yet reshape every class.
+same missing entry. `cargo cgp check` leads with the root cause for the classes it recognizes.
 
 ## The pattern
 

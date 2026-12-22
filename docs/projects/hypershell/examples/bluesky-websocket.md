@@ -154,9 +154,7 @@ error[E0277]: [CGP-E001] missing wiring for `@cgp.core.error.ErrorRaiserComponen
 The path's last segment is the error type the provider raises, written by its full path:
 `tokio_tungstenite::tungstenite::Error`, the type the program imports as `TungsteniteError`. So the
 message names `tungstenite`'s error rather than the context's own, and adding the route back fixes
-it.
-`cargo cgp check` leads with the root cause for the classes it recognizes, and the tool does not yet
-reshape every class.
+it. `cargo cgp check` leads with the root cause for the classes it recognizes.
 
 ## The pattern
 

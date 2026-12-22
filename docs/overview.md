@@ -165,9 +165,8 @@ entry and checks it in the same step. Even then, the check establishes that the 
 together, not that the application is correct.
 
 Without cargo-cgp, this error takes more effort to read: the raw compiler message is longer and
-represents the field's name as a nested type. `cargo cgp check` leads with the root
-cause for the classes it recognizes, and the tool does not yet reshape every class.
-[Check traits](/docs/concepts/check-traits) explains the checks, the
+represents the field's name as a nested type. `cargo cgp check` leads with the root cause for the
+classes it recognizes. [Check traits](/docs/concepts/check-traits) explains the checks, the
 [checking tutorial](/docs/tutorials/area-calculation/checking) walks through a mis-wiring, and
 [Dependency injection](/docs/comparisons/dependency-injection) compares wiring with a container.
 
@@ -290,18 +289,6 @@ addresses them:
 | Generic code needs to work over any struct or enum | [Extensible records](/docs/concepts/extensible-records) |
 | A wiring error buries its cause in generated types | [Check traits](/docs/concepts/check-traits) |
 
-## When a plain trait is enough
-
-For a trait with only one implementation, a plain trait is the right tool. CGP adds declarations
-and wiring, and its macros and type checking add compile-time work. Its raw compiler errors can
-also be long, as [*Type-Safe Wiring*](#type-safe-wiring) shows.
-
-Learning the provider model and wiring patterns takes time too. If you work with an assistant,
-[CGP's agent skill](/docs/ai/skills/) helps it with the vocabulary, diagnostics, and wiring,
-although you still need to review what it writes. The [front page's costs](/#costs) describe the
-project's maturity, and [Modularity Hierarchy](/docs/concepts/modularity-hierarchy) explains when
-a plain trait is enough and when providers start to help.
-
 ## Where to go next
 
 To try these patterns in your own code or learn how they work, continue with these pages:
@@ -313,6 +300,8 @@ To try these patterns in your own code or learn how they work, continue with the
   [Bypassing coherence](/docs/concepts/coherence).
 - **Compare with what you know:** the [Comparisons](/docs/comparisons).
 - **Look up a construct:** the [Reference](/docs/reference).
+- **Decide whether CGP fits your project:** [Modularity
+  Hierarchy](/docs/concepts/modularity-hierarchy) and the front page's [costs](/#costs).
 
 ---
 

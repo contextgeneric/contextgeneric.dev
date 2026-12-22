@@ -166,7 +166,7 @@ belongs, and each chain lists every lookup on the way there: from the creator, t
 to `@app.core`, `PostgresCoreComponents`, and the bundle behind it. The block elides those hops and
 the module names the tool adds to each path. The other five components still check, since the
 getters, updaters, and deleter need nothing from the extras. `cargo cgp check` leads with the root
-cause for the classes it recognizes, and the tool does not yet reshape every class.
+cause for the classes it recognizes.
 
 ## The pattern
 

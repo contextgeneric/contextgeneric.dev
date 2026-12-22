@@ -12,11 +12,11 @@ recognize once seen. cgp-serde rebuilds Serde's `Serialize` and `Deserialize` as
 [Context-Generic Programming (CGP)](/docs/). This guide shows each mistake with the code that makes
 it, the error, and the fix.
 
-The errors below come from [`cargo cgp check`](/docs/tooling/cargo-cgp/check), CGP's error tool, run in
-place of `cargo check`. `cargo cgp check` leads with the root cause for the classes it recognizes,
-and the tool does not yet reshape every class. Each mistake is caught by a
-[`check_components!`](/docs/reference/macros/check_components) table listing the context's types,
-as [wiring a context](./wiring-a-context.md#5-check-every-value-type) recommends, and the errors are
+The errors below come from [`cargo cgp check`](/docs/tooling/cargo-cgp/check), CGP's error tool, run
+in place of `cargo check`. `cargo cgp check` leads with the root cause for the classes it
+recognizes. Each mistake is caught by a
+[`check_components!`](/docs/reference/macros/check_components) table listing the context's types, as
+[wiring a context](./wiring-a-context.md#5-check-every-value-type) recommends, and the errors are
 shorter and clearer there than at the first call.
 
 ## A type the traversal reaches has no entry
