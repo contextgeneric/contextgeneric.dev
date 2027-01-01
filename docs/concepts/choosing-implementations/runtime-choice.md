@@ -148,7 +148,8 @@ pub fn notifier_from_config(kind: &str) -> Option<Arc<dyn DynNotifier<App> + Sen
 ```
 
 The program still matches on the name once. The match now returns a value for the field, and the
-rest of the program has a single type.
+rest of the program has a single type. The tutorial [Choose an Implementation from a Configuration
+File](/docs/tutorials/configuration-file) builds such a program, with its file.
 
 Code that sends a notification does not change either. This function runs on `EmailApp`, on
 `SlackApp`, and on `App`:

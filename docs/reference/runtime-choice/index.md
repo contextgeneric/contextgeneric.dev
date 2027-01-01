@@ -67,7 +67,8 @@ pub fn notifier_from_config(kind: &str) -> Option<Arc<dyn DynNotifier<App> + Sen
 ```
 
 An `App` built with the value for `"email"` sends each `app.notify(..)` by email. The code that
-makes the call is the same as with any other wiring.
+makes the call is the same as with any other wiring. The tutorial [Choose an Implementation from a
+Configuration File](/docs/tutorials/configuration-file) builds the whole program step by step.
 
 ## A provider as a value
 

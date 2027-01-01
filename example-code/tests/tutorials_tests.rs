@@ -9,6 +9,7 @@
 
 mod tutorials {
     mod area_calculation_checking;
+    mod configuration_file;
     mod errors_and_logging;
     mod storage_backend;
 }
