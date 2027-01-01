@@ -82,8 +82,8 @@ All methods of a trait mark the same type: the receiver in each, or arguments of
   `type Reply: ?Sized;`, it can be `str`.
 - **Types from [`#[use_type]`](../abstract-types/use_type.md),** such as `Error`, work as usual.
   With a marked receiver, each payload needs the same type as the enum. Import such a type in place
-  of writing `Self::Error`. An imported type without a known size, such as a `Name` that is `str`,
-  then works as `&Name`, and not in a `Box<Name>`.
+  of writing `Self::Error`. A type `Name` whose own trait declares it as `?Sized` then
+  works as `&Name`, and not in a `Box<Name>`.
 - **Bounds on the marked parameter,** as in `CanSummarize<T: Debug>`, hold for each payload. With
   `T: ?Sized`, the component also serves a type such as `str`.
 - **The marked type stands nowhere else** in a method, as in `-> Shape` or `other: &Shape`. The

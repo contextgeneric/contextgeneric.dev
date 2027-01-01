@@ -61,11 +61,12 @@ assert_eq!(App.calculate_area(&shape), 6.0);
 
 ## Choosing by type and by value
 
-Two choices meet in this table. The entries after `open` choose by the *type* of the shape, which
-the compiler knows at each call. For an `AnyShape`, the type does not say enough, because the
-variant is known only while the program runs. `UseDispatch` makes this second choice. It looks at
-the value, takes out the `Circle` or the `Rectangle`, and calls the application again with it. The
-entry for that type then decides.
+Two choices meet in this table. The entries after
+[`open`](../wiring/delegate_components.md#choosing-a-provider-per-type-the-open-statement) choose by
+the *type* of the shape, which the compiler knows at each call. For an `AnyShape`, the type does not
+say enough, because the variant is known only while the program runs. `UseDispatch` makes this
+second choice. It looks at the value, takes out the `Circle` or the `Rectangle`, and calls the
+application again with it. The entry for that type then decides.
 
 So the entries for the shapes serve both kinds of call. An application that counts the sheet metal
 for each shape changes one of them, and its enum follows:

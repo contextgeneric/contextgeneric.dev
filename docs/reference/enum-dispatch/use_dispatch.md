@@ -57,7 +57,8 @@ pub struct UseDispatch<Inner = UseContext>(pub PhantomData<Inner>);
 
 It works for each component with [`#[derive_dispatch]`](./derive_dispatch.md), which writes the
 impl. The [handler components](../handlers/index.md) that take an input have the attribute already,
-so an enum can be the input of a handler:
+so an enum can be the input of a handler. In these entries, `Show` is the code that names the
+computation, and the input follows it:
 
 ```rust
 @ComputerComponent.Show.Circle: ShowCircle,
