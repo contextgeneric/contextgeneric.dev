@@ -254,6 +254,8 @@ After `app.parse_port("8080")`, the field `log_lines` holds `LevelDebug parsing 
   page for each construct.
 - [Handle Errors and Log](/docs/tutorials/errors-and-logging) is a tutorial that builds a program
   with `anyhow` and `tracing`.
+- [cgp-crates](/docs/projects/cgp-crates) has the crates for `tracing`, `log`, and `slog`, and says
+  which of them to choose.
 - [Modular error handling](./modular-error-handling.md) explains the same idea for errors.
 - [Impl-side dependencies](../core-ideas/impl-side-dependencies.md) explains how a function can need
   something that its trait does not show.

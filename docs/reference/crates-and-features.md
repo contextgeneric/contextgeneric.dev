@@ -53,12 +53,12 @@ Errors and logs go to a library through a crate of its own:
 
 | You want | Add |
 | --- | --- |
-| Errors of the type `anyhow::Error` | `cgp-error-anyhow` |
-| Logs in `tracing` | `cgp-log-tracing` |
+| Errors of the type `anyhow::Error` | [`cgp-error-anyhow`](/docs/projects/cgp-crates/error-backends/cgp-error-anyhow) |
+| Logs in `tracing` | [`cgp-log-tracing`](/docs/projects/cgp-crates/logging-backends/cgp-log-tracing) |
 
-The repository [`cgp-crates`](https://github.com/contextgeneric/cgp-crates) has such crates for
-other libraries too. The pages on [error handling](./error-handling/index.md) and
-[logging](./logging/index.md) show the entry that an application adds to its wiring.
+The project [cgp-crates](/docs/projects/cgp-crates) has such crates for other libraries too. The
+pages on [error handling](./error-handling/index.md) and [logging](./logging/index.md) show the
+entry that an application adds to its wiring.
 
 An error of rustc can name crates that you did not add, as in `cgp_core::cgp_field::traits`. These
 crates are the parts of `cgp`, so import the name from `cgp`, as the table below gives it.

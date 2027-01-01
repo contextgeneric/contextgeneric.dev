@@ -269,6 +269,8 @@ traits for errors are components of the same kind.
 
 - [Error handling](/docs/reference/error-handling) in the reference says what to wire for each error
   type, and has a page for each construct.
+- [cgp-crates](/docs/projects/cgp-crates) has the crates for `anyhow`, `eyre`, and the boxed error
+  of the standard library, and says which of them to choose.
 - [Modular logging](./modular-logging.md) uses the same design for log lines.
 - [Abstract types](../core-ideas/abstract-types.md) explains how a name like `Error` can stand for a
   type that the application chooses.

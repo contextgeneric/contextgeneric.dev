@@ -45,8 +45,8 @@ delegate_components! {
 ```
 
 The last entry chooses `anyhow` for everything that concerns errors. It comes from the crate
-[`cgp-error-anyhow`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/error/cgp-error-anyhow),
-which an application adds beside `cgp`, as the tutorial [Handle Errors and
+[`cgp-error-anyhow`](/docs/projects/cgp-crates/error-backends/cgp-error-anyhow), which an
+application adds beside `cgp`, as the tutorial [Handle Errors and
 Log](/docs/tutorials/errors-and-logging) shows step by step. The function then returns an ordinary
 `anyhow::Result`:
 
@@ -108,7 +108,7 @@ The wiring depends on the error type that the application wants:
 
 | Error type | What to wire |
 | --- | --- |
-| `anyhow::Error` | `UseAnyhowError`, as in the example. The crates for `eyre` and for the standard library's boxed error work in the same way |
+| `anyhow::Error` | `UseAnyhowError`, as in the example. [The crates for `eyre` and for the standard library's boxed error](/docs/projects/cgp-crates/error-backends) work in the same way |
 | An enum or a struct of your own | [`RaiseFrom`](./raise_from.md), which uses the `From` impls of your type |
 | A type that holds only text | [`DisplayError`](./display_error.md) or [`DebugError`](./debug_error.md) |
 | Any, in a test that has to stop at the first error | [`PanicOnError`](./panic_on_error.md) |

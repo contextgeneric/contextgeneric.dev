@@ -49,9 +49,9 @@ is to be a name the wiring hangs off.
 A crate that connects the errors or the logs of CGP to one library, such as `cgp-error-anyhow` or
 `cgp-log-tracing`. An application adds it beside `cgp`, and wires it in one entry.
 
-[Modular error handling](/docs/concepts/modular-error-handling) · [Modular
-logging](/docs/concepts/modular-logging) · [Handle Errors and
-Log](/docs/tutorials/errors-and-logging)
+[cgp-crates](/docs/projects/cgp-crates) · [Modular error
+handling](/docs/concepts/modular-error-handling) · [Modular logging](/docs/concepts/modular-logging)
+· [Handle Errors and Log](/docs/tutorials/errors-and-logging)
 
 ### blanket trait
 

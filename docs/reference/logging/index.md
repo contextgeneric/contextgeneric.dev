@@ -38,8 +38,8 @@ delegate_components! {
 ```
 
 The last entry chooses `tracing` for all logs of `App`. It comes from the crate
-[`cgp-log-tracing`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/log/cgp-log-tracing),
-which an application adds beside `cgp`. The tutorial [Handle Errors and
+[`cgp-log-tracing`](/docs/projects/cgp-crates/logging-backends/cgp-log-tracing), which an
+application adds beside `cgp`. The tutorial [Handle Errors and
 Log](/docs/tutorials/errors-and-logging) sets it up step by step. Like any program with `tracing`,
 this one also needs a subscriber, here from `tracing-subscriber`:
 
@@ -119,7 +119,7 @@ In the wiring, choose by what should happen with the lines:
 
 | You want | What to wire |
 | --- | --- |
-| Lines in `tracing` | `LogToTracingComponents`, as in the example. The crates for `log` and `slog` work in the same way |
+| Lines in `tracing` | `LogToTracingComponents`, as in the example. [The crates for `log` and `slog`](/docs/projects/cgp-crates/logging-backends) work in the same way |
 | The same value on each line | A provider of [`HasCommonLogFields`](./has_common_log_fields.md), as `LogToTracingComponents<RequestFields>` |
 | No lines of one level | [`IgnoreLog`](./ignore_log.md) as the filter of that level |
 | No lines at all | `@cgp.core.log: IgnoreLog` |

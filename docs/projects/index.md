@@ -12,12 +12,16 @@ extension for Rust with pluggable trait implementations at compile-time. Where t
 pages show the ideas working together in programs that do something real, and each project's
 examples are written as short tutorials on the patterns they use.
 
-The projects are experiments rather than products. Each section says on its first page what state
-its project is in, what it needs to build, and where its design stops, so that a reader weighing CGP
-can judge the evidence for what it is.
+One of the projects, cgp-crates, is a set of small crates that any application can use. The others
+are experiments rather than products. Each section says on its first page what state its project is
+in, what it needs to build, and where its design stops, so that a reader weighing CGP can judge the
+evidence for what it is.
 
 ## The projects
 
+- **[cgp-crates](./cgp-crates/index.md)** — six crates that connect errors and logs to `anyhow`,
+  `eyre`, the standard library's boxed error, `tracing`, `log`, and `slog`. An application adds the
+  crate for the library it uses, and names it in one line of its wiring.
 - **[Hypershell](./hypershell/index.md)** — a shell-scripting language whose programs are Rust
   types, interpreted at compile time through CGP wiring. A proof of concept whose largest programs
   need nightly Rust, and the most complete example of a type-level language built with CGP.
@@ -60,6 +64,8 @@ the Concepts page that explains the idea:
 
 ## Where to start
 
+- **To use `anyhow`, `tracing`, or a similar library with CGP**, start with
+  [cgp-crates](./cgp-crates/index.md).
 - **To see CGP's ideas in a real program**, read [`hello`](./hypershell/examples/hello.md), then
   follow the examples in order.
 - **To see a single pattern in a small program**, pick a row of the table above, or start with the

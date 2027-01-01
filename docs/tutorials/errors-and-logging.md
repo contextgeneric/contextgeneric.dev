@@ -306,9 +306,9 @@ attributes. They need no further wiring, as long as they raise messages and erro
   replaces one of its parts.
 - **Read more errors of the wiring:** [Checking and
   debugging](/docs/tutorials/area-calculation/checking) repairs one mistake with three tools.
-- **Use another library:** [Modular error handling](/docs/concepts/modular-error-handling) and
-  [Modular logging](/docs/concepts/modular-logging) send the same functions to an error type of your
-  own, and to the `log` crate.
+- **Use another library:** [cgp-crates](/docs/projects/cgp-crates) has the crates for `eyre`, `log`,
+  `slog`, and others. [Modular error handling](/docs/concepts/modular-error-handling) gives the same
+  function an error type of your own.
 
 ---
 
