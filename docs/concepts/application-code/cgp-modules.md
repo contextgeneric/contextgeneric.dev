@@ -196,6 +196,8 @@ abstract types gains little from one, since it has no parameters to hide.
   that the module imports.
 - [Application builders](./application-builders.md) puts functions to another use: each one sets a
   field of the application.
+- *In practice:* [`payment-import`](/docs/projects/cgp-examples/payment-import) has its whole import
+  in one module, which two applications use with different types.
 
 ---
 

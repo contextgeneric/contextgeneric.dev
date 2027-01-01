@@ -394,6 +394,8 @@ the only one. Put the field back, and the program compiles.
 - **Choose when the program is built:** [Swap a Storage Backend per
   Application](/docs/tutorials/storage-backend) gives the program and its test a type each, with a
   fixed provider.
+- **Read a finished crate:** [`notifier`](/docs/projects/cgp-examples/notifier) has an application
+  for each channel beside the configured one.
 - **Handle more errors, and log:** [Handle Errors and Log](/docs/tutorials/errors-and-logging) says
   more about `#[handle_error]`.
 

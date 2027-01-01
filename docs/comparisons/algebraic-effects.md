@@ -292,10 +292,9 @@ CGP wiring can select associated types as well as operation implementations. The
 An application that wires [another error library](/docs/projects/cgp-crates) gets another return
 type from the same provider.
 
-The same table can therefore select error-construction behavior and the concrete `Error` type.
-This follows from Rust's associated types and CGP's
-[abstract-type components](/docs/concepts/abstract-types). It is an additional use of the wiring
-mechanism, separate from the comparison with handlers interpreting operations.
+The choice of the type uses Rust's associated types and CGP's [abstract-type
+components](/docs/concepts/abstract-types). It is an additional use of the wiring mechanism,
+separate from the comparison with handlers interpreting operations.
 
 ### Coeffects
 

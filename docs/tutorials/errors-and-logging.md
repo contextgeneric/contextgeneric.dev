@@ -304,6 +304,8 @@ attributes. They need no further wiring, as long as they raise messages and erro
 - **Give your application data:** [Swap a Storage Backend per
   Application](/docs/tutorials/storage-backend) has an application with fields, and a test that
   replaces one of its parts.
+- **Read a larger program:** [`payment-import`](/docs/projects/cgp-examples/payment-import) adds a
+  value of the application to each message and each log line.
 - **Read more errors of the wiring:** [Checking and
   debugging](/docs/tutorials/area-calculation/checking) repairs one mistake with three tools.
 - **Use another library:** [cgp-crates](/docs/projects/cgp-crates) has the crates for `eyre`, `log`,

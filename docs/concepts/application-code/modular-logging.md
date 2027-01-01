@@ -259,6 +259,8 @@ After `app.parse_port("8080")`, the field `log_lines` holds `LevelDebug parsing 
 - [Modular error handling](./modular-error-handling.md) explains the same idea for errors.
 - [Impl-side dependencies](../core-ideas/impl-side-dependencies.md) explains how a function can need
   something that its trait does not show.
+- *In practice:* [`payment-import`](/docs/projects/cgp-examples/payment-import) logs to `tracing` in
+  its nightly application, and into a list in its tests.
 
 ---
 

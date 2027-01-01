@@ -83,11 +83,11 @@ console.log(wrong.greet());                  // Good day, undefined undefined.
 ({ name: "Eve" }).greet();                   // TypeError, raised only when this line runs
 ```
 
-Python looks attributes up by name as well. A function stored on a class becomes a method when an instance looks it
-up, with the instance as its first argument, as the
-[data model](https://docs.python.org/3/reference/datamodel.html#instance-methods) describes. `greet_hello` names no
-class: it works on any context that has a `name`, so unrelated classes can share it. That is duck typing, and `Wrong`
-shows its cost:
+Python looks attributes up by name as well. A function stored on a class becomes a method when an
+instance looks it up, with the instance as its first argument, as the [data
+model](https://docs.python.org/3/reference/datamodel.html#instance-methods) describes. `greet_hello`
+names no class: it works on any context that has a `name`, so unrelated classes can share it. That
+is duck typing. `Wrong` shows what happens when an attribute is missing:
 
 ```python
 def greet_hello(context):

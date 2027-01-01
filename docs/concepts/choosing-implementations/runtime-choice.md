@@ -270,6 +270,8 @@ The program would not compile without the second check either, because `AsDyn::<
 - [Dispatching](./dispatching.md) is about a choice by the value that a call receives, such as the
   current variant of an enum.
 - [Modularity Hierarchy](./modularity-hierarchy.md) compares the ways to choose an implementation.
+- *In practice:* [`notifier`](/docs/projects/cgp-examples/notifier) is this program as a crate, with
+  a test that records what was sent.
 - *Comparison:* [Dynamic dispatch](/docs/comparisons/dynamic-dispatch) sets CGP beside the method
   lookup of dynamic languages.
 

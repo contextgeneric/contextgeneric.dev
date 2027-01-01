@@ -274,6 +274,8 @@ traits for errors are components of the same kind.
 - [Modular logging](./modular-logging.md) uses the same design for log lines.
 - [Abstract types](../core-ideas/abstract-types.md) explains how a name like `Error` can stand for a
   type that the application chooses.
+- *In practice:* [`payment-import`](/docs/projects/cgp-examples/payment-import) uses `WithBatch` in a
+  whole program, and adds the batch to its log too.
 - *Comparison:* [Algebraic effects](/docs/comparisons/algebraic-effects) compares raising an error
   through the context with an effect handler.
 
