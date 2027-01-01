@@ -15,7 +15,7 @@ Rust will reject our first attempt, because two implementations of the trait cou
 [Context-Generic Programming](/docs/) (CGP), each implementation gets a name, and each type chooses
 one. At the end, one implementation will wrap another.
 
-We go on in the same file, and need one more import at its top. `RectangleArea` and
+We go on in the same file, and need one more import at its top. `rectangle_area` and
 `scaled_rectangle_area` stay, and the rest of the last tutorial's code can go:
 
 ```rust title="src/main.rs"
@@ -455,7 +455,7 @@ type knows the provider.
 A table does the same as the implementations that we wrote by hand. The compiler reads it while it
 compiles the program, so a call such as `circle.area()` is a direct call to the provider's function.
 The running program has no table, and the call does not go through a vtable. The generated code is
-safe Rust. If a type lacks a field that its provider needs, the program does not compile.
+safe Rust. If a type lacks a field that its provider needs, a call of `area` on it does not compile.
 
 ## A provider that uses another
 
