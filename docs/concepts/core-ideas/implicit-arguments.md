@@ -3,51 +3,68 @@ title: 'Read context values without extra parameters'
 sidebar_label: 'Implicit arguments'
 sidebar_position: 4
 slug: /concepts/implicit-arguments
-description: 'How implicit arguments read context fields through function parameters, how the declared type controls borrowing and cloning, and when a getter trait is the better fit.'
+description: 'How a Rust function reads the fields of any struct as if they were arguments, when a field is borrowed, copied, or cloned, and what the macro writes.'
 ---
 
 # Implicit arguments
 
-[Context-Generic Programming](/docs/) (CGP) extends Rust with pluggable trait implementations whose
-providers read context values as if they were parameters. Implicit arguments name the context value
-a method needs, and CGP reads it from the context, so callers pass only the method's explicit
-arguments. This page explains the field access behind that shorthand, how argument types control
-borrowing and cloning, and when a [getter trait](/docs/reference/glossary#getter-trait) is a better
-fit.
-
-## Reading a field explicitly
-
-A generic provider reads a context field through `HasField`, a trait keyed by the field's name. The
-following fragment assumes a `Greeter` component with a `greet(&self) -> String` method, with
-`cgp::prelude::*` and `HasField` from `cgp::core::field::traits` imported:
+The area of a rectangle needs a width and a height, and a rectangle has both as fields. In
+[Context-Generic Programming (CGP)](/docs/), a function asks for them in its list of arguments, and
+the caller does not pass them:
 
 ```rust
-#[cgp_impl(new GreetByName)]
-impl Greeter
-where
-    Self: HasField<Symbol!("name"), Value = String>,
-{
-    fn greet(&self) -> String {
-        let name = self.get_field(PhantomData::<Symbol!("name")>);
-        format!("Hello, {name}!")
-    }
+#[cgp_fn]
+pub fn rectangle_area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
+    width * height
+}
+
+#[derive(HasField)]
+pub struct Rectangle {
+    pub width: f64,
+    pub height: f64,
+}
+
+pub fn print_area(rectangle: &Rectangle) {
+    println!("{}", rectangle.rectangle_area());
 }
 ```
 
-`HasField<Symbol!("name"), Value = String>` requires the context to expose a `String` field named
-`name`. `Symbol!("name")` represents the name as a type, and `PhantomData` supplies that type to
-`get_field` so Rust can select the field. The bound is an
-[impl-side dependency](./impl-side-dependencies.md): it constrains this provider without adding a
-field requirement to the consumer trait.
+An argument with `#[implicit]` is read from the field with the same name. The derive `HasField`
+makes the fields of a struct available for this.
 
-The explicit form states the requirement and the read separately. When a provider only needs the
-value locally, an implicit argument can express both at once.
+## One function for every struct with the fields
 
-## The same provider with an implicit argument
-
-An **implicit argument** names a field and declares the type the method body needs:
+`rectangle_area` does not mention `Rectangle`. Any struct with a `width` and a `height` of type
+`f64` has the method, whatever else is in it:
 
 ```rust
+#[derive(HasField)]
+pub struct Picture {
+    pub title: String,
+    pub width: f64,
+    pub height: f64,
+}
+```
+
+`picture.rectangle_area()` works without another line of code. An ordinary function with two
+parameters could compute the same area, but each caller would have to take the two numbers out of
+its struct and pass them. With more values and more layers of functions, such lists of parameters
+grow. Here, each function names only what it uses itself.
+
+The type on which the method is called is the [context](/docs/reference/glossary#context). It can
+be a small value such as a `Rectangle`, or the struct of a whole application with its settings.
+
+## Implicit arguments in a provider
+
+Implicit arguments work in the same way in a [provider](/docs/reference/glossary#provider), which is
+one of several implementations of a trait:
+
+```rust
+#[cgp_component(Greeter)]
+pub trait CanGreet {
+    fn greet(&self) -> String;
+}
+
 #[cgp_impl(new GreetByName)]
 impl Greeter {
     fn greet(&self, #[implicit] name: &str) -> String {
@@ -56,126 +73,120 @@ impl Greeter {
 }
 ```
 
-`#[implicit]` removes `name` from the method's public signature and generates the field bound and
-read. The body receives a local `name`, while a caller still writes `app.greet()`. Here, `&str`
-borrows the contents of any field that implements `AsRef<str>`, such as a `String` field.
+The trait `CanGreet` has no `name`. Another provider can greet without one, and a context that uses
+it does not need the field. So the field is a requirement of `GreetByName` and not of the trait, as
+[Impl-side dependencies](./impl-side-dependencies.md) explains.
 
-Implicit arguments are the usual choice for reading fields from a provider's own context. They
-keep each value's name and type beside the method that uses it, while the macro supplies the
-`HasField` bound and tagged access.
+## Borrow, copy, and clone {#owned-and-borrowed-arguments}
 
-## A trait from a function alone
-
-[`#[cgp_fn]`](/docs/reference/macros/cgp_fn) combines implicit arguments with a single blanket
-implementation, so the operation needs neither a named provider nor wiring:
+The type of the argument says how the field is read:
 
 ```rust
-#[cgp_fn]
-pub fn rectangle_area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
-    width * height
-}
-```
+use cgp::core::field::impls::CloneField;
 
-The macro generates a `RectangleArea` trait and implements it for contexts exposing `width` and
-`height` through `HasField`, both with type `f64`. A struct can supply those implementations by
-carrying the matching fields and deriving [`HasField`](/docs/reference/derives/derive_has_field).
-Its values can then call `rectangle_area()`.
-
-This form suits an operation with one shared implementation. A component becomes useful when
-contexts need to select among alternative implementations of the same operation.
-
-## Owned and borrowed arguments
-
-The argument type determines whether the body receives an owned value or a borrow. These common
-forms follow the same access rules as CGP's automatic getters:
-
-```rust
 #[cgp_fn]
 pub fn describe(
     &self,
-    // Cloned from the context's String field.
-    #[implicit] name: String,
-    // Borrows any field implementing `AsRef<str>`, such as a String field.
     #[implicit] title: &str,
-    // Borrows the Vec field directly.
     #[implicit] tags: &Vec<String>,
+    #[implicit] width: f64,
+    #[implicit(CloneField)] author: String,
 ) -> String {
-    format!("{title} {name} {tags:?}")
+    format!("{title} ({width} cm) by {author}: {tags:?}")
 }
 ```
 
-An owned argument calls `.clone()` on the field, leaving the stored value in the context. A `&str`
-argument reads any field implementing `AsRef<str>` with `.as_ref()`, and `&Vec<String>` borrows the
-vector directly. The same rule applies to a field whose type is itself a reference: a field of type
-`&'a Config` is read by an argument of type `&&'a Config`, a borrow of the stored reference. Prefer a borrow when the body only needs to read the value, especially when cloning
-would allocate or copy substantial data.
+- **`title` and `tags` are borrowed.** A `&str` reads a `String`, and also other types that hold
+  text, such as a `Box<str>`.
+- **`width` is copied.** An argument that is not a reference needs a field with `Copy`, such as a
+  number.
+- **`author` is cloned,** because the argument says so with `CloneField`. Without it, a struct whose
+  `author` is a `String` does not get the method. A clone can cost time and memory, so it has to be
+  visible in the code.
 
-The macro supports specific access forms rather than arbitrary conversions between types. The
-[`#[implicit]` reference](/docs/reference/attributes/implicit) covers options, slices, mutable
-access, and the other supported forms.
+Most functions only read a value, and a borrow is enough for them.
 
-## When a getter trait is useful
+## A field of another argument
 
-A getter trait is useful when field access must be expressed as a named interface. Implicit
-arguments read from the provider's own `self`, so they cannot directly read a field from a separate
-argument. For example, this provider requires a getter on `Request`:
+Not every value belongs to the context. A server holds its settings, and the data of a request comes
+as an argument. An implicit argument can read from that argument, which it names with `in`:
 
 ```rust
-#[cgp_impl(new AuthenticateByHeader)]
-impl<Request> RequestAuthenticator<Request>
+#[cgp_fn]
+pub fn is_admin<Request>(
+    &self,
+    #[implicit] admin: &str,
+    request: &Request,
+    #[implicit(in request)] user: &str,
+) -> bool {
+    user == admin
+}
+```
+
+`admin` is a field of the server, and `user` one of the request. The caller writes
+`server.is_admin(&request)`. The function works for every type of request that has a `user`, just as
+it works for every server with an `admin`.
+
+## What the macro writes
+
+The compiler cannot look up a field by its name in a type that it does not know. CGP therefore turns
+the name into a type, and uses a trait with the name as its parameter. Written by hand,
+`GreetByName` looks like this:
+
+```rust
+use cgp::core::field::traits::HasField;
+
+#[cgp_impl(new GreetByName)]
+impl Greeter
 where
-    Request: HasAuthHeader,
+    Self: HasField<Symbol!("name"), Value = String>,
 {
-    fn authenticate(&self, request: &Request) -> bool {
-        request.auth_header().starts_with("Bearer ")
+    fn greet(&self) -> String {
+        let name = self.get_field(PhantomData::<Symbol!("name")>);
+
+        format!("Hello, {name}!")
     }
 }
 ```
 
-This fragment assumes `RequestAuthenticator` and `HasAuthHeader` are defined elsewhere.
-`HasAuthHeader` describes access on the request, while `self` is the [application context](/docs/reference/glossary#application-context). An
-implicit argument on `authenticate` would read the application instead.
+`Symbol!("name")` is the name as a type. The bound says that the context has a field `name` with a
+`String`, and `#[derive(HasField)]` writes the matching impl for each field of a struct.
+`PhantomData` carries the name to the call, so that Rust chooses the right one of these impls.
 
-A named getter also lets other code require the accessor through a trait bound or [supertrait](/docs/reference/glossary#supertrait).
-A getter with an associated type can keep the field's type abstract for callers. These are reasons
-to use [`#[cgp_auto_getter]`](/docs/reference/macros/cgp_auto_getter); sharing a context field
-between several providers alone is not. Each provider can declare the same implicit argument.
+The macro writes the bound and the read for each implicit argument, and removes the argument from
+the method. Because the field is chosen by its type-level name, the compiler finds it at compile
+time. The running program reads the field directly.
 
-A wireable getter supports a further choice: which field supplies the value in each context.
-Use [`#[cgp_getter]`](/docs/reference/macros/cgp_getter) when that mapping must vary, rather than
-fixing the field name in the implicit argument.
+## When a getter trait is useful
+
+A trait with a method such as `fn name(&self) -> &str` also gives generic code a field. The macro
+[`#[cgp_auto_getter]`](/docs/reference/macros/cgp_auto_getter) implements it for every struct that
+has the field. This takes more code than an argument, and is worth it in a few cases. One is code
+that has to ask for the name as part of its own interface. Another is a value that is not an
+argument, such as the result of a call. The [reference on fields](/docs/reference/fields) has the
+full list.
+
+A field that several functions need is not a reason for a getter trait. Each of them can have the
+same implicit argument.
 
 ## What it costs
 
-Field names become dependencies of providers. Renaming `name` breaks providers whose implicit
-argument requires that name, and the error appears where Rust checks the provider's requirements.
-The struct definition does not list the providers that depend on its fields.
-
-The call site omits those field requirements. `app.greet()` does not show that `GreetByName` needs
-`name`; you find that requirement in the selected provider. Rust checks the name and type, but it
-cannot tell whether two fields with the same name and type have the same intended meaning.
-
-Owned arguments incur the cost of cloning on each call. For a small scalar this is a copy; for a
-`String` or a large collection it may allocate and copy data. Declare a borrow when ownership is
-unnecessary.
+- **The name of a field becomes part of the contract.** Renaming `name` breaks every provider that
+  reads it. The error appears where a context uses such a provider, and the struct does not list who
+  reads its fields.
+- **The call does not show what it needs.** `app.greet()` looks the same with and without a field
+  `name`. To find the requirement, look at the provider.
+- **Rust compares the name and the type, and not the meaning.** A `width` in metres and a `width` in
+  pixels are the same to it if both are an `f64`. A type of its own for each unit prevents this.
 
 ## Where to go next
 
-These pages connect implicit arguments to the rest of CGP:
-
-- [Impl-side dependencies](./impl-side-dependencies.md): Why a provider's field requirements stay
-  out of the consumer interface.
-- [Abstract types](./abstract-types.md): Context-selected types shared by generic code.
-- [Hello World](/docs/tutorials/hello) and [Area calculation](/docs/tutorials/area-calculation/):
-  Working examples built from functions with implicit arguments.
-- [`#[implicit]`](/docs/reference/attributes/implicit) and
-  [`#[cgp_fn]`](/docs/reference/macros/cgp_fn): Accepted forms and generated code.
-- [`HasField`](/docs/reference/traits/field-access/has_field): The field-access trait underlying
-  implicit arguments and automatic getters.
-- [Comparison: Implicit parameters](/docs/comparisons/implicit-parameters): How the design compares
-  with Scala's `using` and Haskell's `ImplicitParams`.
-- [Comparison: Algebraic effects](/docs/comparisons/algebraic-effects): The relationship between
-  context field access and dynamic binding.
+- [Impl-side dependencies](./impl-side-dependencies.md) explains why the needs of a provider stay
+  out of its trait.
+- [Abstract types](./abstract-types.md) does for a type what an implicit argument does for a value.
+- [Hello World](/docs/tutorials/hello) builds a first program with implicit arguments.
+- *Comparison:* [Implicit parameters](/docs/comparisons/implicit-parameters) compares them with
+  Scala's `using` and Haskell's `ImplicitParams`.
 
 ---
 

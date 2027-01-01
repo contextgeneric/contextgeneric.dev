@@ -1,0 +1,27 @@
+error[E0599]: the method `signature` exists for reference `&Letter`, but its trait bounds were not satisfied
+  --> tests/compile_fail/concepts/implicit_arguments_borrow_copy_and_clone.rs:16:12
+   |
+11 | pub struct Letter {
+   | ----------------- doesn't satisfy `Letter: Signature`
+...
+16 |     letter.signature()
+   |            ^^^^^^^^^ method cannot be called on `&Letter` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `<CopyField as ValueGetter<&Letter, Symbol<6, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>>::Value = String`
+      `<CopyField as ValueGetter<Letter, Symbol<6, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>>::Value = String`
+      `CopyField: ValueGetter<&Letter, Symbol<6, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>`
+      `CopyField: ValueGetter<Letter, Symbol<6, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>`
+  --> tests/compile_fail/concepts/implicit_arguments_borrow_copy_and_clone.rs:5:1
+   |
+ 5 | #[cgp_fn]
+   | ^^^^^^^^^
+ 6 | pub fn signature(&self, #[implicit] author: String) -> String {
+   |        ^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `Signature` defines an item `signature`, perhaps you need to implement it
+  --> tests/compile_fail/concepts/implicit_arguments_borrow_copy_and_clone.rs:5:1
+   |
+ 5 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)

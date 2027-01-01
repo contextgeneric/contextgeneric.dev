@@ -1,0 +1,20 @@
+error[E0119]: conflicting implementations of trait `IsProviderFor<PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<FarewellComponent, _>>, _, _>` for type `SilentApp`
+  --> tests/compile_fail/concepts/namespaces_shared_entries_are_final.rs:73:14
+   |
+70 |         namespace AppDefaults;
+   |                   ----------- first implementation here
+...
+73 |         @app.FarewellComponent: SayNothing,
+   |              ^^^^^^^^^^^^^^^^^ conflicting implementation for `SilentApp`
+   |
+   = note: downstream crates may implement trait `cgp::macro_prelude::IsProviderFor<cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Nil>>>>, cgp::macro_prelude::PathCons<FarewellComponent, _>>, _, _>` for type `SayGoodbye`
+   = note: downstream crates may implement trait `cgp::macro_prelude::IsProviderFor<cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Nil>>>>, cgp::macro_prelude::PathCons<FarewellComponent, _>>, _, _>` for type `SayNothing`
+
+error[E0119]: conflicting implementations of trait `DelegateComponent<PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<FarewellComponent, _>>>` for type `SilentApp`
+  --> tests/compile_fail/concepts/namespaces_shared_entries_are_final.rs:73:14
+   |
+70 |         namespace AppDefaults;
+   |                   ----------- first implementation here
+...
+73 |         @app.FarewellComponent: SayNothing,
+   |              ^^^^^^^^^^^^^^^^^ conflicting implementation for `SilentApp`

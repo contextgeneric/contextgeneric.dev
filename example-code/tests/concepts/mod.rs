@@ -15,7 +15,7 @@ pub mod extensible_variants;
 pub mod handlers;
 pub mod higher_order_providers;
 pub mod impl_side_dependencies;
-// waits for its page: pub mod implicit_arguments;
+pub mod implicit_arguments;
 pub mod modular_error_handling;
 pub mod modular_logging;
 pub mod modularity_hierarchy;

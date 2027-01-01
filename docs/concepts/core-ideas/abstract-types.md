@@ -3,204 +3,244 @@ title: 'Let each context choose a shared type'
 sidebar_label: 'Abstract types'
 sidebar_position: 5
 slug: /concepts/abstract-types
-description: 'How a context chooses an associated type through wiring, so providers share one scalar, error type, or runtime without adding a parameter at every call.'
+description: 'How generic Rust code can name a number type or an error type that each application picks, without a type parameter on every function that passes it on.'
 ---
 
 # Abstract types
 
-[Context-Generic Programming](/docs/) (CGP) extends Rust with pluggable trait implementations, and
-an **abstract type** lets the same wiring choose the types those implementations share. Providers
-can return the same error type without deciding whether it is a string or a domain enum, or carry
-out calculations using the scalar type their application selects. Rust's associated types express
-that relationship, and CGP lets each context make the choice through wiring.
-
-This page starts from Rust's associated types, shows how wiring selects one and how providers share
-it, and ends with what an abstract type does not hide.
-
-## Associated types in Rust
-
-Rust's associated types let a trait name a type that each implementer supplies. For example,
-`HasScalarType` can leave the scalar open while two contexts make different choices:
+A shop computes the cost of a carpet with `f64`, and a small device in the same shop uses `f32`.
+Generic functions can serve both, with the number type as a parameter:
 
 ```rust
-pub trait HasScalarType {
-    type Scalar: Copy;
+use core::ops::Mul;
+
+pub fn floor_area<Scalar>(width: Scalar, depth: Scalar) -> Scalar
+where
+    Scalar: Copy + Mul<Output = Scalar>,
+{
+    width * depth
 }
 
-impl HasScalarType for HighPrecision {
+pub fn carpet_cost<Scalar>(width: Scalar, depth: Scalar, price: Scalar) -> Scalar
+where
+    Scalar: Copy + Mul<Output = Scalar>,
+{
+    floor_area(width, depth) * price
+}
+```
+
+`carpet_cost` has to repeat the parameter and its bounds, and so does every function that calls it.
+A program often has more than one such type. With an error type and a runtime, each signature on the
+way has a list such as `<Scalar, E, R>`, even where a function only passes the values on.
+
+The signatures also say more than is true. Each call could choose another number type, although the
+shop decides only once. In [Context-Generic Programming (CGP)](/docs/), the type belongs to the
+[context](/docs/reference/glossary#context), which makes the choice for all its functions.
+
+## A type that belongs to the context
+
+An abstract type is the associated type of a trait. `#[cgp_type]` declares it, and
+[`#[use_type]`](/docs/reference/attributes/use_type) lets a function use it by its name:
+
+```rust
+use core::ops::Mul;
+
+#[cgp_type]
+pub trait HasScalarType {
+    type Scalar: Copy + Mul<Output = Self::Scalar>;
+}
+
+#[cgp_fn]
+#[use_type(HasScalarType.Scalar)]
+pub fn floor_area(&self, #[implicit] width: Scalar, #[implicit] depth: Scalar) -> Scalar {
+    width * depth
+}
+
+#[cgp_fn]
+#[uses(FloorArea)]
+#[use_type(HasScalarType.Scalar)]
+pub fn carpet_cost(&self, #[implicit] price: Scalar) -> Scalar {
+    self.floor_area() * price
+}
+```
+
+The bounds stand once, on the trait. `Scalar` in the two functions means the type of the context
+that they are called on, so the two always agree.
+
+A function that does not use the number does not mention it. This one prints an offer through
+another trait, and `Scalar` does not appear in it:
+
+```rust
+#[cgp_component(OfferPrinter)]
+pub trait CanPrintOffer {
+    fn print_offer(&self) -> String;
+}
+
+#[cgp_fn]
+#[uses(CanPrintOffer)]
+pub fn offer_letter(&self, customer: &str) -> String {
+    format!("Dear {customer},\n{}", self.print_offer())
+}
+```
+
+An application can later choose more of its types in this way, and `offer_letter` stays as it is.
+
+## Choosing the type in the wiring {#choosing-the-type-by-wiring}
+
+Each context binds the type in its [wiring](/docs/reference/glossary#wiring), with a `type`
+statement:
+
+```rust
+#[derive(HasField)]
+pub struct Shop {
+    pub width: f64,
+    pub depth: f64,
+    pub price: f64,
+}
+
+delegate_components! {
+    Shop {
+        type scalar_type_provider::Scalar = f64;
+    }
+}
+
+#[derive(HasField)]
+pub struct Device {
+    pub width: f32,
+    pub depth: f32,
+    pub price: f32,
+}
+
+delegate_components! {
+    Device {
+        type scalar_type_provider::Scalar = f32;
+    }
+}
+```
+
+`shop.carpet_cost()` returns an `f64`, and `device.carpet_cost()` an `f32`.
+
+The module `scalar_type_provider` comes from `#[cgp_type]`. The `Scalar` in it is not the type
+itself but the name under which a table stores the choice. The [page of the
+group](/docs/reference/abstract-types#the-type-and-its-key) in the reference explains when to import
+it.
+
+The trait remains an ordinary Rust trait. A context can implement it directly, and code without
+CGP's macros can use it in a bound:
+
+```rust
+pub struct Calculator;
+
+impl HasScalarType for Calculator {
     type Scalar = f64;
 }
 
-impl HasScalarType for Embedded {
-    type Scalar = f32;
+pub fn square<Context: HasScalarType>(value: Context::Scalar) -> Context::Scalar {
+    value * value
 }
 ```
 
-With a `Context: HasScalarType` bound, generic code can use `Context::Scalar` while leaving the
-choice between `f32` and `f64` to the context. Once the context is known, Rust resolves the associated
-type. CGP builds on this mechanism, so a direct implementation like either one above is also a valid
-way to supply an abstract type in a CGP program.
+Like other wiring, a `type` statement is not checked where it stands. With `String` for `Scalar`,
+the table compiles, and the missing `Mul` is reported when the type is used or
+[checked](./check-traits.md).
 
-The important relationship is between the implementing type and its scalar: every use of
-`HighPrecision::Scalar` means `f64`. A separate generic parameter would leave the scalar open to
-callers at each use, whereas an associated type gives all providers working with `HighPrecision` the
-same choice.
+## One choice for a whole program
 
-## Choosing the type by wiring
+Everything that runs on a context shares its types. The best example is the error type. CGP has a
+trait `HasErrorType`, and each function that can fail uses its `Error`. Errors therefore pass from
+one function to the next without a conversion, and the application decides in one line what they
+are. [Modular error handling](../application-code/modular-error-handling.md) is about this type.
 
-CGP lets a context select its associated types in the same table as its behavior providers.
-[`#[cgp_type]`](/docs/reference/macros/cgp_type) turns an associated-type trait into a component:
+Several applications can share their choices too. Their types get a common path, here `@app.types`,
+and one table binds them all:
 
 ```rust
 #[cgp_type]
-pub trait HasScalarType {
-    type Scalar: Copy;
+#[prefix(@app.types in DefaultNamespace)]
+pub trait HasUserIdType {
+    type UserId;
 }
-```
 
-The generated `ScalarTypeProviderComponent` is the wiring key, and `UseType<T>` supplies the concrete
-type. These tables make the same choices as the direct implementations above:
-
-```rust
-delegate_components! {
-    HighPrecision {
-        ScalarTypeProviderComponent: UseType<f64>,
-    }
+#[cgp_type]
+#[prefix(@app.types in DefaultNamespace)]
+pub trait HasQuantityType {
+    type Quantity;
 }
 
 delegate_components! {
-    Embedded {
-        ScalarTypeProviderComponent: UseType<f32>,
+    new AppTypes {
+        type user_id_type_provider::UserId = String;
+        type quantity_type_provider::Quantity = u64;
+    }
+}
+
+pub struct WebApp;
+
+delegate_components! {
+    WebApp {
+        namespace DefaultNamespace;
+
+        @app.types: AppTypes,
     }
 }
 ```
 
-Here `UseType<f64>` supplies `f64` as `HighPrecision`'s `Scalar`, using the provider implementation
-generated by `#[cgp_type]`. The context therefore names only its chosen type in the table. A
-provider could also compute the type from further type information, though a fixed choice needs
-nothing more than `UseType<T>`.
+A second application adds the same entry. When the shared code gets another type, it is bound once
+in `AppTypes`, and the applications do not change. [Namespaces](../sharing-wiring/namespaces.md)
+explains the paths.
 
-That choice still has to meet the trait's bounds. Because `Scalar` requires `Copy`, choosing `f32`
-or `f64` works, while `UseType<String>` produces a `String: Copy` error when checked or used. As with
-other wiring, the table alone does not force that check: its requirements are
-[checked lazily](./check-traits.md).
+## The type in a field of the context
 
-## Sharing one type choice
-
-Providers that refer to the same context's `Scalar` share one type choice. An area-calculation
-component can use this to return a common scalar for several shape types:
+A context can use its own abstract type in a field. The field then follows the wiring, and nobody
+has to change it when the type changes:
 
 ```rust
-#[cgp_component(ShapeAreaCalculator)]
-#[use_type(HasScalarType.Scalar)]
-pub trait CanCalculateShapeArea<Shape> {
-    fn shape_area(&self, shape: &Shape) -> Scalar;
-}
-```
-
-In this interface, the context is an application and `Shape` is the value it measures. The application
-chooses the shared result type through `HasScalarType`, leaving the shape types free of that
-requirement. If the providers need only type choices and wiring, even a fieldless `struct App;` can
-serve as the context.
-
-If the application switches from `UseType<f32>` to `UseType<f64>`, every shape calculation's
-declared result changes with it. For the same implementations to keep working, they must support
-the new choice. A provider restricted to `Scalar = f64` cannot serve an application choosing `f32`,
-and the abstraction does not supply arithmetic or conversions for either type.
-
-The `#[use_type(HasScalarType.Scalar)]` attribute makes that relationship visible in the signature.
-It imports `Scalar` as shorthand for `<Self as HasScalarType>::Scalar` and adds the corresponding
-trait bound. Because callers need to name the return type, this bound belongs to the component's
-public interface.
-
-## Type dependencies without extra parameters
-
-This shared choice can also reduce the parameters a provider needs. Once `Context` determines
-`Scalar`, code can refer to `Context::Scalar` without taking a second parameter for it. The same
-relationship can hold for an error type or runtime, letting the context collect several choices
-that generic code needs to use together.
-
-An implementation can keep a type dependency out of its caller's interface when the type is used
-only inside the implementation. If the type appears in a public argument or result, the interface
-must expose enough information to name it, as `CanCalculateShapeArea` does above.
-[Impl-side dependencies](./impl-side-dependencies.md) explains that distinction.
-
-## A shared error type {#the-canonical-one-a-contexts-error-type}
-
-`HasErrorType` gives fallible providers a common error type selected by their context. A provider
-can report a concrete source error through `CanRaiseError` while returning the context's abstract
-`Error`:
-
-```rust
-#[cgp_component(Loader)]
-#[use_type(HasErrorType.Error)]
-pub trait CanLoad {
-    fn load(&self, path: &str) -> Result<String, Error>;
+#[derive(HasField)]
+pub struct Warehouse {
+    pub stock: <Warehouse as HasQuantityType>::Quantity,
+    pub name: String,
 }
 
-#[cgp_impl(new LoadOrFail)]
-#[uses(CanRaiseError<String>)]
-#[use_type(HasErrorType.Error)]
-impl Loader {
-    fn load(&self, path: &str) -> Result<String, Error> {
-        if path.is_empty() {
-            return Err(Self::raise_error("empty path".to_owned()));
-        }
-        Ok(format!("contents of {path}"))
+delegate_components! {
+    Warehouse {
+        namespace DefaultNamespace;
+
+        @app.types: AppTypes,
     }
 }
 ```
 
-When the path is empty, `LoadOrFail` reports a `String` through `CanRaiseError`. Its context decides
-both the error representation and how to turn that source string into it. The same provider can
-therefore return `anyhow::Error`, a domain enum, or `String` wherever the selected conversion supports
-that choice.
+To look the type up in the wiring, the compiler has to know something about `Warehouse` first. In
+two cases, this depends on the field itself, and the compiler gives up with `E0275`,
+`overflow evaluating the requirement`:
 
-Providers that return this context's `Error` can pass errors between them without converting at
-every boundary. Errors from external libraries still need conversion into that common type.
-[Modular error handling](../application-code/modular-error-handling.md) develops this example further.
+- **The type stands alone in the last field.** Whether `Warehouse` has a known size depends on that
+  field. Put another one after it, as `name` above.
+- **The trait has `Send` as a supertrait,** as `trait HasQuantityType: Send`. Whether `Warehouse` is
+  `Send` depends on every field. Put the bound on the type instead, as `type Quantity: Send`.
 
-## The provider and the import attribute {#two-things-called-usetype}
+Writing the concrete type, `stock: u64`, always works. If it differs from the wiring, the methods
+that read the field are missing, and the compiler says so.
 
-The similar names `UseType<T>` and `#[use_type(...)]` refer to different parts of this connection.
-`UseType<T>` is the provider in the wiring table that chooses the concrete type. The attribute
-imports an associated type and its bound into a definition so the body can use a shorter name.
-For example, a context can select `UseType<f64>` while its providers refer to that choice simply
-as `Scalar` through `#[use_type(HasScalarType.Scalar)]`.
+## What an abstract type does not do
 
-## What it costs
-
-Knowing the context can reveal the concrete type again. Code that knows
-`HighPrecision::Scalar = f64` can use the operations available on `f64`, so an abstract type does
-not by itself conceal a representation from callers. Rust's module privacy is still needed when
-access to the representation must be restricted.
-
-Deferring the concrete choice also limits generic code to the bounds it can see. `Scalar: Copy`
-permits copying, but arithmetic and comparison need additional bounds, either on the associated
-type or where those operations are used. Putting a bound on the trait makes it available to every
-user of the abstract type, while requiring every context's chosen type to satisfy it.
-
-Sharing one choice also means that a non-generic abstract-type trait cannot supply different
-error types for different purposes within the same context. Those distinctions need their own
-representation, through separate components, a tagged component, or separate contexts.
-
-An abstract-type component can remain unwired until a use exposes the missing choice. Add
-[`check_components!`](/docs/reference/macros/check_components) beside the context's wiring to verify
-that the required type is available and satisfies its bounds.
+- **It does not hide the type.** Code that knows `Shop` also knows that its `Scalar` is `f64`. Use a
+  private field to keep a representation secret.
+- **It gives generic code only what its bounds say.** `floor_area` can multiply, because the trait
+  asks for `Mul`. A bound on the trait serves all code, and each context has to meet it.
+- **It does not make every provider fit.** A provider that is written for `f64` cannot serve
+  `Device`.
+- **A context has one type for each trait.** A program with two kinds of numbers needs two abstract
+  types, or two contexts.
 
 ## Where to go next
 
-These pages explain related dependencies and the constructs used here:
-
-- [Impl-side dependencies](./impl-side-dependencies.md): Which requirements can stay inside a provider.
-- [Implicit arguments](./implicit-arguments.md): How a provider obtains values from its context.
-- [Modular error handling](../application-code/modular-error-handling.md): Sharing, constructing, and enriching errors.
-- [`#[cgp_type]`](/docs/reference/macros/cgp_type) and
-  [`UseType`](/docs/reference/providers/use_type): Declaring and selecting an abstract type.
-- [`#[use_type]`](/docs/reference/attributes/use_type): Importing an associated type into a definition.
-- [`HasType`](/docs/reference/components/has_type): The built-in component for tagged type choices.
-- [Comparison: ML modules](/docs/comparisons/ml-modules): Abstract-type components beside a signature's abstract `type t`, and the sealing CGP does not provide.
-- [Comparison: Implicit parameters](/docs/comparisons/implicit-parameters): An abstract type as a functional dependency, a type the context determines.
+- [Abstract types](/docs/reference/abstract-types) in the reference says when to declare one, and
+  has a page for each construct.
+- [CGP modules](../application-code/cgp-modules.md) are for structs that hold abstract types.
+- [Implicit arguments](./implicit-arguments.md) let a context supply values in the same way.
+- *Comparison:* [ML modules](/docs/comparisons/ml-modules) compares an abstract type with the
+  abstract `type t` of a signature.
 
 ---
 

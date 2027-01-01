@@ -1,96 +1,52 @@
 //! Code from `docs/concepts/modular-error-handling.md` — *Modular error handling*.
 
-/// ## Code that fails without knowing what failing means
-pub mod code_that_fails_without_knowing {
-    use core::num::ParseIntError;
-
-    use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
-    use cgp::extra::error::{DebugError, RaiseFrom};
+/// The page from the top. The contexts share its functions.
+pub mod example {
     use cgp::prelude::*;
 
-    #[cgp_component(PortParser)]
-    #[use_type(HasErrorType.Error)]
-    pub trait CanParsePort {
-        fn parse_port(&self, raw: &str) -> Result<u16, Error>;
-    }
+    use core::num::ParseIntError;
 
-    #[cgp_impl(new ParsePortFromStr)]
-    #[uses(CanRaiseError<ParseIntError>, CanRaiseError<String>)]
-    #[use_type(HasErrorType.Error)]
-    impl PortParser {
-        fn parse_port(&self, raw: &str) -> Result<u16, Error> {
-            let parsed: u32 = raw.parse().map_err(Self::raise_error)?;
-
-            if parsed > u16::MAX as u32 {
-                return Err(Self::raise_error(format!("port {parsed} out of range")));
-            }
-
-            Ok(parsed as u16)
+    #[cgp_fn]
+    #[handle_error]
+    pub fn parse_port(&self, raw: &str) -> Result<u16, Error> {
+        if raw.is_empty() {
+            return Err(raise_error!("no port given"));
         }
+
+        raw.parse::<u16>()
+            .raise_and_wrap_error::<ParseIntError>("invalid port {raw:?}")
     }
+
+    use cgp_error_anyhow::UseAnyhowError;
 
     pub struct App;
 
     delegate_components! {
         App {
-            open ErrorRaiserComponent;
+            namespace DefaultNamespace;
 
-            ErrorTypeProviderComponent: UseType<String>,
-            PortParserComponent: ParsePortFromStr,
-
-            // Two source errors, two strategies. A `String` is already the error type, so it is
-            // converted through `From`; a parse error is formatted with `Debug` and forwarded back
-            // through the `String` entry above.
-            @ErrorRaiserComponent.String: RaiseFrom,
-            @ErrorRaiserComponent.ParseIntError: DebugError,
+            @cgp.core.error: UseAnyhowError,
         }
     }
 
-    mod check_app {
-        use super::*;
-        check_components! { App { PortParserComponent } }
-    }
-
-    #[test]
-    fn one_capability_two_error_routes() {
-        assert_eq!(App.parse_port("8080").unwrap(), 8080);
-
-        // Raised as a `String`, converted straight through.
-        assert_eq!(
-            App.parse_port("70000").unwrap_err(),
-            "port 70000 out of range"
-        );
-
-        // Raised as a `ParseIntError`, formatted and then routed through the `String` entry.
-        assert!(App
-            .parse_port("http")
-            .unwrap_err()
-            .contains("ParseIntError"));
-    }
-}
-
-/// ## The same providers under a different error type
-///
-/// Nothing about `ParsePortFromStr` changes. The context names a different type and different
-/// strategies, and every provider in it follows.
-pub mod the_same_providers_under_a_different_error_type {
-    use core::fmt::Debug;
-    use core::num::ParseIntError;
-
-    use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
-    use cgp::extra::error::DebugError;
-    use cgp::prelude::*;
-
-    use super::code_that_fails_without_knowing::{ParsePortFromStr, PortParserComponent};
+    use cgp::core::error::error_type_provider;
+    use cgp::extra::error::{DiscardDetail, RaiseFrom};
 
     #[derive(Debug)]
-    pub struct AppError {
-        pub message: String,
+    pub enum AppError {
+        InvalidNumber(ParseIntError),
+        Other(String),
     }
 
-    impl From<String> for AppError {
-        fn from(message: String) -> Self {
-            AppError { message }
+    impl From<ParseIntError> for AppError {
+        fn from(error: ParseIntError) -> Self {
+            Self::InvalidNumber(error)
+        }
+    }
+
+    impl From<FormattedArguments<'_>> for AppError {
+        fn from(message: FormattedArguments<'_>) -> Self {
+            Self::Other(message.arguments.to_string())
         }
     }
 
@@ -98,120 +54,200 @@ pub mod the_same_providers_under_a_different_error_type {
 
     delegate_components! {
         StrictApp {
-            open ErrorRaiserComponent;
+            namespace DefaultNamespace;
+            type @cgp.core.error.error_type_provider::Error = AppError;
 
-            ErrorTypeProviderComponent: UseType<AppError>,
-            PortParserComponent: ParsePortFromStr,
-
-            @ErrorRaiserComponent.String: cgp::extra::error::RaiseFrom,
-            @ErrorRaiserComponent.ParseIntError: DebugError,
+            @cgp.core.error.raiser: RaiseFrom,
+            @cgp.core.error.wrapper: DiscardDetail,
         }
     }
 
-    mod check_strict_app {
-        use super::*;
-        check_components! { StrictApp { PortParserComponent } }
+    #[cgp_fn]
+    #[handle_error]
+    pub fn parse_retries(raw: &str) -> Result<u8, Error> {
+        raw.parse::<u8>().raise_error::<ParseIntError>()
+    }
+
+    #[cgp_fn]
+    #[uses(ParsePort)]
+    #[handle_error]
+    pub fn parse_address(&self, path: &str, host: &str, port: &str) -> Result<String, Error> {
+        let port = self.parse_port(port).wrap_error("in {path}")?;
+
+        Ok(format!("{host}:{port}"))
+    }
+
+    use cgp::core::error::{
+        ErrorRaiser, ErrorRaiserWithContext, ErrorRaiserWithContextComponent,
+        ErrorTypeProviderComponent,
+    };
+    use cgp_error_anyhow::{RaiseAnyhowError, UseAnyhowErrorType};
+
+    #[cgp_impl(new WithBatch<Inner>)]
+    #[use_type(HasErrorType.Error)]
+    impl<'a, Inner> ErrorRaiserWithContext<FormattedArguments<'a>>
+    where
+        Inner: for<'b> ErrorRaiser<Self, FormattedArguments<'b>>,
+    {
+        fn raise_error_with_context(
+            &self,
+            #[implicit] batch: &str,
+            message: FormattedArguments<'a>,
+        ) -> Error {
+            Inner::raise_error(FormattedArguments::new(format_args!(
+                "{} (batch {batch})",
+                message.arguments
+            )))
+        }
+    }
+
+    #[derive(HasField)]
+    pub struct NightlyImport {
+        pub batch: String,
+    }
+
+    delegate_components! {
+        NightlyImport {
+            namespace DefaultNamespace;
+
+            @cgp.core.error.ErrorTypeProviderComponent: UseAnyhowErrorType,
+            @cgp.core.error.raiser.ErrorRaiserWithContextComponent: WithBatch<RaiseAnyhowError>,
+            @cgp.core.error.wrapper: RaiseAnyhowError,
+        }
+    }
+
+    #[cgp_fn]
+    #[handle_error]
+    pub fn check_amount(&self, amount: u64, limit: u64) -> Result<(), Error> {
+        if amount > limit {
+            return Err(raise_error!("{amount} is above the limit of {limit}"));
+        }
+
+        Ok(())
     }
 
     #[test]
-    fn the_provider_did_not_change() {
-        use super::code_that_fails_without_knowing::CanParsePort;
+    fn an_application_with_anyhow() {
+        let error = App.parse_port("80a").unwrap_err();
+        assert_eq!(
+            format!("{error:#}"),
+            "invalid port \"80a\": invalid digit found in string"
+        );
 
-        let error: AppError = StrictApp.parse_port("70000").unwrap_err();
-        assert_eq!(error.message, "port 70000 out of range");
+        let error = App
+            .parse_address("server.conf", "localhost", "80a")
+            .unwrap_err();
+        assert_eq!(
+            format!("{error:#}"),
+            "in server.conf: invalid port \"80a\": invalid digit found in string"
+        );
+        assert_eq!(
+            App.parse_address("server.conf", "localhost", "80").unwrap(),
+            "localhost:80"
+        );
+        assert!(App::parse_retries("300").is_err());
+    }
+
+    #[test]
+    fn an_application_with_an_enum() {
+        assert_eq!(StrictApp.parse_port("80").unwrap(), 80);
+        assert!(matches!(
+            StrictApp.parse_port("80a"),
+            Err(AppError::InvalidNumber(_))
+        ));
+        assert!(
+            matches!(StrictApp.parse_port(""), Err(AppError::Other(text)) if text == "no port given")
+        );
+    }
+
+    #[test]
+    fn a_message_with_a_detail_of_the_context() {
+        let import = NightlyImport {
+            batch: "b7".to_owned(),
+        };
+
+        assert!(import.check_amount(10, 10).is_ok());
+        assert_eq!(
+            import.check_amount(11, 10).unwrap_err().to_string(),
+            "11 is above the limit of 10 (batch b7)"
+        );
     }
 }
 
-/// ## An application's own error component
-///
-/// Nothing about the pattern is confined to CGP's built-in components. A service that wants every
-/// failure to carry a status code declares its own, and wires it the same way.
-pub mod an_applications_own_error_capability {
-    use core::fmt::Display;
+/// ## What the function asks for: the form without the attribute
+pub mod what_the_function_asks_for {
+    use core::num::ParseIntError;
 
-    use cgp::core::error::ErrorTypeProviderComponent;
     use cgp::prelude::*;
 
-    pub struct ErrUnauthorized;
-    pub struct ErrNotFound;
-
-    #[derive(Debug, PartialEq)]
-    pub struct HttpError {
-        pub status: u16,
-        pub message: String,
+    #[cgp_fn]
+    #[uses(CanRaiseError<ParseIntError>)]
+    #[use_type(HasErrorType.Error)]
+    pub fn parse_retries(raw: &str) -> Result<u8, Error> {
+        raw.parse::<u8>().map_err(Self::raise_error)
     }
+
+    #[test]
+    fn both_forms_raise_the_same_error() {
+        use super::example::{self, App};
+
+        for raw in ["300", "x"] {
+            let by_hand = <App as ParseRetries>::parse_retries(raw).unwrap_err();
+            let by_attribute = <App as example::ParseRetries>::parse_retries(raw).unwrap_err();
+            assert_eq!(by_hand.to_string(), by_attribute.to_string());
+        }
+    }
+}
+
+/// ## An error vocabulary of your own
+pub mod an_error_vocabulary_of_your_own {
+    use cgp::prelude::*;
 
     #[cgp_component(HttpErrorRaiser)]
     #[use_type(HasErrorType.Error)]
-    pub trait CanRaiseHttpError<Code, Detail> {
-        fn raise_http_error(code: Code, detail: Detail) -> Error;
+    pub trait CanRaiseHttpError<Status, Detail> {
+        fn raise_http_error(status: Status, detail: Detail) -> Error;
     }
 
-    #[cgp_impl(new UnauthorizedError)]
-    #[use_type(HasErrorType.{Error = HttpError})]
-    impl<Detail> HttpErrorRaiser<ErrUnauthorized, Detail>
-    where
-        Detail: Display,
-    {
-        fn raise_http_error(_code: ErrUnauthorized, detail: Detail) -> Error {
-            HttpError {
-                status: 401,
-                message: detail.to_string(),
-            }
+    // The page describes a handler and its wiring.
+    use cgp_error_anyhow::UseAnyhowError;
+
+    pub struct Unauthorized;
+
+    #[cgp_impl(new StatusText)]
+    #[handle_error]
+    impl<'a> HttpErrorRaiser<Unauthorized, &'a str> {
+        fn raise_http_error(_status: Unauthorized, detail: &'a str) -> Error {
+            raise_error!("401 {detail}")
         }
     }
 
-    #[cgp_impl(new NotFoundError)]
-    #[use_type(HasErrorType.{Error = HttpError})]
-    impl<Detail> HttpErrorRaiser<ErrNotFound, Detail>
-    where
-        Detail: Display,
-    {
-        fn raise_http_error(_code: ErrNotFound, detail: Detail) -> Error {
-            HttpError {
-                status: 404,
-                message: detail.to_string(),
-            }
-        }
+    #[cgp_fn]
+    #[uses(CanRaiseHttpError<Unauthorized, &'static str>)]
+    #[use_type(HasErrorType.Error)]
+    pub fn open_account(&self) -> Result<(), Error> {
+        Err(Self::raise_http_error(
+            Unauthorized,
+            "you must log in first",
+        ))
     }
 
-    pub struct App;
+    pub struct WebApp;
 
     delegate_components! {
-        App {
-            open HttpErrorRaiserComponent;
+        WebApp {
+            namespace DefaultNamespace;
 
-            ErrorTypeProviderComponent: UseType<HttpError>,
-
-            <Detail> @HttpErrorRaiserComponent.ErrUnauthorized.Detail: UnauthorizedError,
-            <Detail> @HttpErrorRaiserComponent.ErrNotFound.Detail: NotFoundError,
-        }
-    }
-
-    mod check_app {
-        use super::*;
-        check_components! {
-            App {
-                HttpErrorRaiserComponent: [
-                    (ErrUnauthorized, &'static str),
-                    (ErrNotFound, &'static str),
-                ],
-            }
+            @cgp.core.error: UseAnyhowError,
+            HttpErrorRaiserComponent: StatusText,
         }
     }
 
     #[test]
-    fn a_handler_never_names_the_status_code() {
-        let error = <App as CanRaiseHttpError<ErrUnauthorized, &str>>::raise_http_error(
-            ErrUnauthorized,
-            "you must first login",
-        );
+    fn the_status_reaches_the_error() {
         assert_eq!(
-            error,
-            HttpError {
-                status: 401,
-                message: "you must first login".to_owned(),
-            }
+            WebApp.open_account().unwrap_err().to_string(),
+            "401 you must log in first"
         );
     }
 }
