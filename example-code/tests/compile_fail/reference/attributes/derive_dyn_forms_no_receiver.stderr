@@ -1,0 +1,5 @@
+error: `#[derive_dyn]` needs a `&self` receiver on each method, since `UseDyn` reads the dyn value from the context
+ --> tests/compile_fail/reference/attributes/derive_dyn_forms_no_receiver.rs:6:5
+  |
+6 |     fn greet(name: &str) -> String;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

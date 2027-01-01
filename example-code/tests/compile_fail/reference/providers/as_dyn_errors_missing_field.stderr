@@ -1,0 +1,29 @@
+error[E0277]: the trait bound `GreetByTitle: Greeter<App>` is not satisfied
+  --> tests/compile_fail/reference/providers/as_dyn_errors_missing_field.rs:32:18
+   |
+32 |         greeter: Box::new(AsDyn::<GreetByTitle>::new()),
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `Greeter<App>` is not implemented for `GreetByTitle`
+  --> tests/compile_fail/reference/providers/as_dyn_errors_missing_field.rs:10:16
+   |
+10 | #[cgp_impl(new GreetByTitle)]
+   |                ^^^^^^^^^^^^
+help: the trait `Greeter<__Context__>` is conditionally implemented for `GreetByTitle`
+  --> tests/compile_fail/reference/providers/as_dyn_errors_missing_field.rs:11:1
+   |
+10 |   #[cgp_impl(new GreetByTitle)]
+   |   ----------------------------- unsatisfied requirement introduced here: `App: cgp::macro_prelude::HasField<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', Nil>>>>>>>`
+11 | / impl Greeter {
+12 | |     fn greet(&self, #[implicit] title: &str) -> String {
+13 | |         format!("Good morning, {title}.")
+14 | |     }
+15 | | }
+   | |_^
+note: required for `AsDyn<GreetByTitle>` to implement `DynGreeter<App>`
+  --> tests/compile_fail/reference/providers/as_dyn_errors_missing_field.rs:4:1
+   |
+ 4 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for the cast from `Box<AsDyn<GreetByTitle>>` to `Box<(dyn DynGreeter<App> + 'static)>`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)

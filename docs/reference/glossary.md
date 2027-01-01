@@ -116,6 +116,14 @@ of the value. Variant dispatch is checked for exhaustiveness at compile time, wi
 [Dispatching](/docs/concepts/dispatching) ·
 [Dispatch combinators](./handlers/dispatch/index.md)
 
+### dyn provider
+
+A provider that a context takes from a field while the program runs, so that a configuration file or
+a test can choose it. The field holds a value of the trait that `#[derive_dyn]` generates, and the
+component is wired to `UseDyn`.
+
+[Runtime choice](./runtime-choice/index.md) · [`#[derive_dyn]`](./runtime-choice/derive_dyn.md)
+
 ### environmental context
 
 A context standing for an application or an environment rather than for the data being operated on,
@@ -193,7 +201,8 @@ on the context. It is the default way to read a context field.
 ### marker type
 
 A zero-sized type without data, used as a name the compiler can resolve rather than as a value.
-Providers and component markers are both marker types, and neither is ever instantiated.
+Providers and component markers are both marker types, and a program never creates a value of
+either. A dyn provider has a value of another type, `AsDyn`, which stands for the provider.
 
 [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits) ·
 [`PhantomData`](./type-level/phantom_data.md)
@@ -224,10 +233,11 @@ markers recording which fields are present so far.
 
 A named implementation a context can select, written as a zero-sized marker type that exists only at
 the type level. Two providers whose implementations would otherwise overlap can coexist, because each
-implements the provider trait on its own type.
+implements the provider trait on its own type. A provider chosen at runtime also has a value form,
+`AsDyn`.
 
 [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits) ·
-[`#[cgp_impl]`](./components/cgp_impl.md)
+[`#[cgp_impl]`](./components/cgp_impl.md) · [`AsDyn`](./runtime-choice/as_dyn.md)
 
 ### provider trait
 
@@ -286,7 +296,7 @@ both the target and the context, so it has one implementation of that component 
 
 The type-level table on a context recording which provider supplies each component. The compiler
 resolves it during type checking, so a wired call compiles to a direct call without a runtime
-lookup.
+lookup. A call through a dyn provider is the exception, and goes through a vtable.
 
 [Type-level tables](/docs/concepts/type-level-tables) ·
 [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits) ·
@@ -373,7 +383,7 @@ and derives are built.
 ### static dispatch
 
 Resolving a call at compile time to a direct call to a known function, without a runtime lookup. CGP
-wiring resolves this way.
+wiring resolves this way, except for a component whose provider is chosen at runtime.
 
 [Rust Book: Generic data types](https://doc.rust-lang.org/book/ch10-01-syntax.html)
 
@@ -597,9 +607,11 @@ implementation from the types at a call site.
 ### vtable
 
 The table of function pointers behind a dynamically dispatched call, consulted at run time to find
-the implementation. CGP wiring does not use one, because it resolves every call at compile time.
+the implementation. CGP wiring resolves a call at compile time and does not use one, except for a
+component wired to `UseDyn`.
 
 [Comparison: Dynamic dispatch](/docs/comparisons/dynamic-dispatch) ·
+[`UseDyn`](./runtime-choice/use_dyn.md) ·
 [Virtual method table](https://en.wikipedia.org/wiki/Virtual_method_table)
 
 ---

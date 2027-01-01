@@ -2,6 +2,7 @@
 
 pub mod default_impl;
 pub mod derive_delegate;
+pub mod derive_dyn;
 pub mod extend;
 pub mod extend_where;
 pub mod impl_generics;

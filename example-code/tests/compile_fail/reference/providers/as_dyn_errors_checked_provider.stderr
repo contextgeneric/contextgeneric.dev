@@ -1,0 +1,34 @@
+error[E0277]: the trait bound `App: cgp::macro_prelude::HasField<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', Nil>>>>>>>` is not satisfied
+  --> tests/compile_fail/reference/providers/as_dyn_errors_checked_provider.rs:32:23
+   |
+32 |     #[check_providers(GreetByTitle)]
+   |                       ^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `cgp::macro_prelude::HasField<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', Nil>>>>>>>` is not implemented for `App`
+  --> tests/compile_fail/reference/providers/as_dyn_errors_checked_provider.rs:18:1
+   |
+18 | pub struct App {
+   | ^^^^^^^^^^^^^^
+help: `App` implements trait `cgp::macro_prelude::HasField<Tag>`
+  --> tests/compile_fail/reference/providers/as_dyn_errors_checked_provider.rs:19:9
+   |
+19 |     pub name: String,
+   |         ^^^^ `cgp::macro_prelude::HasField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>`
+20 |     pub greeter: Box<dyn DynGreeter<App>>,
+   |         ^^^^^^^ `cgp::macro_prelude::HasField<cgp::macro_prelude::Symbol<7, cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>>`
+note: required for `GreetByTitle` to implement `IsProviderFor<GreeterComponent, App>`
+  --> tests/compile_fail/reference/providers/as_dyn_errors_checked_provider.rs:10:1
+   |
+10 | #[cgp_impl(new GreetByTitle)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `CheckGreeters`
+  --> tests/compile_fail/reference/providers/as_dyn_errors_checked_provider.rs:30:1
+   |
+30 | / check_components! {
+31 | |     #[check_trait(CheckGreeters)]
+32 | |     #[check_providers(GreetByTitle)]
+33 | |     App {
+...  |
+36 | | }
+   | |_^ required by this bound in `CheckGreeters`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

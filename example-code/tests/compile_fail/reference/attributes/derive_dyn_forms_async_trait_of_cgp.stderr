@@ -1,0 +1,16 @@
+error[E0038]: the trait `DynFetcher` is not dyn compatible
+  --> tests/compile_fail/reference/attributes/derive_dyn_forms_async_trait_of_cgp.rs:11:22
+   |
+11 |     pub fetcher: Box<dyn DynFetcher<App>>,
+   |                      ^^^^^^^^^^^^^^^^^^^ `DynFetcher` is not dyn compatible
+   |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+  --> tests/compile_fail/reference/attributes/derive_dyn_forms_async_trait_of_cgp.rs:7:14
+   |
+ 3 | #[cgp_component(Fetcher)]
+   |                 ------- this trait is not dyn compatible...
+...
+ 7 |     async fn fetch(&self, url: &str) -> String;
+   |              ^^^^^ ...because method `fetch` is `async`
+   = help: consider moving `fetch` to another trait

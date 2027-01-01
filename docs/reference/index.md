@@ -54,15 +54,18 @@ default methods. [`#[async_trait]`](./components/async_trait.md) is how a CGP tr
 
 ### Wire a type to its implementations
 
-[`delegate_components!`](./wiring/delegate_components.md) builds the table that maps each component to
-its provider, and [`check_components!`](./checking/check_components.md) asserts that the table is
+[`delegate_components!`](./wiring/delegate_components.md) builds the table that maps each component
+to its provider, and [`check_components!`](./checking/check_components.md) asserts that the table is
 complete and every dependency behind it is satisfied.
-[`delegate_and_check_components!`](./checking/delegate_and_check_components.md) does both at once, which
-suits simple wiring and getting started. Two providers appear in tables constantly:
-[`UseContext`](./wiring/use_context.md), which routes back through the context's own
-implementation, and [`UseDefault`](./wiring/use_default.md), which selects a component's default
-method bodies. Underneath it all is [`DelegateComponent`](./wiring/delegate_component.md), the trait
-the table is made of.
+[`delegate_and_check_components!`](./checking/delegate_and_check_components.md) does both at once,
+which suits simple wiring and getting started. Two providers appear in tables constantly:
+[`UseContext`](./wiring/use_context.md), which routes back through the context's own implementation,
+and [`UseDefault`](./wiring/use_default.md), which selects a component's default method bodies. When
+a configuration file or a test has to pick the implementation, the three constructs for a [runtime
+choice](./runtime-choice/index.md) take the provider from a field:
+[`#[derive_dyn]`](./runtime-choice/derive_dyn.md), [`UseDyn`](./runtime-choice/use_dyn.md), and
+[`AsDyn`](./runtime-choice/as_dyn.md). Underneath it all is
+[`DelegateComponent`](./wiring/delegate_component.md), the trait the table is made of.
 
 ### Read values out of the context
 
