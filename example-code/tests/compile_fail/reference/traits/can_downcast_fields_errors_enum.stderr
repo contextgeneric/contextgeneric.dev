@@ -1,0 +1,27 @@
+error[E0277]: the trait bound `Event: ExtractField<Symbol<3, cgp::macro_prelude::Chars<'K', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'y', Nil>>>>>` is not satisfied
+  --> tests/compile_fail/reference/traits/can_downcast_fields_errors_enum.rs:22:11
+   |
+22 |     event.downcast_fields(PhantomData::<KeyboardEvent>).is_ok()
+   |           ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `ExtractField<Symbol<3, cgp::macro_prelude::Chars<'K', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'y', Nil>>>>>` is not implemented for `Event`
+  --> tests/compile_fail/reference/traits/can_downcast_fields_errors_enum.rs:9:1
+   |
+ 9 | pub enum Event {
+   | ^^^^^^^^^^^^^^
+help: the following other types implement trait `ExtractField<Tag>`
+  --> tests/compile_fail/reference/traits/can_downcast_fields_errors_enum.rs:10:5
+   |
+10 |     Key(char),
+   |     ^^^
+   |     |
+   |     `__PartialEvent<IsPresent, __F1__, __F2__>`
+   |     `__PartialRefEvent<'__a__, __R__, IsPresent, __F1__, __F2__>`
+...
+17 |     Key(char),
+   |     ^^^
+   |     |
+   |     `__PartialKeyboardEvent<IsPresent, __F1__>`
+   |     `__PartialRefKeyboardEvent<'__a__, __R__, IsPresent, __F1__>`
+   = note: required for `Either<cgp::macro_prelude::Field<Symbol<3, cgp::macro_prelude::Chars<'K', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'y', Nil>>>>, char>, Either<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'Q', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', Nil>>>>>, Nil>, Void>>` to implement `cgp::cgp_core::cgp_field::impls::cast::FieldsExtractor<Event, KeyboardEvent>`
+   = note: required for `Event` to implement `CanDowncastFields<KeyboardEvent>`

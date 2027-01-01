@@ -172,8 +172,7 @@ Each of those generates traits, and the traits are where the operations live. Th
 [`HasExtractor`](./extensible-data/extraction/has_extractor.md) through [`ExtractField`](./extensible-data/extraction/extract_field.md) to
 [`FinalizeExtract`](./extensible-data/extraction/finalize_extract.md), with
 [`FromVariant`](./extensible-data/extraction/from_variant.md) constructing rather than deconstructing. Underneath sit the
-presence markers of [`MapType`](./extensible-data/maps/map_type.md), the list algebra of
-[`AppendProduct`](./extensible-data/maps/append_product.md), the structural casts
+presence markers of [`MapType`](./extensible-data/maps/map_type.md), the structural casts
 [`CanUpcast`](./extensible-data/casts/can_upcast.md) and [`CanBuildFrom`](./extensible-data/casts/can_build_from.md), and the
 optional-field extensions starting at
 [`HasOptionalBuilder`](./extensible-data/optional-fields/has_optional_builder.md). Each entry in a shape is a
@@ -190,7 +189,7 @@ the whole set, so that a name met in an expansion or an error message can be loo
 | Converting between shapes | [`CanUpcast`](./extensible-data/casts/can_upcast.md), [`CanDowncast`](./extensible-data/casts/can_downcast.md), [`CanDowncastFields`](./extensible-data/casts/can_downcast_fields.md), [`CanBuildFrom`](./extensible-data/casts/can_build_from.md) |
 | Optional and defaulted fields | [`HasOptionalBuilder`](./extensible-data/optional-fields/has_optional_builder.md), [`ToOptional`](./extensible-data/optional-fields/to_optional.md), [`SetOptional`](./extensible-data/optional-fields/set_optional.md), [`FinalizeOptional`](./extensible-data/optional-fields/finalize_optional.md), [`CanFinalizeWithDefault`](./extensible-data/optional-fields/can_finalize_with_default.md), [`CanBuildWithDefault`](./extensible-data/optional-fields/can_build_with_default.md) |
 | Field state, and changing it | [`MapType`](./extensible-data/maps/map_type.md), [`MapTypeRef`](./extensible-data/maps/map_type_ref.md), [`TransformMap`](./extensible-data/maps/transform_map.md), [`TransformMapFields`](./extensible-data/maps/transform_map_fields.md), [`TransformMapDefault`](./extensible-data/optional-fields/transform_map_default.md), [`TransformOptional`](./extensible-data/optional-fields/transform_optional.md) |
-| Computing a shape | [`AppendProduct`](./extensible-data/maps/append_product.md), [`ConcatProduct`](./extensible-data/maps/concat_product.md), [`MapFields`](./extensible-data/maps/map_fields.md) |
+| Computing a shape | [`MapFields`](./extensible-data/maps/map_fields.md) |
 
 ### Keep large wiring manageable
 

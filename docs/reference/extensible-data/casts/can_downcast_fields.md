@@ -1,34 +1,57 @@
 ---
-title: 'CanDowncastFields — continue a narrowing'
+title: 'CanDowncastFields — try the next enum'
+description: 'Go on with the value that a downcast returned: try a second and a third Rust enum, with a compiler check that no variant is left, or narrow a borrow.'
 sidebar_label: 'CanDowncastFields'
 sidebar_position: 3
 slug: /reference/traits/casting/can_downcast_fields
-description: 'Narrow an extractor into a target enum, most often the remainder a failed downcast hands back, so a value can be tried against a second target and a third.'
 ---
 
 # `CanDowncastFields`
 
-Continuing a narrowing chain on a remainder.
+`downcast_fields` goes on where a [`downcast`](./can_downcast.md) did not fit. It is one of the
+[casts](./index.md) of [Context-Generic Programming (CGP)](/docs/):
 
-## Overview
+```rust
+use cgp::core::field::impls::{CanDowncast, CanDowncastFields};
+use cgp::core::field::traits::FinalizeExtractResult;
+use cgp::prelude::*;
 
-[Context-Generic Programming (CGP)](/docs/) can narrow a Rust enum into a smaller one by its variant
-names. [`CanDowncast`](./can_downcast.md) does so and, when it fails, hands back a *remainder*: the
-same value with the attempted variants ruled out in its type. You then pass that remainder to
-`CanDowncastFields`, so a value can be tried against a second target, a third, and so on.
+#[derive(CgpData)]
+pub enum Event {
+    Key(char),
+    Quit,
+    Click(u16),
+}
 
-The two traits do the same narrowing and differ in one thing: **where the walk starts**. `CanDowncast`
-is called on an enum and converts it to an extractor first; `CanDowncastFields` is called on an extractor
-it is already given. Since a remainder *is* an extractor, that is exactly the shape a chain needs.
+#[derive(CgpData)]
+pub enum KeyboardEvent {
+    Key(char),
+    Quit,
+}
 
-**So the pair is the construct, and this half is almost always the continuation.** A chain reads as
-one `downcast` followed by one `downcast_fields` per additional candidate. It applies to any
-extractor that can yield each target variant, so it also works on a fresh `to_extractor()`, where it
-does exactly what `downcast` does.
+#[derive(CgpData)]
+pub enum MouseEvent {
+    Click(u16),
+}
 
-## Definition
+pub fn device(event: Event) -> &'static str {
+    match event.downcast(PhantomData::<KeyboardEvent>) {
+        Ok(_) => "keyboard",
+        Err(rest) => {
+            let MouseEvent::Click(_) = rest
+                .downcast_fields(PhantomData::<MouseEvent>)
+                .finalize_extract_result();
 
-`CanDowncastFields` has the same signature as [`CanDowncast`](./can_downcast.md):
+            "mouse"
+        }
+    }
+}
+```
+
+The two targets cover every variant of `Event`. So the last call has no error case, and
+[`finalize_extract_result`](../extraction/finalize_extract_result.md) returns its value.
+
+## Forms
 
 ```rust
 pub trait CanDowncastFields<Target> {
@@ -38,167 +61,57 @@ pub trait CanDowncastFields<Target> {
 }
 ```
 
-`Target` is the enum being narrowed to. `Self` here is an extractor rather than an enum, in practice
-the remainder a prior downcast returned, and the method takes it by value, returning
-`Result<Target, Remainder>` as `downcast` does. The returned `Remainder` is narrower again, so each
-call in a chain has a different, progressively smaller `Self` type.
+Import the trait from `cgp::core::field::impls`. It works on any
+[extractor](../extraction/index.md), and the rest of a downcast is one. The target needs the same
+derives as for [`downcast`](./can_downcast.md).
 
-## Usage
+Each call returns another type, so a chain of them cannot be a loop. The rest can also go to
+[`extract_field`](../extraction/extract_field.md), for a single variant.
 
-**It is not in the prelude.** Import it from `cgp::core::field::impls`, alongside `CanDowncast`,
-which it nearly always follows:
+### A borrowed enum
 
-```rust
-use cgp::core::field::impls::{CanDowncast, CanDowncastFields};
-use core::marker::PhantomData;
-```
-
-## Examples
-
-Trying a value against three candidate targets in turn:
+A target whose payloads are references takes a value that stays where it is. Start with
+[`extractor_ref`](../extraction/has_extractor_ref.md):
 
 ```rust
-use cgp::prelude::*;
-use cgp::core::field::impls::{CanDowncast, CanDowncastFields};
-use cgp::core::field::traits::FinalizeExtractResult;
+use cgp::core::field::traits::HasExtractorRef;
+use cgp::core::field::types::Nil;
 
-#[derive(Debug, Eq, PartialEq, CgpData)]
-pub enum FooBarBaz {
-    Foo(u64),
-    Bar(String),
-    Baz(bool),
+#[derive(CgpData)]
+pub enum KeyboardRef<'a> {
+    Key(&'a char),
+    Quit(&'a Nil),
 }
 
-#[derive(Debug, Eq, PartialEq, CgpData)]
-pub enum JustFoo {
-    Foo(u64),
-}
-
-#[derive(Debug, Eq, PartialEq, CgpData)]
-pub enum JustBar {
-    Bar(String),
-}
-
-#[derive(Debug, Eq, PartialEq, CgpData)]
-pub enum JustBaz {
-    Baz(bool),
-}
-
-pub fn classify(value: FooBarBaz) -> &'static str {
-    match value.downcast(PhantomData::<JustFoo>) {
-        Ok(_) => "foo",
-        // `remainder` can no longer be a `Foo`.
-        Err(remainder) => match remainder.downcast_fields(PhantomData::<JustBar>) {
-            Ok(_) => "bar",
-            Err(remainder) => {
-                // Every variant is now covered, so the last attempt cannot fail.
-                let JustBaz::Baz(_) = remainder
-                    .downcast_fields(PhantomData::<JustBaz>)
-                    .finalize_extract_result();
-                "baz"
-            }
-        },
-    }
-}
-
-pub fn demo() {
-    assert_eq!(classify(FooBarBaz::Foo(1)), "foo");
-    assert_eq!(classify(FooBarBaz::Bar("hi".to_owned())), "bar");
-    assert_eq!(classify(FooBarBaz::Baz(true)), "baz");
+pub fn keyboard(event: &Event) -> Option<KeyboardRef<'_>> {
+    event
+        .extractor_ref()
+        .downcast_fields(PhantomData::<KeyboardRef>)
+        .ok()
 }
 ```
 
-The first call starts the chain and each later one continues it on the remainder. The three
-candidates cover every variant of `FooBarBaz`, so the last remainder is uninhabited and the final
-step closes with [`finalize_extract_result`](../extraction/finalize_extract_result.md) instead of a
-`match`, exactly as an [extraction chain](../extraction/extract_field.md) does.
+An empty variant such as `Quit` has the payload `&'a Nil` here. With
+[`extractor_mut`](../extraction/has_extractor_mut.md), the payloads are `&'a mut char` and
+`&'a mut Nil`.
 
-## When to use it
+## Errors
 
-**Reach for it as the continuation of a [`CanDowncast`](./can_downcast.md) chain.** Its `Self` is an
-extractor, and in practice that is the remainder a prior downcast returned.
-
-- **Use one `downcast` and then one `downcast_fields` per further candidate.** That is the whole
-  pattern.
-- **Prefer the [extractor family](../extraction/extract_field.md)** when what you want is the *payload* of whichever
-  variant is present rather than another enum. It narrows identically and ends with a checked,
-  wildcard-free discharge through [`FinalizeExtract`](../extraction/finalize_extract.md).
-- **Prefer a `match`** when the enum is concrete and the candidates are few. A cast chain pays off
-  when the targets are type parameters or the chain is long.
-
-## Under the hood
-
-Its one impl applies to any `Source` the target's variant walk can extract from, and hands it
-straight to that walk:
-
-```rust
-impl<Source, Target, Remainder> CanDowncastFields<Target> for Source
-where
-    Target: HasFields,
-    Target::Fields: FieldsExtractor<Source, Target, Remainder = Remainder>,
-{
-    type Remainder = Remainder;
-
-    fn downcast_fields(self, _tag: PhantomData<Target>) -> Result<Target, Self::Remainder> {
-        Target::Fields::extract_from(self)
-    }
-}
-```
-
-`FieldsExtractor` is the same recursion [`CanDowncast`](./can_downcast.md#under-the-hood) uses: it
-tries each target variant against the extractor, threading the shrunken remainder into the next
-attempt, with the terminal `Void` impl returning the whole remainder as `Err`. The only difference
-is the entry point: `CanDowncast` calls [`to_extractor`](../extraction/has_extractor.md) on an enum to
-obtain the extractor, and this trait takes one it is handed.
-
-Because the remainder type narrows at every step, a chain's types are all distinct, and the compiler
-knows at each point exactly which variants remain, the same narrowing a hand-written
-[extraction chain](../extraction/extract_field.md) performs. So once the candidates have covered every
-variant, the last remainder is uninhabited and the final `Result` closes with
-[`finalize_extract_result`](../extraction/finalize_extract_result.md), as the example's last step does.
-
-## Common mistakes
-
-**It is not in the prelude.** Import from `cgp::core::field::impls`.
-
-**It cannot be called on an enum, and `downcast` cannot be called on a remainder.** `Self` here is
-an extractor, and `downcast` needs an enum to call `to_extractor` on. Writing the second step of the
-example as `remainder.downcast(PhantomData::<JustBar>)` fails with:
+**The two methods are easy to mix up.** `downcast` is for an enum, and `downcast_fields` for the
+rest. [`cargo cgp check`](/docs/tooling/cargo-cgp/check) gives the right one for a `downcast` on a
+rest:
 
 ```text
-error[E0599]: the method `downcast` exists for enum `__PartialFooBarBaz<IsVoid, IsPresent, IsPresent>`, but its trait bounds were not satisfied
+error[E0599]: [CGP-E050] an extractor of `Event` does not implement `HasExtractor`
 ...
-note: the trait `HasExtractor` must be implemented
+= help: call `downcast_fields` in place of `downcast` on an extractor, with `use cgp::core::field::impls::CanDowncastFields;` in scope
 ```
 
-Start a chain with [`CanDowncast`](./can_downcast.md) and continue it with this trait.
+**The targets of a chain cannot share a variant.** A second target with a `Key` fails with ``variant
+`Key` of `Event` is already extracted``.
 
-**`.ok()` on an intermediate step ends the chain.** Discarding the remainder discards the input the next
-attempt needs.
-
-**A remainder carries none of the enum's attributes**, so a `Result` holding one is neither `Debug` nor
-`PartialEq`.
-
-**Each step has a different `Self` type**, so a chain cannot be written as a loop or collected into a
-`Vec` of attempts: it is unrolled by construction.
-
-## Related constructs
-
-- [`CanDowncast`](./can_downcast.md): the first step, and where the pair is explained in full.
-- [`CanUpcast`](./can_upcast.md): the widening direction.
-- [`ExtractField`](../extraction/extract_field.md): narrowing to a payload rather than to another enum.
-- [`FinalizeExtract`](../extraction/finalize_extract.md): how an exhausted remainder is discharged.
-- [`HasExtractor`](../extraction/has_extractor.md): what turns an enum into the extractor this operates on.
-- [`#[derive(CgpVariant)]`](../shapes/derive_cgp_variant.md): what makes an enum eligible.
-
-The ideas behind it:
-
-- [Extensible variants](/docs/concepts/extensible-variants): partial variants and the narrowing chain.
-
-## Source
-
-- [`cast.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/cast.rs):
-  `CanDowncastFields` and the `FieldsExtractor` recursion
+Source:
+[`cast.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/cast.rs)
 
 ---
 

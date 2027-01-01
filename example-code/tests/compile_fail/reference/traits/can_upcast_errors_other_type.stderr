@@ -1,0 +1,15 @@
+error[E0271]: type mismatch resolving `<Bytes as FromVariant<Symbol<3, Chars<'K', Chars<'e', Chars<'y', Nil>>>>>>::Value == char`
+  --> tests/compile_fail/reference/traits/can_upcast_errors_other_type.rs:21:18
+   |
+21 |     event.upcast(PhantomData::<Bytes>)
+   |           ------ ^^^^^^^^^^^^^^^^^^^^ type mismatch resolving `<Bytes as FromVariant<Symbol<3, Chars<'K', Chars<'e', Chars<'y', Nil>>>>>>::Value == char`
+   |           |
+   |           required by a bound introduced by this call
+   |
+note: expected this to be `char`
+  --> tests/compile_fail/reference/traits/can_upcast_errors_other_type.rs:16:9
+   |
+16 |     Key(u8),
+   |         ^^
+   = note: required for `Either<cgp::macro_prelude::Field<Symbol<3, cgp::macro_prelude::Chars<'K', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'y', Nil>>>>, char>, Either<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'Q', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', Nil>>>>>, Nil>, Void>>` to implement `cgp::cgp_core::cgp_field::impls::cast::FieldsExtractor<__PartialKeyboardEvent<IsPresent, IsPresent>, Bytes>`
+   = note: required for `KeyboardEvent` to implement `CanUpcast<Bytes>`

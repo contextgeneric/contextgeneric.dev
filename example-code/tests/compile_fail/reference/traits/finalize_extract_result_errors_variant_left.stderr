@@ -1,0 +1,17 @@
+error[E0599]: the method `finalize_extract_result` exists for enum `Result<f64, __PartialLength<IsVoid, IsPresent>>`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/traits/finalize_extract_result_errors_variant_left.rs:18:10
+   |
+ 9 | pub enum Length {
+   | --------------- doesn't satisfy `_: FinalizeExtract`
+...
+15 |     length
+16 |         .to_extractor()
+17 |         .extract_field(PhantomData::<Symbol!("Meters")>)
+18 |         .finalize_extract_result()
+   |          ^^^^^^^^^^^^^^^^^^^^^^^ method cannot be called on `Result<f64, __PartialLength<IsVoid, IsPresent>>` due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `__PartialLength<IsVoid, IsPresent>: FinalizeExtract`
+           which is required by `Result<f64, __PartialLength<IsVoid, IsPresent>>: FinalizeExtractResult`
+note: the trait `FinalizeExtract` must be implemented
+  --> $CARGO/cgp-field-$VERSION/src/traits/extract_field.rs

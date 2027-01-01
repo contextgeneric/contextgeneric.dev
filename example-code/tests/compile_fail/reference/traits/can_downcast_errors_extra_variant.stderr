@@ -1,0 +1,24 @@
+error[E0277]: the trait bound `__PartialEvent<IsPresent, IsPresent, IsVoid>: ExtractField<Symbol<5, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'h', Nil>>>>>>>` is not satisfied
+  --> tests/compile_fail/reference/traits/can_downcast_errors_extra_variant.rs:22:11
+   |
+22 |     event.downcast(PhantomData::<PointerEvent>).ok()
+   |           ^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `ExtractField<Symbol<5, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'h', Nil>>>>>>>` is not implemented for `__PartialEvent<IsPresent, IsPresent, IsVoid>`
+  --> tests/compile_fail/reference/traits/can_downcast_errors_extra_variant.rs:9:1
+   |
+ 9 | pub enum Event {
+   | ^^^^^^^^^^^^^^
+help: the following other types implement trait `ExtractField<Tag>`
+  --> tests/compile_fail/reference/traits/can_downcast_errors_extra_variant.rs:10:5
+   |
+10 |     Key(char),
+   |     ^^^ `__PartialEvent<IsPresent, __F1__, __F2__>` implements `ExtractField<Symbol<3, cgp::macro_prelude::Chars<'K', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'y', Nil>>>>>`
+11 |     Quit,
+   |     ^^^^ `__PartialEvent<__F0__, IsPresent, __F2__>` implements `ExtractField<Symbol<4, cgp::macro_prelude::Chars<'Q', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', Nil>>>>>>`
+12 |     Click(u16),
+   |     ^^^^^ `__PartialEvent<__F0__, __F1__, IsPresent>` implements `ExtractField<Symbol<5, cgp::macro_prelude::Chars<'C', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'k', Nil>>>>>>>`
+   = note: required for `Either<cgp::macro_prelude::Field<Symbol<5, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'h', Nil>>>>>>, Nil>, Void>` to implement `cgp::cgp_core::cgp_field::impls::cast::FieldsExtractor<__PartialEvent<IsPresent, IsPresent, IsVoid>, PointerEvent>`
+   = note: 1 redundant requirement hidden
+   = note: required for `Either<cgp::macro_prelude::Field<Symbol<5, cgp::macro_prelude::Chars<'C', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'k', Nil>>>>>>, u16>, Either<cgp::macro_prelude::Field<Symbol<5, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'h', Nil>>>>>>, Nil>, Void>>` to implement `cgp::cgp_core::cgp_field::impls::cast::FieldsExtractor<__PartialEvent<IsPresent, IsPresent, IsPresent>, PointerEvent>`
+   = note: required for `Event` to implement `CanDowncast<PointerEvent>`

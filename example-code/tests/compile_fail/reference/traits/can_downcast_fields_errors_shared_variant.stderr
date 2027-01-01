@@ -1,0 +1,18 @@
+error[E0277]: the trait bound `__PartialEvent<IsVoid, IsVoid, IsPresent>: ExtractField<Symbol<3, cgp::macro_prelude::Chars<'K', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'y', Nil>>>>>` is not satisfied
+  --> tests/compile_fail/reference/traits/can_downcast_fields_errors_shared_variant.rs:30:10
+   |
+30 |     rest.downcast_fields(PhantomData::<Input>).ok()
+   |          ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `ExtractField<Symbol<3, cgp::macro_prelude::Chars<'K', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'y', Nil>>>>>` is not implemented for `__PartialEvent<IsVoid, IsVoid, IsPresent>`
+  --> tests/compile_fail/reference/traits/can_downcast_fields_errors_shared_variant.rs:9:1
+   |
+ 9 | pub enum Event {
+   | ^^^^^^^^^^^^^^
+help: the trait `ExtractField<Symbol<3, cgp::macro_prelude::Chars<'K', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'y', Nil>>>>>` is implemented for `__PartialEvent<IsPresent, __F1__, __F2__>`
+  --> tests/compile_fail/reference/traits/can_downcast_fields_errors_shared_variant.rs:10:5
+   |
+10 |     Key(char),
+   |     ^^^
+   = note: required for `Either<cgp::macro_prelude::Field<Symbol<3, cgp::macro_prelude::Chars<'K', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'y', Nil>>>>, char>, Either<cgp::macro_prelude::Field<Symbol<5, cgp::macro_prelude::Chars<'C', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'k', Nil>>>>>>, u16>, Void>>` to implement `cgp::cgp_core::cgp_field::impls::cast::FieldsExtractor<__PartialEvent<IsVoid, IsVoid, IsPresent>, Input>`
+   = note: required for `__PartialEvent<IsVoid, IsVoid, IsPresent>` to implement `CanDowncastFields<Input>`

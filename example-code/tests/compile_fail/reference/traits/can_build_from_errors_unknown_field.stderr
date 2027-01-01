@@ -1,0 +1,23 @@
+error[E0277]: the trait bound `__PartialMarker<IsNothing, IsNothing, IsNothing>: UpdateField<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>, IsPresent>` is not satisfied
+  --> tests/compile_fail/reference/traits/can_build_from_errors_unknown_field.rs:22:23
+   |
+22 |     Marker::builder().build_from(label);
+   |                       ^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `UpdateField<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>, IsPresent>` is not implemented for `__PartialMarker<IsNothing, IsNothing, IsNothing>`
+  --> tests/compile_fail/reference/traits/can_build_from_errors_unknown_field.rs:10:1
+   |
+10 | pub struct Marker {
+   | ^^^^^^^^^^^^^^^^^
+help: the following other types implement trait `UpdateField<Tag, M>`
+  --> tests/compile_fail/reference/traits/can_build_from_errors_unknown_field.rs:11:9
+   |
+11 |     pub x: f64,
+   |         ^ `__PartialMarker<__M1__, __F1__, __F2__>` implements `UpdateField<Symbol<1, cgp::macro_prelude::Chars<'x', Nil>>, __M2__>`
+12 |     pub y: f64,
+   |         ^ `__PartialMarker<__F0__, __M1__, __F2__>` implements `UpdateField<Symbol<1, cgp::macro_prelude::Chars<'y', Nil>>, __M2__>`
+13 |     pub text: String,
+   |         ^^^^ `__PartialMarker<__F0__, __F1__, __M1__>` implements `UpdateField<Symbol<4, cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', Nil>>>>>, __M2__>`
+   = note: required for `__PartialMarker<IsNothing, IsNothing, IsNothing>` to implement `BuildField<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>`
+   = note: required for `Cons<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>, String>, Nil>` to implement `cgp::cgp_core::cgp_field::impls::build_from::FieldsBuilder<__PartialLabel<IsPresent>, __PartialMarker<IsNothing, IsNothing, IsNothing>>`
+   = note: required for `__PartialMarker<IsNothing, IsNothing, IsNothing>` to implement `CanBuildFrom<Label>`

@@ -1,0 +1,15 @@
+error[E0599]: the method `finalize_extract_result` exists for enum `Result<MouseEvent, __PartialEvent<IsVoid, IsVoid, IsPresent, IsVoid, IsVoid>>`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/traits/casts_new_variant.rs:34:18
+   |
+ 9 | pub enum Event {
+   | -------------- doesn't satisfy `_: FinalizeExtract`
+...
+33 |             rest.downcast_fields(PhantomData::<MouseEvent>)
+34 |                 .finalize_extract_result(),
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `__PartialEvent<IsVoid, IsVoid, IsPresent, IsVoid, IsVoid>: FinalizeExtract`
+           which is required by `Result<MouseEvent, __PartialEvent<IsVoid, IsVoid, IsPresent, IsVoid, IsVoid>>: FinalizeExtractResult`
+note: the trait `FinalizeExtract` must be implemented
+  --> $CARGO/cgp-field-$VERSION/src/traits/extract_field.rs

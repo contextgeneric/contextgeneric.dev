@@ -1,55 +1,36 @@
-//! Code from `docs/reference/traits/variant/has_extractor_mut.md` — `HasExtractorMut`.
-//!
-//! Pins the Examples program: a full mutable chain that scales whichever variant is present, the
-//! writes landing in the original value.
+//! Code from `docs/reference/extensible-data/extraction/has_extractor_mut.md` — *`HasExtractorMut`*.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::traits::ExtractField;
-    use cgp::core::field::traits::FinalizeExtractResult;
-    use cgp::core::field::traits::HasExtractorMut;
+/// The example at the top of the page.
+pub mod example {
+    use cgp::core::field::traits::{ExtractField, HasExtractorMut};
     use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq)]
-    pub struct Circle {
-        pub radius: f64,
-    }
-
-    #[derive(Debug, PartialEq)]
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-    }
-
-    #[derive(Debug, PartialEq, ExtractField)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
-    }
-
-    pub fn scale(shape: &mut Shape, factor: f64) {
-        match shape.extractor_mut().extract_field(PhantomData::<Symbol!("Circle")>) {
-            Ok(circle) => circle.radius *= factor,
-            Err(remainder) => {
-                let rect = remainder
-                    .extract_field(PhantomData::<Symbol!("Rectangle")>)
-                    .finalize_extract_result();
-                rect.width *= factor;
-                rect.height *= factor;
-            }
+    pub fn clear_message<'a, Event>(event: &'a mut Event)
+    where
+        Event: HasExtractorMut,
+        Event::ExtractorMut<'a>: ExtractField<Symbol!("Failed"), Value = &'a mut String>,
+    {
+        if let Ok(message) = event.extractor_mut().extract_field(PhantomData) {
+            message.clear();
         }
     }
 
-    pub fn demo() {
-        let mut shape = Shape::Circle(Circle { radius: 1.0 });
-        scale(&mut shape, 5.0);
-
-        // `shape` now holds the updated `Circle`.
-        assert_eq!(shape, Shape::Circle(Circle { radius: 5.0 }));
+    #[derive(ExtractField)]
+    pub enum Download {
+        Done(u64),
+        Failed(String),
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_message_is_empty() {
+        let mut download = Download::Failed("lost".to_owned());
+        clear_message(&mut download);
+
+        assert!(matches!(&download, Download::Failed(message) if message.is_empty()));
+
+        let mut download = Download::Done(1);
+        clear_message(&mut download);
+
+        assert!(matches!(download, Download::Done(1)));
     }
 }

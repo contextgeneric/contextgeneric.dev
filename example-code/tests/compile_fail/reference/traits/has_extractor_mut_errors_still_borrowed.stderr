@@ -1,0 +1,11 @@
+error[E0505]: cannot move out of `download` because it is borrowed
+  --> tests/compile_fail/reference/traits/has_extractor_mut_errors_still_borrowed.rs:16:14
+   |
+14 | pub fn clear(mut download: Download) {
+   |              ------------ binding `download` declared here
+15 |     if let Ok(message) = download.extractor_mut().extract_field(PhantomData::<Symbol!("Failed")>) {
+   |                          -------- borrow of `download` occurs here
+16 |         drop(download);
+   |              ^^^^^^^^ move out of `download` occurs here
+17 |         message.clear();
+   |         ------- borrow later used here

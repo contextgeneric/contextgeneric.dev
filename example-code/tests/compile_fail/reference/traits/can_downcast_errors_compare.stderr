@@ -1,0 +1,53 @@
+error[E0369]: binary operation `==` cannot be applied to type `Result<KeyboardEvent, __PartialEvent<IsVoid, IsVoid, IsPresent>>`
+  --> tests/compile_fail/reference/traits/can_downcast_errors_compare.rs:22:5
+   |
+22 |     assert_eq!(event.downcast(PhantomData::<KeyboardEvent>), Ok(KeyboardEvent::Quit));
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |     |
+   |     Result<KeyboardEvent, __PartialEvent<IsVoid, IsVoid, IsPresent>>
+   |     Result<KeyboardEvent, __PartialEvent<IsVoid, IsVoid, IsPresent>>
+   |
+note: an implementation of `PartialEq` might be missing for `__PartialEvent<IsVoid, IsVoid, IsPresent>`
+  --> tests/compile_fail/reference/traits/can_downcast_errors_compare.rs:9:1
+   |
+ 9 | pub enum Event {
+   | ^^^^^^^^^^^^^^ must implement `PartialEq`
+help: consider annotating `__PartialEvent<IsVoid, IsVoid, IsPresent>` with `#[derive(PartialEq)]`
+   |
+ 9 + #[derive(PartialEq)]
+10 | pub enum Event {
+   |
+
+error[E0277]: `__PartialEvent<IsVoid, IsVoid, IsPresent>` doesn't implement `std::fmt::Debug`
+  --> tests/compile_fail/reference/traits/can_downcast_errors_compare.rs:22:5
+   |
+22 |     assert_eq!(event.downcast(PhantomData::<KeyboardEvent>), Ok(KeyboardEvent::Quit));
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `std::fmt::Debug` is not implemented for `__PartialEvent<IsVoid, IsVoid, IsPresent>`
+   |
+help: the trait `std::fmt::Debug` is conditionally implemented for `Result<T, E>`
+  --> $RUST/core/src/result.rs
+  ::: $RUST/core/src/result.rs
+   |
+   = note: unsatisfied requirement introduced here: `__PartialEvent<IsVoid, IsVoid, IsPresent>: std::fmt::Debug`
+help: consider annotating `__PartialEvent<IsVoid, IsVoid, IsPresent>` with `#[derive(Debug)]`
+   |
+ 9 + #[derive(Debug)]
+10 | pub enum Event {
+   |
+
+error[E0277]: `__PartialEvent<IsVoid, IsVoid, IsPresent>` doesn't implement `std::fmt::Debug`
+  --> tests/compile_fail/reference/traits/can_downcast_errors_compare.rs:22:5
+   |
+22 |     assert_eq!(event.downcast(PhantomData::<KeyboardEvent>), Ok(KeyboardEvent::Quit));
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `std::fmt::Debug` is not implemented for `__PartialEvent<IsVoid, IsVoid, IsPresent>`
+   |
+help: the trait `std::fmt::Debug` is conditionally implemented for `Result<T, E>`
+  --> $RUST/core/src/result.rs
+  ::: $RUST/core/src/result.rs
+   |
+   = note: unsatisfied requirement introduced here: `__PartialEvent<IsVoid, IsVoid, IsPresent>: std::fmt::Debug`
+help: consider annotating `__PartialEvent<IsVoid, IsVoid, IsPresent>` with `#[derive(Debug)]`
+   |
+ 9 + #[derive(Debug)]
+10 | pub enum Event {
+   |

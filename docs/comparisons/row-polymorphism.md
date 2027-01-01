@@ -26,7 +26,7 @@ The row operations map onto CGP constructs as follows:
 | A closed row | A struct's derived `Fields`, a `Product!` of `Field<Tag, Value>` entries |
 | An open row with required fields | A context type variable with field-access bounds; the remaining fields are not represented by a row variable |
 | Row containment (`ρ₁ ≲ ρ₂`) | A `HasField<Symbol!("name")>` bound, usually written as an `#[implicit]` argument |
-| Record concatenation (`ρ₁ ⊙ ρ₂ ~ ρ₃`) | `CanBuildFrom` and the `ConcatProduct` type-level operation |
+| Record concatenation (`ρ₁ ⊙ ρ₂ ~ ρ₃`) | `CanBuildFrom`, which moves the fields of one struct into the builder of another |
 | A presence flag per label | The `IsPresent` and `IsNothing` markers on a [partial record](/docs/reference/glossary#partial-record) |
 | A row-typed sum | An enum's derived `Fields`, a `Sum!` over `Either` and `Void` |
 | Variant injection and branching | `CanUpcast`, and the extensible visitor's dispatch |
@@ -186,11 +186,9 @@ let combined: FooBarBaz = FooBarBaz::builder()
     .finalize_build();                                 // exists only when the row is complete
 ```
 
-Type-level operations describe how fields combine.
-[`ConcatProduct`](/docs/reference/traits/type-level/concat_product) joins two products,
-`AppendProduct` adds one field, and `MapFields` rewrites every entry. `finalize_build` type-checks
-only when every field is present, which gives generic Rust the completeness guarantee of a closed
-row. The [Extensible records](/docs/concepts/extensible-records) page develops the pattern.
+`finalize_build` type-checks only when every field is present, which gives generic Rust the
+completeness guarantee of a closed row. The [Extensible records](/docs/concepts/extensible-records)
+page develops the pattern.
 
 ### Tracking which fields are present {#presence-markers-are-presence-polymorphism}
 

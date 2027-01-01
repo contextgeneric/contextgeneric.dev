@@ -1,0 +1,16 @@
+error[E0599]: the method `finalize_extract_result` exists for enum `Result<u64, __PartialDownload<IsVoid, IsVoid, IsPresent>>`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/traits/extraction_new_variant.rs:28:10
+   |
+19 | pub enum Download {
+   | ----------------- doesn't satisfy `_: FinalizeExtract`
+...
+26 |     let bytes = bail(download.to_extractor())?
+27 |         .extract_field(PhantomData::<Symbol!("Done")>)
+28 |         .finalize_extract_result();
+   |          ^^^^^^^^^^^^^^^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `__PartialDownload<IsVoid, IsVoid, IsPresent>: FinalizeExtract`
+           which is required by `Result<u64, __PartialDownload<IsVoid, IsVoid, IsPresent>>: FinalizeExtractResult`
+note: the trait `FinalizeExtract` must be implemented
+  --> $CARGO/cgp-field-$VERSION/src/traits/extract_field.rs

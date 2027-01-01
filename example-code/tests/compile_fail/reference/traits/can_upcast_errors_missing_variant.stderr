@@ -1,0 +1,18 @@
+error[E0277]: the trait bound `Letters: FromVariant<Symbol<4, cgp::macro_prelude::Chars<'Q', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', Nil>>>>>>` is not satisfied
+  --> tests/compile_fail/reference/traits/can_upcast_errors_missing_variant.rs:19:18
+   |
+19 |     event.upcast(PhantomData::<Letters>)
+   |           ------ ^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |           |
+   |           required by a bound introduced by this call
+   |
+help: the trait `FromVariant<Symbol<4, Chars<'Q', Chars<'u', Chars<'i', cgp::macro_prelude::Chars<'t', Nil>>>>>>` is not implemented for `Letters`
+      but trait `FromVariant<Symbol<3, Chars<'K', Chars<'e', Chars<'y', Nil>>>>>` is implemented for it
+  --> tests/compile_fail/reference/traits/can_upcast_errors_missing_variant.rs:15:5
+   |
+15 |     Key(char),
+   |     ^^^
+   = note: required for `Either<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'Q', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', Nil>>>>>, Nil>, Void>` to implement `cgp::cgp_core::cgp_field::impls::cast::FieldsExtractor<__PartialKeyboardEvent<IsVoid, IsPresent>, Letters>`
+   = note: 1 redundant requirement hidden
+   = note: required for `Either<cgp::macro_prelude::Field<Symbol<3, cgp::macro_prelude::Chars<'K', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'y', Nil>>>>, char>, Either<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'Q', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', Nil>>>>>, Nil>, Void>>` to implement `cgp::cgp_core::cgp_field::impls::cast::FieldsExtractor<__PartialKeyboardEvent<IsPresent, IsPresent>, Letters>`
+   = note: required for `KeyboardEvent` to implement `CanUpcast<Letters>`

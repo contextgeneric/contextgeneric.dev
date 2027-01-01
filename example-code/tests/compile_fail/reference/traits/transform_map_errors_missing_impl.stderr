@@ -1,0 +1,19 @@
+error[E0277]: the trait bound `FillFallback: TransformMap<IsPresent, IsPresent, u16>` is not satisfied
+  --> tests/compile_fail/reference/traits/transform_map_errors_missing_impl.rs:42:73
+   |
+42 |     TransformMapFields::<FillFallback, IsPresent>::transform_map_fields(partial).finalize_build()
+   |     ------------------------------------------------------------------- ^^^^^^^ unsatisfied trait bound
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the trait `TransformMap<IsPresent, IsPresent, u16>` is not implemented for `FillFallback`
+      but trait `TransformMap<IsNothing, IsPresent, u16>` is implemented for it
+  --> tests/compile_fail/reference/traits/transform_map_errors_missing_impl.rs:15:1
+   |
+15 | impl<T: Fallback> TransformMap<IsNothing, IsPresent, T> for FillFallback {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `IsNothing`, found `IsPresent`
+   = note: required for `Cons<cgp::macro_prelude::Field<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'t', Nil>>>>>, u16>, Nil>` to implement `cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<__PartialServer<IsNothing, IsPresent>, FillFallback, IsPresent>`
+   = note: 1 redundant requirement hidden
+   = note: required for `Cons<cgp::macro_prelude::Field<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'t', Nil>>>>>, String>, Cons<cgp::macro_prelude::Field<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'t', Nil>>>>>, u16>, Nil>>` to implement `cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<__PartialServer<IsNothing, IsPresent>, FillFallback, IsPresent>`
+   = note: required for `__PartialServer<IsNothing, IsPresent>` to implement `TransformMapFields<FillFallback, IsPresent>`

@@ -1,36 +1,52 @@
 ---
-title: 'CanUpcast — widen an enum by variant name'
+title: 'CanUpcast — turn an enum into a wider one'
+description: 'Convert a Rust enum into another that has all of its variants, by their names and without a match: the call, the bound, the derives, and the errors.'
 sidebar_label: 'CanUpcast'
 sidebar_position: 1
 slug: /reference/traits/casting/can_upcast
-description: 'Convert a narrow enum into a wider one that has every one of its variants, routing each by name at the type level; the cast cannot fail.'
 ---
 
 # `CanUpcast`
 
-Widening a narrow enum into a wider one that shares its variants.
+`upcast` turns a value into an enum that has all variants of its own, as one of the
+[casts](./index.md) of [Context-Generic Programming (CGP)](/docs/). Here a queue of an application's
+events takes the events of each part:
 
-## Overview
+```rust
+use cgp::core::field::impls::CanUpcast;
+use cgp::prelude::*;
 
-[Context-Generic Programming (CGP)](/docs/) can convert between Rust enums by their variant names.
-Two enums defined independently can share variant names, say a small `FooBar` and a larger
-`FooBarBaz`. Converting the narrow one into the wide one is a conversion you could write by hand,
-and it is pure boilerplate: one `match` arm per variant, rewrapping each payload under the same
-name.
+#[derive(CgpData)]
+pub enum Event {
+    Key(char),
+    Quit,
+    Click(u16),
+}
 
-`CanUpcast` derives that conversion from the names instead. Once the source exposes its variants as
-a type-level list and the target can be built one variant at a time, widening is a matter of routing
-each source variant to the target's slot of the same name;
-[`#[derive(CgpData)]`](../shapes/derive_cgp_data.md) on both provides everything.
+#[derive(CgpData)]
+pub enum KeyboardEvent {
+    Key(char),
+    Quit,
+}
 
-**It always succeeds.** Every variant of the source has a home in the target, or the conversion does not
-type-check at all, so `upcast` returns the target directly rather than a `Result`. That totality is the
-difference between this trait and its narrowing counterpart,
-[`CanDowncast`](./can_downcast.md).
+pub fn send<Part>(queue: &mut Vec<Event>, event: Part)
+where
+    Part: CanUpcast<Event>,
+{
+    queue.push(event.upcast(PhantomData));
+}
 
-## Definition
+pub fn quit(queue: &mut Vec<Event>) {
+    send(queue, KeyboardEvent::Quit);
+}
+```
 
-`CanUpcast` is a one-method trait parameterized by the target enum:
+`KeyboardEvent` does not name `Event`, so it can come from a crate that does not know the
+application. [The expression
+example](/docs/projects/cgp-examples/expression/architecture#abstract-output-types) uses an upcast
+in this way.
+
+## Forms
 
 ```rust
 pub trait CanUpcast<Target> {
@@ -38,193 +54,42 @@ pub trait CanUpcast<Target> {
 }
 ```
 
-`Self` is the narrow enum and `Target` the wider one. The method takes `self` by value and consumes
-it, returning the `Target` directly rather than a `Result`, because a widening cannot fail. The
-`PhantomData<Target>` argument names the target for inference and carries nothing but the type. The
-target's variant set must include every one of the source's, matched by name and by payload type.
+Import the trait from `cgp::core::field::impls`. CGP implements it for every pair of enums that
+fits. The argument names the target, as in `event.upcast(PhantomData::<Event>)`, and a bare
+`PhantomData` is enough where the type of the result is known.
 
-## Usage
+[`CgpData`](../shapes/derive_cgp_data.md) has more than the cast needs:
 
-**It is not in the prelude.** Import it from `cgp::core::field::impls`, and bring
-`core::marker::PhantomData` into scope too, since the target is named with a `PhantomData` argument
-rather than a turbofish on the method:
+| Enum | Needs |
+| --- | --- |
+| The source | [`HasFields`](../shapes/derive_has_fields.md) and [`ExtractField`](../shapes/derive_extract_field.md) |
+| The target | [`FromVariant`](../shapes/derive_from_variant.md) |
 
-```rust
-use cgp::core::field::impls::CanUpcast;
-use core::marker::PhantomData;
-```
+The cast [extracts](../extraction/extract_field.md) one variant of the source after the other, and
+[builds](../extraction/from_variant.md) the same one in the target.
 
-**Each side derives what its role needs.** The source is walked and taken apart, so it needs
-[`#[derive(HasFields)]`](../shapes/derive_has_fields.md) and
-[`#[derive(ExtractField)]`](../shapes/derive_extract_field.md); the target is only built into,
-so it needs [`#[derive(FromVariant)]`](../shapes/derive_from_variant.md).
-[`#[derive(CgpData)]`](../shapes/derive_cgp_data.md) on both covers every direction at once.
+## Errors
 
+[`cargo cgp check`](/docs/tooling/cargo-cgp/check) names the variant that does not fit:
 
-## Examples
+| The target | The error |
+| --- | --- |
+| `Letters` lacks the `Quit` of the source | ``missing variant `Quit` on `Letters` `` |
+| `Bytes` has a `Key(u8)` | ``variant `Key` on `Bytes` has type `u8`, but `char` is required`` |
 
-A narrow enum widened into a wider one, with each side deriving only what the cast needs:
+rustc prints the name as a list of characters, and its notes can name a private trait,
+`FieldsExtractor`, which walks the variants.
 
-```rust
-use cgp::prelude::*;
-use cgp::core::field::impls::CanUpcast;
-
-// The source is walked and taken apart, so it needs its shape and its extractor.
-#[derive(Debug, Eq, PartialEq, HasFields, ExtractField)]
-pub enum FooBar {
-    Foo(u64),
-    Bar(String),
-}
-
-// The target is only built into, one variant at a time.
-#[derive(Debug, Eq, PartialEq, FromVariant)]
-pub enum FooBarBaz {
-    Foo(u64),
-    Bar(String),
-    Baz(bool),
-}
-
-pub fn demo() {
-    let wide = FooBar::Foo(1).upcast(PhantomData::<FooBarBaz>);
-    assert_eq!(wide, FooBarBaz::Foo(1));
-
-    let wide = FooBar::Bar("hi".to_owned()).upcast(PhantomData::<FooBarBaz>);
-    assert_eq!(wide, FooBarBaz::Bar("hi".to_owned()));
-}
-```
-
-Neither enum names the other. They share variant *names*, matched at the type level, and that is the
-whole coupling. Each derives only its side of the cast, as [Usage](#usage) explains: the source is
-walked and taken apart, and the target is only built into.
-
-## When to use it
-
-**Reach for it when an implementation works in a small local enum and its result must be widened.** That
-is the common use, and it is the construction-side counterpart of reading one field through a getter:
-name only the variants you need, and let the widening be checked.
-
-- **Prefer a plain `From` impl** when both types are yours, the conversion is one you would write once,
-  and nothing about it needs to be generic. A hand-written `From` is clearer, requires nothing of either
-  type, and generates nothing.
-- **Reach for [`CanDowncast`](./can_downcast.md)** for the other direction, which can fail and therefore
-  reads quite differently.
-- **Reach for [`CanBuildFrom`](./can_build_from.md)** for the record analogue: merging a struct's fields
-  into another struct's builder.
-
-One boundary worth stating: this is **compile-time, name-driven, and opt-in**. Each enum must derive
-the machinery its side of the cast needs, the names must match exactly, and nothing is inspected at
-run time. An enum from a crate that has not derived the machinery cannot participate at all.
-
-## Under the hood
-
-`CanUpcast` **recurses over the source's variants**. Its one impl turns the source into its
-extractor with [`HasExtractor`](../extraction/has_extractor.md), walks the source's own
-[`HasFields`](../shapes/has_fields.md) list, and discharges what is left:
+**An enum with 14 variants or more takes long to check** on Rust 1.89 to 1.98.1, when `upcast` is
+called as a method. It is seconds for 14 variants of the source, and minutes for 18. Rust 1.99 does
+not have the fault. On the earlier releases, name both types:
 
 ```rust
-impl<Context, Source, Target, Remainder> CanUpcast<Target> for Context
-where
-    Context: HasFields + HasExtractor<Extractor = Source>,
-    Context::Fields: FieldsExtractor<Source, Target, Remainder = Remainder>,
-    Remainder: FinalizeExtract,
-{
-    fn upcast(self, _tag: PhantomData<Target>) -> Target {
-        Context::Fields::extract_from(self.to_extractor()).finalize_extract_result()
-    }
-}
+<KeyboardEvent as CanUpcast<Event>>::upcast(KeyboardEvent::Quit, PhantomData)
 ```
 
-The walk is `FieldsExtractor`, implemented for each cell of the variant list. A cell pulls its
-variant out with [`ExtractField`](../extraction/extract_field.md), rebuilds it into the target with
-[`FromVariant`](../extraction/from_variant.md), or threads the remainder into the rest of the list:
-
-```rust
-impl<Source, Target, Tag, Value, RestFields, Remainder> FieldsExtractor<Source, Target>
-    for Either<Field<Tag, Value>, RestFields>
-where
-    Source: ExtractField<Tag, Value = Value>,
-    Target: FromVariant<Tag, Value = Value>,
-    RestFields: FieldsExtractor<Source::Remainder, Target, Remainder = Remainder>,
-{
-    type Remainder = Remainder;
-
-    fn extract_from(source: Source) -> Result<Target, Remainder> {
-        match source.extract_field(PhantomData) {
-            Ok(field) => Ok(Target::from_variant(PhantomData, field)),
-            Err(remainder) => RestFields::extract_from(remainder),
-        }
-    }
-}
-```
-
-and the terminal `Void` cell returns whatever remains as `Err`. Because the list walked is the
-source's own, every source variant is tried, so the final remainder is uninhabited and
-`Remainder: FinalizeExtract` holds;
-[`finalize_extract_result`](../extraction/finalize_extract_result.md) then discharges it. That is why
-`upcast` returns the target directly instead of a `Result`, and why the bounds put `HasFields` and
-`HasExtractor` on the source and only `FromVariant` on the target.
-
-`FieldsExtractor` is **public**, so it can be named in a bound, and it appears by name in a failed
-cast's notes. Its record-side analogue `FieldsBuilder`, behind
-[`CanBuildFrom`](./can_build_from.md), is private, so it cannot be named in a bound, though it still
-appears in diagnostics.
-
-## Common mistakes
-
-**It is not in the prelude.** Import from `cgp::core::field::impls`. This is the first thing that goes
-wrong.
-
-**An upcast is total only if the target really is wider.** If the target lacks one of the source's
-variants, the cast fails to compile rather than at run time. With a target
-`FooBaz { Foo(u64), Baz(bool) }` that lacks `FooBar`'s `Bar`:
-
-```rust
-let _ = FooBar::Foo(1).upcast(PhantomData::<FooBaz>);
-```
-
-the error names the missing constructor, then the walk that needed it:
-
-```text
-error[E0277]: the trait bound `FooBaz: FromVariant<Symbol<3, cgp::macro_prelude::Chars<'B', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'r', Nil>>>>>` is not satisfied
-...
-   = note: required for `FooBar` to implement `CanUpcast<FooBaz>`
-```
-
-Read the `Symbol` in the headline to find the variant the target is missing.
-
-**Names must match exactly.** Renaming a variant in one enum removes it from the overlap, and the
-failure surfaces where the cast is written rather than at the rename.
-
-**The payload types must match too.** A `Foo(u64)` does not upcast into a `Foo(u32)`; the tag and
-the value type are both part of the entry, and the mismatch is reported on the target's constructor:
-
-```text
-error[E0271]: type mismatch resolving `<Foo32Bar as FromVariant<Symbol<3, Chars<'F', Chars<'o', Chars<'o', Nil>>>>>>::Value == u64`
-```
-
-**It consumes the source.** The trait lacks a borrowing form.
-
-## Related constructs
-
-- [`CanDowncast`](./can_downcast.md): the narrowing direction, which can fail.
-- [`CanDowncastFields`](./can_downcast_fields.md): narrowing continued on a remainder.
-- [`CanBuildFrom`](./can_build_from.md): the record counterpart.
-- [`#[derive(CgpData)]`](../shapes/derive_cgp_data.md) and
-  [`#[derive(CgpVariant)]`](../shapes/derive_cgp_variant.md): what makes an enum eligible.
-- [`ExtractField`](../extraction/extract_field.md) and [`FromVariant`](../extraction/from_variant.md): the two primitives the
-  recursion routes through.
-- [`HasFields`](../shapes/has_fields.md): the variant shape being walked.
-- [Type-level lists](../../type-level/index.md): the `Either`/`Void` chain underneath.
-- [Dispatch combinators](../../handlers/dispatch/index.md): where casting meets per-variant routing.
-
-The ideas behind it:
-
-- [Extensible variants](/docs/concepts/extensible-variants): upcasting and downcasting between enums.
-
-## Source
-
-- [`cast.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/cast.rs):
-  `CanUpcast` and the `FieldsExtractor` recursion
+Source:
+[`cast.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/cast.rs)
 
 ---
 

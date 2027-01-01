@@ -1,64 +1,67 @@
-//! Code from `docs/reference/traits/variant/from_variant.md` — `FromVariant`.
+//! Code from `docs/reference/extensible-data/extraction/from_variant.md` — *`FromVariant`*.
 //!
-//! Pins the Examples program: one generic `wrap` building either variant, and a narrow enum
-//! upcast into `Shape`, which needs only `FromVariant` on the target. Leaving the tag to inference
-//! on a two-variant enum is a trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::impls::CanUpcast;
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::traits::FromVariant;
     use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq)]
-    pub struct Circle {
-        pub radius: f64,
-    }
-
-    #[derive(Debug, PartialEq)]
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-    }
-
-    #[derive(Debug, PartialEq, FromVariant)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
-    }
-
-    pub fn wrap<Tag>(tag: PhantomData<Tag>, value: <Shape as FromVariant<Tag>>::Value) -> Shape
+    pub fn fail<Event>(message: &str) -> Event
     where
-        Shape: FromVariant<Tag>,
+        Event: FromVariant<Symbol!("Failed"), Value = String>,
     {
-        Shape::from_variant(tag, value)
+        Event::from_variant(PhantomData, message.to_owned())
     }
 
-    // A routine that only ever produces circles works in a one-variant enum.
-    #[derive(HasFields, ExtractField)]
-    pub enum RoundShape {
-        Circle(Circle),
+    #[derive(FromVariant)]
+    pub enum Download {
+        Done(u64),
+        Failed(String),
     }
 
-    pub fn unit_circle() -> Shape {
-        RoundShape::Circle(Circle { radius: 1.0 }).upcast(PhantomData::<Shape>)
+    pub fn lost_connection() -> Download {
+        fail("connection lost")
     }
 
-    pub fn demo() {
-        let circle = wrap(PhantomData::<Symbol!("Circle")>, Circle { radius: 2.0 });
-        assert_eq!(circle, Shape::Circle(Circle { radius: 2.0 }));
-
-        let rect = wrap(
-            PhantomData::<Symbol!("Rectangle")>,
-            Rectangle { width: 3.0, height: 4.0 },
-        );
-        assert_eq!(rect, Shape::Rectangle(Rectangle { width: 3.0, height: 4.0 }));
-
-        assert_eq!(unit_circle(), Shape::Circle(Circle { radius: 1.0 }));
+    #[derive(FromVariant)]
+    pub enum Job {
+        Queued,
+        Failed(String),
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn each_enum_gets_its_variant() {
+        assert!(
+            matches!(lost_connection(), Download::Failed(message) if message == "connection lost")
+        );
+        assert!(matches!(fail::<Job>("lost"), Job::Failed(message) if message == "lost"));
+    }
+}
+
+/// ## Forms: the variant as a parameter.
+pub mod forms {
+    use cgp::core::field::traits::FromVariant;
+    use cgp::prelude::*;
+
+    use super::example::{Download, Job};
+
+    pub fn build<Enum, Tag>(value: Enum::Value) -> Enum
+    where
+        Enum: FromVariant<Tag>,
+    {
+        Enum::from_variant(PhantomData, value)
+    }
+
+    #[test]
+    fn the_caller_chooses() {
+        assert!(matches!(
+            build::<Download, Symbol!("Done")>(1),
+            Download::Done(1)
+        ));
+        assert!(matches!(
+            build::<Job, Symbol!("Queued")>(cgp::core::field::types::Nil),
+            Job::Queued
+        ));
     }
 }

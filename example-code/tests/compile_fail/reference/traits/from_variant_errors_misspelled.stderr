@@ -1,0 +1,37 @@
+error[E0277]: the trait bound `Download: cgp::macro_prelude::FromVariant<cgp::macro_prelude::Symbol<6, cgp::macro_prelude::Chars<'f', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'d', Nil>>>>>>>>` is not satisfied
+  --> tests/compile_fail/reference/traits/from_variant_errors_misspelled.rs:15:5
+   |
+15 |     Download::from_variant(PhantomData::<Symbol!("failed")>, "lost".to_owned())
+   |     ^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `cgp::macro_prelude::FromVariant<cgp::macro_prelude::Symbol<6, cgp::macro_prelude::Chars<'f', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'d', Nil>>>>>>>>` is not implemented for `Download`
+  --> tests/compile_fail/reference/traits/from_variant_errors_misspelled.rs:9:1
+   |
+ 9 | pub enum Download {
+   | ^^^^^^^^^^^^^^^^^
+help: `Download` implements trait `cgp::macro_prelude::FromVariant<Tag>`
+  --> tests/compile_fail/reference/traits/from_variant_errors_misspelled.rs:10:5
+   |
+10 |     Done(u64),
+   |     ^^^^ `cgp::macro_prelude::FromVariant<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'D', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'e', Nil>>>>>>`
+11 |     Failed(String),
+   |     ^^^^^^ `cgp::macro_prelude::FromVariant<cgp::macro_prelude::Symbol<6, cgp::macro_prelude::Chars<'F', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'d', Nil>>>>>>>>`
+
+error[E0277]: the trait bound `Download: cgp::macro_prelude::FromVariant<cgp::macro_prelude::Symbol<6, cgp::macro_prelude::Chars<'f', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'d', Nil>>>>>>>>` is not satisfied
+  --> tests/compile_fail/reference/traits/from_variant_errors_misspelled.rs:15:62
+   |
+15 |     Download::from_variant(PhantomData::<Symbol!("failed")>, "lost".to_owned())
+   |                                                              ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `cgp::macro_prelude::FromVariant<cgp::macro_prelude::Symbol<6, cgp::macro_prelude::Chars<'f', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'d', Nil>>>>>>>>` is not implemented for `Download`
+  --> tests/compile_fail/reference/traits/from_variant_errors_misspelled.rs:9:1
+   |
+ 9 | pub enum Download {
+   | ^^^^^^^^^^^^^^^^^
+help: `Download` implements trait `cgp::macro_prelude::FromVariant<Tag>`
+  --> tests/compile_fail/reference/traits/from_variant_errors_misspelled.rs:10:5
+   |
+10 |     Done(u64),
+   |     ^^^^ `cgp::macro_prelude::FromVariant<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'D', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'e', Nil>>>>>>`
+11 |     Failed(String),
+   |     ^^^^^^ `cgp::macro_prelude::FromVariant<cgp::macro_prelude::Symbol<6, cgp::macro_prelude::Chars<'F', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'d', Nil>>>>>>>>`

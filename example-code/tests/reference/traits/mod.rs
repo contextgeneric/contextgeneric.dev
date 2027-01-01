@@ -6,7 +6,6 @@
 //! Pages that only *display* a trait definition get no module, since re-declaring the trait would
 //! check nothing about CGP.
 
-// waits for its page: pub mod append_product;
 pub mod build_field;
 pub mod can_build_from;
 pub mod can_build_with_default;
@@ -16,7 +15,6 @@ pub mod can_finalize_with_default;
 pub mod can_upcast;
 pub mod can_use_component;
 pub mod concat_path;
-// waits for its page: pub mod concat_product;
 // waits for its page: pub mod contains_value;
 pub mod default_impls1;
 pub mod default_impls2;
@@ -49,7 +47,7 @@ pub mod is_type_component;
 pub mod log_value;
 pub mod map_fields;
 pub mod map_type;
-// waits for its page: pub mod map_type_ref;
+pub mod map_type_ref;
 // waits for its page: pub mod monadic_bind;
 // waits for its page: pub mod monadic_trans;
 pub mod mut_field_getter;

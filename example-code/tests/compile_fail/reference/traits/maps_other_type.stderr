@@ -1,0 +1,19 @@
+error[E0277]: the trait bound `Trim: TransformMap<IsPresent, IsPresent, u16>` is not satisfied
+  --> tests/compile_fail/reference/traits/maps_other_type.rs:24:65
+   |
+24 |     TransformMapFields::<Trim, IsPresent>::transform_map_fields(contact.into_builder())
+   |     ----------------------------------------------------------- ^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the trait `TransformMap<IsPresent, IsPresent, u16>` is not implemented for `Trim`
+      but trait `TransformMap<IsPresent, IsPresent, String>` is implemented for it
+  --> tests/compile_fail/reference/traits/maps_other_type.rs:10:1
+   |
+10 | impl TransformMap<IsPresent, IsPresent, String> for Trim {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `String`, found `u16`
+   = note: required for `Cons<cgp::macro_prelude::Field<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'e', Nil>>>>, u16>, Nil>` to implement `cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<__PartialContact<IsPresent, IsPresent, IsPresent>, Trim, IsPresent>`
+   = note: 2 redundant requirements hidden
+   = note: required for `Cons<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>, String>, Cons<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'y', Nil>>>>>, String>, Cons<cgp::macro_prelude::Field<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'e', Nil>>>>, u16>, Nil>>>` to implement `cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<__PartialContact<IsPresent, IsPresent, IsPresent>, Trim, IsPresent>`
+   = note: required for `__PartialContact<IsPresent, IsPresent, IsPresent>` to implement `TransformMapFields<Trim, IsPresent>`

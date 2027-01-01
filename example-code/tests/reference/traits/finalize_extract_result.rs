@@ -1,50 +1,51 @@
-//! Code from `docs/reference/traits/variant/finalize_extract_result.md` — `FinalizeExtractResult`.
+//! Code from `docs/reference/extensible-data/extraction/finalize_extract_result.md` — *`FinalizeExtractResult`*.
 //!
-//! Pins the Examples program: a chain closed by `finalize_extract_result`. Calling it one step
-//! early, and calling it without the import, are trybuild fixtures.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::traits::ExtractField;
-    use cgp::core::field::traits::FinalizeExtractResult;
-    use cgp::core::field::traits::HasExtractor;
+/// The example at the top of the page.
+pub mod example {
+    use cgp::core::field::traits::{ExtractField, FinalizeExtractResult, HasExtractor};
     use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq)]
-    pub struct Circle {
-        pub radius: f64,
-    }
-
-    #[derive(Debug, PartialEq)]
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-    }
-
     #[derive(ExtractField)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
+    pub enum Length {
+        Meters(f64),
+        Feet(f64),
     }
 
-    pub fn area(shape: Shape) -> f64 {
-        match shape.to_extractor().extract_field(PhantomData::<Symbol!("Circle")>) {
-            Ok(circle) => core::f64::consts::PI * circle.radius * circle.radius,
-            Err(remainder) => {
-                let rect = remainder
-                    .extract_field(PhantomData::<Symbol!("Rectangle")>)
-                    .finalize_extract_result(); // no variants left, so this cannot fail
-                rect.width * rect.height
+    pub fn meters(length: Length) -> f64 {
+        match length
+            .to_extractor()
+            .extract_field(PhantomData::<Symbol!("Meters")>)
+        {
+            Ok(meters) => meters,
+            Err(rest) => {
+                let feet = rest
+                    .extract_field(PhantomData::<Symbol!("Feet")>)
+                    .finalize_extract_result();
+
+                feet * 0.3048
             }
         }
     }
 
-    pub fn demo() {
-        assert_eq!(area(Shape::Rectangle(Rectangle { width: 3.0, height: 4.0 })), 12.0);
+    #[test]
+    fn feet_become_meters() {
+        assert_eq!(meters(Length::Meters(2.0)), 2.0);
+        assert_eq!(meters(Length::Feet(10.0)), 3.048);
+    }
+}
+
+/// ## Forms: a result that cannot fail.
+pub mod forms {
+    use cgp::core::field::traits::FinalizeExtractResult;
+
+    pub fn widen(port: u16) -> u32 {
+        u32::try_from(port).finalize_extract_result()
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_port_is_wider() {
+        assert_eq!(widen(80), 80);
     }
 }
