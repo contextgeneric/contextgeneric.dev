@@ -1,7 +1,7 @@
 ---
 title: 'Route fields and variants to their handlers'
 sidebar_label: 'Dispatching'
-sidebar_position: 3
+sidebar_position: 4
 slug: /concepts/dispatching
 description: 'How a dispatcher routes record fields and enum variants to the providers that process them, and how the compiler checks coverage and completeness.'
 ---

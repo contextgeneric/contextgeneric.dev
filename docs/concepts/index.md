@@ -71,6 +71,8 @@ maintain. These pages explain composition, shared tables, and checks on the resu
 - [Checking your wiring](./core-ideas/check-traits.md): Why wiring errors can remain undetected until use, and
   how compile-time checks report missing requirements near the wiring.
 - [Higher-order providers](./choosing-implementations/higher-order-providers.md): Providers that take other providers as parameters.
+- [Choosing a provider at runtime](./choosing-implementations/runtime-choice.md): A provider that a
+  configuration file or a test picks.
 - [Aggregate providers](./sharing-wiring/aggregate-providers.md): Groups of provider choices reused across contexts.
 - [Namespaces](./sharing-wiring/namespaces.md): Shared wiring organized by paths and inherited by contexts.
 
@@ -81,6 +83,8 @@ These pages follow it into errors, computations, and generic operations on data:
 
 - [Modular error handling](./application-code/modular-error-handling.md): Choosing an error type and the providers
   that construct errors and attach detail.
+- [Modular logging](./application-code/modular-logging.md): Functions that log without naming a
+  library.
 - [Handlers](./generic-data/handlers.md): Computations represented as composable components.
 - [Monadic handlers](./generic-data/monadic-handlers.md): Composing computations through a monad.
 - [Extensible records](./generic-data/extensible-records.md): Generic operations over struct fields.

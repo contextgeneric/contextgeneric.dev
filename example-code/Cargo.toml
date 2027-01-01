@@ -15,8 +15,10 @@ anyhow = "1.0.104"
 async-trait = "0.1.89"
 cap-std = "3.4.6"
 cgp-error-anyhow = { git = "https://github.com/contextgeneric/cgp-crates" }
+cgp-log-log = { git = "https://github.com/contextgeneric/cgp-crates" }
 cgp-log-tracing = { git = "https://github.com/contextgeneric/cgp-crates" }
 futures = "0.3.34"
+log = { version = "0.4", features = ["kv"] }
 serde = { version = "1.0.229", features = ["derive"] }
 tokio = { version = "1.54.1", features = ["fs", "macros", "rt-multi-thread", "sync", "time"] }
 tracing = "0.1.44"

@@ -1,7 +1,6 @@
 //! Code from the pages under `docs/concepts/`, one module per page.
 //!
-//! All nineteen pages of that section are written, and the ones that show code have a module here.
-//! The section index shows none, so it has no module.
+//! Each page that shows code has a module here. The section index shows none, so it has no module.
 
 pub mod abstract_types;
 pub mod aggregate_providers;
@@ -16,9 +15,11 @@ pub mod higher_order_providers;
 pub mod impl_side_dependencies;
 // waits for its page: pub mod implicit_arguments;
 pub mod modular_error_handling;
+pub mod modular_logging;
 pub mod modularity_hierarchy;
 // waits for its page: pub mod monadic_handlers;
 pub mod namespaces;
+pub mod runtime_choice;
 pub mod send_bounds;
 pub mod type_level_dsls;
 pub mod type_level_tables;

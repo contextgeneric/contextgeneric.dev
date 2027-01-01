@@ -176,10 +176,10 @@ snippet. `grep -rn 'waits for its page' tests` lists the files that are left.
 
 The crate checks the pages against the `cgp` release the site documents, which is 0.9.0. That
 release is not on crates.io yet. Until it is, `cgp` comes from its `v0.9.0` branch, and the backends
-`cgp-error-anyhow` and `cgp-log-tracing` come from the `cgp-crates` repository. Once the release is
-published:
+`cgp-error-anyhow`, `cgp-log-tracing`, and `cgp-log-log` come from the `cgp-crates` repository. Once
+the release is published:
 
-1. Pin all three from crates.io, as the Quickstart and the tutorials show the `cgp` pin.
+1. Pin them all from crates.io, as the Quickstart and the tutorials show the `cgp` pin.
 2. Delete `registry_paths.sh` and the lines of `tests/compile_fail_tests.rs` that name it. The
    script gives a crate from Git the path that it will have from crates.io. The `.stderr` files then
    quote it as `$CARGO/…`, and do not depend on the machine.

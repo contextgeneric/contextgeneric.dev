@@ -82,7 +82,8 @@ needs, and pass each call on to `NotifyByEmail` with the context.
 
 Only the step from the field to the provider happens while the program runs. `NotifyByEmail` still
 reads `smtp_relay` from `App` and raises its errors in the error type of `App`. The compiler checks
-both, as in any other wiring.
+both, as in any other wiring. [Choosing a provider at runtime](/docs/concepts/runtime-choice)
+explains the design, and follows one call through it.
 
 ## When to use it
 

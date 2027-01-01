@@ -66,7 +66,9 @@ only the filter runs.
 
 `log_info!` is a [magic method](/docs/reference/glossary#magic-method) in the form of a macro:
 [`#[handle_log]`](./handle_log.md) turns it into these two steps before the compiler sees it. The
-entry `LogToTracingComponents` names `tracing` for both of them.
+entry `LogToTracingComponents` names `tracing` for both of them. [Modular
+logging](/docs/concepts/modular-logging) explains why the two are separate, and sends one function
+to two libraries.
 
 ## Levels as types
 
