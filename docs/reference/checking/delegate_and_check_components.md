@@ -106,7 +106,7 @@ check_components! {
 }
 ```
 
-An empty `#[check_params()]` also skips the check, without saying so.
+An empty `#[check_params()]` also skips the check, and gives no message.
 
 ### Where the attributes stand
 

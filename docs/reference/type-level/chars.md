@@ -18,8 +18,8 @@ it in errors and expansions.
 Symbol<2, Chars<'h', Chars<'i', Nil>>>
 ```
 
-Read the characters in turn, and you have the name. rustc prints an `_` for a character that it
-leaves out because another name has the same one there.
+Read the characters in turn, and you have the name. rustc prints an `_` for a character that the
+other name in the error has at the same place.
 
 ## Forms
 

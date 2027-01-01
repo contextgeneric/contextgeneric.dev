@@ -152,9 +152,9 @@ impl<__Components__> DefaultImpls1<ShowerComponent, __Components__> for String {
 `__Components__` stands for the table of the application. The macro adds it, so leave it out of the
 attribute.
 
-The impl takes over the parameters of the provider's impl, and not its `where` clause. What the
-provider needs through `#[uses]`, `#[implicit]`, and similar attributes is therefore no obstacle.
-The compiler asks for it once an application uses the provider.
+The impl takes over the parameters of the provider's impl, and not its `where` clause. A provider
+can therefore have `#[uses]`, `#[implicit]`, and similar attributes. The compiler checks their needs
+once an application uses the provider.
 
 ## Formal grammar
 

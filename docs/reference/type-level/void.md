@@ -33,7 +33,7 @@ pub fn weight_by_reference(token: &Token) -> u32 {
 }
 ```
 
-After both alternatives, only a `Void` is left. Nobody can have one, so the first `match` is
+After both alternatives, only a `Void` is left. No value of it can exist, so the first `match` is
 complete without a wildcard. If you add a type to `Token`, both functions stop compiling until they
 handle it.
 

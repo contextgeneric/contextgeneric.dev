@@ -39,8 +39,8 @@ delegate_components! {
 }
 ```
 
-The attribute names no provider. Until a table has an entry for the path, the component is missing,
-and only a use or a [`check_components!`](../checking/check_components.md) finds out.
+The attribute names no provider. Until a table has an entry for the path, the component is missing.
+Only a use of the trait, or a [`check_components!`](../checking/check_components.md), reports this.
 
 ## Forms
 

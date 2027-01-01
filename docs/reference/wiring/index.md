@@ -7,10 +7,10 @@ sidebar_position: 0
 
 # Wiring
 
-A type chooses a [provider](/docs/reference/glossary#provider) for each of its
-[components](/docs/reference/glossary#component) in a table, which is called its wiring. This is
-how [Context-Generic Programming (CGP)](/docs/) makes trait implementations pluggable: with another
-entry, the type has another implementation.
+In [Context-Generic Programming (CGP)](/docs/), a type chooses a
+[provider](/docs/reference/glossary#provider) for each of its
+[components](/docs/reference/glossary#component) in a table, which is called its wiring. The table
+makes trait implementations pluggable: another entry gives the type another implementation.
 
 ## Example
 
@@ -154,9 +154,9 @@ providers](/docs/concepts/aggregate-providers) says more about such tables.
 
 ## When to use it
 
-A component needs a table, and an ordinary trait needs none. When a single type implements the
-trait, and no other type shares the code, write `impl CanFormatArea for Planner` and leave out the
-entry. For the components of a table, choose the form by what you have to express:
+A component needs a table, and an ordinary trait needs none. When only one type uses an
+implementation, write `impl CanFormatArea for Planner`, and leave out the entry. For the components
+of a table, choose the form by what you have to express:
 
 | You have | Write |
 | --- | --- |
@@ -180,8 +180,8 @@ Some providers come with CGP, and serve in a table in place of your own:
 - **Imports:** `delegate_components!`, `#[derive_delegate]`, and `UseDelegate` are in the prelude.
   `DelegateComponent`, `UseContext`, `UseDefault`, `WithProvider`, and `WithContext` come from
   `cgp::core::component`. The page of each other alias names its module.
-- **An entry is not checked where it stands.** If a provider lacks something, or a shared table
-  lacks an entry, the table still compiles. Write a
+- **An entry is not checked where it stands.** A table compiles even without a field or a trait that
+  a provider needs, or without an entry in a shared table. Write a
   [`check_components!`](../checking/check_components.md) for each type:
 
   ```rust

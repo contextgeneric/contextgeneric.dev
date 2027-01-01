@@ -10,7 +10,7 @@ slug: /reference/providers/with_provider
 
 `WithProvider<P>` turns a general provider `P` into the provider of one component, in a
 [table](./index.md) of [Context-Generic Programming (CGP)](/docs/). A general provider reads a field
-or names a type, and does not know for which trait it does so:
+or names a type, and is written for no trait in particular:
 
 ```rust
 use cgp::core::component::WithProvider;

@@ -73,8 +73,9 @@ two places:
 - **As the argument of a wrapper in a table,** as `EncodeList<UseContext>`, where the wrapper has no
   default.
 
-`EncodeList<EncodeNumber>` in the table would fix the encoder of the items, whatever `App` has for
-them. [Higher-order providers](/docs/concepts/higher-order-providers) explains such wrappers.
+`EncodeList<EncodeNumber>` in the table would always encode the items with `EncodeNumber`, whatever
+`App` has for them. [Higher-order providers](/docs/concepts/higher-order-providers) explains such
+wrappers.
 
 Some providers of CGP have `UseContext` as their default as well, such as
 [`MatchWithValueHandlers`](../handlers/dispatch/match_with_value_handlers.md). In

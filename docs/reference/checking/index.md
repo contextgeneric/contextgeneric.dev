@@ -81,13 +81,13 @@ A check of a component asks two questions about a type:
 | Does its table have an entry for the component? | ``missing wiring for `GreeterComponent` `` | Add the entry |
 | Does the type have what the provider needs, and the providers behind it? | The missing field, type, or trait | Add what is missing, or choose another provider |
 
-A passing check shows that the wiring is complete. Whether `greet` returns the right text is a
-matter for a test.
+A passing check shows that the wiring is complete. A test still has to show that `greet` returns the
+right text.
 
 ## When to use it
 
-Check each type that has a table, next to the table. The check is gone in the compiled program.
-Which form fits depends on the table:
+Check each type that has a table, next to the table. The check adds no code to the compiled program.
+Choose its form by the table:
 
 | You have | Write |
 | --- | --- |
@@ -99,7 +99,7 @@ Which form fits depends on the table:
 Leave these out of a check:
 
 - **A [table that several types share](../wiring/index.md#a-table-that-several-types-share).** Check
-  the types that use it. A check of the table itself passes without a meaning, or asks the table for
+  the types that use it. A check of the table itself passes and shows nothing, or asks the table for
   the fields of your application.
 - **A component that the type implements itself,** as `impl CanGreet for Person`. The trait works,
   and a check fails, because the table has no entry.

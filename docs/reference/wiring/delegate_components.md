@@ -219,7 +219,8 @@ The operator says what the value means:
 
 Each operator works with every form of a key. Use `:` for an entry, also with a shared table. With
 `->`, the compiler asks at once whether `Table` has the key, and rustc reports a missing one twice
-(`E0277`). `Key: Table` only fails in a check. With `=>`, several components can share one entry:
+(`E0277`). With `:`, a missing key fails only in a check. With `=>`, several components can share
+one entry:
 
 ```rust
 delegate_components! {
@@ -312,8 +313,8 @@ by hand, and leave out `new`.
 ## Expansion {#under-the-hood}
 
 An entry becomes two impls. The first is the entry itself, as an impl of
-[`DelegateComponent`](./delegate_component.md). The second passes on what the provider needs, so
-that an error can name it. Its trait is [`IsProviderFor`](../checking/is_provider_for.md):
+[`DelegateComponent`](./delegate_component.md). The second states the needs of the provider, so that
+an error can name them. Its trait is [`IsProviderFor`](../checking/is_provider_for.md):
 
 ```rust
 impl DelegateComponent<AreaCalculatorComponent> for Rectangle {

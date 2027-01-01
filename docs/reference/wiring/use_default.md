@@ -51,8 +51,8 @@ neither the trait nor `UseDefault` belongs to it. Use a provider of your own the
 A single type does not need an entry for the defaults. `impl CanGreet for App {}` gives it the same
 methods.
 
-If a default method calls another trait, the impl has to ask for this trait with
-[`#[uses]`](../dependencies/uses.md), although the component names it already:
+A default method can call another trait, which is `HasName` here. The impl then has to ask for this
+trait with [`#[uses]`](../dependencies/uses.md), although the component names it already:
 
 ```rust
 #[cgp_auto_getter]

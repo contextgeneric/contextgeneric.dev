@@ -164,8 +164,8 @@ error[E0119]: [CGP-E011] conflicting wiring: `Market` wires `@shop.text`, which 
 ```
 
 The same holds for two entries of one table, where one path begins with the other. Next to
-`@shop.price`, an entry for `@shop.price.DiscountCalculatorComponent` is refused too. Bind only what
-all applications agree on in a namespace, and leave every other path to them.
+`@shop.price`, an entry for `@shop.price.DiscountCalculatorComponent` is refused too. In a
+namespace, bind only what all applications agree on, and leave every other path to them.
 
 ## When to use it
 

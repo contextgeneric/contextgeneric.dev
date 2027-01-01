@@ -114,7 +114,7 @@ check_components! {
 ### Single providers: `#[check_providers]` {#checking-each-provider-instead-of-the-context}
 
 With `#[check_providers(..)]`, the macro asks whether each provider in the list would serve the
-type. The table of the type has no part in this. `Room` needs a field for each of two providers, of
+type. The table of the type does not matter here. `Room` needs a field for each of two providers, of
 which one wraps the other:
 
 ```rust
@@ -127,9 +127,9 @@ check_components! {
 }
 ```
 
-This shows which provider lacks something. If `Room` has no `scale`, the error stands at
-`ScaledArea<RectangleArea>`. If it has no `height`, `cargo cgp check` marks `RectangleArea`, and
-rustc marks both, since the wrapper needs the other provider.
+This shows which provider lacks something. Without the field `scale` in `Room`, the error stands at
+`ScaledArea<RectangleArea>`. Without `height`, `cargo cgp check` marks `RectangleArea` alone. rustc
+marks both, since the wrapper needs the other provider.
 
 Use the same form for a [`UseDyn`](../runtime-choice/use_dyn.md) field. A check of the component
 only looks at the field, and not at the providers that it may hold.
@@ -217,7 +217,7 @@ error ``cannot find type `Ap` in this scope`` stands at `GreeterComponent`, and 
 to replace this key with `App`. Correct the name of the type, and leave the key.
 
 **The same check twice** fails with `E0119`, also when a list has two types that overlap, as
-`[Vec<u8>, <T> Vec<T>]`. The mark begins at the name of the macro. Its end is the second check.
+`[Vec<u8>, <T> Vec<T>]`. The error marks the code from the name of the macro to the second check.
 
 **An array** in `EncoderComponent: [u8; 4]` fails with ``expected `,` ``, since the brackets start a
 list. Write `[[u8; 4]]`.

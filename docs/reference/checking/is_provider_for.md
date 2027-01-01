@@ -66,8 +66,8 @@ fails.
 ## In an error
 
 Read `GreetHello: IsProviderFor<GreeterComponent, Person>` as "`GreetHello` has what it needs from
-`Person`". The trait is a step on the way to the cause. These are three lines of rustc's output for
-the check of a `Person` without the field `name`:
+`Person`". The trait stands between the failed check and its cause. These are three lines of rustc's
+output for the check of a `Person` without the field `name`:
 
 ```text
 error[E0277]: the trait bound `Person: CanUseComponent<GreeterComponent>` is not satisfied
