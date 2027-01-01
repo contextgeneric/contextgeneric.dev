@@ -1,0 +1,35 @@
+warning: use of deprecated trait `Doer`
+ --> tests/compile_fail/reference/macros/cgp_component_errors_deprecated_trait.rs:6:17
+  |
+6 | #[cgp_component(Doer)]
+  |                 ^^^^
+  |
+  = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated trait `CanDo`
+ --> tests/compile_fail/reference/macros/cgp_component_errors_deprecated_trait.rs:8:11
+  |
+8 | pub trait CanDo {
+  |           ^^^^^
+
+warning: use of deprecated associated function `Doer::act`
+ --> tests/compile_fail/reference/macros/cgp_component_errors_deprecated_trait.rs:9:8
+  |
+9 |     fn act(&self);
+  |        ^^^
+
+warning: use of deprecated method `CanDo::act`
+ --> tests/compile_fail/reference/macros/cgp_component_errors_deprecated_trait.rs:9:8
+  |
+9 |     fn act(&self);
+  |        ^^^
+
+error: the `deprecated` attribute cannot be used on trait impl blocks
+ --> tests/compile_fail/reference/macros/cgp_component_errors_deprecated_trait.rs:7:3
+  |
+7 | #[deprecated]
+  |   ^^^^^^^^^^
+  |
+  = help: the `deprecated` attribute can be applied to associated consts, associated types, constants, crates, data types, enum variants, foreign statics, functions, inherent impl blocks, macro defs, modules, statics, struct fields, traits, type aliases, and use statements
+  = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+  = note: `#[deny(useless_deprecated)]` on by default

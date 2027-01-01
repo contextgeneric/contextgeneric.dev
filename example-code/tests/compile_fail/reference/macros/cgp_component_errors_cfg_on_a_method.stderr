@@ -1,0 +1,49 @@
+error[E0407]: method `undo` is not a member of trait `CanDo`
+ --> tests/compile_fail/reference/macros/cgp_component_errors_cfg_on_a_method.rs:6:1
+  |
+6 | #[cgp_component(Doer)]
+  | ^^^^^^^^^^^^^^^^^^^^^^ not a member of trait `CanDo`
+  |
+  = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0407]: method `undo` is not a member of trait `Doer`
+ --> tests/compile_fail/reference/macros/cgp_component_errors_cfg_on_a_method.rs:6:1
+  |
+6 | #[cgp_component(Doer)]
+  | ^^^^^^^^^^^^^^^^^^^^^^ not a member of trait `Doer`
+  |
+  = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0576]: cannot find method or associated constant `undo` in trait `Doer`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_cfg_on_a_method.rs:11:8
+   |
+11 |     fn undo(&self);
+   |        ^^^^ not found in `Doer`
+   |
+note: associated function `act` defined here
+  --> tests/compile_fail/reference/macros/cgp_component_errors_cfg_on_a_method.rs:8:5
+   |
+ 8 |     fn act(&self);
+   |     ^^^^^^^^^^^^^^
+help: maybe you meant this associated function
+   |
+11 -     fn undo(&self);
+11 +     fn act(&self);
+   |
+
+error[E0576]: cannot find method or associated constant `undo` in trait `CanDo`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_cfg_on_a_method.rs:11:8
+   |
+11 |     fn undo(&self);
+   |        ^^^^ not found in `CanDo`
+   |
+note: associated function `act` defined here
+  --> tests/compile_fail/reference/macros/cgp_component_errors_cfg_on_a_method.rs:8:5
+   |
+ 8 |     fn act(&self);
+   |     ^^^^^^^^^^^^^^
+help: maybe you meant this associated function
+   |
+11 -     fn undo(&self);
+11 +     fn act(&self);
+   |

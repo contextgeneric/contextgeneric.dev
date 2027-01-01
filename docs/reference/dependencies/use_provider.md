@@ -229,8 +229,8 @@ The bound also reaches the provider's [`IsProviderFor`](../checking/is_provider_
 because it names the component's own provider trait, that impl gains a matching
 `InnerCalculator: IsProviderFor<AreaCalculatorComponent, __Context__, ()>` bound as well. That is how a
 dependency missing inside the inner provider surfaces through the wrapper when the context is checked.
-A component that carries a lifetime does not get this counterpart, a known defect described under
-[`#[cgp_provider]`](../components/cgp_provider.md#common-mistakes).
+A component that carries a lifetime does not get this counterpart, which is an open bug of
+[`#[cgp_provider]`](../components/cgp_provider.md#errors).
 
 On a [`#[cgp_fn]`](../functions/cgp_fn.md) the same insertion happens. Because that macro's implementation
 is written *for* the context, the bound reads with `Self` directly:

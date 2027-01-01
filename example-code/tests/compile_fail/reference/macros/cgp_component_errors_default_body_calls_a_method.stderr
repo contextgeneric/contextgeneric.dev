@@ -1,0 +1,32 @@
+error[E0599]: the method `one` exists for reference `&__Context__`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/macros/cgp_component_errors_default_body_calls_a_method.rs:11:14
+   |
+11 |         self.one() * 2
+   |              ^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Counter`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_default_body_calls_a_method.rs:8:5
+   |
+ 8 |     fn one(&self) -> u32;
+   |     ^^^^^^^^^^^^^^^^^^^^^
+note: the following trait bounds were not satisfied:
+      `&__Context__: Counter<&__Context__>`
+      `__Context__: Counter<__Context__>`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_default_body_calls_a_method.rs:6:1
+   |
+ 6 | #[cgp_component(Counter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 7 | pub trait CanCount {
+   |           ^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+11 -         self.one() * 2
+11 +         __Context__::one().one() * 2
+   |
+help: the following trait defines an item `one`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+ 6 | #[cgp_component(Counter)]: CanCount
+   |                          ++++++++++

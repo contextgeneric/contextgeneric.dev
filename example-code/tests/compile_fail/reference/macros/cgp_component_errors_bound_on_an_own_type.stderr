@@ -1,0 +1,99 @@
+error[E0275]: overflow evaluating the requirement `<__Context__ as CanMeasure>::Size == _`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_bound_on_an_own_type.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+11 |     type Size;
+   |     --------- associated type `<__Context__ as CanMeasure>::Size` is specified here
+   |
+note: required for `__Context__` to implement `CanMeasure`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_bound_on_an_own_type.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 7 | pub trait CanMeasure
+   |           ^^^^^^^^^^
+ 8 | where
+ 9 |     Self::Size: Clone,
+   |                 ----- unsatisfied trait bound introduced here
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: associated type for the current `impl` cannot be restricted in `where` clauses, remove this bound
+   |
+ 6 - #[cgp_component(Measurer)]
+   |
+
+error[E0275]: overflow evaluating the requirement `<__Provider__ as Measurer<__Context__>>::Size == _`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_bound_on_an_own_type.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+11 |     type Size;
+   |     --------- associated type `<__Provider__ as Measurer<__Context__>>::Size` is specified here
+   |
+note: required for `__Provider__` to implement `Measurer<__Context__>`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_bound_on_an_own_type.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 9 |     Self::Size: Clone,
+   |                 ----- unsatisfied trait bound introduced here
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: associated type for the current `impl` cannot be restricted in `where` clauses, remove this bound
+   |
+ 6 - #[cgp_component(Measurer)]
+   |
+
+error[E0275]: overflow evaluating the requirement `<UseContext as Measurer<__Context__>>::Size == _`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_bound_on_an_own_type.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+11 |     type Size;
+   |     --------- associated type `<UseContext as Measurer<__Context__>>::Size` is specified here
+   |
+note: required for `UseContext` to implement `Measurer<__Context__>`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_bound_on_an_own_type.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 9 |     Self::Size: Clone,
+   |                 ----- unsatisfied trait bound introduced here
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: associated type for the current `impl` cannot be restricted in `where` clauses, remove this bound
+   |
+ 6 - #[cgp_component(Measurer)]
+   |
+
+error[E0220]: associated type `Size` not found for `Self`
+ --> tests/compile_fail/reference/macros/cgp_component_errors_bound_on_an_own_type.rs:9:11
+  |
+9 |     Self::Size: Clone,
+  |           ^^^^ associated type `Size` not found
+
+error[E0275]: overflow evaluating the requirement `<RedirectLookup<__Components__, __Path__> as Measurer<__Context__>>::Size == _`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_bound_on_an_own_type.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+11 |     type Size;
+   |     --------- associated type `<RedirectLookup<__Components__, __Path__> as Measurer<__Context__>>::Size` is specified here
+   |
+note: required for `RedirectLookup<__Components__, __Path__>` to implement `Measurer<__Context__>`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_bound_on_an_own_type.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 9 |     Self::Size: Clone,
+   |                 ----- unsatisfied trait bound introduced here
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: associated type for the current `impl` cannot be restricted in `where` clauses, remove this bound
+   |
+ 6 - #[cgp_component(Measurer)]
+   |

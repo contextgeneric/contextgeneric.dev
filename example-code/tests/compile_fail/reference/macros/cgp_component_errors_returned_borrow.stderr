@@ -1,0 +1,23 @@
+error[E0106]: missing lifetime specifier
+ --> tests/compile_fail/reference/macros/cgp_component_errors_returned_borrow.rs:8:34
+  |
+8 |     fn find(&self, key: &str) -> &str;
+  |             -           ----     ^ expected named lifetime parameter
+  |
+  = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from argument 1 or argument 2
+help: consider introducing a named lifetime parameter
+  |
+8 |     fn find<'a>(&'a self, key: &'a str) -> &'a str;
+  |            ++++  ++             ++          ++
+
+error[E0106]: missing lifetime specifier
+ --> tests/compile_fail/reference/macros/cgp_component_errors_returned_borrow.rs:8:34
+  |
+8 |     fn find(&self, key: &str) -> &str;
+  |             -           ----     ^ expected named lifetime parameter
+  |
+  = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from `__context__` or `key`
+help: consider introducing a named lifetime parameter
+  |
+8 |     fn find<'a>(&'a self, key: &'a str) -> &'a str;
+  |            ++++  ++             ++          ++

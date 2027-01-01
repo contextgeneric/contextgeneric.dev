@@ -1,0 +1,10 @@
+error[E0428]: the name `UnitSquare` is defined multiple times
+  --> tests/compile_fail/reference/macros/cgp_impl_errors_new_twice.rs:23:16
+   |
+16 | #[cgp_impl(new UnitSquare)]
+   |                ---------- previous definition of the type `UnitSquare` here
+...
+23 | #[cgp_impl(new UnitSquare)]
+   |                ^^^^^^^^^^ `UnitSquare` redefined here
+   |
+   = note: `UnitSquare` must be defined only once in the type namespace of this module

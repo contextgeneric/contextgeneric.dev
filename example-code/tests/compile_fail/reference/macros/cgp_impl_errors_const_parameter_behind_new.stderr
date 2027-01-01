@@ -1,0 +1,5 @@
+error[E0747]: constant provided when a type was expected
+  --> tests/compile_fail/reference/macros/cgp_impl_errors_const_parameter_behind_new.rs:11:21
+   |
+11 | #[cgp_impl(new Fill<N>)]
+   |                     ^
