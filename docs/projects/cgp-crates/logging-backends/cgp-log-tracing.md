@@ -72,8 +72,8 @@ If the subscriber refuses a line, its fields are not computed, and its message i
 Numbers, booleans, strings, and errors arrive with their types, so a subscriber that writes JSON can
 keep them. Any other value arrives as text. The fields that the context adds come first.
 
-Do not name a field `message`. `tracing` keeps the text of the line under this name, so the line
-would have two fields with it, as with `tracing::info!`.
+Do not name a field `message`. `tracing` keeps the text of the line under this name. The line would
+then have two fields of one name, as it would with `tracing::info!`.
 
 `tracing` also has spans, which CGP does not open. A program can open a span itself, and the lines
 that are logged inside belong to it.

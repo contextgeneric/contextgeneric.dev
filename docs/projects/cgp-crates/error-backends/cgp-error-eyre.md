@@ -70,9 +70,8 @@ Location:
     src/main.rs:14:9
 ```
 
-The location is the line in `parse_port` that raised the error, and not a line of CGP. A message
-that is added later does not change it. For one line in place of the report, print the error with
-`{:#}`:
+The location is the line in `parse_port` that raised the error. A message that is added later does
+not change it. For one line in place of the report, print the error with `{:#}`:
 
 ```text
 invalid port "80a": invalid digit found in string
@@ -93,8 +92,8 @@ fn main() -> eyre::Result<()> {
 }
 ```
 
-It has to come before the first error. If there is no handler yet when an error is raised, `eyre`
-installs its own one and keeps it. `color_eyre::install()` and `eyre::set_hook` then return an
+The call has to come before the first error. If an error is raised without a handler in place,
+`eyre` installs its own and keeps it. `color_eyre::install()` and `eyre::set_hook` then return an
 error, so do not ignore their result.
 
 ## The providers

@@ -83,8 +83,8 @@ application can call the same function with `eyre` and `log`, by two other entri
 
 ## The crates
 
-Each crate has a [provider](/docs/reference/glossary#provider) that serves everything below one
-path:
+Each crate has a [provider](/docs/reference/glossary#provider) that an application names in one
+entry:
 
 | Library | Crate | Entry in the wiring |
 | --- | --- | --- |

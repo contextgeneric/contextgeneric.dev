@@ -126,8 +126,8 @@ The table is its **wiring**. The first entry chooses `anyhow` for errors, and th
 provider. `EmailApp` has no `slack_channel`, since nothing in it needs one. `SlackApp` is its
 counterpart for the other channel.
 
-Calls of `notify` on these two types are direct calls. But the channel is now part of the type, and
-a program that reads it from a file would have to choose between two types.
+Calls of `notify` on these two types are direct calls. But the channel is now part of the type. A
+program that reads it from a file would have to choose between two types.
 
 ## One application for both
 
@@ -189,8 +189,8 @@ check_components! {
 }
 ```
 
-If `App` lacked a setting of one of them, the program would not compile, also when no configuration
-file in use names that channel.
+If `App` lacked a setting of one of them, the program would not compile. This holds even for a
+channel that no configuration file names.
 
 ## A notifier for the test
 

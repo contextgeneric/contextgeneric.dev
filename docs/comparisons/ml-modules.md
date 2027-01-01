@@ -206,8 +206,8 @@ attribute `#[cgp_module]` turns a Rust module into one trait, and the structs in
 types of that trait. Generic code that imports such a struct with a plain import can hold it and
 pass it on, without access to its fields. An `open` import gives that access. The importing code
 makes this choice, whereas an ML signature lets the author of a module make it. Despite the name, a
-CGP module also does not take the part of a structure: it has a single implementation, which wiring
-does not replace.
+CGP module does not correspond to a structure. It has a single implementation, which wiring does not
+replace.
 
 ### Functors and higher-order providers
 

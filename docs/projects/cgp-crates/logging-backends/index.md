@@ -89,7 +89,7 @@ delegate_components! {
 
 The logger then checks each line itself. Without `<true>`, the program would record lines that the
 library has turned off. [`IgnoreLog`](/docs/reference/providers/log/ignore_log) does not need this,
-because no line gets past it.
+because it refuses every line.
 
 ## Reading the log in a test
 

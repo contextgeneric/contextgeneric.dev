@@ -33,7 +33,8 @@ line 2: 11 is above the limit of 10 (batch b7)
 
 Three different places know a part of this message. The function that compares the amount with the
 limit knows neither the line nor the batch. The loop over the file knows the line. The batch is
-known to the application alone. The log has the same demand, and a test should be able to read it.
+known to the application alone. The log has to name the batch too, and a test should be able to read
+it.
 
 ### Without CGP
 
@@ -57,8 +58,8 @@ fn read_amount(batch: &str, max_quantity: u64, line: &str) -> Result<Amount, Err
 ```
 
 This is clear, and fine for three functions. In a larger import, every function on the way carries
-the batch, and each message has to remember it. The plain version also prints its log with
-`println!`, which a test cannot read, and it fixes `u64` and `String` for every user of the code.
+the batch, and each message has to name it. The plain version also prints its log with `println!`,
+which a test cannot read, and it fixes `u64` and `String` for every user of the code.
 
 ## Run it
 
@@ -89,7 +90,7 @@ two lines:
 
 ## The import as a module
 
-The functions and their structs stand in one Rust module with the attribute
+The functions and their structs are in one Rust module with the attribute
 [`#[cgp_module]`](/docs/reference/macros/cgp_module):
 
 ```rust

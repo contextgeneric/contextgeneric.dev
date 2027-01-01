@@ -75,7 +75,7 @@ pub fn check_name(&self, name: &str) -> Result<(), Error> {
 ```
 
 If many functions raise such a type, give it a provider of its own instead. Each backend has three
-providers that raise errors:
+providers that raise errors, and `cgp` has one for an error that is already of the right type:
 
 | Source type | Provider |
 | --- | --- |
@@ -124,8 +124,9 @@ Every type that the application raises now needs a line, messages included. The 
 
 ## Mistakes in the wiring
 
-[`cargo cgp check`](/docs/tooling/cargo-cgp/check) leads with the root cause for the classes it
-recognizes. These two are easy to make with a backend.
+Two mistakes are easy to make with a backend. The messages here come from
+[`cargo cgp check`](/docs/tooling/cargo-cgp/check), which leads with the root cause for the classes
+it recognizes.
 
 **A source type that the provider does not accept.** With the one entry
 `@cgp.core.error: UseAnyhowError`, a call of the last `check_name` fails:

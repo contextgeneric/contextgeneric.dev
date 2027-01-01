@@ -78,7 +78,7 @@ An error that has a message added to it also prints the whole chain in one line,
 invalid port "80a": invalid digit found in string
 ```
 
-An error without an added message prints in the way of its own type. By the same convention, that
+An error without an added message prints as its own type defines. By the same convention, that
 leaves its causes out. Use the loop where you do not know which of the two you have.
 
 ## Getting the cause back

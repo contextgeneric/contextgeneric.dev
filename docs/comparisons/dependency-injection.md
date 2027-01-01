@@ -294,12 +294,12 @@ let app = App::init_config("eu-west-1")
     .finalize_build();
 ```
 
-`connect_storage` plays the part of a factory method whose parameter the container fills. It asks
-for a `Config`, and receives the one that `load_config` made. Neither function names `App`, so
-another application with these fields can use them too.
+`connect_storage` corresponds to a factory method whose parameter the container fills. It asks for a
+`Config`, and receives the one that `load_config` made. Neither function names `App`, so another
+application with these fields can use them too.
 
-The application writes the order of the steps itself, where a container finds it from the graph. The
-compiler then checks the chain. Without `.build_storage_client()`,
+The application writes the order of the steps itself, while a container derives it from the graph.
+The compiler then checks the chain. Without `.build_storage_client()`,
 [`cargo cgp check`](/docs/tooling/cargo-cgp/check) reports "field `storage_client` of `App` is not
 set". The result is an ordinary struct, which CGP does not manage afterwards.
 

@@ -517,18 +517,18 @@ refactoring code". Rust's trait objects dispatch at runtime but keep compile-tim
 
 CGP moves the choice into compilation and pays for it in declarations, wiring, and compile-time
 work. Static wiring cannot discover plugins, replace a provider on a live value, or handle an
-undeclared operation. A `UseDyn` entry does replace a provider on a live value, for the price of an
-indirect call. It still cannot load a provider that the program was built without, and it covers
-only the operations that the component declares. A lookup that needs its own answer overflows the
-trait solver, as the cycle on [Type-level tables](/docs/concepts/type-level-tables#what-it-costs)
-shows. Reading fields by name has costs of its own, as [Implicit
-arguments](/docs/concepts/implicit-arguments#what-it-costs) states: renaming a field breaks the
-providers that read it, the struct does not list those providers, and Rust cannot tell whether two
-fields with the same name and type mean the same thing. CGP's raw diagnostics expose generated
-traits and types; [`cargo cgp check`](/docs/tooling/cargo-cgp/check) leads with the root cause for
-the classes it recognizes, and the tool does not yet reshape every class. The [Modularity
-Hierarchy](/docs/concepts/modularity-hierarchy) compares these costs with ordinary traits, generics,
-and trait objects.
+undeclared operation. A `UseDyn` entry does replace a provider on a live value, and each call is
+then an indirect one. It still cannot load a provider that the program was built without, and it
+covers only the operations that the component declares. A lookup that needs its own answer overflows
+the trait solver, as the cycle on [Type-level
+tables](/docs/concepts/type-level-tables#what-it-costs) shows. Reading fields by name has costs of
+its own, as [Implicit arguments](/docs/concepts/implicit-arguments#what-it-costs) states: renaming a
+field breaks the providers that read it, the struct does not list those providers, and Rust cannot
+tell whether two fields with the same name and type mean the same thing. CGP's raw diagnostics
+expose generated traits and types; [`cargo cgp check`](/docs/tooling/cargo-cgp/check) leads with the
+root cause for the classes it recognizes, and the tool does not yet reshape every class. The
+[Modularity Hierarchy](/docs/concepts/modularity-hierarchy) compares these costs with ordinary
+traits, generics, and trait objects.
 
 ## Where runtime dispatch is the better choice
 

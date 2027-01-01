@@ -66,7 +66,7 @@ fn main() {
 }
 ```
 
-In a debug build, this prints the time and then:
+In a debug build, this prints two lines, each after its time:
 
 ```text
 DEBG opening the socket, server: a

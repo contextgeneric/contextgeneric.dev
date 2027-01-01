@@ -40,7 +40,7 @@ delegate_components! {
 }
 ```
 
-The program installs its logger as usual. We leave the time out here:
+The program installs its logger as usual. This one leaves the time out:
 
 ```rust
 fn main() {
@@ -65,9 +65,9 @@ line ends after `listening`.
 
 ## Filtering
 
-A line has to pass the maximum level of `log`, and then the logger has to want its level and target.
-`env_logger` sets both from `RUST_LOG`. A line that is refused does not compute its fields or its
-message.
+A line first has to be within the maximum level of `log`. The logger then accepts or refuses it by
+its level and its target. `env_logger` sets both from `RUST_LOG`. A line that is refused does not
+compute its fields or its message.
 
 Without an installed logger, `log` drops every line.
 
