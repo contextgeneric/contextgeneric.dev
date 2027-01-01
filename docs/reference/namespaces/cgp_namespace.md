@@ -83,8 +83,8 @@ macro work here as well:
 - **`open ShowerComponent;`** is the same as `ShowerComponent => @ShowerComponent`.
 - **`for <T, Provider> in Other { .. }`** copies [entries of another
   namespace](#copying-entries-with-a-loop).
-- **`namespace Other;`** compiles only without any entry beside it. Write `: Other` in the header
-  instead.
+- **`namespace Other;`** compiles only without any entry beside it, and so does a loop with the
+  plain variable as its key. Write `: Other` in the header instead.
 
 ### Joining
 
