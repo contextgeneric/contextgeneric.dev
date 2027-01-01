@@ -1,0 +1,49 @@
+error[E0275]: overflow evaluating the requirement `DrawingApp: IsProviderFor<AreaCalculatorComponent, DrawingApp, AnyShape>`
+  --> tests/compile_fail/concepts/dispatching_the_limits.rs:61:54
+   |
+61 |         AreaCalculatorComponent: [Circle, Rectangle, AnyShape],
+   |                                                      ^^^^^^^^
+   |
+note: required for `DrawingApp` to implement `AreaCalculator<DrawingApp, AnyShape>`
+  --> tests/compile_fail/concepts/dispatching_the_limits.rs:17:1
+   |
+17 |   #[cgp_component(AreaCalculator)]
+   |  _^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 | | #[derive_dispatch]
+19 | | pub trait CanCalculateArea<Shape> {
+   | |_________________________________^
+note: required for `DrawingApp` to implement `CanCalculateArea<AnyShape>`
+  --> tests/compile_fail/concepts/dispatching_the_limits.rs:17:1
+   |
+17 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 | #[derive_dispatch]
+19 | pub trait CanCalculateArea<Shape> {
+   |           ^^^^^^^^^^^^^^^^^^^^^^^
+   = note: 5 redundant requirements hidden
+   = note: required for `UseContext` to implement `AreaCalculator<DrawingApp, Vec<AnyShape>>`
+note: required for `Either<cgp::macro_prelude::Field<Symbol<5, cgp::macro_prelude::Chars<'G', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'p', Nil>>>>>>, Vec<AnyShape>>, Void>` to implement `for<'__a__> __CgpDispatchWalk__AreaCalculator__area<'_, DrawingApp, UseContext, __PartialRefAnyShape<'__a__, IsRef, IsVoid, IsVoid, IsPresent>>`
+  --> tests/compile_fail/concepts/dispatching_the_limits.rs:17:1
+   |
+17 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: 2 redundant requirements hidden
+   = note: required for `Either<cgp::macro_prelude::Field<Symbol<6, cgp::macro_prelude::Chars<'C', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', Nil>>>>>>>, Circle>, Either<cgp::macro_prelude::Field<Symbol<9, cgp::macro_prelude::Chars<'R', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>, Rectangle>, Either<cgp::macro_prelude::Field<Symbol<5, cgp::macro_prelude::Chars<'G', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'p', Nil>>>>>>, Vec<AnyShape>>, Void>>>` to implement `for<'__a__> __CgpDispatchWalk__AreaCalculator__area<'__a__, DrawingApp, UseContext, __PartialRefAnyShape<'__a__, IsRef, IsPresent, IsPresent, IsPresent>>`
+note: required for `UseDispatch` to implement `IsProviderFor<AreaCalculatorComponent, DrawingApp, AnyShape>`
+  --> tests/compile_fail/concepts/dispatching_the_limits.rs:17:1
+   |
+17 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: 1 redundant requirement hidden
+   = note: required for `RedirectLookup<DrawingApp, PathCons<AreaCalculatorComponent, Nil>>` to implement `IsProviderFor<AreaCalculatorComponent, DrawingApp, AnyShape>`
+   = note: required for `DrawingApp` to implement `CanUseComponent<AreaCalculatorComponent, AnyShape>`
+note: required by a bound in `__CheckDrawingApp`
+  --> tests/compile_fail/concepts/dispatching_the_limits.rs:59:1
+   |
+59 | / check_components! {
+60 | |     DrawingApp {
+61 | |         AreaCalculatorComponent: [Circle, Rectangle, AnyShape],
+62 | |     }
+63 | | }
+   | |_^ required by this bound in `__CheckDrawingApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

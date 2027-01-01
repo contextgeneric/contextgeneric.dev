@@ -1,215 +1,149 @@
 //! Code from `docs/concepts/handlers.md` — *Handlers*.
 
-/// ## One function, the whole family
-///
-/// A synchronous, infallible function becomes a provider callable as every member of the family,
-/// because CGP promotes the weaker variants into the stronger ones.
-pub mod one_function_the_whole_family {
-    use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
-    use cgp::extra::error::RaiseFrom;
-    use cgp::extra::handler::AsyncComputer;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::Handler;
-    use cgp::extra::handler::TryComputer;
-    use cgp::prelude::*;
-
-    #[cgp_computer]
-    fn add(a: u64, b: u64) -> u64 {
-        a + b
+/// The functions at the top of the page.
+pub mod with_functions {
+    pub fn parse_celsius(text: String) -> Result<f64, anyhow::Error> {
+        Ok(text.trim().parse()?)
     }
 
-    pub struct App;
+    pub fn to_fahrenheit(celsius: f64) -> f64 {
+        celsius * 1.8 + 32.0
+    }
 
-    delegate_components! {
-        App {
-            ErrorTypeProviderComponent: UseType<String>,
-            ErrorRaiserComponent: RaiseFrom,
-        }
+    pub fn show_degrees(degrees: f64) -> String {
+        format!("{degrees:.1}°")
+    }
+
+    pub fn display(text: String) -> Result<String, anyhow::Error> {
+        let celsius = parse_celsius(text)?;
+        Ok(show_degrees(to_fahrenheit(celsius)))
     }
 
     #[test]
-    fn the_same_definition_answers_four_components() {
-        use futures::executor::block_on;
-
-        let app = App;
-
-        assert_eq!(Add::compute(&app, PhantomData::<()>, (1, 2)), 3);
-        assert_eq!(Add::try_compute(&app, PhantomData::<()>, (1, 2)), Ok(3));
-        assert_eq!(
-            block_on(Add::compute_async(&app, PhantomData::<()>, (1, 2))),
-            3
-        );
-        assert_eq!(
-            block_on(Add::handle(&app, PhantomData::<()>, (1, 2))),
-            Ok(3)
-        );
+    fn the_functions_print_the_reading() {
+        assert_eq!(display("21.5".to_owned()).unwrap(), "70.7°");
     }
 }
 
-/// ## A fallible function, promoted the same way
-pub mod a_fallible_function {
-    use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
-    use cgp::extra::error::RaiseFrom;
-    use cgp::extra::handler::TryComputer;
+/// The sections from ## A chain in the wiring on
+pub mod chains {
     use cgp::prelude::*;
 
     #[cgp_computer]
-    fn checked_add(a: u64, b: u64) -> Result<u64, String> {
-        a.checked_add(b).ok_or_else(|| "overflow".to_owned())
+    pub fn parse_celsius(text: String) -> Result<f64, anyhow::Error> {
+        Ok(text.trim().parse()?)
     }
 
-    pub struct App;
+    #[cgp_computer]
+    pub fn to_fahrenheit(celsius: f64) -> f64 {
+        celsius * 1.8 + 32.0
+    }
+
+    #[cgp_computer]
+    pub fn show_degrees(degrees: f64) -> String {
+        format!("{degrees:.1}°")
+    }
+
+    use cgp::extra::handler::{CanTryCompute, PipeHandlers, TryComputerComponent};
+    use cgp_error_anyhow::UseAnyhowError;
+
+    pub struct FahrenheitApp;
 
     delegate_components! {
-        App {
-            ErrorTypeProviderComponent: UseType<String>,
-            ErrorRaiserComponent: RaiseFrom,
+        FahrenheitApp {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.TryComputerComponent:
+                PipeHandlers<Product![ParseCelsius, ToFahrenheit, ShowDegrees]>,
         }
     }
 
-    #[test]
-    fn the_error_path_surfaces_through_the_fallible_members() {
-        let app = App;
+    pub struct CelsiusApp;
 
-        assert_eq!(
-            CheckedAdd::try_compute(&app, PhantomData::<()>, (1, 2)),
-            Ok(3)
-        );
-        assert_eq!(
-            CheckedAdd::try_compute(&app, PhantomData::<()>, (u64::MAX, 1)),
-            Err("overflow".to_owned()),
-        );
-    }
-}
+    delegate_components! {
+        CelsiusApp {
+            namespace DefaultNamespace;
 
-/// ## Pipelines
-pub mod pipelines {
-    use core::marker::PhantomData;
-
-    use cgp::core::field::traits::HasField;
-    use cgp::extra::handler::{Computer, ComputerComponent, PipeHandlers};
-    use cgp::prelude::*;
-
-    #[cgp_new_provider]
-    impl<Context, Code, Field> Computer<Context, Code, u64> for Multiply<Field>
-    where
-        Context: HasField<Field, Value = u64>,
-    {
-        type Output = u64;
-
-        fn compute(context: &Context, _code: PhantomData<Code>, input: u64) -> u64 {
-            input * context.get_field(PhantomData)
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.TryComputerComponent:
+                PipeHandlers<Product![ParseCelsius, ShowDegrees]>,
         }
     }
 
-    #[cgp_new_provider]
-    impl<Context, Code, Field> Computer<Context, Code, u64> for Add<Field>
-    where
-        Context: HasField<Field, Value = u64>,
-    {
-        type Output = u64;
+    pub fn display(text: String) -> Result<String, anyhow::Error> {
+        FahrenheitApp.try_compute(PhantomData::<()>, text)
+    }
 
-        fn compute(context: &Context, _code: PhantomData<Code>, input: u64) -> u64 {
-            input + context.get_field(PhantomData)
+    use cgp::extra::handler::{Computer, ComputerComponent, PromoteComputer};
+
+    #[cgp_impl(new Calibrate)]
+    impl<Code> Computer<Code, f64> {
+        type Output = f64;
+
+        fn compute(&self, _code: PhantomData<Code>, celsius: f64, #[implicit] offset: f64) -> f64 {
+            celsius + offset
         }
     }
+
+    pub struct Show;
+    pub struct Store;
 
     #[derive(HasField)]
-    pub struct App {
-        pub foo: u64,
-        pub bar: u64,
-        pub baz: u64,
+    pub struct Station {
+        pub offset: f64,
     }
 
     delegate_components! {
-        App {
-            ComputerComponent: PipeHandlers<
-                Product![
-                    Multiply<Symbol!("foo")>,
-                    Add<Symbol!("bar")>,
-                    Multiply<Symbol!("baz")>,
-                ]
-            >,
+        Station {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.TryComputerComponent.Show:
+                PipeHandlers<Product![ParseCelsius, PromoteComputer<Calibrate>, ShowDegrees]>,
+            @cgp.extra.handler.TryComputerComponent.Store:
+                PipeHandlers<Product![ParseCelsius, PromoteComputer<Calibrate>]>,
         }
     }
 
-    mod check_app {
-        use super::*;
-        check_components! {
-            App {
-                ComputerComponent: ((), u64),
-            }
+    check_components! {
+        FahrenheitApp {
+            TryComputerComponent: ((), String),
+        }
+    }
+
+    check_components! {
+        Station {
+            TryComputerComponent: [(Show, String), (Store, String)],
         }
     }
 
     #[test]
-    fn the_stages_run_left_to_right() {
-        use cgp::extra::handler::CanCompute;
+    fn each_application_runs_its_chain() {
+        let text = || "21.5".to_owned();
+        assert_eq!(display(text()).unwrap(), "70.7°");
+        assert_eq!(
+            CelsiusApp.try_compute(PhantomData::<()>, text()).unwrap(),
+            "21.5°"
+        );
 
-        let app = App {
-            foo: 2,
-            bar: 3,
-            baz: 4,
-        };
-
-        // ((5 * 2) + 3) * 4
-        assert_eq!(app.compute(PhantomData::<()>, 5u64), 52);
-    }
-}
-
-/// ## The `Code` tag is what lets one context host many handlers
-pub mod the_code_tag_hosts_many_handlers {
-    use core::marker::PhantomData;
-
-    use cgp::extra::handler::{Computer, ComputerComponent};
-    use cgp::prelude::*;
-
-    pub struct Doubled;
-    pub struct Negated;
-
-    #[cgp_new_provider]
-    impl<Context> Computer<Context, Doubled, i64> for ComputeDoubled {
-        type Output = i64;
-
-        fn compute(_context: &Context, _code: PhantomData<Doubled>, input: i64) -> i64 {
-            input * 2
-        }
-    }
-
-    #[cgp_new_provider]
-    impl<Context> Computer<Context, Negated, i64> for ComputeNegated {
-        type Output = i64;
-
-        fn compute(_context: &Context, _code: PhantomData<Negated>, input: i64) -> i64 {
-            -input
-        }
-    }
-
-    pub struct App;
-
-    delegate_components! {
-        App {
-            open ComputerComponent;
-
-            @ComputerComponent.Doubled.i64: ComputeDoubled,
-            @ComputerComponent.Negated.i64: ComputeNegated,
-        }
-    }
-
-    mod check_app {
-        use super::*;
-        check_components! {
-            App {
-                ComputerComponent: [(Doubled, i64), (Negated, i64)],
-            }
-        }
+        let wrong = || "warm".to_owned();
+        assert!(display(wrong()).is_err());
+        assert!(CelsiusApp.try_compute(PhantomData::<()>, wrong()).is_err());
     }
 
     #[test]
-    fn two_computations_on_one_context() {
-        use cgp::extra::handler::CanCompute;
+    fn the_code_names_the_computation() {
+        let station = Station { offset: 0.5 };
+        let text = || "21.5".to_owned();
 
-        assert_eq!(App.compute(PhantomData::<Doubled>, 21i64), 42);
-        assert_eq!(App.compute(PhantomData::<Negated>, 21i64), -21);
+        assert_eq!(
+            station.try_compute(PhantomData::<Show>, text()).unwrap(),
+            "22.0°"
+        );
+        assert_eq!(
+            station.try_compute(PhantomData::<Store>, text()).unwrap(),
+            22.0
+        );
     }
 }

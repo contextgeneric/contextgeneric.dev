@@ -115,7 +115,8 @@ delegate_components! {
 ```
 
 `RoofStation.compute(PhantomData::<()>, ())` returns the `Settings`. Another station lists other
-parts. [Dispatching](/docs/concepts/dispatching) explains the idea behind both directions.
+parts. [Dispatching on enum variants](/docs/concepts/dispatching) explains the idea of the matchers,
+and [Application builders](/docs/concepts/application-builders) that of the builders.
 
 ## When to use it
 
