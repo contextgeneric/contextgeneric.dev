@@ -8,6 +8,7 @@ pub mod chars;
 pub mod cons;
 pub mod either;
 // waits for its page: pub mod field;
+pub mod formatted_arguments;
 pub mod index_type;
 pub mod life;
 pub mod mref;

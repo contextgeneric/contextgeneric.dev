@@ -198,6 +198,14 @@ on the context. It is the default way to read a context field.
 
 [Implicit arguments](/docs/concepts/implicit-arguments) · [`#[implicit]`](./fields/implicit.md)
 
+### magic method
+
+A call that looks like a method or a macro, such as `.wrap_error(..)` or `raise_error!`, and that an
+attribute on the function turns into a call of the context. The name exists only inside a function
+with that attribute.
+
+[`#[handle_error]`](./error-handling/handle_error.md#the-magic-methods)
+
 ### marker type
 
 A zero-sized type without data, used as a name the compiler can resolve rather than as a value.

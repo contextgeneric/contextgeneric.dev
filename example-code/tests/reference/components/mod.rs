@@ -4,7 +4,9 @@
 //! or reviewed rather than the section's full inventory.
 
 pub mod can_raise_error;
+pub mod can_raise_error_with_context;
 pub mod can_wrap_error;
+pub mod can_wrap_error_with_context;
 pub mod handler;
 pub mod has_error_type;
 pub mod has_runtime;

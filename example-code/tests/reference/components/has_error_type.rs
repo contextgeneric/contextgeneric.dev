@@ -1,50 +1,7 @@
 //! Code from `docs/reference/components/has_error_type.md` — `HasErrorType`.
-//!
-//! Pins that a context wires its abstract error to a concrete type through `UseType`, and that an
-//! error-aware component names the error as the bare `Error` via `#[use_type]`.
 
-/// ## Usage
-///
-/// The direct impl, with `anyhow::Error` as the context's error type.
-pub mod usage {
-    use cgp::prelude::*;
-
-    pub struct App;
-
-    impl HasErrorType for App {
-        type Error = anyhow::Error;
-    }
-
-    pub fn fail() -> Result<(), <App as HasErrorType>::Error> {
-        Err(anyhow::anyhow!("failed"))
-    }
-
-    // `ErrorOnly<E>`: a context with an error type and nothing else.
-    use cgp::core::error::{ErrorOf, ErrorOnly};
-
-    pub fn parse_port<Context: HasErrorType<Error = String>>(
-        _context: &Context,
-        raw: &str,
-    ) -> Result<u16, ErrorOf<Context>> {
-        raw.parse().map_err(|_| format!("bad port: {raw}"))
-    }
-
-    pub fn demo() {
-        let context = ErrorOnly::<String>::default();
-        assert_eq!(parse_port(&context, "80"), Ok(80));
-        assert_eq!(parse_port(&context, "x"), Err("bad port: x".to_owned()));
-    }
-
-    #[test]
-    fn test_error_only_supplies_an_error_type() {
-        demo();
-        assert_eq!(core::mem::size_of::<ErrorOnly<String>>(), 0);
-    }
-}
-
-/// ## Examples
-pub mod examples {
-    use cgp::core::error::ErrorTypeProviderComponent;
+pub mod example {
+    use cgp::core::error::error_type_provider;
     use cgp::prelude::*;
 
     #[cgp_component(Validator)]
@@ -57,13 +14,63 @@ pub mod examples {
 
     delegate_components! {
         App {
-            ErrorTypeProviderComponent: UseType<String>,
+            type error_type_provider::Error = anyhow::Error;
         }
     }
 
-    check_components! {
+    pub fn same_type(error: <App as HasErrorType>::Error) -> anyhow::Error {
+        error
+    }
+}
+
+pub mod in_default_namespace {
+    use cgp::core::error::error_type_provider;
+    use cgp::prelude::*;
+
+    #[derive(Debug)]
+    pub enum AppError {
+        Offline,
+    }
+
+    pub struct App;
+
+    delegate_components! {
         App {
-            ErrorTypeProviderComponent,
+            namespace DefaultNamespace;
+            type @cgp.core.error.error_type_provider::Error = AppError;
         }
+    }
+
+    pub fn same_type(error: <App as HasErrorType>::Error) -> AppError {
+        error
+    }
+}
+
+pub mod direct_impl {
+    use cgp::prelude::*;
+
+    pub struct App;
+
+    impl HasErrorType for App {
+        type Error = anyhow::Error;
+    }
+}
+
+pub mod error_only {
+    use core::num::ParseIntError;
+
+    use cgp::core::error::{ErrorOf, ErrorOnly};
+    use cgp::prelude::*;
+
+    pub fn parse_port<Context>(raw: &str) -> Result<u16, ErrorOf<Context>>
+    where
+        Context: HasErrorType<Error: From<ParseIntError>>,
+    {
+        Ok(raw.parse::<u16>()?)
+    }
+
+    #[test]
+    fn test_parse_port() {
+        assert_eq!(parse_port::<ErrorOnly<ParseIntError>>("80"), Ok(80));
     }
 }

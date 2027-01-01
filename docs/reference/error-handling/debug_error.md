@@ -1,195 +1,74 @@
 ---
-title: 'DebugError — raise errors via Debug'
-description: 'The error provider that formats a Debug source or detail into a String and forwards it to the context''s own String raiser or wrapper.'
+title: 'DebugError — raise errors as Debug text'
+description: 'The CGP provider that raises or wraps with the Debug text of any value, and passes the String on to the context''s own provider for it.'
 sidebar_label: 'DebugError'
-sidebar_position: 7
+sidebar_position: 10
 slug: /reference/providers/error/debug_error
 ---
 
 # `DebugError`
 
-Raise or wrap any `Debug` source by formatting it into a `String` and forwarding to the context's own
-string handling.
+`DebugError` is a provider of [Context-Generic Programming (CGP)](/docs/) that
+[raises and wraps](./index.md#raising-and-wrapping) with the `Debug` text of a value. It formats the
+value into a `String`, and passes that to the provider which the context wires for `String`.
 
-## Overview
-
-[Context-Generic Programming (CGP)](/docs/) enables pluggable trait implementations in Rust, and
-`DebugError` implements both error components by redirecting through a string. Rather than producing
-the abstract error directly, it formats the source error or the detail with the `Debug` trait, as
-`{:?}` would print it, into a `String`, then forwards to the
-[**context**](/docs/reference/glossary#context)'s own `CanRaiseError<String>` or
-`CanWrapError<String>`, where the context is the type the implementation runs against. It does not
-know the context's error type: it turns a `Debug` value into a `String` and hands it off, leaving
-the final step to whatever provider the context wires for the `String` key. Like every CGP provider,
-`DebugError` carries no runtime value.
-
-This design lets a context handle an open-ended set of error types with one concrete string rule.
-`DebugError` routes every `Debug` source through the single `String` key, and the context wires one
-provider, often [`RaiseFrom`](./raise_from.md), for that key.
-
-## Usage
-
-Import the provider from `cgp::extra::error` and the wiring keys from `cgp::core::error`; none of them
-is in the prelude. `DebugError` allocates a `String`, so it lives behind an `alloc` feature that is
-off by default: enable `features = ["alloc"]` on the `cgp` dependency. It takes no type parameter
-and is wired to `ErrorRaiserComponent`, `ErrorWrapperComponent`, or both, usually per source type
-with the `open` statement:
+This application uses a `String` as its error type:
 
 ```rust
 use core::num::ParseIntError;
-use cgp::core::error::ErrorRaiserComponent;
+
+use cgp::core::error::{
+    ErrorRaiserComponent, ErrorRaiserWithContextComponent, RaiseErrorWithoutContext,
+    error_type_provider,
+};
 use cgp::extra::error::{DebugError, RaiseFrom};
-
-delegate_components! {
-    App {
-        open ErrorRaiserComponent;
-
-        @ErrorRaiserComponent.String: RaiseFrom,
-        @ErrorRaiserComponent.ParseIntError: DebugError,
-    }
-}
-```
-
-The `String` entry must be present, and must be some other provider, for `DebugError` to forward to.
-Here a raised `ParseIntError` is formatted and handed to the `String` entry, which
-[`RaiseFrom`](./raise_from.md) converts into the abstract error.
-
-## Examples
-
-A provider raises a `ParseIntError`, and the context formats it with `DebugError` into the `String` it
-uses as its error:
-
-```rust
-use core::num::ParseIntError;
 use cgp::prelude::*;
-use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
-use cgp::extra::error::{DebugError, RaiseFrom};
-
-#[cgp_component(PortParser)]
-#[use_type(HasErrorType.Error)]
-pub trait CanParsePort {
-    fn parse_port(&self, raw: &str) -> Result<u16, Error>;
-}
-
-#[cgp_impl(new ParsePort)]
-#[uses(CanRaiseError<ParseIntError>)]
-#[use_type(HasErrorType.Error)]
-impl PortParser {
-    fn parse_port(&self, raw: &str) -> Result<u16, Error> {
-        raw.parse().map_err(Self::raise_error)
-    }
-}
 
 pub struct App;
 
 delegate_components! {
     App {
-        open ErrorRaiserComponent;
+        namespace DefaultNamespace;
+        type @cgp.core.error.error_type_provider::Error = String;
 
-        ErrorTypeProviderComponent: UseType<String>,
-        PortParserComponent: ParsePort,
-
-        @ErrorRaiserComponent.String: RaiseFrom,
-        @ErrorRaiserComponent.ParseIntError: DebugError,
-    }
-}
-
-check_components! {
-    App {
-        PortParserComponent,
-    }
-}
-
-pub fn demo() {
-    assert_eq!(App.parse_port("8080"), Ok(8080));
-    assert_eq!(
-        App.parse_port("http"),
-        Err("ParseIntError { kind: InvalidDigit }".to_owned())
-    );
-}
-```
-
-`App` is an [environmental context](/docs/reference/glossary#environmental-context) whose error is
-`String`. The `ParseIntError` key goes to `DebugError`, which produces
-`"ParseIntError { kind: InvalidDigit }"` and raises it through the `String` key, and `RaiseFrom`
-returns that string through the reflexive `From<String> for String`.
-
-## When to use it
-
-**Reach for `DebugError` when a source error implements `Debug` but the abstract error has no `From`
-impl for it, and you want its debug output carried as a string.** Pair it with a provider on the
-`String` key, since it forwards rather than finishes.
-
-Reach for [`DisplayError`](./display_error.md) when the source implements `Display` and you want its
-user-facing message rather than its debug form. Reach for [`RaiseFrom`](./raise_from.md) when a real
-`From` impl exists, which preserves the source rather than flattening it to a string.
-
-## Under the hood
-
-`DebugError` implements `ErrorRaiser` for any `Debug` source over a context that raises `String`, and
-`ErrorWrapper` for any `Debug` detail over a context that wraps `String`:
-
-```rust
-#[cgp_provider]
-impl<Context, E> ErrorRaiser<Context, E> for DebugError
-where
-    Context: CanRaiseError<String>,
-    E: Debug,
-{
-    fn raise_error(e: E) -> Context::Error {
-        Context::raise_error(format!("{e:?}"))
-    }
-}
-
-#[cgp_provider]
-impl<Context, Detail> ErrorWrapper<Context, Detail> for DebugError
-where
-    Context: CanWrapError<String>,
-    Detail: Debug,
-{
-    fn wrap_error(error: Context::Error, detail: Detail) -> Context::Error {
-        Context::wrap_error(error, format!("{detail:?}"))
+        @cgp.core.error.raiser.ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+        @cgp.core.error.raiser.ErrorRaiserComponent.String: RaiseFrom,
+        @cgp.core.error.raiser.ErrorRaiserComponent.ParseIntError: DebugError,
+        @cgp.core.error.raiser.ErrorRaiserComponent.<'a> FormattedArguments<'a>: DebugError,
     }
 }
 ```
 
-Both bounds require the context to already handle the `String` case, which is the indirection that
-reduces any `Debug` source to the one case the context knows. Each impl is paired with a matching
-[`IsProviderFor`](../checking/is_provider_for.md) impl.
+A raised `ParseIntError` becomes the text `ParseIntError { kind: InvalidDigit }`. The message of a
+`raise_error!` becomes its own text.
 
-## Common mistakes
+## Forms
 
-**The `String` key itself cannot be wired to `DebugError`.** For a `String` source, `DebugError`
-formats it and raises the result through the context's `CanRaiseError<String>`, which is
-`DebugError` again, so the lookup never ends. A check reports the overflow:
+`DebugError` accepts every type that implements `Debug`:
+
+- **Raising** needs an entry for `String` under `ErrorRaiserComponent`, and **wrapping** one under
+  `ErrorWrapperComponent`.
+- **Calls with the context** are served too, and go on to the plain component.
+- **The import** is `cgp::extra::error::DebugError`, and needs the feature `alloc` of `cgp`, which
+  is off by default.
+
+[`DisplayError`](./display_error.md) does the same with the `Display` text, such as
+`invalid digit found in string`. With `anyhow`, use `DebugAnyhowError` of `cgp-error-anyhow`, which
+needs no entry for `String`.
+
+## Errors
+
+**The `String` entry itself.** `DebugError` passes a `String` on to the entry for `String`. When
+that entry names `DebugError` again, the lookup never ends:
 
 ```text
-error[E0275]: overflow evaluating the requirement `DebugError: ErrorRaiser<App, String>`
+error[E0275]: overflow evaluating the requirement `App: IsProviderFor<ErrorRaiserComponent, App, String>`
 ```
 
-The same holds for `@ErrorWrapperComponent.String: DebugError`, which forwards to
-`CanWrapError<String>`. Wire the `String` key to a provider that finishes the job, such as
-[`RaiseFrom`](./raise_from.md) for raising or a wrapper written for the context's error type, and route
-only the other source types to `DebugError`.
+Give `String` a provider that builds the error, such as [`RaiseFrom`](./raise_from.md).
 
-## Related constructs
-
-- [`DisplayError`](./display_error.md) — the same provider formatting with `Display` instead.
-- [`CanRaiseError`](./can_raise_error.md) and
-  [`CanWrapError`](./can_wrap_error.md) — the components it supplies, and the `String`
-  forms it forwards to.
-- [`RaiseFrom`](./raise_from.md) — the usual provider on the `String` key that finishes the raise.
-- [`delegate_components!`](../wiring/delegate_components.md) — its `open` statement routes the
-  source types `DebugError` should format.
-
-The ideas behind it:
-
-- [Modular error handling](/docs/concepts/modular-error-handling) — formatting providers as a redirect
-  onto one concrete string rule.
-
-## Source
-
-- [`impls/alloc/debug_error.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-error-extra/src/impls/alloc/debug_error.rs)
+Source:
+[`debug_error.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-error-extra/src/impls/alloc/debug_error.rs)
 
 ---
 

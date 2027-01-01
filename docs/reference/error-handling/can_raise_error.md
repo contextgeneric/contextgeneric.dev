@@ -1,39 +1,38 @@
 ---
-title: 'CanRaiseError — raise into the abstract error'
-description: 'The component that converts a concrete source error into the context''s abstract error type, dispatching per source error to the provider the context wires.'
+title: 'CanRaiseError — raise a source error'
+description: 'The CGP component that turns a source error into the error type of a context: how to call it, how to wire it per source type, and how to write a raiser.'
 sidebar_label: 'CanRaiseError'
-sidebar_position: 2
+sidebar_position: 3
 slug: /reference/components/can_raise_error
 ---
 
 # `CanRaiseError`
 
-Turn a concrete source error into the context's abstract `Self::Error`.
+`CanRaiseError<SourceError>` turns an error of the type `SourceError` into the error type of a
+context. It is the component of [Context-Generic Programming (CGP)](/docs/) behind the
+[raising](./index.md#raising-and-wrapping) of errors.
 
-## Overview
+```rust
+use core::num::ParseIntError;
 
-In [Context-Generic Programming (CGP)](/docs/), `CanRaiseError<SourceError>` lets generic code
-produce its context's abstract error from any concrete error it meets. CGP enables pluggable trait
-implementations in Rust, and `CanRaiseError` is the component that lets a context plug in how each
-source error becomes its own. A provider that calls a fallible operation gets back a specific error type,
-a parse error, an I/O error, a string message, but it must return the **context's** abstract
-`Self::Error`, whose concrete identity it does not know. The context here is the type the
-implementation runs against, and it decides how each source error maps into its chosen error type.
-`CanRaiseError<SourceError>` bridges the gap: generic code writes `Context::raise_error(source)` and
-the context converts the concrete `SourceError` into `Self::Error`.
+use cgp::prelude::*;
 
-Because the trait is parameterized by `SourceError`, one context can know how to raise many different
-source errors into its single abstract error. This is the "raise" half of CGP's error handling; the
-"wrap" half, attaching detail to an error the context already holds, is [`CanWrapError`](./can_wrap_error.md).
-Both build on [`HasErrorType`](./has_error_type.md), which supplies the `Self::Error` they produce.
+#[cgp_fn]
+#[uses(CanRaiseError<ParseIntError>)]
+#[use_type(HasErrorType.Error)]
+pub fn parse_port(&self, raw: &str) -> Result<u16, Error> {
+    raw.parse().map_err(Self::raise_error)
+}
+```
 
-## Definition
+[`#[handle_error]`](./handle_error.md) writes such calls and bounds for you. Use the trait directly
+where the attribute does not fit, and in the wiring.
 
-`CanRaiseError` is defined as:
+## Forms
 
 ```rust
 #[cgp_component(ErrorRaiser)]
-#[prefix(@cgp.core.error in DefaultNamespace)]
+#[prefix(@cgp.core.error.raiser in DefaultNamespace)]
 #[derive_delegate(UseDelegate<SourceError>)]
 #[use_type(HasErrorType.Error)]
 pub trait CanRaiseError<SourceError> {
@@ -42,137 +41,86 @@ pub trait CanRaiseError<SourceError> {
 }
 ```
 
-Its attributes:
+The trait is in the prelude. The provider trait `ErrorRaiser` and the key `ErrorRaiserComponent` are
+in `cgp::core::error`. The method has no `self`, because the context's type is enough to choose the
+provider. [`CanRaiseErrorWithContext`](./can_raise_error_with_context.md) is the component for a
+call that also passes the context.
 
-- [`#[cgp_component]`](../components/cgp_component.md) — turns the trait into a component: its argument names the provider trait `ErrorRaiser` that implementations target and the wiring key `ErrorRaiserComponent`, while `CanRaiseError` stays the consumer trait callers use.
-- [`#[prefix]`](../namespaces/prefix.md) — registers the component in `DefaultNamespace` under the path `@cgp.core.error`, so a context that joins that namespace binds its provider at `@cgp.core.error.ErrorRaiserComponent.String` rather than at the bare key.
-- [`#[derive_delegate]`](../wiring/derive_delegate.md) — generates a `UseDelegate` provider that dispatches on the `SourceError` type, so a context can route each `SourceError` to its own provider; the `open` statement is the modern sugar for the same dispatch.
-- [`#[use_type]`](../abstract-types/use_type.md) — adds `HasErrorType` as a [supertrait](/docs/reference/glossary#supertrait) and rewrites the bare `Error` to `<Self as HasErrorType>::Error`.
+`#[track_caller]` holds through the wiring. An error library that records where an error was raised
+therefore gets the line of the call. A helper function inside a provider of your own needs the
+attribute as well.
 
-## Usage
+### One provider for every source type
 
-`CanRaiseError` is in the prelude. It carries the concrete error type as a parameter, and its method is
-an associated function rather than a `&self` method, because raising an error is a property of the
-context type rather than of any particular value:
+A context in `DefaultNamespace` wires one provider for its raises at the path of the role:
 
 ```rust
-fn raise_error(error: SourceError) -> Error;
+@cgp.core.error.raiser: RaiseFrom,
 ```
 
-A context gains the operation by wiring `ErrorRaiserComponent`, whose key lives under
-`cgp::core::error`, to a provider. Because the trait dispatches per source-error type, the natural
-wiring is a table keyed on `SourceError`, most idiomatically an
-[`open` statement](../wiring/delegate_components.md) that routes each concrete error to a provider that
-knows how to handle it:
+This entry covers `CanRaiseErrorWithContext` too, which has the same path. A context without the
+namespace names both keys, as `[ErrorRaiserComponent, ErrorRaiserWithContextComponent]: RaiseFrom`.
+
+### One provider for each source type
+
+The source type can follow the key in a path. This application needs the source type `String`, which
+the `anyhow` provider for standard errors does not accept:
 
 ```rust
+use cgp::core::error::{
+    ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorTypeProviderComponent,
+    RaiseErrorWithoutContext,
+};
+use cgp_error_anyhow::{DisplayAnyhowError, RaiseAnyhowError, UseAnyhowErrorType};
+
 delegate_components! {
     App {
-        open ErrorRaiserComponent;
+        namespace DefaultNamespace;
 
-        @ErrorRaiserComponent.String: RaiseFrom,
-        @ErrorRaiserComponent.ParseError: DebugError,
+        @cgp.core.error.ErrorTypeProviderComponent: UseAnyhowErrorType,
+        @cgp.core.error.wrapper: RaiseAnyhowError,
+        @cgp.core.error.raiser.ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+        @cgp.core.error.raiser.ErrorRaiserComponent.ParseIntError: RaiseAnyhowError,
+        @cgp.core.error.raiser.ErrorRaiserComponent.String: DisplayAnyhowError,
     }
 }
 ```
 
-`ParseError` stands for any source error type the application meets. The key comes from
-`cgp::core::error` and the providers from `cgp::extra::error`.
+The entry with [`RaiseErrorWithoutContext`](./raise_error_without_context.md) sends the calls that
+pass the context to the same two providers. A message of `raise_error!` has a type with a lifetime,
+and its key is written as `ErrorRaiserComponent.<'a> FormattedArguments<'a>`.
 
-The interchangeable strategies that satisfy `CanRaiseError` are the
-[error providers](./index.md): `RaiseFrom` converts through `From`, `DebugError` and
-`DisplayError` format the source into a string, `ReturnError` returns it unchanged, and so on. The
-standalone backend crates (`cgp-error-anyhow`, `cgp-error-eyre`, `cgp-error-std`) supply providers for
-common cases, so an application usually wires a backend rather than writing raise logic itself.
+Without the namespace,
+[`open ErrorRaiserComponent;`](../wiring/delegate_components.md#choosing-a-provider-per-type-the-open-statement)
+allows entries such as `@ErrorRaiserComponent.String: DisplayAnyhowError`. Older code has a
+[`UseDelegate`](../wiring/use_delegate.md) table in its place.
 
-Because `raise_error` is an associated function, generic code calls it on the context *type*,
-`Context::raise_error(source)` or `Self::raise_error(source)`, without borrowing a context value. This
-matches how errors are constructed deep inside generic code where only the type parameter is in scope.
+### A raiser of your own
 
-Calling it on a concrete context by its bare name, as `App::raise_error(…)`, is ambiguous when the
-provider trait `ErrorRaiser` is also in scope, because a context implements the provider trait too.
-The compiler reports ``error[E0034]: multiple applicable items in scope``. Name the consumer trait
-in that case, as `<App as CanRaiseError<String>>::raise_error(…)`, or leave `ErrorRaiser`
-unimported.
-
-**`raise_error` carries `#[track_caller]`, and the attribute survives every layer of forwarding.**
-Rust applies `#[track_caller]` on a trait method declaration to every implementation of that method,
-and `#[cgp_component]` keeps it on the provider trait's declaration. It therefore covers the
-consumer and provider blanket implementations, the `UseDelegate`, `RedirectLookup`, and `UseContext`
-implementations, and every provider. An error library that records `Location::caller()`, such as
-`eyre` with its `track-caller` feature, records the line that called `raise_error`, whether the
-component is wired directly, with `open`, through a namespace path, or through a `UseDelegate`
-table. The location survives only while every call between that line and the library is
-`#[track_caller]`: a generic helper function without the attribute records its own line instead.
-
-## Examples
-
-A provider raises a concrete error into the context's abstract one:
+A provider implements `ErrorRaiser` for the source types that it handles. This one fixes the error
+type to `anyhow::Error`, and words the message itself:
 
 ```rust
-use cgp::prelude::*;
+use anyhow::anyhow;
+use cgp::core::error::{ErrorRaiser, ErrorRaiserComponent};
 
-#[cgp_component(Loader)]
-#[use_type(HasErrorType.Error)]
-pub trait CanLoad {
-    fn load(&self, path: &str) -> Result<String, Error>;
-}
-
-#[cgp_impl(new LoadOrFail)]
-#[uses(CanRaiseError<String>)]
-#[use_type(HasErrorType.Error)]
-impl Loader {
-    fn load(&self, path: &str) -> Result<String, Error> {
-        if path.is_empty() {
-            return Err(Self::raise_error("empty path".to_owned()));
-        }
-        Ok(format!("contents of {path}"))
+#[cgp_impl(new RaiseParseError)]
+#[use_type(HasErrorType.{Error = anyhow::Error})]
+impl ErrorRaiser<ParseIntError> {
+    fn raise_error(error: ParseIntError) -> Error {
+        anyhow!("not a number: {error}")
     }
 }
 ```
 
-The provider `LoadOrFail` names neither the context nor its concrete error type. It requires
-`CanRaiseError<String>` through [`#[uses]`](../dependencies/uses.md) to turn a `String` message into the
-abstract error, and any wired context that satisfies that bound, typically by plugging in an error
-backend, makes `load` produce errors in that context's chosen type. The context is an
-**[environmental context](/docs/reference/glossary#environmental-context)**, and the component targets
-it rather than a value.
+## Errors
 
-## When to use it
+**A call on a concrete context.** With `ErrorRaiser` in scope, `App::raise_error(..)` fails with
+`E0034`, `multiple applicable items in scope`, because the two traits have a method of this name.
+Write `<App as CanRaiseError<String>>::raise_error(..)`.
 
-**Reach for `CanRaiseError<E>` whenever a provider holds a concrete error `E` and must return the
-context's abstract error.** It is the standard way a fallible provider bridges from a library's error
-type to the context's own, and declaring it with [`#[uses(CanRaiseError<E>)]`](../dependencies/uses.md)
-keeps the dependency off the consumer trait's public signature. Where a provider also needs to attach a
-message or other detail as the error propagates, pair it with [`CanWrapError`](./can_wrap_error.md).
-
-Do not reach for it when the source error already *is* the context's error type, where returning it
-directly is simpler, or when a component fixes one concrete error type for the whole program with no
-per-context choice.
-
-## Related constructs
-
-- [`CanWrapError`](./can_wrap_error.md) — the companion that attaches detail to an existing error.
-- [`HasErrorType`](./has_error_type.md) — the supertrait supplying the `Self::Error` this produces.
-- [Error providers](./index.md) — `RaiseFrom`, `DebugError`, and the other strategies
-  that satisfy this component.
-- [`#[derive_delegate]`](../wiring/derive_delegate.md) — generates the `UseDelegate` dispatch this
-  uses.
-- [`#[uses]`](../dependencies/uses.md) — the idiomatic way a provider declares this dependency.
-
-The ideas behind it:
-
-- [Modular error handling](/docs/concepts/modular-error-handling) — the error type, its construction,
-  and its detail as three independent wiring decisions.
-
-## Source
-
-- The trait:
-  [`can_raise_error.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-error/src/traits/can_raise_error.rs)
-- The abstract error it builds on:
-  [`has_error_type.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-error/src/traits/has_error_type.rs)
-- The pluggable providers that implement it:
-  [`standalone/error/`](https://github.com/contextgeneric/cgp/tree/main/crates/standalone/error/)
+Source:
+[`can_raise_error.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-error/src/traits/can_raise_error.rs)
 
 ---
 

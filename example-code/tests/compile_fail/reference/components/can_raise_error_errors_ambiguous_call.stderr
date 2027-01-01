@@ -1,5 +1,5 @@
 error[E0034]: multiple applicable items in scope
-  --> tests/compile_fail/reference/components/can_raise_error_usage_ambiguous_concrete_call.rs:19:18
+  --> tests/compile_fail/reference/components/can_raise_error_errors_ambiguous_call.rs:19:18
    |
 19 |     let _ = App::raise_error("boom".to_owned());
    |                  ^^^^^^^^^^^ multiple `raise_error` found

@@ -1,5 +1,5 @@
 error[E0034]: multiple applicable items in scope
-  --> tests/compile_fail/reference/components/can_wrap_error_usage_ambiguous_concrete_call.rs:16:18
+  --> tests/compile_fail/reference/components/can_wrap_error_errors_ambiguous_call.rs:16:18
    |
 16 |     let _ = App::wrap_error("failed".to_owned(), "detail".to_owned());
    |                  ^^^^^^^^^^ multiple `wrap_error` found

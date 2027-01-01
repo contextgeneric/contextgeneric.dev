@@ -6,6 +6,7 @@
 pub mod attributes;
 pub mod components;
 pub mod derives;
+pub mod error_handling;
 pub mod errors;
 pub mod macros;
 pub mod providers;

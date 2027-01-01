@@ -22,6 +22,8 @@ pub mod default_impls1;
 pub mod default_impls2;
 pub mod default_namespace;
 pub mod delegate_component;
+pub mod display_impl_kind;
+pub mod error_impl_kind;
 pub mod extract_field;
 pub mod field_getter;
 pub mod field_mapper;
