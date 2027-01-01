@@ -25,3 +25,5 @@ check_components! {
         ValueSerializerComponent: [u64, Payload],
     }
 }
+
+fn main() {}

@@ -10,6 +10,3 @@ error[E0308]: mismatched types
               found struct `PhantomData<Symbol<6, Chars<'C', Chars<'i', Chars<'r', Chars<'c', Chars<'l', Chars<'e', Nil>>>>>>>>`
 note: method defined here
   --> $CARGO/cgp-field-$VERSION/src/traits/extract_field.rs
-   |
-   |     fn extract_field(self, _tag: PhantomData<Tag>) -> Result<Self::Value, Self::Remainder>;
-   |        ^^^^^^^^^^^^^

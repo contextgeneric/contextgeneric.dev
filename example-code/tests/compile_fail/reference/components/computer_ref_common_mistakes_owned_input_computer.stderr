@@ -16,6 +16,7 @@ help: the trait `DelegateComponent<ComputerComponent>` is not implemented for `D
              MatchWithValueHandlersRef<Provider>
              PipeMonadic<M, Providers>
              PromoteProducer<Provider>
+             PromoteTryProducer<Provider>
    = note: required for `Double` to implement `for<'a> Computer<App, (), &'a u64>`
    = note: required for `PromoteRef<Double>` to implement `IsProviderFor<ComputerRefComponent, App, ((), u64)>`
    = note: required for `App` to implement `CanUseComponent<ComputerRefComponent, ((), u64)>`

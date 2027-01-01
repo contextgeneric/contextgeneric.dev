@@ -7,16 +7,8 @@ error[E0271]: type mismatch resolving `<App as HasErrorType>::Error == String`
    = note: required for `TryPromote<CheckedAdd>` to implement `IsProviderFor<TryComputerComponent, App, (_, (u64, u64))>`
    = note: 1 redundant requirement hidden
    = note: required for `CheckedAdd` to implement `IsProviderFor<TryComputerComponent, App, (_, (u64, u64))>`
-note: required by a bound in `cgp::macro_prelude::TryComputer::try_compute`
+note: required by a bound in `cgp::cgp_extra::cgp_handler::TryComputer::try_compute`
   --> $CARGO/cgp-handler-$VERSION/src/components/try_compute.rs
-   |
-   | #[cgp_component(TryComputer)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `TryComputer::try_compute`
-...
-   | pub trait CanTryCompute<Code, Input> {
-...
-   |     fn try_compute(&self, _code: PhantomData<Code>, input: Input) -> Result<Self::Output, Error>;
-   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `TryPromote<CheckedAdd>: TryComputer<App, (), (u64, u64)>` is not satisfied
   --> tests/compile_fail/reference/macros/cgp_computer_common_mistakes_mismatched_error_type.rs:24:13
@@ -26,15 +18,9 @@ error[E0277]: the trait bound `TryPromote<CheckedAdd>: TryComputer<App, (), (u64
    |
 help: the trait `TryComputer<Context, Code, Input>` is conditionally implemented for `TryPromote<Provider>`
   --> $CARGO/cgp-handler-$VERSION/src/providers/try_promote.rs
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/try_promote.rs
    |
-   | / impl<Context, Code, Input, Output, Provider> TryComputer<Context, Code, Input>
-   | |     for TryPromote<Provider>
-   | | where
-   | |     Context: HasErrorType,
-   | |     Provider: Computer<Context, Code, Input, Output = Result<Output, Context::Error>>,
-   | |______________________________________________---------------------------------------_^
-   |                                                |
-   |                                                unsatisfied requirement introduced here: `<CheckedAdd as Computer<App, (), (u64, u64)>>::Output == Result<_, <App as HasErrorType>::Error>`
+   = note: unsatisfied requirement introduced here: `<CheckedAdd as Computer<App, (), (u64, u64)>>::Output == Result<_, <App as HasErrorType>::Error>`
    = note: required for `CheckedAdd` to implement `TryComputer<App, (), (u64, u64)>`
 
 error[E0271]: type mismatch resolving `<CheckedAdd as Computer<App, (), (u64, u64)>>::Output == Result<u64, u32>`

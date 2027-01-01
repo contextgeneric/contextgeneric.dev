@@ -1,7 +1,5 @@
-error: The first argument of a function with implicit arguments must be `self`
- --> tests/compile_fail/reference/macros/cgp_fn_common_mistakes_implicit_without_self.rs:5:1
+error: an implicit argument without a source reads its field from `self`, which this function does not take; add `self`, or read from an earlier argument, as `#[implicit(in foo)]`
+ --> tests/compile_fail/reference/macros/cgp_fn_common_mistakes_implicit_without_self.rs:6:35
   |
-5 | #[cgp_fn]
-  | ^^^^^^^^^
-  |
-  = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+6 | pub fn rectangle_area(#[implicit] width: f64, #[implicit] height: f64) -> f64 {
+  |                                   ^^^^^

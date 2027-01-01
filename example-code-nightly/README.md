@@ -40,4 +40,4 @@ compiler's wording, so bump the pin and re-bless them in one change:
 TRYBUILD=overwrite cargo test --test compile_fail_tests
 ```
 
-The `cgp` pin matches `example-code`'s and moves with it at each release.
+The `cgp` dependency matches `example-code`'s and moves with it at each release.

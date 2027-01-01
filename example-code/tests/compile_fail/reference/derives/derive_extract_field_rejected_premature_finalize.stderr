@@ -15,6 +15,3 @@ error[E0599]: the method `finalize_extract_result` exists for enum `Result<Circl
            which is required by `Result<Circle, __PartialShape<IsVoid, IsPresent>>: FinalizeExtractResult`
 note: the trait `FinalizeExtract` must be implemented
   --> $CARGO/cgp-field-$VERSION/src/traits/extract_field.rs
-   |
-   | pub trait FinalizeExtract {
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^

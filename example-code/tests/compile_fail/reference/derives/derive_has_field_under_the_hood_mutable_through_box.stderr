@@ -13,13 +13,9 @@ error[E0521]: borrowed data escapes outside of function
    |
 note: `'static` lifetime requirement from `<Context as HasFieldMut<Tag>>::get_field_mut` introduced here
   --> $CARGO/cgp-field-$VERSION/src/traits/has_field_mut.rs
+  ::: $CARGO/cgp-field-$VERSION/src/traits/has_field_mut.rs
    |
-   | impl<Context, Tag, Target, Value> HasFieldMut<Tag> for Context
-...
-   |     Target: HasFieldMut<Tag, Value = Value> + 'static,
-   |                                               ^^^^^^^ lifetime requirement introduced here
-   | {
-   |     fn get_field_mut(&mut self, tag: PhantomData<Tag>) -> &mut Self::Value {
+   = note: lifetime requirement introduced here
    = note: requirement occurs because of a mutable reference to `Box<Borrowed<'_>>`
    = note: mutable references are invariant over their type parameter
    = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance

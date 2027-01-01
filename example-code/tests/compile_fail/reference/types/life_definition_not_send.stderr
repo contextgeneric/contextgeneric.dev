@@ -9,9 +9,6 @@ note: required because it appears within the type `PhantomData<*mut &'static ()>
   --> $RUST/core/src/marker.rs
 note: required because it appears within the type `Life<'static>`
   --> $CARGO/cgp-field-$VERSION/src/types/life.rs
-   |
-   | pub struct Life<'a>(pub PhantomData<*mut &'a ()>);
-   |            ^^^^
 note: required by a bound in `require_send`
   --> tests/compile_fail/reference/types/life_definition_not_send.rs:20:20
    |
@@ -29,9 +26,6 @@ note: required because it appears within the type `PhantomData<*mut &'static ()>
   --> $RUST/core/src/marker.rs
 note: required because it appears within the type `Life<'static>`
   --> $CARGO/cgp-field-$VERSION/src/types/life.rs
-   |
-   | pub struct Life<'a>(pub PhantomData<*mut &'a ()>);
-   |            ^^^^
 note: required because it appears within the type `PhantomData<Life<'static>>`
   --> $RUST/core/src/marker.rs
 note: required because it appears within the type `GetName<'static>`

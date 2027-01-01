@@ -22,9 +22,6 @@ error[E0599]: the method `downcast` exists for enum `__PartialFooBarBaz<IsVoid, 
            which is required by `&mut __PartialFooBarBaz<IsVoid, IsPresent, IsPresent>: CanDowncast<_>`
 note: the trait `HasExtractor` must be implemented
   --> $CARGO/cgp-field-$VERSION/src/traits/extract_field.rs
-   |
-   | pub trait HasExtractor {
-   | ^^^^^^^^^^^^^^^^^^^^^^
    = help: items from traits can only be used if the trait is implemented and in scope
    = note: the following trait defines an item `downcast`, perhaps you need to implement it:
            candidate #1: `CanDowncast`

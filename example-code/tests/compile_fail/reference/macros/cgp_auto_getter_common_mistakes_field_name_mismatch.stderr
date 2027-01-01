@@ -20,9 +20,6 @@ note: the following trait bounds were not satisfied:
    |           ^^^^^^^
 note: the trait `cgp::macro_prelude::HasField` must be implemented
   --> $CARGO/cgp-field-$VERSION/src/traits/has_field.rs
-   |
-   | pub trait HasField<Tag> {
-   | ^^^^^^^^^^^^^^^^^^^^^^^
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `HasName` defines an item `name`, perhaps you need to implement it
   --> tests/compile_fail/reference/macros/cgp_auto_getter_common_mistakes_field_name_mismatch.rs:6:1

@@ -8,12 +8,12 @@ error[E0277]: the trait bound `PathCons<Symbol<3, cgp::macro_prelude::Chars<'a',
    = help: the following other types implement trait `cgp::prelude::DefaultNamespace<Components>`:
              AsyncComputerComponent
              AsyncComputerRefComponent
+             CommonLogFieldsGetterComponent
              ComputerComponent
              ComputerRefComponent
              ErrorRaiserComponent
+             ErrorRaiserWithContextComponent
              ErrorTypeProviderComponent
-             ErrorWrapperComponent
-             GreeterComponent
            and $N others
 note: required for `App` to implement `DelegateComponent<PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<GreeterComponent, Nil>>>`
   --> tests/compile_fail/reference/attributes/prefix_rejected_unbound_path.rs:20:1

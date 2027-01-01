@@ -19,3 +19,5 @@ check_components! {
         ValueSerializerComponent: Vec<u64>,
     }
 }
+
+fn main() {}

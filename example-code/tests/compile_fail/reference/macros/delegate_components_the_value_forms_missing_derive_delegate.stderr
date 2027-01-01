@@ -11,7 +11,9 @@ error[E0277]: the trait bound `cgp::prelude::UseDelegate<AreaCalculatorComponent
              IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
              IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
              IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+             IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
              IsProviderFor<ErrorWrapperComponent, __Context__, Detail>
+             IsProviderFor<ErrorWrapperWithContextComponent, __Context__, Detail>
              IsProviderFor<HandlerComponent, __Context__, (Code, Input)>
              IsProviderFor<HandlerRefComponent, __Context__, (Code, Input)>
              IsProviderFor<ProducerComponent, __Context__, Code>

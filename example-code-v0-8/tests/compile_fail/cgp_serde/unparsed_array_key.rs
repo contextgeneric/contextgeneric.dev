@@ -12,3 +12,5 @@ delegate_components! {
         @ValueDeserializerComponent.[u8; 32]: UseSerde,
     }
 }
+
+fn main() {}

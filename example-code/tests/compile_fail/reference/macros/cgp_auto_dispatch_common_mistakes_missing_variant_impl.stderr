@@ -7,17 +7,10 @@ error[E0599]: the method `area` exists for reference `&Shape`, but its trait bou
 32 |     shape.area()
    |           ^^^^ method cannot be called on `&Shape` due to unsatisfied trait bounds
    |
-  ::: $CARGO/cgp-dispatch-$VERSION/src/providers/matchers/match_with_field_handlers.rs
-   |
-   | pub struct MatchWithValueHandlersRef<Provider = UseContext>(pub PhantomData<Provider>);
-   | ----------------------------------------------------------- doesn't satisfy `<_ as Computer<(), (), &&Shape>>::Output = f64`, `<_ as Computer<(), (), &Shape>>::Output = f64`, `_: Computer<(), (), &&Shape>` or `_: Computer<(), (), &Shape>`
-   |
 note: the following trait bounds were not satisfied:
-      `&Shape: HasExtractor`
-      `<MatchWithValueHandlersRef<ComputeArea> as Computer<(), (), &'__a__ &Shape>>::Output = f64`
-      `<MatchWithValueHandlersRef<ComputeArea> as Computer<(), (), &'__a__ Shape>>::Output = f64`
-      `MatchWithValueHandlersRef<ComputeArea>: Computer<(), (), &'__a__ &Shape>`
-      `MatchWithValueHandlersRef<ComputeArea>: Computer<(), (), &'__a__ Shape>`
+      `&Shape: HasExtractorRef`
+      `&Shape: HasFields`
+      `Either<cgp::macro_prelude::Field<Symbol<6, cgp::macro_prelude::Chars<'C', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', Nil>>>>>>>, Circle>, Either<cgp::macro_prelude::Field<Symbol<9, cgp::macro_prelude::Chars<'R', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>, Rectangle>, Void>>: __CgpDispatchWalk__HasArea__area<'__a__, __PartialRefShape<'__a__, IsRef, IsPresent, IsPresent>>`
   --> tests/compile_fail/reference/macros/cgp_auto_dispatch_common_mistakes_missing_variant_impl.rs:20:1
    |
 20 | #[cgp_auto_dispatch]

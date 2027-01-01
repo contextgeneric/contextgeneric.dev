@@ -11,9 +11,6 @@ error[E0277]: the size for values of type `str` cannot be known at compilation t
    = help: the trait `Sized` is not implemented for `str`
 note: required by an implicit `Sized` bound in `UseFieldRef`
   --> $CARGO/cgp-field-$VERSION/src/impls/use_ref.rs
-   |
-   | pub struct UseFieldRef<Tag, Value>(pub PhantomData<(Tag, Value)>);
-   |                             ^^^^^ required by the implicit `Sized` requirement on this type parameter in `UseFieldRef`
    = note: this error originates in the macro `delegate_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0271]: type mismatch resolving `<UseFieldRef<Symbol<4, Chars<'n', Chars<'a', Chars<'m', Chars<'e', Nil>>>>>, str> as FieldGetter<Person, NameGetterComponent>>::Value == String`
@@ -78,6 +75,3 @@ error[E0277]: the size for values of type `str` cannot be known at compilation t
    = help: the trait `Sized` is not implemented for `str`
 note: required by an implicit `Sized` bound in `UseFieldRef`
   --> $CARGO/cgp-field-$VERSION/src/impls/use_ref.rs
-   |
-   | pub struct UseFieldRef<Tag, Value>(pub PhantomData<(Tag, Value)>);
-   |                             ^^^^^ required by the implicit `Sized` requirement on this type parameter in `UseFieldRef`

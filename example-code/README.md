@@ -30,7 +30,6 @@ pulls in a module tree that mirrors that section's pages:
 - `tests/comparisons_tests.rs` → `tests/comparisons/`, mirroring `docs/comparisons/`
 - `tests/tutorials_tests.rs` → `tests/tutorials/`, mirroring `docs/tutorials/`
 - `tests/compile_fail_tests.rs` → `tests/compile_fail/`, the snippets the pages **reject** (see below)
-- `tests/blog_tests.rs` → `tests/blog/`, the current release draft's worked examples
 
 **A standalone page gets a test binary of its own instead**, since there is no section tree for it to
 sit in: `tests/quickstart.rs` answers `docs/quickstart.md`, `tests/overview.rs` answers `docs/overview.md`, and `tests/front_page.rs` answers the front page. Use this form only for a page that has no
@@ -46,8 +45,6 @@ One file per page, at the matching path with the file name in `snake_case`:
 | `docs/comparisons/` | complete — one file per page under `tests/comparisons/`; only the CGP side of each page is checked here, since the other language's snippets are compiled against the toolchain the page names |
 | `docs/tutorials/` | partial — `area-calculation/checking.md`, whose three quoted diagnostics are the reason it is mirrored, and `storage-backend.md`, one module per step assembled from the page's blocks, with its deliberate mistake at `tests/compile_fail/tutorials/`; the rest is filled in lazily |
 | `docs/quickstart.md` | complete — `tests/quickstart.rs`, a standalone binary rather than a section tree |
-| `blog/2026-11-18-v0.8.0-release.md` | complete — `tests/blog/v0_8_0_release.rs` checks each wiring stage, the default-binding alternatives, and the migrated configuration; the deliberate missing-field error is a compile-fail fixture |
-| `blog/2026-11-29-incoherent-rust-today.md` | complete for the CGP code the post keeps — `tests/blog/incoherent_rust_today.rs` checks each desugaring by heading, the arena deserializer against `cgp-serde`, and the Hypershell program against `hypershell`; the four sections that use the `Name` component need nightly's `const_type_name`, so they and the struct-binding type error are in [`example-code-nightly`](../example-code-nightly/README.md); the Cairo translation moves to a comparison page |
 | front page (`src/pages/index.tsx`) | complete — `tests/front_page.rs`, a standalone binary for the hero's CGP block, with the hero's rejected block at `tests/compile_fail/front_page/`; the text between each `front-page:` marker pair is exactly what the page shows, the rejected block starts at its fixture's first line so the page's quoted `E0119` names the lines the page numbers, and a test compares that quote with the fixture's snapshot |
 | `docs/overview.md` | complete — `tests/overview.rs`, a standalone binary with one module per key feature and stand-ins for the storage clients and the database pool the page names; the type-safe-wiring section's missing-field program is at `tests/compile_fail/overview/` |
 | remaining orientation pages | none yet |
@@ -85,7 +82,10 @@ a wiring line, a provider name, an item that exists on one side and not the othe
 disagree, find out which is wrong rather than assuming: the crate is checked by the compiler and the
 page is not, so the page is the likelier culprit, but a stale file here is worse than no file.
 
-## Nightly-only snippets
+## Snippets in the other crates
+
+A snippet that needs `cgp-serde` or Hypershell, which use `cgp` 0.8.0, or that is from a post about
+that release, lives in [`example-code-v0-8`](../example-code-v0-8/README.md).
 
 A snippet that uses an unstable Rust feature cannot compile here, since this crate builds on the pinned
 stable release. It lives in the sibling [`example-code-nightly`](../example-code-nightly/README.md)
@@ -118,22 +118,13 @@ normalizes, just as the crate's own files and the standard library are written a
 wording, so [`rust-toolchain.toml`](rust-toolchain.toml) pins the compiler and a bump re-blesses the
 suite.
 
-## Diagnostic capture programs
-
-`diagnostics/cgp_serde/` holds complete programs for the cgp-serde debugging guide's missing
-`Vec<u8>` entry, missing iterator-reference entry, absent JSON error wiring, and fixed-size array
-key rejected by the macro parser. Each program is intended to fail. The diagnostic capture harness
-compiles each file as a library with the sibling `cgp` and `cgp-serde` checkouts, using cargo-cgp's
-pinned nightly and local driver.
+## Diagnostic capture program
 
 `diagnostics/reference/shared_missing_name.rs` reproduces the compile-errors page's merged
-diagnostic: three checked components need the same absent field. The capture must show all three
-check entries and both secondary labels, so a single call failure cannot substitute for it.
-
-These programs are checked by the diagnostic capture harness. The cgp-serde cases need the project's
-own dependencies, and the reference case checks cargo-cgp's diagnostic merging. `cargo test` and CI
-do not compile these files; fresh diagnostic captures check their failures. The remaining Projects
-examples are checked in their project checkouts.
+diagnostic: three checked components need the same absent field. The output of `cargo cgp check` on
+it must show all three check entries and both secondary labels, so a single call failure cannot
+substitute for it. `cargo test` and CI do not compile this file, because it checks how cargo-cgp
+merges diagnostics. The remaining Projects examples are checked in their project checkouts.
 
 ## Generated code
 
@@ -155,10 +146,26 @@ in the parent `mod.rs`, adding a row to the table above, and leaving `cargo test
 rejected snippet means writing a fixture under `tests/compile_fail/`, blessing its `.stderr` with
 `TRYBUILD=overwrite cargo test --test compile_fail_tests`, and leaving `cargo test` green.
 
+## Snippets that wait for their page
+
+Some pages still describe an earlier `cgp`, and their code does not compile on the release that this
+crate checks. One line leaves each such file out, with the comment `waits for its page`:
+
+- **A module** has its `mod` line commented out in the parent `mod.rs`.
+- **A fixture that compiles now** is in the list `ACCEPTED_NOW` in `tests/compile_fail_tests.rs`.
+
+The change that revises the page removes the line, and brings the file back or deletes it with the
+snippet. `grep -rn 'waits for its page' tests` lists the files that are left.
+
 ## The `cgp` version
 
-The crate checks the pages against the `cgp` release the site documents, pinned from crates.io as
-`cgp = "0.8.0"`, the same pin the Quickstart and the tutorials show. The `.stderr` files quote that
-release's sources through trybuild's `$CARGO` path, so they do not depend on the machine. At the next
-release, change the pin with the pages' pins and re-bless the snapshots, since quoted line numbers
-can move.
+The crate checks the pages against the `cgp` release the site documents. That release is 0.9.0,
+which is not on crates.io yet, so `cgp` comes from its `v0.9.0` branch, and the backends
+`cgp-error-anyhow` and `cgp-log-tracing` from the `cgp-crates` repository. Once the release is
+published:
+
+1. Pin all three from crates.io, as the Quickstart and the tutorials show the `cgp` pin.
+2. Delete `registry_paths.sh` and the lines of `tests/compile_fail_tests.rs` that name it. The
+   script gives a crate from Git the path that it will have from crates.io, so that the `.stderr`
+   files quote it as `$CARGO/…` and do not depend on the machine.
+3. Re-bless the snapshots, and read what changed.

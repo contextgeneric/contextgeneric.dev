@@ -52,14 +52,9 @@ error[E0277]: the trait bound `Promote<Add>: TryComputer<App, (), (u64, u64)>` i
    |
 help: the trait `TryComputer<Context, Code, Input>` is conditionally implemented for `Promote<Provider>`
   --> $CARGO/cgp-handler-$VERSION/src/providers/promote.rs
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/promote.rs
    |
-   | / impl<Context, Code, Input, Output, Provider> TryComputer<Context, Code, Input> for Promote<Provider>
-   | | where
-   | |     Context: HasErrorType,
-   | |              ------------
-   | |              |
-   | |              unsatisfied requirement introduced here: `App: HasErrorType`
-   | |              unsatisfied requirement introduced here: `App: HasErrorType`
-   | |     Provider: Computer<Context, Code, Input, Output = Output>,
-   | |______________________________________________________________^
+   = note: unsatisfied requirement introduced here: `App: HasErrorType`
+   |
+   = note: unsatisfied requirement introduced here: `App: HasErrorType`
    = note: required for `Add` to implement `TryComputer<App, (), (u64, u64)>`

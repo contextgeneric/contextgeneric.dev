@@ -6,18 +6,16 @@ publish = false
 description = "Compiled counterparts of the code shown on contextgeneric.dev. Not part of the site."
 
 [dependencies]
-# The `cgp` release the site documents.
-cgp = { version = "0.8.0", features = ["alloc"] }
+# The `cgp` release the site documents. It comes from the branch of that release until 0.9.0 is on
+# crates.io, as do the backend crates below.
+cgp = { git = "https://github.com/contextgeneric/cgp", branch = "v0.9.0", features = ["alloc"] }
 
 [dev-dependencies]
 anyhow = "1.0.104"
 cap-std = "3.4.6"
-cgp-error-anyhow = "0.8.0"
-cgp-serde = "0.3.0"
-cgp-serde-json = "0.3.0"
+cgp-error-anyhow = { git = "https://github.com/contextgeneric/cgp-crates" }
+cgp-log-tracing = { git = "https://github.com/contextgeneric/cgp-crates" }
 futures = "0.3.34"
-hypershell = "0.2.0"
 serde = { version = "1.0.229", features = ["derive"] }
 tokio = { version = "1.54.1", features = ["fs", "macros", "rt-multi-thread"] }
 trybuild = "1.0.125"
-typed-arena = "2.0.2"

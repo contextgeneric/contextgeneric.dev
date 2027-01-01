@@ -39,9 +39,10 @@ Each kind of task has its reading in the knowledge base's `website/` section:
 - **Adding or moving a page, or writing a blog post:** `writing-guides/README.md` and
   `information-architecture.md`.
 - **Changing the theme or a page's styles:** `visual-design.md`.
-- **Changing the build, the navigation, or the `example-code` crates:** `site.md`,
-  [example-code/README.md](example-code/README.md), and
-  [example-code-nightly/README.md](example-code-nightly/README.md).
+- **Changing the build, the navigation, or the `example-code` crates:** `site.md`, and the README of
+  the crate: [example-code](example-code/README.md),
+  [example-code-nightly](example-code-nightly/README.md), or
+  [example-code-v0-8](example-code-v0-8/README.md).
 
 ## Public prose
 
@@ -97,6 +98,8 @@ Every snippet on a page is verified against current CGP:
 - Put a snippet that shows an unstable feature it needs in the `example-code-nightly/` crate
   instead, on the nightly it pins, as
   [example-code-nightly/README.md](example-code-nightly/README.md) describes.
+- Put a snippet that uses `cgp-serde` or Hypershell in the `example-code-v0-8/` crate while those
+  projects use `cgp` 0.8.0, as [example-code-v0-8/README.md](example-code-v0-8/README.md) describes.
 - Run the `example-code` tests after changing a page's code, as
   [example-code/README.md](example-code/README.md) describes, and the `example-code-nightly` tests
   when the page has nightly snippets.

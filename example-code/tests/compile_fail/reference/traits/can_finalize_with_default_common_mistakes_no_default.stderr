@@ -26,9 +26,6 @@ error[E0599]: the method `finalize_with_default` exists for struct `__PartialSer
            which is required by `&mut __PartialServer<IsPresent, IsNothing>: CanFinalizeWithDefault`
 note: the trait `TransformMapFields` must be implemented
   --> $CARGO/cgp-field-$VERSION/src/traits/transform_map.rs
-   |
-   | pub trait TransformMapFields<Transform, TargetMap> {
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: items from traits can only be used if the trait is implemented and in scope
    = note: the following trait defines an item `finalize_with_default`, perhaps you need to implement it:
            candidate #1: `CanFinalizeWithDefault`

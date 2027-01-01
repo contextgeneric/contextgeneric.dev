@@ -6,12 +6,10 @@ error[E0277]: the trait bound `cgp::macro_prelude::Chars<'a', Nil>: StaticString
   |
 help: the following other types implement trait `cgp::cgp_core::cgp_field::traits::static_string::StaticBytes`
  --> $CARGO/cgp-field-$VERSION/src/traits/static_string.rs
+ ::: $CARGO/cgp-field-$VERSION/src/traits/static_string.rs
   |
-  | / impl<const LEN: usize, Chars> StaticBytes for Symbol<LEN, Chars>
-  | | where
-  | |     Chars: MaybeChars,
-  | |______________________^ `Symbol<LEN, Chars>`
-...
-  |   impl StaticBytes for Nil {
-  |   ^^^^^^^^^^^^^^^^^^^^^^^^ `Nil`
+  = note: `Symbol<LEN, Chars>`
+ ::: $CARGO/cgp-field-$VERSION/src/traits/static_string.rs
+  |
+  = note: `Nil`
   = note: required for `cgp::macro_prelude::Chars<'a', Nil>` to implement `StaticString`

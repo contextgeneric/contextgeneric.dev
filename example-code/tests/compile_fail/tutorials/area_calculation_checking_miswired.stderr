@@ -10,6 +10,8 @@ help: the trait `HasField<Symbol<5, Chars<'w', Chars<'i', Chars<'d', Chars<'t', 
    |
 49 |     pub radius: f64,
    |         ^^^^^^
+   = note: required for `UseContext` to implement `FieldGetter<PlainCircle, Symbol<5, cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', Nil>>>>>>>`
+   = note: required for `CopyField` to implement `ValueGetter<PlainCircle, Symbol<5, cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', Nil>>>>>>>`
 note: required for `PlainCircle` to implement `RectangleArea`
   --> tests/compile_fail/tutorials/area_calculation_checking_miswired.rs:10:1
    |

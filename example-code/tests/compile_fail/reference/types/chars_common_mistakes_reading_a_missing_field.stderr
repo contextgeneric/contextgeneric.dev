@@ -10,6 +10,8 @@ help: the trait `HasField<Symbol<5, Chars<'w', Chars<'i', Chars<'d', Chars<'t', 
    |
 21 |     pub height: f64,
    |         ^^^^^^
+   = note: required for `UseContext` to implement `FieldGetter<Rectangle, Symbol<5, cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', Nil>>>>>>>`
+   = note: required for `CopyField` to implement `ValueGetter<Rectangle, Symbol<5, cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', Nil>>>>>>>`
 note: required for `RectangleArea` to implement `IsProviderFor<AreaCalculatorComponent, Rectangle>`
   --> tests/compile_fail/reference/types/chars_common_mistakes_reading_a_missing_field.rs:12:1
    |

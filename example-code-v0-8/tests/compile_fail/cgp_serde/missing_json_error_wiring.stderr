@@ -1,0 +1,29 @@
+error[E0599]: the method `deserialize_json_string` exists for struct `Ctx`, but its trait bounds were not satisfied
+  --> tests/compile_fail/cgp_serde/missing_json_error_wiring.rs:18:34
+   |
+ 8 | pub struct Ctx;
+   | -------------- method `deserialize_json_string` not found for this struct because it doesn't satisfy `Ctx: CanDeserializeJsonString<_>` or `Ctx: HasErrorType`
+...
+18 |     let _r: Result<u64, _> = Ctx.deserialize_json_string("1");
+   |                                  ^^^^^^^^^^^^^^^^^^^^^^^ method cannot be called on `Ctx` due to unsatisfied trait bounds
+   |
+  ::: $CARGO/cgp-serde-json-$VERSION/src/providers/from_str.rs
+   |
+   | pub struct DeserializeFromJsonString<InDeserializer = DeserializeFromJsonReader>(
+   | -------------------------------------------------------------------------------- doesn't satisfy `<_ as TryComputer<Ctx, DeserializeJson<_>, &str>>::Output = _` or `_: TryComputer<Ctx, DeserializeJson<_>, &str>`
+   |
+   = note: the following trait bounds were not satisfied:
+           `<DeserializeFromJsonString as TryComputer<Ctx, DeserializeJson<_>, &'a str>>::Output = _`
+           which is required by `Ctx: CanDeserializeJsonString<_>`
+           `DeserializeFromJsonString: TryComputer<Ctx, DeserializeJson<_>, &'a str>`
+           which is required by `Ctx: CanDeserializeJsonString<_>`
+           `Ctx: HasErrorType`
+           which is required by `Ctx: CanDeserializeJsonString<_>`
+note: the trait `HasErrorType` must be implemented
+  --> $CARGO/cgp-error-$VERSION/src/traits/has_error_type.rs
+   |
+   | pub trait HasErrorType {
+   | ^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `deserialize_json_string`, perhaps you need to implement it:
+           candidate #1: `CanDeserializeJsonString`

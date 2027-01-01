@@ -9,9 +9,6 @@ error[E0599]: no method named `finalize_extract` found for enum `__PartialShape<
    |
 note: the method `finalize_extract` exists on the type `<IsVoid as MapType>::Map<Rectangle>`
   --> $CARGO/cgp-field-$VERSION/src/traits/extract_field.rs
-   |
-   |     fn finalize_extract<T>(self) -> T;
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: items from traits can only be used if the trait is implemented and in scope
    = note: the following trait defines an item `finalize_extract`, perhaps you need to implement it:
            candidate #1: `FinalizeExtract`

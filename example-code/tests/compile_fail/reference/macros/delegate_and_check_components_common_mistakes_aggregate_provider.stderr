@@ -14,6 +14,8 @@ help: the trait `cgp::macro_prelude::HasField<Symbol<5, cgp::macro_prelude::Char
    |
 17 |     pub width: f64,
    |         ^^^^^
+   = note: required for `UseContext` to implement `FieldGetter<GeometryComponents, Symbol<5, cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', Nil>>>>>>>`
+   = note: required for `CopyField` to implement `ValueGetter<GeometryComponents, Symbol<5, cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', Nil>>>>>>>`
 note: required for `RectangleArea` to implement `IsProviderFor<AreaCalculatorComponent, GeometryComponents>`
   --> tests/compile_fail/reference/macros/delegate_and_check_components_common_mistakes_aggregate_provider.rs:8:1
    |

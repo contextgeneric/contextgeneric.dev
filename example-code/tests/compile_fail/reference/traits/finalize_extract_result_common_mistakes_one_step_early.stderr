@@ -15,6 +15,3 @@ error[E0599]: the method `finalize_extract_result` exists for enum `Result<Recta
            which is required by `Result<Rectangle, __PartialShape<IsPresent, IsVoid>>: FinalizeExtractResult`
 note: the trait `FinalizeExtract` must be implemented
   --> $CARGO/cgp-field-$VERSION/src/traits/extract_field.rs
-   |
-   | pub trait FinalizeExtract {
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^
