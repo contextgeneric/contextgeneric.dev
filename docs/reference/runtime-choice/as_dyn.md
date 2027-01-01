@@ -32,8 +32,8 @@ pub struct AsDyn<Provider>(pub PhantomData<fn() -> Provider>);
 
 - **`AsDyn::<Provider>::new()`** creates the value. It is a `const fn`, and `Default` gives the same
   value.
-- **The provider** can be any that the component has, a [higher-order
-  provider](/docs/concepts/higher-order-providers) such as `NotifyTwice<NotifyByEmail>` included.
+- **The provider** can be any provider of the component, including a [higher-order
+  provider](/docs/concepts/higher-order-providers) such as `NotifyTwice<NotifyByEmail>`.
 - **The value holds nothing,** and is `Send` and `Sync` for every provider. For a value with state,
   implement the generated trait for [a type of your own](./derive_dyn.md#a-type-of-your-own).
 

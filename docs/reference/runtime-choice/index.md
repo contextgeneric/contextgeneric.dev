@@ -71,18 +71,18 @@ makes the call is the same as with any other wiring.
 
 ## A provider as a value
 
-`NotifyByEmail` is a struct without data. The wiring table names it, the compiler finds its code
-from that name, and the running program never creates one. Its methods do not even have a `self`:
-they take the context in its place.
+`NotifyByEmail` is a struct without data. The wiring table names it, and the compiler finds its code
+from that name. The running program never creates a value of it. Its methods do not even have a
+`self`: they take the context in its place.
 
-A configuration file is read long after the table was compiled, so the choice has to be stored
-somewhere, and a field can store only a value. `AsDyn<NotifyByEmail>` is a value that stands for the
+A configuration file is read only when the program runs, so the choice has to be stored in the
+program. A field can store only a value, and `AsDyn<NotifyByEmail>` is a value that stands for the
 provider. Its methods have a `&self`, as a [trait object](/docs/reference/glossary#trait-object)
 needs, and pass each call on to `NotifyByEmail` with the context.
 
 Only the step from the field to the provider happens while the program runs. `NotifyByEmail` still
-reads `smtp_relay` from `App`, and raises its errors in the type that `App` chose, and the compiler
-checks both.
+reads `smtp_relay` from `App` and raises its errors in the error type of `App`. The compiler checks
+both, as in any other wiring.
 
 ## When to use it
 
@@ -94,9 +94,9 @@ Use these constructs when the same program has to run with either implementation
 - **A running service** changes the implementation, by a new value in the field.
 
 Name the provider in the wiring when each application has only one, as in
-`NotifierComponent: NotifyByEmail`. The application then needs only the fields that this provider
-reads, and each call is direct. You can start this way and add `#[derive_dyn]` later, because the
-attribute leaves the component and its providers as they are.
+`NotifierComponent: NotifyByEmail`. The application then needs only the fields of this one provider,
+and each call is direct. You can start this way and add `#[derive_dyn]` later. The attribute leaves
+the component and its providers as they are.
 
 Two other choices look similar and have constructs of their own. To choose by the *type* of a value,
 use the [`open`
@@ -108,16 +108,16 @@ dispatch](../enum-dispatch/index.md).
 
 - **Import `UseDyn` and `AsDyn`** from `cgp::core::component`, as in the example. The attribute
   needs no import of its own.
-- **The choice is among the providers that the program names.** `notifier_from_config` lists them,
-  and a provider that is missing there needs a new build.
+- **The choice is among the providers that the program names.** `notifier_from_config` lists them.
+  To add another, change the function and build the program again.
 - **The context has to satisfy each provider that it may hold.** `App` has the settings for email
   and for Slack, also where only one is used.
 - **Each call of the component goes through a [vtable](/docs/reference/glossary#vtable),** as a call
   of any `dyn Trait` does. The other components of the context keep their direct calls.
 - **Check the providers as well as the field.** A plain check of the component sees only that the
   field holds a `DynNotifier<App>`. A second check with
-  [`#[check_providers]`](../checking/check_components.md) names what the configuration can choose,
-  so that a setting missing from `App` is reported by name:
+  [`#[check_providers]`](../checking/check_components.md) names the providers that the configuration
+  can choose. The error for a missing setting then names the field:
 
   ```rust
   check_components! {

@@ -21,8 +21,8 @@ CI runs the same suite with the compile-fail snapshots skipped
 A snippet belongs here in one of two cases. Everything else stays in `example-code`:
 
 - **It uses a project on `cgp` 0.8.0.** `cgp-serde` 0.3.0 and Hypershell 0.2.0 implement the traits
-  of that release, which are other traits than those of `cgp` 0.9.0. When such a project moves to a
-  newer `cgp`, its snippets move to `example-code`.
+  of that release, and the compiler treats the traits of `cgp` 0.9.0 as different ones. When such a
+  project moves to a newer `cgp`, its snippets move to `example-code`.
 - **It is from a blog post about `cgp` 0.8.0.** A published post is not revised, so its code stays
   on the release that it describes.
 

@@ -35,8 +35,8 @@ delegate_components! {
 }
 ```
 
-A call of `app.greet()` now runs the provider that the field `greeter` holds, which
-[`AsDyn`](./as_dyn.md) puts there.
+A call of `app.greet()` now runs the provider in the field `greeter`. [`AsDyn`](./as_dyn.md) turns a
+provider into a value for that field.
 
 ## Forms
 
@@ -163,8 +163,9 @@ pub trait DynGreeter<__Context__> {
 }
 ```
 
-Its `&self` is the stored value. A method that returns a borrow without a lifetime gets the lifetime
-of the context, so a type of your own returns a borrow from the context there too.
+Its `&self` is the stored value. When a method returns a borrow without a written lifetime, the
+generated method takes the lifetime of the context. A type of your own therefore has to borrow from
+the context there, and not from itself.
 
 The second item implements this trait for `AsDyn` of every provider of the component:
 
@@ -179,8 +180,8 @@ where
 }
 ```
 
-The third makes `UseDyn` a provider of the component. It reads the field, follows the pointer in it,
-and calls the value:
+The third makes `UseDyn` a provider of the component. It reads the field, dereferences the pointer
+in it, and calls the value:
 
 ```rust
 impl<__Context__, __Tag__, __Value__, __Dyn__> Greeter<__Context__> for UseDyn<__Tag__>
