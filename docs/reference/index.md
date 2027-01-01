@@ -263,7 +263,7 @@ If you arrived knowing one of these names, this is where it lives.
 | `ToFieldHandlers`, `HasFieldHandlers`, `MapFieldHandler`, `MapExtractFieldAndHandle`, `MapExtractFirstFieldAndHandle` | [`MatchWithFieldHandlers`](./handlers/dispatch/match_with_field_handlers.md) |
 | `ToBuildAndMergeHandler` | [`BuildAndMergeOutputs`](./handlers/dispatch/build_and_merge_outputs.md) |
 | `IsPresent`, `IsNothing`, `IsVoid`, `IsOptional` | [`MapType`](./extensible-data/maps/map_type.md) |
-| `IsRef`, `IsMut`, `IsOwned` | [`MapTypeRef`](./extensible-data/maps/map_type_ref.md) |
+| `IsRef`, `IsMut` | [`MapTypeRef`](./extensible-data/maps/map_type_ref.md) |
 | `product!` (the value-level form) | [`Product!`](./type-level/product.md) |
 | `CanCompute`, `CanComputeRef`, `CanComputeAsync`, `CanComputeAsyncRef` | [`Computer`](./handlers/components/computer.md), [`ComputerRef`](./handlers/components/computer_ref.md), [`AsyncComputer`](./handlers/components/async_computer.md), [`AsyncComputerRef`](./handlers/components/async_computer_ref.md) |
 | `CanTryCompute`, `CanTryComputeRef`, `CanHandle`, `CanHandleRef`, `CanProduce` | [`TryComputer`](./handlers/components/try_computer.md), [`TryComputerRef`](./handlers/components/try_computer_ref.md), [`Handler`](./handlers/components/handler.md), [`HandlerRef`](./handlers/components/handler_ref.md), [`Producer`](./handlers/components/producer.md) |

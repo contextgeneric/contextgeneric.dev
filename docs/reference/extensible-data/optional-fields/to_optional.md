@@ -52,8 +52,9 @@ and one in the state `IsNothing` becomes `None`.
 - **Call it after [`build_from`](../casts/can_build_from.md)** and after the steps of [builder
   functions](../builder-functions/index.md). An optional builder does not take them.
 - **To start with no field set,** call [`optional_builder()`](./has_optional_builder.md).
-- **There is no way back in one call.** A single field can go back to a strict state with
-  [`UpdateField`](../builder-traits/update_field.md).
+- **CGP has no method for the way back.** A single field can go back to a strict state with
+  [`UpdateField`](../builder-traits/update_field.md), and all fields with a
+  [`TransformMap`](../maps/transform_map.md) of your own.
 
 ## Errors
 

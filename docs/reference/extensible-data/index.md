@@ -108,6 +108,8 @@ field, and a `match` a missing variant. For the other cases, start from what you
 | Move the fields of one struct into another | [`CanBuildFrom`](./casts/can_build_from.md) |
 | Turn a value of one enum into another | [`CanUpcast`](./casts/can_upcast.md) or [`CanDowncast`](./casts/can_downcast.md) |
 | Fill the missing fields with defaults | [Optional fields](./optional-fields/index.md) |
+| Handle one variant of any enum that has it | [Extraction](./extraction/index.md) |
+| Change every field of a struct by one rule | [Maps over fields](./maps/index.md) |
 | Read one field of a type by its name | An [`#[implicit]`](../fields/implicit.md) argument |
 
 ## Rules for the group
