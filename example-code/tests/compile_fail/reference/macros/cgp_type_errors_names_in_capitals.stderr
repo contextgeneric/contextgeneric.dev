@@ -1,0 +1,59 @@
+error[E0428]: the name `__has_http_type` is defined multiple times
+  --> tests/compile_fail/reference/macros/cgp_type_errors_names_in_capitals.rs:11:11
+   |
+ 6 | pub trait HasHTTPType {
+   |           ----------- previous definition of the module `__has_http_type` here
+...
+10 | #[cgp_type]
+   | ----------- in this attribute macro expansion
+11 | pub trait HasHttpType {
+   |           ^^^^^^^^^^^ `__has_http_type` redefined here
+   |
+   = note: `__has_http_type` must be defined only once in the type namespace of this module
+   = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0252]: the name `http_type_provider` is defined multiple times
+  --> tests/compile_fail/reference/macros/cgp_type_errors_names_in_capitals.rs:10:1
+   |
+ 5 | #[cgp_type]
+   | ----------- previous import of the module `http_type_provider` here
+...
+10 | #[cgp_type]
+   | ^^^^^^^^^^^ `http_type_provider` reimported here
+   |
+   = note: `http_type_provider` must be defined only once in the type namespace of this module
+   = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0432]: unresolved import `__has_http_type`
+  --> tests/compile_fail/reference/macros/cgp_type_errors_names_in_capitals.rs:10:1
+   |
+10 | #[cgp_type]
+   | ^^^^^^^^^^^
+11 | pub trait HasHttpType {
+12 |     type Http;
+   |          ---- no `HttpTypeProviderComponent` in `__has_http_type`
+   |
+   = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: a similar name exists in the module
+   |
+12 -     type Http;
+12 +     type HTTPTypeProviderComponent;
+   |
+
+error[E0425]: cannot find type `Http` in module `http_type_provider`
+  --> tests/compile_fail/reference/macros/cgp_type_errors_names_in_capitals.rs:10:1
+   |
+10 | #[cgp_type]
+   | ^^^^^^^^^^^ not found in `http_type_provider`
+   |
+note: similarly named type alias `HTTP` defined here
+  --> tests/compile_fail/reference/macros/cgp_type_errors_names_in_capitals.rs:5:1
+   |
+ 5 | #[cgp_type]
+   | ^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: a type alias with a similar name exists
+   |
+10 - #[cgp_type]
+10 + HTTP
+   |

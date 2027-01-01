@@ -1,0 +1,5 @@
+error: an open import pins the type to the module's alias; remove the `= ...`
+  --> tests/compile_fail/reference/attributes/use_type_open_errors_equality.rs:33:37
+   |
+33 | #[use_type(Transfers.{open Amount = u8})]
+   |                                     ^^

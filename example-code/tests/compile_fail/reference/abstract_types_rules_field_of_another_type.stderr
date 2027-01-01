@@ -1,0 +1,36 @@
+error[E0599]: the method `run` exists for reference `&Window`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/abstract_types_rules_field_of_another_type.rs:30:12
+   |
+18 | pub struct Window {
+   | ----------------- doesn't satisfy `Window: Run`
+...
+30 |     window.run();
+   |            ^^^ method cannot be called on `&Window` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&Window: DelegateComponent<ScalarTypeProviderComponent>`
+      `&Window: IsProviderFor<ScalarTypeProviderComponent, &Window>`
+      `&Window: ScalarTypeProvider<&Window>`
+  --> tests/compile_fail/reference/abstract_types_rules_field_of_another_type.rs:6:1
+   |
+ 6 | #[cgp_type]
+   | ^^^^^^^^^^^
+ 7 | pub trait HasScalarType {
+   |           ^^^^^^^^^^^^^
+note: the following trait bounds were not satisfied:
+      `&Window: HasScalarType`
+      `<CopyField as ValueGetter<Window, Symbol<5, cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', Nil>>>>>>>>::Value = f32`
+  --> tests/compile_fail/reference/abstract_types_rules_field_of_another_type.rs:11:1
+   |
+11 | #[cgp_fn]
+   | ^^^^^^^^^
+12 | #[use_type(HasScalarType.Scalar)]
+   |            ^^^^^^^^^^^^^ unsatisfied trait bound introduced here
+13 | pub fn run(&self, #[implicit] width: Scalar) -> Scalar {
+   |        ^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following traits define an item `run`, perhaps you need to implement one of them:
+           candidate #1: `Run`
+           candidate #2: `CanRun`
+           candidate #3: `Runner`
+   = note: this error originates in the attribute macro `cgp_type` which comes from the expansion of the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,11 @@
+error[E0532]: cannot find tuple struct or tuple variant `Pair` in this scope
+  --> tests/compile_fail/reference/attributes/use_type_open_errors_pattern_without_the_first_fields.rs:36:9
+   |
+36 |     let Pair(.., second) = pair;
+   |         ^^^^ not found in this scope
+   |
+   = note: a type alias named `Pair` exists in another namespace
+help: consider importing this tuple struct instead
+   |
+ 4 + use crate::transfers_types::Pair;
+   |

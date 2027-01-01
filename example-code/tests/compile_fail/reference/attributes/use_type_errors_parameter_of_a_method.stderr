@@ -1,0 +1,26 @@
+error[E0053]: method `same` has an incompatible type for trait
+  --> tests/compile_fail/reference/attributes/use_type_errors_parameter_of_a_method.rs:11:1
+   |
+11 | #[cgp_impl(new ReturnSame)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected type parameter `Error`, found associated type
+...
+14 |     fn same<Error>(&self, error: Error) -> Error {
+   |             ----- expected this type parameter
+   |
+note: type in trait
+  --> tests/compile_fail/reference/attributes/use_type_errors_parameter_of_a_method.rs:8:34
+   |
+ 8 |     fn same<Error>(&self, error: Error) -> Error;
+   |                                  ^^^^^
+   = note: expected signature `fn(&__Context__, Error) -> Error`
+              found signature `fn(&__Context__, <__Context__ as cgp::prelude::HasErrorType>::Error) -> <__Context__ as cgp::prelude::HasErrorType>::Error`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: change the parameter type to match the trait
+   |
+11 - #[cgp_impl(new ReturnSame)]
+11 + Error
+   |
+help: consider further restricting this bound
+   |
+12 | #[use_type(HasErrorType<Error = Error>.Error)]
+   |                        +++++++++++++++

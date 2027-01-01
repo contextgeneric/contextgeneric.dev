@@ -1,0 +1,10 @@
+error[E0433]: cannot find type `Scalar` in this scope
+  --> tests/compile_fail/reference/attributes/use_type_errors_name_in_a_macro_call.rs:17:10
+   |
+17 |     vec![Scalar::default()]
+   |          ^^^^^^ use of undeclared type `Scalar`
+   |
+help: consider importing this type alias
+   |
+ 4 + use crate::scalar_type_provider::Scalar;
+   |

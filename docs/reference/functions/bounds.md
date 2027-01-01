@@ -58,7 +58,8 @@ The promise binds the whole module. A context with a currency that has no `Clone
 function of `wallets`. When only one function needs the trait, that function can ask for it, as
 `where Wallet: Clone`, and the module serves all contexts.
 
-Code that imports the type with `open` sees the struct, and needs the promise less often.
+Code that [imports the type with `open`](../abstract-types/use_type_open.md) sees the struct, and
+needs the promise less often.
 
 ## Expansion
 

@@ -1,26 +1,23 @@
-//! Code from `docs/reference/providers/use_delegated_type.md` — *`UseDelegatedType`*.
+//! Code from `docs/reference/abstract-types/use_delegated_type.md` — *`UseDelegatedType`*.
 //!
-//! Pins the direct form the page's Usage section shows: the built-in `TypeProviderComponent` wired to
-//! `UseDelegatedType`, so `HasType<Tag>` looks each tag up in a table of types. The alias form lives in
-//! `with_delegated_type.rs`.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Usage
-pub mod usage {
-    use core::marker::PhantomData;
-
+/// The example at the top of the page. `with_delegated_type.rs` has the form for a `#[cgp_type]`
+/// trait.
+pub mod example {
     use cgp::core::types::HasType;
     use cgp::core::types::{TypeProviderComponent, UseDelegatedType};
     use cgp::prelude::*;
 
     pub struct ScalarTag;
-    pub struct IndexTag;
+    pub struct NameTag;
 
     pub struct AppTypes;
 
     delegate_components! {
         AppTypes {
             ScalarTag: f64,
-            IndexTag: usize,
+            NameTag: String,
         }
     }
 
@@ -32,10 +29,15 @@ pub mod usage {
         }
     }
 
-    pub fn types(
-        scalar: PhantomData<<App as HasType<ScalarTag>>::Type>,
-        index: PhantomData<<App as HasType<IndexTag>>::Type>,
-    ) -> (PhantomData<f64>, PhantomData<usize>) {
-        (scalar, index)
+    check_components! {
+        App {
+            TypeProviderComponent: [ScalarTag, NameTag],
+        }
+    }
+
+    #[test]
+    fn each_tag_has_its_type() {
+        let _: <App as HasType<ScalarTag>>::Type = 1.0f64;
+        let _: <App as HasType<NameTag>>::Type = String::new();
     }
 }

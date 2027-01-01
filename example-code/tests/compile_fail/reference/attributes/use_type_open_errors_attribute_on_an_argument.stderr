@@ -1,0 +1,7 @@
+error[E0658]: attributes on expressions are experimental
+  --> tests/compile_fail/reference/attributes/use_type_open_errors_attribute_on_an_argument.rs:35:17
+   |
+35 |     Pair(first, #[allow(unused)] second)
+   |                 ^^^^^^^^^^^^^^^^
+   |
+   = note: see issue #15701 <https://github.com/rust-lang/rust/issues/15701> for more information

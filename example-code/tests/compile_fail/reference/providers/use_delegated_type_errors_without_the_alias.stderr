@@ -1,0 +1,20 @@
+error[E0277]: the trait bound `UseDelegatedType<AppTypes>: IsProviderFor<ScalarTypeProviderComponent, App>` is not satisfied
+  --> tests/compile_fail/reference/providers/use_delegated_type_errors_without_the_alias.rs:31:9
+   |
+31 |         ScalarTypeProviderComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ScalarTypeProviderComponent, App>` is not implemented for `UseDelegatedType<AppTypes>`
+   |
+help: the trait `IsProviderFor<ScalarTypeProviderComponent, App, ()>` is not implemented for `UseDelegatedType<AppTypes>`
+      but trait `IsProviderFor<TypeProviderComponent, App, ScalarTypeProviderComponent>` is implemented for it
+  --> $CARGO/cgp-type-$VERSION/src/impls/use_delegated_type.rs
+   = note: required for `App` to implement `CanUseComponent<ScalarTypeProviderComponent>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/use_delegated_type_errors_without_the_alias.rs:29:1
+   |
+29 | / check_components! {
+30 | |     App {
+31 | |         ScalarTypeProviderComponent,
+32 | |     }
+33 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

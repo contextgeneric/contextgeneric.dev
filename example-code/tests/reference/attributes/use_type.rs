@@ -1,26 +1,22 @@
-//! Code from `docs/reference/attributes/use_type.md` — *`#[use_type]`*.
+//! Code from `docs/reference/abstract-types/use_type.md` — *`#[use_type]`*.
 //!
-//! The snippets the page rejects live under `tests/compile_fail/reference/attributes/`. Type
-//! equalities are checked by assigning one `PhantomData` to a binding typed with the other.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/attributes/`.
 
-/// ## Overview
-///
-/// The error-type import, on a component whose context picks `String` as its error type.
-pub mod overview {
-    use cgp::core::error::ErrorTypeProviderComponent;
+/// The example at the top of the page, and the provider of ### A fixed type.
+pub mod example_and_a_fixed_type {
     use cgp::prelude::*;
 
-    #[cgp_component(Greeter)]
+    #[cgp_component(Loader)]
     #[use_type(HasErrorType.Error)]
-    pub trait CanGreet {
-        fn greet(&self) -> Result<String, Error>;
+    pub trait CanLoad {
+        fn load(&self, path: &str) -> Result<String, Error>;
     }
 
-    #[cgp_impl(new GreetOrFail)]
-    #[use_type(HasErrorType.Error)]
-    impl Greeter {
-        fn greet(&self) -> Result<String, Error> {
-            Ok("hello".to_owned())
+    #[cgp_impl(new LoadFile)]
+    #[use_type(HasErrorType.{Error = anyhow::Error})]
+    impl Loader {
+        fn load(&self, path: &str) -> Result<String, Error> {
+            Ok(std::fs::read_to_string(path)?)
         }
     }
 
@@ -28,28 +24,28 @@ pub mod overview {
 
     delegate_components! {
         App {
-            ErrorTypeProviderComponent: UseType<String>,
-            GreeterComponent: GreetOrFail,
+            type cgp::core::error::error_type_provider::Error = anyhow::Error;
+
+            LoaderComponent: LoadFile,
         }
     }
 
     check_components! {
         App {
-            GreeterComponent,
+            LoaderComponent,
         }
     }
 
     #[test]
-    fn the_method_names_only_the_bare_error() {
-        assert_eq!(App.greet(), Ok("hello".to_owned()));
+    fn the_error_is_that_of_anyhow() {
+        let error: anyhow::Error = App.load("no such file").unwrap_err();
+        assert!(error.is::<std::io::Error>());
     }
 }
 
-/// ## Usage, Importing several types, Pinning a type to a concrete one, and Importing from another
-/// type
-///
-/// One function per form the sections name. The page names the traits without declaring them.
-pub mod usage {
+/// ## Forms: each row of the table but `open`, several imports, and the imports that depend on each
+/// other.
+pub mod forms {
     use cgp::prelude::*;
 
     #[cgp_type]
@@ -61,20 +57,18 @@ pub mod usage {
         pub use cgp::prelude::HasErrorType;
     }
 
-    pub trait HasFooType<X> {
-        type Foo;
-        type Bar;
-    }
-
     #[cgp_type]
     pub trait HasUserIdType {
         type UserId;
     }
 
-    #[cgp_type]
-    pub trait HasCurrencyType {
-        type Currency;
+    pub trait HasFooType<T> {
+        type Foo;
+        type Bar;
     }
+
+    pub struct X;
+    pub struct Y;
 
     #[cgp_type]
     pub trait HasPasswordType {
@@ -102,84 +96,64 @@ pub mod usage {
 
     pub struct Tx<Db>(pub Db);
 
-    pub struct X;
-    pub struct Y;
-
-    #[cgp_fn]
-    #[use_type(HasScalarType.Scalar)]
-    pub fn scalar(&self, value: Scalar) -> Scalar {
-        value
-    }
-
     #[cgp_fn]
     #[use_type(errors::HasErrorType.Error)]
-    pub fn error_by_path(&self, error: Error) -> Error {
+    pub fn by_path(&self, error: Error) -> Error {
         error
     }
 
     #[cgp_fn]
     #[use_type(HasFooType<X>.Foo)]
-    pub fn foo_of_x(&self, foo: Foo) -> Foo {
+    pub fn with_an_argument(&self, foo: Foo) -> Foo {
         foo
     }
 
     #[cgp_fn]
-    #[use_type(HasUserIdType.UserId, HasCurrencyType.Currency, HasErrorType.Error)]
-    pub fn charge(&self, _user: UserId, _amount: Currency) -> Result<(), Error> {
-        Ok(())
+    #[use_type(HasFooType<X>.{Foo, Bar})]
+    pub fn two_types(&self, foo: Foo, bar: Bar) -> (Foo, Bar) {
+        (foo, bar)
     }
 
     #[cgp_fn]
-    #[use_type(HasFooType<X>.{Foo, Bar as Baz})]
-    pub fn renamed(&self, foo: Foo, baz: Baz) -> (Foo, Baz) {
-        (foo, baz)
+    #[use_type(HasFooType<X>.{Foo as MyFoo})]
+    pub fn renamed(&self, foo: MyFoo) -> MyFoo {
+        foo
     }
 
     #[cgp_fn]
     #[use_type(HasFooType<X>.{Foo as FooX}, HasFooType<Y>.{Foo as FooY})]
-    pub fn two_instantiations(&self, x: FooX, y: FooY) -> (FooX, FooY) {
+    pub fn two_traits(&self, x: FooX, y: FooY) -> (FooX, FooY) {
         (x, y)
     }
 
     #[cgp_fn]
+    #[use_type(HasScalarType.{Scalar = f64})]
+    pub fn fixed(&self) -> Scalar {
+        1.5
+    }
+
+    #[cgp_fn]
+    #[use_type(HasUserIdType.UserId, HasErrorType.Error)]
+    pub fn two_imports(&self, user: UserId) -> Result<UserId, Error> {
+        Ok(user)
+    }
+
+    #[cgp_fn]
     #[use_type(HasScalarType.{})]
-    pub fn bound_only(&self) -> <Self as HasScalarType>::Scalar
-    where
-        <Self as HasScalarType>::Scalar: Default,
-    {
-        Default::default()
+    pub fn bound_only(&self, scalar: <Self as HasScalarType>::Scalar) -> Self::Scalar {
+        scalar
     }
 
     #[cgp_fn]
-    #[use_type(HasUserIdType.UserId)]
-    #[use_type(HasCurrencyType.Currency)]
-    pub fn stacked(&self, user: UserId, amount: Currency) -> (UserId, Currency) {
-        (user, amount)
+    #[use_type(HasDbType.Db, HasPoolType<Db>.Pool)]
+    pub fn pool(&self, pool: Pool) -> Pool {
+        pool
     }
 
     #[cgp_fn]
-    #[use_type(HasErrorType.{Error = String})]
-    pub fn pinned(&self) -> Error {
-        "pinned".to_owned()
-    }
-
-    #[cgp_fn]
-    #[use_type(HasFooType<u8>.{Foo = u32})]
-    pub fn pinned_generic(&self) -> Foo {
-        7
-    }
-
-    /// A pin on a renamed import binds the associated type's own name, `Bar`.
-    #[cgp_fn]
-    #[use_type(HasFooType<X>.{Bar as Flag = bool})]
-    pub fn flag(&self, flag: Flag) -> Flag {
-        flag
-    }
-
-    #[cgp_fn]
-    #[use_type(HasPasswordType.Password, HasHashedPasswordType.{HashedPassword = Password})]
-    pub fn hash(&self, password: Password) -> HashedPassword {
-        password
+    #[use_type(HasPoolType<Db>.{Pool as Reversed}, HasDbType.Db)]
+    pub fn pool_reversed(&self, pool: Reversed) -> Reversed {
+        pool
     }
 
     #[cgp_fn]
@@ -189,33 +163,26 @@ pub mod usage {
     }
 
     #[cgp_fn]
-    #[use_type(HasScalarType.Scalar in Types)]
-    pub fn scalar_of<Types>(&self, value: Scalar) -> Scalar {
-        value
-    }
-
-    #[cgp_fn]
-    #[use_type(HasDbType.Db, HasPoolType<Db>.Pool)]
-    pub fn pool(&self, pool: Pool) -> Pool {
-        pool
+    #[use_type(HasPasswordType.Password, HasHashedPasswordType.{HashedPassword = Password})]
+    pub fn hash(&self, password: Password) -> HashedPassword {
+        password
     }
 
     pub struct App;
 
     delegate_components! {
         App {
-            ScalarTypeProviderComponent: UseType<f64>,
-            cgp::core::error::ErrorTypeProviderComponent: UseType<String>,
-            UserIdTypeProviderComponent: UseType<u64>,
-            CurrencyTypeProviderComponent: UseType<u32>,
-            PasswordTypeProviderComponent: UseType<String>,
-            HashedPasswordTypeProviderComponent: UseType<String>,
-            DbTypeProviderComponent: UseType<u8>,
-            TransactionTypeProviderComponent: UseType<Tx<u8>>,
+            type scalar_type_provider::Scalar = f64;
+            type cgp::core::error::error_type_provider::Error = anyhow::Error;
+            type user_id_type_provider::UserId = u64;
+            type password_type_provider::Password = String;
+            type hashed_password_type_provider::HashedPassword = String;
+            type db_type_provider::Db = u8;
+            type transaction_type_provider::Transaction = Tx<u8>;
         }
     }
 
-    impl<X> HasFooType<X> for App {
+    impl<T> HasFooType<T> for App {
         type Foo = u32;
         type Bar = bool;
     }
@@ -225,160 +192,38 @@ pub mod usage {
     }
 
     #[test]
-    fn every_form_resolves_against_the_wiring() {
-        assert_eq!(App.scalar(1.5), 1.5);
-        assert_eq!(App.error_by_path("e".to_owned()), "e");
-        assert_eq!(App.foo_of_x(3), 3);
-        assert_eq!(App.charge(1, 2), Ok(()));
-        assert_eq!(App.renamed(1, true), (1, true));
-        assert_eq!(App.two_instantiations(1, 2), (1, 2));
-        assert_eq!(App.bound_only(), 0.0);
-        assert_eq!(App.stacked(1, 2), (1, 2));
-        assert_eq!(App.pinned(), "pinned");
-        assert_eq!(App.pinned_generic(), 7);
-        assert!(App.flag(true));
-        assert_eq!(App.hash("pw".to_owned()), "pw");
-        assert_eq!(App.begin(4).0, 4);
-        assert_eq!(ScalarOf::<App>::scalar_of(&App, 2.5), 2.5);
+    fn every_form_resolves() {
+        assert_eq!(App.by_path(anyhow::anyhow!("e")).to_string(), "e");
+        assert_eq!(App.with_an_argument(3), 3);
+        assert_eq!(App.two_types(1, true), (1, true));
+        assert_eq!(App.renamed(4), 4);
+        assert_eq!(App.two_traits(1, 2), (1, 2));
+        assert_eq!(App.fixed(), 1.5);
+        assert_eq!(App.two_imports(7).unwrap(), 7);
+        assert_eq!(App.bound_only(2.5), 2.5);
         assert_eq!(App.pool("main"), "main");
+        assert_eq!(App.pool_reversed("main"), "main");
+        assert_eq!(App.begin(4).0, 4);
+        assert_eq!(App.hash("pw".to_owned()), "pw");
     }
 }
 
-/// ## Examples
-pub mod examples {
-    use core::ops::Mul;
-
+/// ### Where the name works: each row of the table, and the forms for the last three.
+pub mod where_the_name_works {
     use cgp::prelude::*;
 
     #[cgp_type]
     pub trait HasScalarType {
-        type Scalar: Clone + Mul<Output = Self::Scalar>;
+        type Scalar: Copy + Default;
     }
 
-    #[cgp_component(AreaCalculator)]
-    #[use_type(HasScalarType.Scalar)]
-    pub trait CanCalculateArea {
-        fn area(&self) -> Scalar;
-    }
-
-    #[cgp_impl(new RectangleArea)]
-    #[use_type(HasScalarType.Scalar)]
-    impl AreaCalculator {
-        fn area(&self, #[implicit] width: Scalar, #[implicit] height: Scalar) -> Scalar {
-            width * height
-        }
-    }
-
-    #[derive(HasField)]
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-    }
-
-    delegate_components! {
-        Rectangle {
-            ScalarTypeProviderComponent: UseType<f64>,
-            AreaCalculatorComponent: RectangleArea,
-        }
-    }
-
-    check_components! {
-        Rectangle {
-            AreaCalculatorComponent,
-        }
-    }
-
-    #[cgp_component(Loader)]
-    #[use_type(HasErrorType.Error)]
-    pub trait CanLoad {
-        fn load(&self, path: &str) -> Result<String, Error>;
-    }
-
-    #[test]
-    fn the_context_picks_the_scalar() {
-        let rect = Rectangle {
-            width: 2.0,
-            height: 3.0,
-        };
-        assert_eq!(rect.area(), 6.0);
-    }
-}
-
-/// ## When to use it
-///
-/// A construct's own associated type stays qualified beside a bare imported one.
-pub mod when_to_use_it {
-    use cgp::prelude::*;
-
-    #[cgp_component(Parser)]
-    #[use_type(HasErrorType.Error)]
-    pub trait CanParse {
-        type Output;
-
-        fn parse(&self, input: &str) -> Result<Self::Output, Error>;
-    }
-}
-
-/// ## Under the hood
-///
-/// The listing's input and its hand-written expansion, the foreign-context trait, the
-/// expression-path rewrite and its unit-struct boundary, the header rewrite, and a chain written
-/// back to front.
-pub mod under_the_hood {
-    use core::ops::Mul;
-
-    use cgp::core::field::traits::HasField;
-    use cgp::prelude::*;
-
-    #[cgp_type]
-    pub trait HasScalarType {
-        type Scalar: Clone + Mul<Output = Self::Scalar>;
-    }
-
-    #[cgp_fn]
-    #[use_type(HasScalarType.Scalar)]
-    pub fn area(&self, #[implicit] width: Scalar, #[implicit] height: Scalar) -> Scalar {
-        width * height
-    }
-
-    pub trait AreaExpanded: HasScalarType {
-        fn area_expanded(&self) -> <Self as HasScalarType>::Scalar;
-    }
-
-    impl<__Context__> AreaExpanded for __Context__
-    where
-        Self: HasField<Symbol!("width"), Value = <Self as HasScalarType>::Scalar>
-            + HasField<Symbol!("height"), Value = <Self as HasScalarType>::Scalar>,
-        Self: HasScalarType,
-    {
-        fn area_expanded(&self) -> <Self as HasScalarType>::Scalar {
-            let width: <Self as HasScalarType>::Scalar =
-                self.get_field(PhantomData::<Symbol!("width")>).clone();
-            let height: <Self as HasScalarType>::Scalar =
-                self.get_field(PhantomData::<Symbol!("height")>).clone();
-            width * height
-        }
-    }
-
-    #[cgp_fn]
-    #[use_type(HasScalarType.Scalar in Types)]
-    pub fn area_of<Types>(&self, scalar: Scalar) -> Scalar {
-        scalar
-    }
-
-    pub trait Begin {
-        fn begin() -> Self;
+    pub trait IsPool {
+        type Conn;
     }
 
     #[cgp_type]
-    pub trait HasTransactionType {
-        type Transaction: Begin;
-    }
-
-    #[cgp_fn]
-    #[use_type(HasTransactionType.Transaction)]
-    pub fn start(&self) -> Transaction {
-        Transaction::begin()
+    pub trait HasPoolType {
+        type Pool: IsPool;
     }
 
     pub struct Marker;
@@ -388,99 +233,181 @@ pub mod under_the_hood {
         type Marker;
     }
 
-    #[cgp_fn]
-    #[use_type(HasMarkerType.Marker)]
-    pub fn markers(&self, typed: Marker) -> Marker {
-        // The page's `todo!()` is replaced by the argument.
-        let _value = Marker; // stays the unit struct `Marker`
-        typed
-    }
-
     #[cgp_component(ErrorParser)]
-    pub trait CanParseWith<Error> {
-        fn parse_with(&self, input: &str) -> Error;
+    pub trait CanParseError<Error> {
+        fn parse_error(&self, error: Error) -> Error;
     }
 
-    #[cgp_impl(new ParseToError)]
+    #[cgp_impl(new ReturnSame)]
     #[use_type(HasErrorType.Error)]
     impl ErrorParser<Error> {
-        fn parse_with(&self, input: &str) -> Error {
-            let _ = input;
-            todo!()
+        fn parse_error(&self, error: Error) -> Error {
+            error
         }
     }
 
-    pub trait HasA {
-        type A;
-    }
-
-    pub trait HasB<A> {
-        type B;
-    }
-
-    pub trait HasC<B> {
-        type C;
+    #[cgp_fn]
+    #[use_type(HasScalarType.Scalar)]
+    pub fn types(&self, scalars: Vec<Scalar>) -> Vec<Scalar>
+    where
+        Scalar: Copy,
+    {
+        let zero: Scalar = Scalar::default();
+        let _in_a_macro = vec![<<Self as HasScalarType>::Scalar>::default()];
+        let mut scalars = scalars;
+        scalars.push(zero);
+        scalars
     }
 
     #[cgp_fn]
-    #[use_type(HasC<B>.C in B, HasB<A>.B in A, HasA.A)]
-    pub fn chain(&self, c: C) -> C {
-        c
+    #[uses(Into<Scalar>)]
+    #[use_type(HasScalarType.Scalar)]
+    pub fn scalar(self) -> Scalar {
+        self.into()
     }
 
-    #[derive(HasField)]
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
+    #[cgp_fn]
+    #[use_type(HasPoolType.Pool, IsPool.Conn in Pool)]
+    pub fn connection(&self, conn: Conn) -> <Pool as IsPool>::Conn {
+        conn
     }
 
-    pub struct Tx;
+    #[cgp_fn]
+    #[use_type(HasMarkerType.Marker)]
+    pub fn keep_marker(&self, typed: Marker) -> Marker {
+        let _marker = Marker;
+        typed
+    }
 
-    impl Begin for Tx {
-        fn begin() -> Self {
-            Tx
+    #[cgp_component(Parser)]
+    #[use_type(HasErrorType.Error)]
+    pub trait CanParse {
+        type Output;
+
+        fn parse(&self, input: &str) -> Result<Self::Output, Error>;
+    }
+
+    #[derive(Clone, Copy)]
+    pub struct App;
+
+    impl IsPool for u8 {
+        type Conn = &'static str;
+    }
+
+    impl From<App> for f64 {
+        fn from(_: App) -> Self {
+            2.0
         }
     }
 
     delegate_components! {
-        Rectangle {
-            ScalarTypeProviderComponent: UseType<f64>,
-            TransactionTypeProviderComponent: UseType<Tx>,
-            MarkerTypeProviderComponent: UseType<u8>,
-            cgp::core::error::ErrorTypeProviderComponent: UseType<String>,
-            ErrorParserComponent: ParseToError,
+        App {
+            type scalar_type_provider::Scalar = f64;
+            type pool_type_provider::Pool = u8;
+            type marker_type_provider::Marker = u16;
+            type cgp::core::error::error_type_provider::Error = anyhow::Error;
+
+            ErrorParserComponent: ReturnSame,
         }
     }
 
-    impl HasA for Rectangle {
-        type A = Rectangle;
-    }
-
-    impl HasB<Rectangle> for Rectangle {
-        type B = Rectangle;
-    }
-
-    impl HasC<Rectangle> for Rectangle {
-        type C = u16;
-    }
-
     check_components! {
-        Rectangle {
-            ErrorParserComponent: String,
+        App {
+            ErrorParserComponent: anyhow::Error,
         }
     }
 
     #[test]
-    fn the_rewrites_resolve() {
-        let rect = Rectangle {
-            width: 2.0,
-            height: 3.0,
-        };
-        assert_eq!(rect.area(), 6.0);
-        assert_eq!(rect.area_expanded(), rect.area());
-        assert_eq!(AreaOf::<Rectangle>::area_of(&rect, 1.0), 1.0);
-        let Tx = rect.start();
-        assert_eq!(rect.markers(9), 9);
-        assert_eq!(rect.chain(5), 5);
+    fn each_position_has_the_type() {
+        assert_eq!(App.types(vec![1.0]), [1.0, 0.0]);
+        assert_eq!(App.scalar(), 2.0);
+        assert_eq!(App.connection("c"), "c");
+        assert_eq!(App.keep_marker(9), 9);
+    }
+}
+
+/// ### A type of another context, with the generic caller.
+pub mod a_type_of_another_context {
+    use core::ops::Mul;
+
+    use cgp::prelude::*;
+
+    #[cgp_type]
+    pub trait HasScalarType {
+        type Scalar;
+    }
+
+    #[cgp_fn]
+    #[use_type(HasScalarType.Scalar in Types)]
+    pub fn scaled<Types>(&self, #[implicit] factor: Scalar, value: Scalar) -> Scalar
+    where
+        Scalar: Mul<Output = Scalar>,
+    {
+        factor * value
+    }
+
+    pub fn double<Context, Types>(context: &Context, value: Types::Scalar) -> Types::Scalar
+    where
+        Context: Scaled<Types>,
+        Types: HasScalarType,
+    {
+        context.scaled(value)
+    }
+
+    pub struct Numbers;
+
+    delegate_components! {
+        Numbers {
+            type scalar_type_provider::Scalar = f64;
+        }
+    }
+
+    #[derive(HasField)]
+    pub struct App {
+        pub factor: f64,
+    }
+
+    #[test]
+    fn the_scalar_is_that_of_numbers() {
+        assert_eq!(double::<App, Numbers>(&App { factor: 2.0 }, 1.5), 3.0);
+    }
+}
+
+/// ## Expansion, whose listing was compared with `cargo cgp expand`.
+pub mod expansion {
+    use core::ops::Mul;
+
+    use cgp::prelude::*;
+
+    #[cgp_type]
+    pub trait HasScalarType {
+        type Scalar: Copy;
+    }
+
+    #[cgp_fn]
+    #[use_type(HasScalarType.Scalar)]
+    pub fn scaled_width(&self, #[implicit] width: Scalar, factor: Scalar) -> Scalar
+    where
+        Scalar: Mul<Output = Scalar>,
+    {
+        width * factor
+    }
+}
+
+/// ## Errors: a parameter with the name of the import compiles, and is not used.
+pub mod a_parameter_with_the_name {
+    use cgp::prelude::*;
+
+    #[cgp_component(Reporter)]
+    #[use_type(HasErrorType.Error)]
+    pub trait CanReport<Error> {
+        fn report(&self, error: Error);
+    }
+
+    pub fn takes_the_error_of_the_context<App>(app: &App, error: App::Error)
+    where
+        App: CanReport<u8>,
+    {
+        app.report(error)
     }
 }

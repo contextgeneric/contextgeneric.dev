@@ -1,188 +1,9 @@
-//! Code from `docs/reference/macros/cgp_type.md` — *`#[cgp_type]`*.
+//! Code from `docs/reference/abstract-types/cgp_type.md` — *`#[cgp_type]`*.
 //!
-//! The snippets the page rejects live under `tests/compile_fail/reference/macros/`.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/macros/`.
 
-/// ## Overview
-///
-/// The wiring that supplies the scalar, and the direct impl the page offers as the alternative,
-/// each on its own context since a context can take only one of them.
-pub mod overview {
-    use cgp::prelude::*;
-
-    #[cgp_type]
-    pub trait HasScalarType {
-        type Scalar;
-    }
-
-    pub struct App;
-
-    delegate_components! {
-        App {
-            ScalarTypeProviderComponent: UseType<f64>,
-        }
-    }
-
-    check_components! {
-        App {
-            ScalarTypeProviderComponent,
-        }
-    }
-
-    pub struct DirectApp;
-
-    impl HasScalarType for DirectApp {
-        type Scalar = f64;
-    }
-
-    #[test]
-    fn both_contexts_pick_f64() {
-        let _: <App as HasScalarType>::Scalar = 1.0f64;
-        let _: <DirectApp as HasScalarType>::Scalar = 1.0f64;
-    }
-}
-
-/// ## Usage
-///
-/// The default name, the bare override, the keyed form, and a generic trait parameter, which the
-/// page states in prose. Each is its own module since each declares `HasScalarType`.
-pub mod usage {
-    pub mod default_name {
-        use cgp::prelude::*;
-
-        #[cgp_type]
-        pub trait HasScalarType {
-            type Scalar;
-        }
-
-        pub struct App;
-
-        delegate_components! {
-            App {
-                ScalarTypeProviderComponent: UseType<f64>,
-            }
-        }
-
-        check_components! {
-            App {
-                ScalarTypeProviderComponent,
-            }
-        }
-    }
-
-    pub mod bare_override {
-        use cgp::prelude::*;
-
-        #[cgp_type(ProvideScalar)]
-        pub trait HasScalarType {
-            type Scalar;
-        }
-
-        pub struct App;
-
-        delegate_components! {
-            App {
-                ProvideScalarComponent: UseType<f64>,
-            }
-        }
-
-        check_components! {
-            App {
-                ProvideScalarComponent,
-            }
-        }
-    }
-
-    pub mod keyed_form {
-        use cgp::prelude::*;
-
-        #[cgp_type {
-            name: ScalarComponent,
-            context: Ctx,
-        }]
-        pub trait HasScalarType {
-            type Scalar;
-        }
-
-        pub struct App;
-
-        delegate_components! {
-            App {
-                ScalarComponent: UseType<f64>,
-            }
-        }
-
-        check_components! {
-            App {
-                ScalarComponent,
-            }
-        }
-    }
-
-    pub mod generic_trait {
-        use cgp::prelude::*;
-
-        #[cgp_type]
-        pub trait HasLabelType<Kind> {
-            type Label;
-        }
-
-        pub struct App;
-
-        delegate_components! {
-            App {
-                open LabelTypeProviderComponent;
-
-                @LabelTypeProviderComponent.u32: UseType<String>,
-            }
-        }
-
-        check_components! {
-            App {
-                LabelTypeProviderComponent: u32,
-            }
-        }
-
-        #[test]
-        fn the_label_type_is_chosen_per_parameter() {
-            let _: <App as HasLabelType<u32>>::Label = String::new();
-        }
-    }
-
-    /// The `Copy` bound, satisfied by the wired `f64`.
-    pub mod bounds_on_the_associated_type {
-        use cgp::prelude::*;
-
-        #[cgp_type]
-        pub trait HasScalarType {
-            type Scalar: Copy;
-        }
-
-        pub struct App;
-
-        delegate_components! {
-            App {
-                ScalarTypeProviderComponent: UseType<f64>,
-            }
-        }
-
-        check_components! {
-            App {
-                ScalarTypeProviderComponent,
-            }
-        }
-    }
-}
-
-/// ## Examples
-///
-/// The abstract scalar with its check, the generic `zero`, and the area component importing the
-/// scalar. The page names `Rectangle` and `Circle` without declaring them. They are declared here
-/// with `f32` fields, and the providers compute in whatever `Scalar` the context wires, so two
-/// contexts differing only in `UseType<f32>` and `UseType<f64>` test the page's claim that one
-/// wiring line changes the scalar for every shape.
-pub mod examples {
-    use core::ops::Mul;
-
+/// The example at the top of the page, with its check.
+pub mod example {
     use cgp::prelude::*;
 
     #[cgp_type]
@@ -194,7 +15,7 @@ pub mod examples {
 
     delegate_components! {
         App {
-            ScalarTypeProviderComponent: UseType<f64>,
+            type scalar_type_provider::Scalar = f64;
         }
     }
 
@@ -204,127 +25,225 @@ pub mod examples {
         }
     }
 
-    pub fn zero<Context>() -> Context::Scalar
-    where
-        Context: HasScalarType,
-        Context::Scalar: Default,
-    {
-        Default::default()
+    #[test]
+    fn the_scalar_is_f64() {
+        let _: <App as HasScalarType>::Scalar = 1.0f64;
     }
+}
 
-    #[cgp_component(AreaCalculator)]
-    #[use_type(HasScalarType.Scalar)]
-    pub trait CanCalculateArea<Shape> {
-        fn area(&self, shape: &Shape) -> Scalar;
-    }
+/// ## Forms: the impl by hand, and the exports.
+pub mod forms {
+    mod types {
+        use cgp::prelude::*;
 
-    pub struct Rectangle {
-        pub width: f32,
-        pub height: f32,
-    }
-
-    pub struct Circle {
-        pub radius: f32,
-    }
-
-    #[cgp_impl(new RectangleArea)]
-    #[use_type(HasScalarType.Scalar)]
-    impl AreaCalculator<Rectangle>
-    where
-        Scalar: From<f32> + Mul<Output = Scalar>,
-    {
-        fn area(&self, shape: &Rectangle) -> Scalar {
-            Scalar::from(shape.width) * Scalar::from(shape.height)
+        #[cgp_type]
+        pub trait HasScalarType {
+            type Scalar;
         }
     }
 
-    #[cgp_impl(new CircleArea)]
-    #[use_type(HasScalarType.Scalar)]
-    impl AreaCalculator<Circle>
-    where
-        Scalar: From<f32> + Mul<Output = Scalar>,
-    {
-        fn area(&self, shape: &Circle) -> Scalar {
-            Scalar::from(core::f32::consts::PI) * Scalar::from(shape.radius) * Scalar::from(shape.radius)
-        }
+    use cgp::prelude::*;
+
+    pub use types::{HasScalarType, ScalarTypeProviderComponent, scalar_type_provider};
+
+    pub struct App;
+
+    impl HasScalarType for App {
+        type Scalar = f64;
     }
 
-    pub struct ShapesF32;
-
-    pub struct ShapesF64;
+    pub struct WiredApp;
 
     delegate_components! {
-        ShapesF32 {
-            open AreaCalculatorComponent;
-
-            ScalarTypeProviderComponent: UseType<f32>,
-            @AreaCalculatorComponent.Rectangle: RectangleArea,
-            @AreaCalculatorComponent.Circle: CircleArea,
-        }
-    }
-
-    delegate_components! {
-        ShapesF64 {
-            open AreaCalculatorComponent;
-
-            ScalarTypeProviderComponent: UseType<f64>,
-            @AreaCalculatorComponent.Rectangle: RectangleArea,
-            @AreaCalculatorComponent.Circle: CircleArea,
+        WiredApp {
+            type scalar_type_provider::Scalar = f64;
         }
     }
 
     check_components! {
-        ShapesF32 {
-            AreaCalculatorComponent: [Rectangle, Circle],
-        }
-    }
-
-    check_components! {
-        ShapesF64 {
-            AreaCalculatorComponent: [Rectangle, Circle],
+        WiredApp {
+            ScalarTypeProviderComponent,
         }
     }
 
     #[test]
-    fn one_wiring_line_decides_the_scalar() {
-        assert_eq!(zero::<App>(), 0.0f64);
-        let rect = Rectangle {
-            width: 2.0,
-            height: 3.0,
-        };
-        let as_f32: f32 = ShapesF32.area(&rect);
-        let as_f64: f64 = ShapesF64.area(&rect);
-        assert_eq!(as_f32, 6.0);
-        assert_eq!(as_f64, 6.0);
-        let _: f64 = ShapesF64.area(&Circle { radius: 1.0 });
+    fn the_impl_sets_the_type() {
+        let _: <App as HasScalarType>::Scalar = 1.0f64;
     }
 }
 
-/// ## Under the hood
-///
-/// The self-referential bound whose copy on the `UseType` and `WithProvider` impls is rewritten.
-/// Checked with `cargo cgp expand --item reference::macros::cgp_type::under_the_hood`.
-pub mod under_the_hood {
-    use core::ops::Mul;
-
+/// ### The generated names: the two arguments that rename them.
+pub mod the_generated_names {
     use cgp::prelude::*;
 
-    #[cgp_type]
-    pub trait HasScalarType {
-        type Scalar: Mul<Output = Self::Scalar> + Clone;
+    pub mod provider {
+        use cgp::prelude::*;
+
+        #[cgp_type(ProvideScalar)]
+        pub trait HasScalarType {
+            type Scalar;
+        }
+    }
+
+    pub mod key {
+        use cgp::prelude::*;
+
+        #[cgp_type { name: ScalarKey }]
+        pub trait HasScalarType {
+            type Scalar;
+        }
     }
 
     pub struct App;
 
     delegate_components! {
         App {
-            ScalarTypeProviderComponent: UseType<f64>,
+            type provider::provide_scalar::Scalar = f64;
+            type key::scalar_type_provider::Scalar = u8;
+        }
+    }
+
+    check_components! {
+        App {
+            provider::ProvideScalarComponent,
+            key::ScalarKey,
+        }
+    }
+}
+
+/// ### Bounds: each thing that a bound can name.
+pub mod bounds {
+    use core::ops::Mul;
+
+    use cgp::prelude::*;
+
+    pub trait Database {}
+
+    impl Database for u8 {}
+
+    #[cgp_type]
+    pub trait HasScalarType {
+        type Scalar: Mul<Output = Self::Scalar>;
+    }
+
+    #[cgp_type]
+    pub trait HasRunnerType: Sized {
+        type Runner: From<Self>;
+    }
+
+    #[cgp_type]
+    pub trait HasAmountType {
+        type Amount;
+    }
+
+    #[cgp_type]
+    #[use_type(HasAmountType.Amount)]
+    pub trait HasPriceType {
+        type Price: Into<Amount>;
+    }
+
+    #[cgp_type]
+    pub trait HasCostType: HasAmountType {
+        type Cost: Into<Self::Amount>;
+    }
+
+    #[cgp_type]
+    pub trait HasDatabaseType {
+        type Database: Database;
+    }
+
+    pub struct App;
+
+    pub struct AppRunner(pub App);
+
+    impl From<App> for AppRunner {
+        fn from(app: App) -> Self {
+            Self(app)
+        }
+    }
+
+    delegate_components! {
+        App {
+            type scalar_type_provider::Scalar = f64;
+            type runner_type_provider::Runner = AppRunner;
+            type amount_type_provider::Amount = u32;
+            type price_type_provider::Price = u8;
+            type cost_type_provider::Cost = u16;
+            type database_type_provider::Database = u8;
         }
     }
 
     check_components! {
         App {
             ScalarTypeProviderComponent,
+            RunnerTypeProviderComponent,
+            PriceTypeProviderComponent,
+            CostTypeProviderComponent,
+            DatabaseTypeProviderComponent,
         }
+    }
+}
+
+/// ### Parameters, with the plain statement for all arguments.
+pub mod parameters {
+    use cgp::prelude::*;
+
+    pub struct App;
+
+    #[cgp_type]
+    pub trait HasLabelType<Kind> {
+        type Label;
+    }
+
+    delegate_components! {
+        App {
+            open label_type_provider::Label;
+
+            type @label_type_provider::Label.u32 = String;
+            type @label_type_provider::Label.u64 = u8;
+        }
+    }
+
+    pub struct OneLabel;
+
+    delegate_components! {
+        OneLabel {
+            type label_type_provider::Label = String;
+        }
+    }
+
+    #[test]
+    fn each_argument_has_its_type() {
+        let _: <App as HasLabelType<u32>>::Label = String::new();
+        let _: <App as HasLabelType<u64>>::Label = 1u8;
+        let _: <OneLabel as HasLabelType<u64>>::Label = String::new();
+    }
+}
+
+/// ### Types that it does not take: the component with an unsized type.
+pub mod types_that_it_does_not_take {
+    use cgp::prelude::*;
+
+    #[cgp_component(TextTypeProvider)]
+    pub trait HasTextType {
+        type Text: ?Sized;
+    }
+
+    #[cgp_impl(new UseStr)]
+    impl TextTypeProvider {
+        type Text = str;
+    }
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            TextTypeProviderComponent: UseStr,
+        }
+    }
+
+    #[test]
+    fn the_text_is_a_str() {
+        let _: &<App as HasTextType>::Text = "text";
     }
 }

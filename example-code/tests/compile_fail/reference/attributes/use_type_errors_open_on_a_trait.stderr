@@ -1,0 +1,5 @@
+error: Open imports cannot be used in component trait definition
+  --> tests/compile_fail/reference/attributes/use_type_errors_open_on_a_trait.rs:12:32
+   |
+12 | #[use_type(HasScalarType.{open Scalar})]
+   |                                ^^^^^^

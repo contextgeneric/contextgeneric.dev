@@ -3,6 +3,7 @@
 //! The section is filled in lazily, so the modules here are the pages someone has written, revised,
 //! or reviewed rather than the section's full inventory.
 
+pub mod abstract_types;
 pub mod attributes;
 pub mod builder_functions;
 pub mod components;

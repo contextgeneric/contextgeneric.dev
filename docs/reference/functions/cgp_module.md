@@ -141,8 +141,8 @@ pub struct Account {
 A literal names the application as well, as `Amount::<App> { currency, quantity }`.
 
 Generic code imports the type with [`#[use_type]`](../abstract-types/use_type.md), in one of two
-ways. A plain import can pass the value on, and cannot read its fields. An import with `open` can
-also build the struct and read its fields:
+ways. A plain import can pass the value on, and cannot read its fields. [An import
+with `open`](../abstract-types/use_type_open.md) can also build the struct and read its fields:
 
 ```rust
 #[cgp_fn]

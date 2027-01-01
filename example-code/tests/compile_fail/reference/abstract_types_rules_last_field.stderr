@@ -1,0 +1,95 @@
+error[E0275]: overflow evaluating the requirement `Window: ScalarTypeProvider<Window>`
+  --> tests/compile_fail/reference/abstract_types_rules_last_field.rs:14:16
+   |
+14 |     pub width: <Window as HasScalarType>::Scalar,
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+note: required for `Window` to implement `HasScalarType`
+  --> tests/compile_fail/reference/abstract_types_rules_last_field.rs:6:1
+   |
+ 6 | #[cgp_type]
+   | ^^^^^^^^^^^
+ 7 | pub trait HasScalarType {
+   |           ^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0275]: overflow evaluating the requirement `Window: ScalarTypeProvider<Window>`
+  --> tests/compile_fail/reference/abstract_types_rules_last_field.rs:11:10
+   |
+11 | #[derive(HasField)]
+   |          ^^^^^^^^
+   |
+note: required for `Window` to implement `HasScalarType`
+  --> tests/compile_fail/reference/abstract_types_rules_last_field.rs:6:1
+   |
+ 6 | #[cgp_type]
+   | ^^^^^^^^^^^
+ 7 | pub trait HasScalarType {
+   |           ^^^^^^^^^^^^^
+note: required because it appears within the type `Window`
+  --> tests/compile_fail/reference/abstract_types_rules_last_field.rs:12:12
+   |
+12 | pub struct Window {
+   |            ^^^^^^
+note: required by a bound in `cgp::macro_prelude::HasField`
+  --> $CARGO/cgp-field-$VERSION/src/traits/has_field.rs
+   = note: this error originates in the derive macro `HasField` which comes from the expansion of the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0275]: overflow evaluating the requirement `Window: ScalarTypeProvider<Window>`
+  --> tests/compile_fail/reference/abstract_types_rules_last_field.rs:11:10
+   |
+11 | #[derive(HasField)]
+   |          ^^^^^^^^
+   |
+note: required for `Window` to implement `HasScalarType`
+  --> tests/compile_fail/reference/abstract_types_rules_last_field.rs:6:1
+   |
+ 6 | #[cgp_type]
+   | ^^^^^^^^^^^
+ 7 | pub trait HasScalarType {
+   |           ^^^^^^^^^^^^^
+   = note: this error originates in the derive macro `HasField` which comes from the expansion of the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0275]: overflow evaluating the requirement `Window: ScalarTypeProvider<Window>`
+  --> tests/compile_fail/reference/abstract_types_rules_last_field.rs:18:5
+   |
+18 |     Window {
+   |     ^^^^^^
+   |
+note: required for `Window` to implement `HasScalarType`
+  --> tests/compile_fail/reference/abstract_types_rules_last_field.rs:6:1
+   |
+ 6 | #[cgp_type]
+   | ^^^^^^^^^^^
+ 7 | pub trait HasScalarType {
+   |           ^^^^^^^^^^^^^
+note: required because it appears within the type `Window`
+  --> tests/compile_fail/reference/abstract_types_rules_last_field.rs:12:12
+   |
+12 | pub struct Window {
+   |            ^^^^^^
+note: required by a bound in `DelegateComponent`
+  --> $CARGO/cgp-component-$VERSION/src/traits/delegate_component.rs
+   = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0275]: overflow evaluating the requirement `Window: ScalarTypeProvider<Window>`
+  --> tests/compile_fail/reference/abstract_types_rules_last_field.rs:18:5
+   |
+18 |     Window {
+   |     ^^^^^^
+   |
+note: required for `Window` to implement `HasScalarType`
+  --> tests/compile_fail/reference/abstract_types_rules_last_field.rs:6:1
+   |
+ 6 | #[cgp_type]
+   | ^^^^^^^^^^^
+ 7 | pub trait HasScalarType {
+   |           ^^^^^^^^^^^^^
+note: required because it appears within the type `Window`
+  --> tests/compile_fail/reference/abstract_types_rules_last_field.rs:12:12
+   |
+12 | pub struct Window {
+   |            ^^^^^^
+note: required by a bound in `IsProviderFor`
+  --> $CARGO/cgp-component-$VERSION/src/traits/is_provider.rs
+   = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)

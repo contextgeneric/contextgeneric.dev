@@ -1,0 +1,20 @@
+error[E0277]: `std::fmt::Error` is not the key of an abstract type
+  --> tests/compile_fail/reference/traits/is_type_component_errors_wrong_import.rs:12:14
+   |
+12 |         type Error = String;
+   |              ^^^^^ expected a key that `#[cgp_type]` generates
+   |
+   = help: the trait `IsTypeComponent` is not implemented for `std::fmt::Error`
+help: the following other types implement trait `IsTypeComponent`
+  --> $CARGO/cgp-runtime-$VERSION/src/traits/has_runtime_type.rs
+   |
+   = note: `RuntimeTypeProviderComponent`
+  --> $CARGO/cgp-error-$VERSION/src/traits/has_error_type.rs
+   |
+   = note: `ErrorTypeProviderComponent`
+  --> $CARGO/cgp-type-$VERSION/src/traits/has_type.rs
+   |
+   = note: `TypeProviderComponent`
+note: required by a bound in `TypeKey`
+  --> $CARGO/cgp-component-$VERSION/src/traits/is_type_component.rs
+   = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)

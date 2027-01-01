@@ -18,4 +18,5 @@ pub mod implicit;
 pub mod use_builder;
 pub mod use_provider;
 pub mod use_type;
+pub mod use_type_open;
 pub mod uses;

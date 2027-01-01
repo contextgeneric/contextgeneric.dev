@@ -1,12 +1,7 @@
-//! Code from `docs/reference/providers/use_type.md` — *`UseType` (provider)*.
-//!
-//! Pins that wiring an abstract-type component to `UseType<f64>` sets the context's abstract type to
-//! `f64`, read back through generic code, and that the check enforces the `Copy` bound. The unchecked
-//! `UseType<String>` from Common mistakes is a trybuild fixture; the `WithType` alias is covered by
-//! `with_type.rs`.
+//! Code from `docs/reference/abstract-types/use_type_provider.md` — *`UseType`*.
 
-/// ## Examples
-pub mod examples {
+/// The two tables at the top of the page, which mean the same.
+pub mod example {
     use cgp::prelude::*;
 
     #[cgp_type]
@@ -16,8 +11,16 @@ pub mod examples {
 
     pub struct App;
 
+    pub struct TestApp;
+
     delegate_components! {
         App {
+            type scalar_type_provider::Scalar = f64;
+        }
+    }
+
+    delegate_components! {
+        TestApp {
             ScalarTypeProviderComponent: UseType<f64>,
         }
     }
@@ -28,33 +31,15 @@ pub mod examples {
         }
     }
 
-    pub fn zero<Context>() -> Context::Scalar
-    where
-        Context: HasScalarType,
-        Context::Scalar: Default,
-    {
-        Default::default()
-    }
-
-    pub fn demo() {
-        let scalar: f64 = zero::<App>();
-        assert_eq!(scalar, 0.0);
+    check_components! {
+        TestApp {
+            ScalarTypeProviderComponent,
+        }
     }
 
     #[test]
-    fn test_demo() {
-        demo();
-    }
-}
-
-/// ## Under the hood
-///
-/// The abstract type whose generated `UseType` impl the page lists, for `cargo cgp expand`.
-pub mod under_the_hood {
-    use cgp::prelude::*;
-
-    #[cgp_type]
-    pub trait HasScalarType {
-        type Scalar: Copy;
+    fn both_tables_choose_f64() {
+        let _: <App as HasScalarType>::Scalar = 1.0f64;
+        let _: <TestApp as HasScalarType>::Scalar = 1.0f64;
     }
 }

@@ -68,7 +68,7 @@ check_components! {
 `App` wires `ScalarTypeProviderComponent` to `WithType<f64>`, so `App` implements `HasScalarType` with
 `Scalar = f64`. The check confirms that `f64` meets the `Copy` bound on the associated type; without
 it, a type that breaks the bound is reported only when the component is used, as
-[`UseType`](../abstract-types/use_type_provider.md#common-mistakes) shows.
+[Abstract types](../abstract-types/index.md#rules-for-the-group) shows.
 
 ## When to use it
 
