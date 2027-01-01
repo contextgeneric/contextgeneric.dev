@@ -91,7 +91,7 @@ A context that does not join `DefaultNamespace` can implement the trait directly
 
 ```rust
 impl CanSendRun<CleanCache> for App {
-    async fn send_run(&self, code: PhantomData<CleanCache>) -> Result<(), io::Error> {
+    async fn send_run(&self, code: PhantomData<CleanCache>) -> Result<(), anyhow::Error> {
         self.run(code).await
     }
 }

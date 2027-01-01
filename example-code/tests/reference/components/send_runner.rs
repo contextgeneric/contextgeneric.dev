@@ -81,8 +81,6 @@ pub mod example {
 
 /// ## Forms: the direct impl, in a context without the namespace.
 pub mod forms {
-    use std::io;
-
     use cgp::core::error::error_type_provider;
     use cgp::extra::run::{CanRun, CanSendRun, Runner, RunnerComponent};
     use cgp::prelude::*;
@@ -102,14 +100,14 @@ pub mod forms {
     delegate_components! {
         App {
             open RunnerComponent;
-            type error_type_provider::Error = io::Error;
+            type error_type_provider::Error = anyhow::Error;
 
             @RunnerComponent.CleanCache: DoNothing,
         }
     }
 
     impl CanSendRun<CleanCache> for App {
-        async fn send_run(&self, code: PhantomData<CleanCache>) -> Result<(), io::Error> {
+        async fn send_run(&self, code: PhantomData<CleanCache>) -> Result<(), anyhow::Error> {
             self.run(code).await
         }
     }
