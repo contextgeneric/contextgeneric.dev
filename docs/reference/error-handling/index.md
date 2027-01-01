@@ -46,9 +46,9 @@ delegate_components! {
 
 The last entry chooses `anyhow` for everything that concerns errors. It comes from the crate
 [`cgp-error-anyhow`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/error/cgp-error-anyhow),
-which an application adds beside `cgp`. The tutorial [Handle Errors and
-Log](/docs/tutorials/errors-and-logging) sets up such a program step by step. The result is an
-ordinary `anyhow::Result`:
+which an application adds beside `cgp`, as the tutorial [Handle Errors and
+Log](/docs/tutorials/errors-and-logging) shows step by step. The function then returns an ordinary
+`anyhow::Result`:
 
 ```rust
 pub fn main() {

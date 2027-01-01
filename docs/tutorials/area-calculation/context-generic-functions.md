@@ -10,7 +10,7 @@ description: 'Use #[cgp_fn] and #[implicit] to turn plain Rust functions into on
 The [introduction to this series](/docs/tutorials/area-calculation) ended with a wish: a function
 should take its values from `self`, on any struct that has them. [Context-Generic
 Programming](/docs/) (CGP) has such functions. In this tutorial, we write the area of a rectangle as
-one, and use it on two structs that know nothing of each other.
+one, and use it on two independent structs.
 
 Start a project with `cargo new area`, and add `cgp` to its `Cargo.toml`:
 
@@ -239,9 +239,9 @@ field that is cloned.
 
 ### The cost and the trait behind it
 
-The expansion holds only traits and implementations. The compiler resolves them while it compiles
+The expansion contains only traits and implementations. The compiler resolves them while it compiles
 the program, and reading an implicit argument is as cheap as reading the field in a method. *Hello
-World* goes through [the same point](/docs/tutorials/hello#what-it-costs-to-run) with one field.
+World* explains [the same point](/docs/tutorials/hello#what-it-costs-to-run) with one field.
 
 The real code differs from ours in one way. If every function had a getter trait of its own, each
 struct would have to implement all of them. CGP uses [one trait for every
@@ -290,13 +290,13 @@ where
 The bound `Self: RectangleArea` comes from `#[uses(RectangleArea)]`. Both bounds stand on the
 implementation, and the trait `ScaledRectangleArea` does not show them. Such a bound is an
 [impl-side dependency](/docs/reference/glossary#impl-side-dependency). It lets a caller use the
-function without a word on what the function needs.
+function without naming what the function needs.
 
 ## The next step
 
 One function now serves every rectangle. A circle has an area too, though, and no width. In [Static
 Dispatch](/docs/tutorials/area-calculation/static-dispatch), we look for one trait that covers both,
-and run into a rule of Rust that stands in the way.
+and meet the rule of Rust that rejects our first attempt.
 
 ---
 

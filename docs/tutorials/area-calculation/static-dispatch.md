@@ -140,9 +140,9 @@ implementations, and the three for rectangles are the same.
 
 ## Overlapping implementations
 
-The five implementations only repeat what the fields already say. A type with a `rectangle_area`
-should have that area, and a type with a `circle_area` that one. Two [blanket
-implementations](/docs/reference/glossary#blanket-implementation) say this in place of the five:
+The fields of a struct already decide which area it has. Two [blanket
+implementations](/docs/reference/glossary#blanket-implementation) could therefore replace the five,
+one for every type with a `rectangle_area`, and one for every type with a `circle_area`:
 
 ```rust
 impl<Context> CanCalculateArea for Context
@@ -183,13 +183,13 @@ pub struct IsThisRectangleOrCircle {
 
 Both implementations would cover it, and Rust could not tell which area it has. So it forbids two
 implementations that may overlap, even when no such type exists. The rule is called
-[coherence](/docs/reference/glossary#coherence), and it guarantees that a trait means one thing for
-each type. Here it also stops us from writing each area once.
+[coherence](/docs/reference/glossary#coherence), and it guarantees that each type has at most one
+implementation of a trait. Here it also keeps us from writing each area only once.
 
 ## Named implementations
 
-Coherence compares implementations of one trait for one type. CGP works within this rule: it gives
-every implementation a type of its own. First, we mark the trait:
+Coherence forbids a second implementation of a trait for the same type. CGP works within this rule,
+because it gives every implementation a type of its own. First, we mark the trait:
 
 ```rust
 #[cgp_component(AreaCalculator)]
@@ -433,9 +433,9 @@ tables say this:
 | `PlainCircle` | `AreaCalculatorComponent` | `CircleAreaCalculator` |
 | `ScaledCircle` | `AreaCalculatorComponent` | `CircleAreaCalculator` |
 
-The compiler looks up the provider of a type in its table, and the type then has the consumer trait.
-This is called **wiring**. You can also go on writing an implementation by hand, as we leave the one
-of `IsThisRectangleOrCircle`.
+The compiler looks up the provider of a type in its table, and the type then implements the consumer
+trait. This is called **wiring**. You can also go on writing an implementation by hand, as we leave
+the one of `IsThisRectangleOrCircle`.
 
 Notice that `scaled_area` has not changed, although its trait has become a component:
 
@@ -447,8 +447,8 @@ pub fn scaled_area(&self, #[implicit] scale_factor: f64) -> f64 {
 }
 ```
 
-It asks for `CanCalculateArea`, and does not see whether a table or an `impl` provides it. Only the
-type knows the provider.
+It requires `CanCalculateArea`, and works the same whether a table or an `impl` provides it. The
+provider is the choice of each type, and not of the functions that use the trait.
 
 ### What the table costs
 
@@ -482,8 +482,8 @@ impl AreaCalculator {
 ```
 
 `#[use_provider]` does for a provider what `#[uses]` does for a trait. It says which provider we
-call, and which provider trait this one implements. What `RectangleAreaCalculator` needs for its own
-work stays its own matter.
+call, and which provider trait this one implements. We do not have to repeat which fields
+`RectangleAreaCalculator` reads.
 
 In the tables, two scaled shapes choose the new providers, and the plain ones keep theirs. A table
 for `ScaledRectangleIn2dSpace` would change in the same way as that of `ScaledRectangle`:
@@ -553,8 +553,8 @@ assert_eq!(scaled_circle.area(), 36.0 * PI);
 
 ## Higher-order providers
 
-The two scaled providers bring back the repetition that we had with the scaled functions. They
-differ only in the provider that they call. So we make this provider a parameter:
+The two scaled providers repeat each other, as the scaled functions did before. They differ only in
+the provider that they call. So we make this provider a parameter:
 
 ```rust
 #[cgp_impl(new ScaledAreaCalculator<InnerCalculator>)]

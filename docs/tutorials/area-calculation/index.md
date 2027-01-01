@@ -15,8 +15,6 @@ comes in when the code before it has become inconvenient. By the end, rectangles
 share one trait, each type will name its own implementation, and the compiler will check the choice.
 You need basic Rust and some practice with traits, and no knowledge of CGP.
 
-This page starts with plain Rust, and with two problems that the tutorials then solve.
-
 ## Plain functions
 
 A function for the area of a rectangle takes the width and the height:
@@ -41,9 +39,9 @@ pub fn scaled_rectangle_area(
 ```
 
 The second function works only with `scale_factor`. It still has to take `width` and `height`,
-because `rectangle_area` needs them. Two extra parameters are easy to bear. But real functions need
-more values, and call each other through more layers. Each layer then has to pass on everything that
-the layers below it need.
+because `rectangle_area` needs them. Two extra parameters are easy to bear. But real functions may
+need more values, and call each other through more layers. Each layer then has to pass on everything
+that the layers below it need.
 
 ## Methods on a struct
 
@@ -68,8 +66,8 @@ impl Rectangle {
 ```
 
 Both methods take only `&self` now, and `scaled_rectangle_area` no longer needs to know which fields
-the other one reads. In return, both belong to this one struct. Programs grow, and so does the
-struct. It may get a color, and a position in the plane:
+the other one reads. On the other hand, both belong to this one struct. As the program grows, the
+struct may get more fields, such as a color and a position in the plane:
 
 ```rust
 pub struct ComplexRectangle {
@@ -83,9 +81,9 @@ pub struct ComplexRectangle {
 ```
 
 Whoever wants only an area has to fill in all of these fields first. Another program may even need a
-field that is not there, such as a `pos_z` for rectangles in space. Its author can ask for the new
-field, which can break the code of everyone else who builds the struct. Otherwise, the author has to
-copy the project and change the copy.
+field that is not there, such as a `pos_z` for rectangles in space. The author of that program can
+ask the project for it, but a new field can break the code of everyone else who builds the struct.
+The last resort is a changed copy of the whole project.
 
 ## What is missing
 

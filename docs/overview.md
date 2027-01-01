@@ -8,7 +8,7 @@ description: 'A tour of Context-Generic Programming in Rust examples: choose imp
 # Overview
 
 An application fetches its files from Amazon S3, and its tests should read them from a folder. The
-code around these two ways should stay the same. [Context-Generic Programming](/docs/) (CGP) is a
+rest of the code should be the same in both cases. [Context-Generic Programming](/docs/) (CGP) is a
 language extension for Rust, with pluggable trait implementations at compile-time. This page shows
 what that choice looks like, and what else you can build on it.
 
@@ -57,9 +57,9 @@ Callers use the trait `CanFetchStorageObject`. `#[cgp_component]` generates a se
 `StorageObjectFetcher`, for the providers to implement. The `#[implicit]` arguments come from the
 fields of the type that uses the provider, so a caller passes only the object's ID.
 
-Two more providers look the same. `FetchGCloudObject` reads a Google Cloud client from the field
-`storage_client`, and `FetchLocalObject` a folder from `local_dir`. Each application type, which CGP
-calls a **context**, then chooses one provider in its **wiring**:
+Two more providers have the same form. `FetchGCloudObject` reads a Google Cloud client from the
+field `storage_client`, and `FetchLocalObject` a folder from `local_dir`. Each application type,
+which CGP calls a **context**, then chooses one provider in its **wiring**:
 
 ```rust
 delegate_components! {
@@ -101,7 +101,7 @@ impl CanFetchStorageObject for App {
 
 The call names the provider, and passes the application to it. The running program has no registry
 to search and no virtual method table, and it never creates a value of `FetchS3Object`. The work
-inside the provider, such as the request to S3, costs what it always does.
+inside the provider, such as the request to S3, keeps its usual cost.
 
 [`cargo cgp expand`](/docs/tooling/cargo-cgp/expand) prints the code that the macros generate. For a
 comparison with `dyn Trait`, see [Dynamic dispatch](/docs/comparisons/dynamic-dispatch).
@@ -109,8 +109,8 @@ comparison with `dyn Trait`, see [Dynamic dispatch](/docs/comparisons/dynamic-di
 ### Type-Safe Wiring
 
 A provider works only if its context has the fields and traits that it uses. `FetchS3Object` needs a
-field `bucket_id`, and this context lacks it. `check_components!` makes the compiler look, and the
-build fails:
+field `bucket_id`, and this context lacks it. `check_components!` makes the compiler check this, and
+the build fails:
 
 ```rust
 #[derive(HasField)]
@@ -327,7 +327,7 @@ how, and how code outside of the module uses the struct.
 ### A provider for each enum variant
 
 A `match` over an enum holds the code of every variant in one place. With `#[derive_dispatch]`, each
-variant gets a provider of its own, and the table sends the enum to them:
+variant gets a provider of its own, and the table connects the enum with them:
 
 ```rust
 #[cgp_component(AreaCalculator)]
@@ -360,10 +360,10 @@ missing variant.
 ### More to explore
 
 - **[Abstract types](/docs/concepts/abstract-types):** a context chooses types as well as
-  implementations. A type such as the error stops being a parameter that every layer has to carry.
+  implementations. A type such as the error stops being a parameter that every layer has to declare.
 - **[Extensible records](/docs/concepts/extensible-records) and
-  [variants](/docs/concepts/extensible-variants):** a derive shows the fields or variants of a type
-  to generic code, which can then work on any struct or enum.
+  [variants](/docs/concepts/extensible-variants):** a derive gives generic code access to the fields
+  or variants of a type, so that the code can work on any struct or enum.
 - **[Handlers](/docs/concepts/handlers):** each step of a computation has the same interface, so a
   context can chain steps in its wiring.
 - **[Namespaces](/docs/concepts/namespaces):** several contexts share a table, and each lists only

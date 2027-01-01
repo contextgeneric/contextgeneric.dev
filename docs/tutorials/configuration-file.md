@@ -89,8 +89,8 @@ An argument with `#[implicit]` is read from a field of the application. So the e
 a field `smtp_relay`, and the other one a `slack_channel`. `raise_error!` makes an error from a
 message, as `anyhow!` does.
 
-The rest of the program should not care about the channel. This function only asks for an
-application that can notify:
+The rest of the program should work with either channel. This function requires only an application
+that can notify:
 
 ```rust
 #[cgp_fn]
@@ -249,7 +249,7 @@ delegate_components! {
 `UseDyn<Symbol!("notifier")>` means: call whatever the field `notifier` holds. The `Arc` with
 `Send + Sync` lets threads share the application, as in a server.
 
-What remains is to make the value from the name in the file. `AsDyn` turns a provider into one:
+The last step makes this value from the name in the file. `AsDyn` turns a provider into one:
 
 ```rust
 pub fn notifier_from_config(

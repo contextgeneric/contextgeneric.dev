@@ -104,8 +104,8 @@ Error: invalid digit found in string
 ## Say what was wrong
 
 The second message is true, and of little help. It does not say which text was wrong, because the
-error of `parse` does not know it. Our function does, so it can add a message. Replace its last
-line:
+error of `parse` does not contain it. Our function has the text, so it can add a message. Replace
+its last line:
 
 ```rust
     raw.parse()
@@ -145,7 +145,7 @@ pub fn parse_address(&self, raw: &str) -> Result<(String, u16), Error> {
 
 `#[uses(ParsePort)]` says that this function calls `parse_port`. The name is that of the function,
 written as a type. Both functions run on the same application, so they have the same `Error`, and
-`?` passes it on without a conversion. On the way, `.wrap_error(..)` adds what this function knows.
+`?` passes it on without a conversion. On the way, `.wrap_error(..)` adds the whole address.
 
 In `main`, call the new function in place of the old one:
 
@@ -193,10 +193,9 @@ pub fn parse_address(&self, raw: &str) -> Result<(String, u16), Error> {
 The fields stand before the semicolon, and the message after it. `%host` records the field with its
 `Display` text, as in `tracing`.
 
-The program does not compile yet, and the error is worth a look. The function now logs, but the
-table does not say where the lines go. The compiler checks the table only when something uses it, so
-it reports the mistake at the call in `main`, and not at the table. Its own message starts like
-this:
+The program does not compile yet. The function now logs, but the table does not say where the lines
+go. The compiler checks the table only when something uses it, so it reports the mistake at the call
+in `main`, and not at the table. Its own message starts like this:
 
 ```text
 error[E0599]: the method `parse_address` exists for struct `App`, but its trait bounds were not satisfied

@@ -39,9 +39,9 @@ delegate_components! {
 
 The last entry chooses `tracing` for all logs of `App`. It comes from the crate
 [`cgp-log-tracing`](https://github.com/contextgeneric/cgp-crates/tree/main/crates/log/cgp-log-tracing),
-which an application adds beside `cgp`. Like any program with `tracing`, this one also needs a
-subscriber, here from `tracing-subscriber`. The tutorial [Handle Errors and
-Log](/docs/tutorials/errors-and-logging) sets up both:
+which an application adds beside `cgp`. The tutorial [Handle Errors and
+Log](/docs/tutorials/errors-and-logging) sets it up step by step. Like any program with `tracing`,
+this one also needs a subscriber, here from `tracing-subscriber`:
 
 ```rust
 pub fn main() {

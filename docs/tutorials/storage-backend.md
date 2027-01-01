@@ -367,8 +367,8 @@ error[E0277]: [CGP-E001] missing field `local_dir` on `App`
    = help: add the field `local_dir` to `App`
 ```
 
-Below the field stands the chain of requirements that led to it. `cargo cgp check` leads with the
-root cause for the classes it recognizes. Put the field back, and both checks pass.
+After the field, the report gives the chain of requirements that led to it. `cargo cgp check` leads
+with the root cause for the classes it recognizes. Put the field back, and both checks pass.
 
 ## Where to go next
 

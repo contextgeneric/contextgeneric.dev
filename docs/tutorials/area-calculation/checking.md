@@ -109,7 +109,7 @@ error[E0599]: the method `area` exists for struct `PlainCircle`, but its trait b
    |                           ^^^^ this is an associated function, not a method
 ```
 
-It says that `PlainCircle` cannot use the method. It mentions neither `width` nor `height`, and not
+It says that `PlainCircle` cannot use the method. It does not mention `width`, `height`, or
 `RectangleAreaCalculator`, which is our mistake. It also points at the call in `main`. This line is
 right, since asking a circle for its area makes sense. The wrong line is in the table above, and in
 a real program it could be in another file.
@@ -144,7 +144,7 @@ note: required for `PlainCircle` to implement `RectangleArea`
 note: required for `RectangleAreaCalculator` to implement `IsProviderFor<AreaCalculatorComponent, PlainCircle>`
 ```
 
-This is much better. The error points at the check, right below the wrong line. Its notes name
+This error says more. It points at the check, right below the wrong line. Its notes name
 `RectangleAreaCalculator`, and the function `RectangleArea` that it uses.
 
 The cause is there too, in the line that starts with `help`. CGP writes the name of a field as a
@@ -188,8 +188,8 @@ error[E0277]: [CGP-E001] missing fields `width` and `height` on `PlainCircle`
 ```
 
 The first line has the answer: the circle lacks a `width` and a `height`. The tree below it shows
-who asked for them. It leads from the trait through `RectangleAreaCalculator` to `RectangleArea`,
-and ends at the two fields. The lines between are the steps in which CGP reads a field.
+what needs them. It leads from the trait through `RectangleAreaCalculator` to `RectangleArea`, and
+ends at the two fields. The lines between are the steps in which CGP reads a field.
 
 The `help` suggests adding the fields. That would compile, but a circle has no width. The tree shows
 the better repair, since it names the provider that does not belong there.
@@ -237,9 +237,9 @@ pub trait CanUseAreaCalculator: CanCalculateArea {}
 impl CanUseAreaCalculator for PlainCircle {}
 ```
 
-Nobody calls this trait. But Rust accepts the implementation only if `PlainCircle` has a
-`CanCalculateArea`, so it has to look at the table here. `check_components!` writes such an
-implementation for each component in its list.
+Nobody calls this trait. But Rust accepts the implementation only if `PlainCircle` implements
+`CanCalculateArea`, so the compiler has to look at the table here. `check_components!` writes such
+an implementation for each component in its list.
 
 The bound of the macro is called `CanUseComponent`, and the notes of the error also mention
 `IsProviderFor`. CGP generates both, and you write neither. [Checking your
