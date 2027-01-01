@@ -4,6 +4,8 @@
 
 pub mod abstract_types;
 pub mod aggregate_providers;
+pub mod application_builders;
+pub mod cgp_modules;
 pub mod check_traits;
 pub mod coherence;
 pub mod consumer_and_provider_traits;

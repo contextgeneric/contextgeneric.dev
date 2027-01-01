@@ -78,6 +78,7 @@ application with one field more.
 
 The types put the steps in order. `connect_database` reads `config`, so `build_database` exists only
 once `config` is set. `finalize_build` exists only when every field is set, and returns the `App`.
+[Application builders](/docs/concepts/application-builders) compares this with a plain constructor.
 
 ## Errors and logs of a step
 

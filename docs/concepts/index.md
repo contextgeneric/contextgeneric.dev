@@ -85,6 +85,10 @@ These pages follow it into errors, computations, and generic operations on data:
   that construct errors and attach detail.
 - [Modular logging](./application-code/modular-logging.md): Functions that log without naming a
   library.
+- [CGP modules](./application-code/cgp-modules.md): Functions that share structs whose field types
+  the context chooses.
+- [Application builders](./application-code/application-builders.md): An application built from one
+  function for each field.
 - [Handlers](./generic-data/handlers.md): Computations represented as composable components.
 - [Monadic handlers](./generic-data/monadic-handlers.md): Composing computations through a monad.
 - [Extensible records](./generic-data/extensible-records.md): Generic operations over struct fields.

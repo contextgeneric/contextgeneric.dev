@@ -93,7 +93,8 @@ pub mod prices {
 ```
 
 A `Shop` that chooses `String` as its currency, and has a field `tax_percent`, can call `with_tax`.
-Its prices have the type `Price<Shop>`.
+Its prices have the type `Price<Shop>`. [CGP modules](/docs/concepts/cgp-modules) explains what the
+macro makes of such a struct, and how other generic code uses it.
 
 ## When to use it
 
