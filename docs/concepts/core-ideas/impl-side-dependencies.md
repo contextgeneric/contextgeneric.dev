@@ -89,8 +89,8 @@ A [supertrait](/docs/reference/glossary#supertrait) is the opposite of this. In
 and the author of the trait cannot remove it without breaking them.
 
 All of this is ordinary Rust. CGP adds a short form: [`#[cgp_fn]`](/docs/reference/macros/cgp_fn)
-writes the trait and the implementation from one function. It also allows several implementations
-with different needs.
+writes the trait and the implementation from one function. With a component, several implementations
+can exist, each with needs of its own.
 
 ## Providers with different requirements
 

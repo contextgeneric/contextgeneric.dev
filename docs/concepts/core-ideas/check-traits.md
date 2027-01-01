@@ -123,8 +123,8 @@ error[E0277]: [CGP-E001] missing field `height` on `Rectangle`
 ```
 
 The chain reads from the trait to the field. It is useful when the provider that needs something is
-several steps away from the table. The tool says the same at a method call, so a missing check costs
-you only the place of the error.
+several steps away from the table. The tool also names the field when a method call fails, and then
+at the line of the call.
 
 `cargo cgp check` leads with the root cause for the classes it recognizes. [Reading the
 output](/docs/tooling/cargo-cgp/reading-output#errors-that-pass-through-unchanged) lists the errors

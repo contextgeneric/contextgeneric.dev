@@ -107,7 +107,8 @@ The same separation lets an independent crate introduce another marker and a pro
 A context then includes the new syntax through wiring, without changing the base language's source.
 Because `EvalAdd` asks only for computations with compatible outputs, the new form can become one
 of its operands as soon as it meets those requirements. This is how the design addresses the
-syntax-extension side of the [expression problem](./extensible-variants.md).
+syntax-extension side of the expression problem, which the [expression
+interpreter](/docs/projects/cgp-examples/expression) explains.
 
 To reuse the interpreter's wiring, a namespace can package its shared entries and a child can
 add entries for new forms. Replacing an interpretation requires more planning: under the
