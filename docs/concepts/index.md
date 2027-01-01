@@ -8,19 +8,19 @@ description: 'Why Context-Generic Programming works the way it does: one page fo
 # Concepts
 
 These pages explain why [Context-Generic Programming (CGP)](/docs/) works as it does. Each one
-starts from ordinary Rust code, and follows one idea from there. You can read them without running
-anything, and need to know only Rust's traits and generics.
+explains a single idea, and starts from a concrete case. You can read them without running anything,
+and need to know only Rust's traits and generics.
 
 To write a program first, start with the [tutorials](/docs/tutorials/hello). The
 [reference](/docs/reference/) has the exact form of each construct.
 
 ## Where to start
 
-- **Why does CGP exist?** [Bypassing coherence](./core-ideas/coherence.md) explains why Rust allows
+- **The reason for CGP:** [Bypassing coherence](./core-ideas/coherence.md) explains why Rust allows
   one implementation for each type, and how several can exist side by side.
-- **How does a call find its code?** [Consumer and provider
+- **The route of a call to its code:** [Consumer and provider
   traits](./core-ideas/consumer-and-provider-traits.md) follows a method call through the wiring.
-- **Does my program need it?** [Modularity
+- **The amount of CGP that a program needs:** [Modularity
   Hierarchy](./choosing-implementations/modularity-hierarchy.md) compares CGP with plain traits,
   enums, and trait objects, and lists its costs.
 

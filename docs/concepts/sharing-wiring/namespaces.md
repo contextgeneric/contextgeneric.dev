@@ -159,9 +159,9 @@ delegate_components! {
 error[E0119]: [CGP-E011] conflicting wiring: `SilentApp` wires `@app.FarewellComponent`, which `AppDefaults` already covers
 ```
 
-The reason is a rule of Rust, and not of CGP. The line `namespace AppDefaults;` is one impl for
-every key that the namespace has. The second entry is another impl for one of these keys, and Rust
-has no rule by which the more specific impl wins. [Type-level
+The reason is Rust's rule against overlapping impls. The line `namespace AppDefaults;` is one impl
+for every key that the namespace has. The second entry is another impl for one of these keys, and
+Rust has no rule by which the more specific impl wins. [Type-level
 tables](./type-level-tables.md#prototype-chains) shows the same limit without CGP.
 
 Put into a shared namespace only what all its contexts agree on. Where they fall into groups, give

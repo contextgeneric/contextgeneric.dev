@@ -14,8 +14,8 @@ because it allows at most one implementation of a trait for each type. This rule
 **coherence**.
 
 [Context-Generic Programming (CGP)](/docs/) extends Rust with pluggable trait implementations: both
-encoders exist under names of their own, and each type picks one. CGP does this within the rule.
-What the rule protects is therefore the first thing to see.
+encoders exist under names of their own, and each type picks one. CGP does this within the rule,
+which protects something that Rust programs rely on.
 
 ## Traits as dependency injection
 
@@ -201,7 +201,8 @@ delegate_components! { Vec<u8> { EncoderComponent: EncodeAsHex  } }
 
 Rust's rule still holds, but the choice now lives in the wiring: coherence is scoped to each
 provider type, and each value type names one of them. The table itself is a set of trait
-implementations the compiler looks up, which [Type-level tables](../sharing-wiring/type-level-tables.md) explains.
+implementations the compiler looks up, which [Type-level
+tables](../sharing-wiring/type-level-tables.md) explains.
 
 ![Diagram: both blanket impls match String, so Rust rejects the second with E0119. CGP gives each encoder its own provider type, so String is wired to EncodeAsText and Vec of bytes to EncodeAsHex, and both impls coexist while each value type names one provider.](/img/coherence-scoped.svg)
 

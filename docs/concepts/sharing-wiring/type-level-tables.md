@@ -10,7 +10,7 @@ description: 'How a trait with an associated type works as a compile-time map, s
 
 A Rust trait can work as a map. Its implementations are the entries, and the compiler looks them up
 while it checks types. [Context-Generic Programming (CGP)](/docs/) stores its wiring in such maps,
-and this page builds one in plain Rust.
+which need nothing but plain Rust.
 
 Each lookup below returns a `&'static str`, so that you can compare it with the same lookup in a
 `HashMap`, which follows it. Each section ends with the part of CGP that works in this way.

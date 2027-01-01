@@ -42,10 +42,10 @@ Code that fetches an object works with `App` and with `TestApp`. The S3 request 
 The method is synchronous to keep the example short, while a real storage client is async, as the
 tutorial [Swap a Storage Backend per Application](/docs/tutorials/storage-backend) shows.
 
-The trouble starts when a second application wants to fetch from S3 too. Its implementation would be
-a copy of the first. A [blanket implementation](/docs/reference/glossary#blanket-implementation) for
-every type with an S3 client could be shared, and so could one for every type with a folder. But
-Rust does not accept both:
+A second application may have to fetch from S3 too. Its implementation would be a copy of the first.
+A [blanket implementation](/docs/reference/glossary#blanket-implementation) for every type with an
+S3 client could be shared, and so could one for every type with a folder. But Rust does not accept
+both:
 
 ```rust
 impl<T: HasS3Client> CanFetchStorageObject for T { /* ... */ }
@@ -56,8 +56,7 @@ A type may have a client and a folder, and would then have two implementations o
 [Bypassing coherence](./coherence.md) explains why Rust rules this out.
 
 [Context-Generic Programming (CGP)](/docs/) extends Rust with pluggable trait implementations by
-giving the two sides of a trait a trait each. Callers use one of them, and implementations target
-the other.
+splitting a trait into two. Callers use one of them, and implementations target the other.
 
 ## Splitting one trait in two
 
@@ -138,10 +137,10 @@ A provider is a struct without data, and the program never creates one. It only 
 implementation. The data stays in the [context](/docs/reference/glossary#context), here `App` or
 `TestApp`.
 
-So `self` has to mean something else than usual. In `#[cgp_impl]`, `self` is the context, and `Self`
-is its type. The macro rewrites both to the explicit argument and the parameter. Only the provider's
-own associated types and constants keep their usual meaning. In a provider that is written without
-the macro, `Self` is the provider.
+The word `self` therefore has another meaning than usual. In `#[cgp_impl]`, it is the context, and
+`Self` is its type. The macro rewrites both to the explicit argument and the parameter. Only the
+provider's own associated types and constants keep their usual meaning. In a provider that is
+written without the macro, `Self` is the provider.
 
 ## How a call finds its provider
 
@@ -216,11 +215,10 @@ where
 
 For the call on `App`, both `Context` and `Provider` initially stand for `App`. In this
 implementation, `Provider` names the type whose table is consulted, so its `Delegate` is
-`FetchS3Object`. As long as `FetchS3Object` implements `StorageObjectFetcher<App>`, the delegation
-gives `App` its own `StorageObjectFetcher<App>` implementation, which in turn supplies
-`CanFetchStorageObject` through the first blanket implementation. The context stays `App`
-throughout, so the final provider receives the same application value on which the caller invoked
-the method.
+`FetchS3Object`. If `FetchS3Object` implements `StorageObjectFetcher<App>`, the delegation gives
+`App` an implementation of this trait as well. The first blanket implementation then supplies
+`CanFetchStorageObject`. The context stays `App` throughout, so the final provider receives the same
+application value that the caller used.
 
 The other bound, [`IsProviderFor`](/docs/reference/traits/wiring/is_provider_for), is the one that
 the listing of the provider trait leaves out. The macros implement it for each provider, with

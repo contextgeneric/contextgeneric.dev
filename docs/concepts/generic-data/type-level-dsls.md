@@ -122,10 +122,10 @@ types. For example, it might turn a pipeline expression into nested types or a s
 `Symbol!`. Interpretation remains in the providers, so handwritten types and macro-generated types
 use the same implementations.
 
-Because the macro only translates syntax, changing a provider's behavior need not change the
-macro. A sufficiently generic surface syntax may also accept new fragments as they are introduced.
-New grammatical forms can still require parser or macro changes, however; representing the program
-as types does not by itself make every syntax extension automatic.
+Because the macro only translates syntax, changing a provider's behavior need not change the macro.
+A sufficiently generic surface syntax may also accept new fragments as they are introduced. New
+grammatical forms can still require parser or macro changes, however. Representing the program as
+types does not by itself make every syntax extension automatic.
 
 ## What it costs
 

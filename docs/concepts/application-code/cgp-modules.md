@@ -48,7 +48,7 @@ pub fn within_limit(
 }
 ```
 
-This works, and the two parameters appear wherever an amount does. Each function imports both types,
+This works, but the two parameters appear wherever an amount does. Each function imports both types,
 even one that only passes an amount on. A third type in `Amount`, such as an exchange rate, changes
 every signature. A struct that holds an `Amount` needs the parameters too.
 

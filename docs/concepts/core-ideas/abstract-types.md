@@ -146,10 +146,10 @@ the table compiles, and the missing `Mul` is reported when the type is used or
 
 ## One choice for a whole program
 
-Everything that runs on a context shares its types. The best example is the error type. CGP has a
-trait `HasErrorType`, and each function that can fail uses its `Error`. Errors therefore pass from
-one function to the next without a conversion, and the application decides in one line what they
-are. [Modular error handling](../application-code/modular-error-handling.md) is about this type.
+Everything that runs on a context shares its types. The error type is an example. CGP has a trait
+`HasErrorType`, and each function that can fail uses its `Error`. Errors therefore pass from one
+function to the next without a conversion, and the application decides in one line what they are.
+[Modular error handling](../application-code/modular-error-handling.md) is about this type.
 
 Several applications can share their choices too. Their types get a common path, here `@app.types`,
 and one table binds them all:
@@ -213,7 +213,7 @@ delegate_components! {
 ```
 
 To look the type up in the wiring, the compiler has to know something about `Warehouse` first. In
-two cases, this depends on the field itself, and the compiler gives up with `E0275`,
+two cases, this depends on the field itself, and the compiler stops with `E0275`,
 `overflow evaluating the requirement`:
 
 - **The type stands alone in the last field.** Whether `Warehouse` has a known size depends on that

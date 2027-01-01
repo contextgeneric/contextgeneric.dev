@@ -22,8 +22,8 @@ pub trait CanHandleApi<Api> {
 }
 ```
 
-This is a component of [Context-Generic Programming (CGP)](/docs/), and the gap is the same for
-every Rust trait with an `async fn`. This page shows how to close it on stable Rust.
+This is a component of [Context-Generic Programming (CGP)](/docs/), and the same holds for every
+Rust trait with an `async fn`. On stable Rust, a second trait can make the missing promise.
 
 ## What an async method promises
 
@@ -104,10 +104,10 @@ independently of this bound.
 
 ## Why forwarding implementations need concrete types
 
-It might seem possible to implement this companion trait for every `App: CanHandleApi<Api>` by
-awaiting `self.handle_api(api)`. But that implementation would still have to prove that the awaited
-future is `Send`, and the generic bound supplies no such guarantee. Wrapping the call in another
-async block carries the same uncertainty into the wrapper.
+A blanket implementation for every `App: CanHandleApi<Api>` seems possible, with a body that awaits
+`self.handle_api(api)`. But it would still have to prove that the awaited future is `Send`, and the
+generic bound supplies no such guarantee. Wrapping the call in another async block carries the same
+uncertainty into the wrapper.
 
 A concrete context and API let Rust check the actual selected implementation. In this fragment,
 `MockApp` is wired to a `QueryBalance` provider whose response is `u64` and whose future is sendable:

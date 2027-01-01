@@ -74,15 +74,15 @@ where
 }
 ```
 
-When a concrete type uses this blanket implementation, the compiler still checks `HasName`.
-That check makes `CanGreet` available for the type, but the implication only runs one way: a caller
+When a concrete type uses this blanket implementation, the compiler still checks `HasName`. That
+check makes `CanGreet` available for the type. The implication runs only one way, though. A caller
 bounded by `CanGreet` cannot use `name()` through that bound. If it needs the name too, it must
 establish `HasName` as well.
 
 Keeping the requirement on the implementation also limits how far a change must reach. If the
-greeting later needs another dependency, its implementation can add a bound while `greet_twice`
-keeps `Context: CanGreet`. The concrete contexts must satisfy the new bound, so some may stop
-compiling even though the generic caller's signature stays the same.
+greeting later needs another dependency, its implementation can add a bound. The signature of
+`greet_twice` stays the same. The concrete contexts must satisfy the new bound, so some of them may
+stop compiling.
 
 A [supertrait](/docs/reference/glossary#supertrait) is the opposite of this. In
 `trait CanGreet: HasName`, the name belongs to the interface. Every caller may then use `name()`,

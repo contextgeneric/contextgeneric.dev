@@ -182,14 +182,14 @@ pub fn measured_area<Calculator, Shape>(&self, measured: &Measured<Calculator, S
 
 A [`#[cgp_fn]`](/docs/reference/macros/cgp_fn) function binds and calls the provider the same way a
 higher-order provider does, though the trait it generates is not itself a provider.
-`#[use_provider]` completes the bound to `Calculator: ShapeAreaCalculator<Self, Shape>`, and the body
-calls the provider explicitly with the context. A `Measured<RectangleArea, Rectangle>` therefore uses
-`RectangleArea` whichever context calls `measured_area` on it, regardless of that context's own
-wiring, while the context must still meet the provider's requirements.
+`#[use_provider]` completes the bound to `Calculator: ShapeAreaCalculator<Self, Shape>`, and the
+body calls the provider explicitly with the context. A `Measured<RectangleArea, Rectangle>`
+therefore uses `RectangleArea` in every context, regardless of that context's own wiring. The
+context must still meet the provider's requirements.
 
 Carrying the choice in a value's type suits data that must keep one implementation across contexts.
-Each choice the value fixes adds a type parameter, though, so a value that fixes several becomes
-harder to write than one that leaves them to its context.
+Each choice that the value fixes adds a type parameter, though. A type with several of them is
+harder to write than one that leaves these choices to the context.
 
 ## Other generic providers
 

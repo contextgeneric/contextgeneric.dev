@@ -35,8 +35,7 @@ pub fn parse(text: String) -> Result<f64, String> {
 `Err`. Each application that accepts other forms needs another `parse`.
 
 In [Context-Generic Programming (CGP)](/docs/), an application [chains steps in its
-wiring](./handlers.md). This page is about chains in which the result of a step decides whether the
-next one runs.
+wiring](./handlers.md). In some chains, the result of a step decides whether the next one runs.
 
 ## A list of attempts
 

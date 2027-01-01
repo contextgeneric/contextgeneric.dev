@@ -8,8 +8,8 @@ description: 'Why a CGP wiring table compiles with a provider that cannot work, 
 
 # Checking your wiring
 
-The provider `RectangleArea` needs a width and a height. This `Rectangle` has lost its height, and
-its table still names the provider:
+The provider `RectangleArea` needs a width and a height. This `Rectangle` has no height, and its
+table still names the provider:
 
 ```rust
 use cgp::prelude::*;
@@ -103,7 +103,7 @@ help: the trait `HasField<Symbol<6, Chars<'h', Chars<'e', Chars<'i', Chars<'g', 
       is not implemented for `Rectangle`
 ```
 
-The name of the field stands there letter by letter, because a field name is a type in CGP.
+The message spells the name of the field letter by letter, because a field name is a type in CGP.
 
 ## Reading the errors with cargo-cgp
 
