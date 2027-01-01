@@ -20,8 +20,8 @@ pub fn carpet_cost(&self, #[implicit] price: f64) -> f64 {
 }
 ```
 
-Every type that can calculate its area and has a `price` gets `carpet_cost`, whichever
-[provider](/docs/reference/glossary#provider) it uses for the area.
+Every type with an area and a `price` gets `carpet_cost`. Its
+[provider](/docs/reference/glossary#provider) of the area makes no difference.
 
 ## Forms
 

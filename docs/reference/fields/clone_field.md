@@ -21,7 +21,7 @@ pub fn signature(&self, #[implicit(CloneField)] name: String) -> String {
 }
 ```
 
-The body takes the `String` apart or changes it, so it needs one of its own. If it only reads the
+The body adds to the `String`, so it needs one of its own. If it only reads the
 field, write `#[implicit] name: &str`, which clones nothing.
 
 ## Forms

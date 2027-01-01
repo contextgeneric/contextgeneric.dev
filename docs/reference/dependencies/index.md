@@ -79,13 +79,13 @@ fn print_cost<T: CarpetCost>(room: &T) {
 ```
 
 `#[uses(CanCalculateArea)]` is a need of the implementation, and stands on its impl alone. The
-signature of `print_cost` does not mention it, and `print_cost` cannot call `room.area()`. If
-`carpet_cost` needs something else later, only the types that lack it are affected. [Impl-side
+signature of `print_cost` does not mention it, and `print_cost` cannot call `room.area()`. A later
+need of `carpet_cost` affects only the types that lack it. [Impl-side
 dependencies](/docs/concepts/impl-side-dependencies) explains what this changes in a larger program.
 
 With `#[extend(CanCalculateArea)]` in its place, the trait itself promises the area. `print_cost`
-may then call `room.area()` too. Each caller can rely on the promise, so to take it back later can
-break code that you do not know.
+may then call `room.area()` too. Each caller can rely on the promise. Taking it back later can
+therefore break code that you do not know.
 
 ## The context and the inner provider
 

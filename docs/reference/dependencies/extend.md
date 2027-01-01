@@ -111,7 +111,7 @@ ExtendArgs -> ( TypeParamBound ( `,` TypeParamBound )* `,`? )?
 
 **The attribute on a provider.** A `#[cgp_impl]` block defines no trait. Below it, the attribute
 fails with ``cannot find attribute `extend` in this scope``, and each call of the trait in the body
-with `E0599`. Both go away with `#[uses]` in its place.
+with `E0599`. Write `#[uses]` in its place.
 
 Source:
 [`function.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/function.rs)

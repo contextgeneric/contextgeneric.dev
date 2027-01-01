@@ -134,7 +134,7 @@ about a trait that you did not write:
 error[E0277]: the trait bound `UnitArea: IsProviderFor<AreaCalculatorComponent, Context>` is not satisfied
 ```
 
-It names the right key. Write that one, or leave the argument out.
+The message names the right key. Write that one, or leave the argument out.
 
 **A component with a lifetime, behind two wrappers.** This is an open bug. For a component such as
 `HasReference<'a, T>`, the bound on `Inner` does not gain the `IsProviderFor` shown above. With

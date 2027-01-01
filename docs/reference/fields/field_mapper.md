@@ -37,9 +37,9 @@ where
 ```
 
 Two calls of `get_field` one after the other fail here with `E0311`, because Rust does not know how
-long `Config` lives. In most code, [`ChainGetters`](./chain_getters.md) or [two `#[implicit]`
-arguments](./implicit.md#a-field-of-another-argument) do this work. `ChainGetters` uses `map_field`
-itself.
+long `Config` lives. [`ChainGetters`](./chain_getters.md) and [two `#[implicit]`
+arguments](./implicit.md#a-field-of-another-argument) are shorter forms for the same read.
+`ChainGetters` uses `map_field` itself.
 
 ## Forms
 
@@ -53,9 +53,9 @@ pub trait FieldMapper<Context, Tag>: FieldGetter<Context, Tag> {
 }
 ```
 
-The trait comes from `cgp::core::field::traits`. CGP implements it for each getter, and you never
-do. The getter and the tag have to be `'static`, as all getters and names of CGP are. The closure
-returns a borrow from the value that it gets, and cannot return an owned value.
+The trait comes from `cgp::core::field::traits`. CGP implements it for each getter, so you do not
+have to. The getter and the tag have to be `'static`, as all getters and names of CGP are. The
+closure returns a borrow from the value that it gets, and cannot return an owned value.
 
 Source:
 [`field_mapper.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/field_mapper.rs)

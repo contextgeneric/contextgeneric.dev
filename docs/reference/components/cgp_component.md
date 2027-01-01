@@ -236,7 +236,7 @@ The macro also implements the provider trait for these types, which you can name
 Every other attribute on the trait, such as `#[allow(..)]`, is copied to both traits and to their
 generated impls. An attribute on a method goes to the method in both traits. For `#[track_caller]`,
 this is enough: `Location::caller()` in a provider gives the line that called the consumer trait.
-Rust gives it no effect on an `async fn`, and warns about it.
+On an `async fn`, the attribute has no effect, and Rust warns about it.
 
 ## Formal grammar
 

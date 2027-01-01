@@ -72,8 +72,8 @@ one construct for each:
 
 ## Why it is not a parameter
 
-`area` could be written with a parameter, as `fn area<Scalar>`. Then every function that calls
-`area` needs the parameter as well, with its bounds, even if it never touches a number. With an
+`area` could be written with a parameter, as `fn area<Scalar>`. Each caller of `area` then needs the
+parameter as well, with its bounds. This holds even for a caller that never uses a number. With an
 error type and a runtime beside it, such a list grows to `<Scalar, E, R>` in each signature.
 
 An abstract type belongs to the context, so a function that does not use it does not mention it. Two
@@ -107,7 +107,7 @@ compiles, and sets the type to the key itself.
 
 ## Types that several contexts share
 
-Two applications often share most of their types. Give these types a common
+Several applications can share their types. Give these types a common
 [prefix](../namespaces/prefix.md), and bind them in one table of their own:
 
 ```rust
@@ -153,8 +153,8 @@ shares.
 
 ## When to use it
 
-Declare an abstract type when your code has to name a type, and the program that uses your code
-should choose it. In these cases, something simpler is enough:
+Declare an abstract type when your code has to name a type that its user should choose. In these
+cases, something simpler is enough:
 
 | You have | Write |
 | --- | --- |
@@ -164,12 +164,12 @@ should choose it. In these cases, something simpler is enough:
 | A type that belongs to a method, such as its result | An associated type in the [component](../components/cgp_component.md) of the method |
 | A struct that holds abstract types | A type of a [`#[cgp_module]`](../functions/cgp_module.md) |
 
-A parameter with `#[impl_generics]` stops being enough at two points. A signature may have to name
-the type, as when a function returns a transaction. Or two functions have to mean the same type, as
-when one opens that transaction and the other commits it.
+A parameter with `#[impl_generics]` is not enough for a type in a signature, such as the transaction
+that a function returns. It is not enough for two functions that have to agree on a type either. One
+of them may open the transaction, for example, and the other commit it.
 
-The other constructs on this page are for special cases, such as a type whose struct a definition
-opens, or a table that you write without the `type` statement.
+The other constructs on this page serve special cases, such as code that builds a struct of a
+module.
 
 ## Rules for the group
 

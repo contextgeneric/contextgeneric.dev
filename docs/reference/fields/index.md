@@ -61,7 +61,7 @@ The type of the argument decides what happens to the field:
 | `#[implicit(CloneField)] name: String` | cloned | a `String` |
 
 A copy is only for a type with `Copy`. A clone can cost time and memory, so the code has to name it.
-Most bodies only read the field, and a borrow is enough for them. The page of
+A borrow is enough for a body that only reads the field. The page of
 [`#[implicit]`](./implicit.md#forms) has all forms, with slices, options, and `&mut`.
 
 ## A field as a bound

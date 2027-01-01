@@ -213,7 +213,7 @@ key is `ScalarTypeProviderComponent`.
 **Another item beside the type** gives `type trait should contain exactly one associated type item`.
 A trait with a method takes `#[cgp_component]`.
 
-**Names that clash.** The two modules beside the trait can meet other items:
+**Names that clash.** Another item can have the name of one of the two modules beside the trait:
 
 - Another item called `scalar_type_provider` in the same module fails with `E0255` or `E0252`.
   Rename the provider trait.

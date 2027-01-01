@@ -75,7 +75,7 @@ access itself comes from [`#[derive(HasField)]`](./fields/derive_has_field.md) a
 [`HasField`](./fields/has_field.md) trait, whose mutable form is
 [`HasFieldMut`](./fields/has_field_mut.md). An owned argument copies its field through
 [`CopyField`](./fields/copy_field.md), or clones it through [`CloneField`](./fields/clone_field.md).
-Further traits sit underneath, for a getter provider of your own:
+Further traits serve a getter provider of your own:
 [`FieldGetter`](./fields/field_getter.md), [`MutFieldGetter`](./fields/mut_field_getter.md),
 [`ValueGetter`](./fields/value_getter.md), and [`FieldMapper`](./fields/field_mapper.md), which
 reads through a field of a generic context.

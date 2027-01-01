@@ -118,9 +118,9 @@ where
 }
 ```
 
-You do not write the bound `Types: HasScalarType`, since the macro adds it. Generic code that calls
-the function has to repeat it, because Rust passes on only the supertraits of a trait. Without it,
-this function fails with `E0277`:
+You do not write the bound `Types: HasScalarType`, since the macro adds it. Generic callers of the
+function have to repeat the bound, because Rust passes on only the supertraits of a trait. Without
+it, this caller fails with `E0277`:
 
 ```rust
 pub fn double<Context, Types>(context: &Context, value: Types::Scalar) -> Types::Scalar
@@ -228,10 +228,10 @@ Give the parameter another name, or the import, as `HasErrorType.{Error as Conte
 `Type equality constraints cannot be used in component trait definition`. Put it on the provider.
 
 **Two fixed types that name each other,** as `{Foo = Bar}` and `{Bar = Foo}`, fail with an overflow
-(`E0275`). One of the two says the same.
+(`E0275`). Write only one of the two.
 
-**A fixed type with its own name,** as `{Foo = Foo}`, does not mean the import. It looks for another
-`Foo` in scope, and fails with `E0425` if there is none.
+**A fixed type with its own name,** as `{Foo = Foo}`, does not mean the import. The compiler looks
+for another `Foo` in scope, and reports `E0425` if there is none.
 
 Source:
 [`use_type/`](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/attributes/use_type)

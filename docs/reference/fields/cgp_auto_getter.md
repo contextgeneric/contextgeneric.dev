@@ -65,7 +65,7 @@ impl HasName for Employee {
 | [`MRef<'_, T>`](./mref.md) | `T` |
 | An owned `T` | `T`, with `Copy` |
 
-The table is close to that of [`#[implicit]`](./implicit.md#the-type-of-the-argument). One
+The table is similar to that of [`#[implicit]`](./implicit.md#the-type-of-the-argument). One
 difference is an [open bug](#errors): a getter for `&str` reads only a `String`.
 
 Under `&mut self`, a method can return `&mut T`, `&mut str`, `&mut [T]`, `Option<&mut T>`, or

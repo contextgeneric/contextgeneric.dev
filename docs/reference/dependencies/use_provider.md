@@ -53,7 +53,7 @@ pub fn flat_area(&self) -> f64 {
   `Inner: for<'a> Picker<'a>`, or `Inner: AreaCalculator + 'static`.
 - **On a CGP module,** a type of the module has its bare name, as in `ByText: Encoder<Amount>`.
 
-An inner provider often has a default, so that a table can leave it out. Such a struct is [declared
+An inner provider can have a default, and a table can then leave it out. Such a struct is [declared
 by hand](../components/cgp_impl.md#the-provider).
 
 ## Expansion

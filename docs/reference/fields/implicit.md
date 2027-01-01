@@ -54,7 +54,7 @@ The type decides how the field is read, and which type the field needs:
 | `&mut str`, `&mut [T]` | Any type with `AsMut<str>` or `AsMut<[T]>` |
 | `Option<&mut T>`, `Option<&mut str>` | `Option<T>`, `Option<String>` |
 
-The macro goes by the written form, since it cannot look up a name. This matters for a few types:
+The macro decides by the written form, since it cannot look up a name. This matters for a few types:
 
 - **An alias hides a reference.** With `type Label = &'static str;`, an argument `label: Label` is
   read as an owned value. Use this to read a `&'static str` field as it is, because the macro takes

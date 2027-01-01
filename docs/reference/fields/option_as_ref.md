@@ -33,8 +33,8 @@ pub trait OptionAsRef<T: ?Sized> {
 }
 ```
 
-CGP implements it for every `Option<U>` where `U` has `AsRef<T>`. An `Option<String>` itself has no
-`AsRef<str>`, which is why the trait exists. Import it from `cgp::core::field::traits` to write the
+CGP implements it for every `Option<U>` where `U` has `AsRef<T>`. The trait exists because an
+`Option<String>` itself has no `AsRef<str>`. Import it from `cgp::core::field::traits` to write the
 bound by hand, as `T: HasField<Symbol!("nickname"), Value: OptionAsRef<str>>`.
 
 A [getter trait](./cgp_auto_getter.md#return-types) that returns `Option<&str>` does not use it, and
