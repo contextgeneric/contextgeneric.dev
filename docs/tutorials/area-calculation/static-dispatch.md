@@ -7,26 +7,35 @@ description: 'Hit the coherence error that rejects two blanket impls of one trai
 
 # Static Dispatch
 
-In the previous tutorial, we learned how `#[cgp_fn]` and `#[implicit]` arguments let us define context-generic functions that extract field values automatically from any conforming context. We came away with `rectangle_area` and `scaled_rectangle_area` working cleanly across multiple rectangle contexts, all without any manual forwarding or per-context implementation.
+[Context-Generic Functions](/docs/tutorials/area-calculation/context-generic-functions) ended with
+one function for the area of every rectangle. Now we add circles, and look for one trait that gives
+the area of both.
 
-In this tutorial, we will introduce a second shape — the circle — and motivate the need for a unified `CanCalculateArea` interface that works across all shapes. We will then run into one of Rust's most well-known limitations when trying to generalize this: the [coherence](/docs/reference/glossary#coherence) problem. After examining why plain [blanket implementations](/docs/reference/glossary#blanket-implementation) fall short, we will see how the `#[cgp_component]` macro of [Context-Generic Programming](/docs/) (CGP) and named providers resolve the problem. Finally, we will wire everything together using `delegate_components!` for concise, compile-time static dispatch, and generalize further with [higher-order providers](/docs/reference/glossary#higher-order-provider) that compose behavior without duplication.
+Rust will reject our first attempt, because two implementations of the trait could overlap. With
+[Context-Generic Programming](/docs/) (CGP), each implementation gets a name, and each type chooses
+one. At the end, one implementation will wrap another.
 
-## Using CGP functions with Rust traits
+We go on in the same file, and need one more import at its top. `RectangleArea` and
+`scaled_rectangle_area` stay, and the rest of the last tutorial's code can go:
 
-Now that we have understood how to write context-generic functions with `#[cgp_fn]`, let's look at some more advanced use cases.
-
-Suppose that in addition to `rectangle_area`, we also want to define a context-generic `circle_area` function using `#[cgp_fn]`. We can easily write it as follows:
-
-```rust
+```rust title="src/main.rs"
 use core::f64::consts::PI;
 
+use cgp::prelude::*;
+```
+
+## A second shape
+
+A circle has a radius, and its area is a function of the same kind as before:
+
+```rust
 #[cgp_fn]
 pub fn circle_area(&self, #[implicit] radius: f64) -> f64 {
     PI * radius * radius
 }
 ```
 
-But suppose that we also want to implement a *scaled* version of `circle_area`, we now have to implement another `scaled_circle_area` function as follows:
+For circles with a scale factor, we need a second version:
 
 ```rust
 #[cgp_fn]
@@ -36,9 +45,8 @@ pub fn scaled_circle_area(&self, #[implicit] scale_factor: f64) -> f64 {
 }
 ```
 
-We can see that both `scaled_circle_area` and `scaled_rectangle_area` share the same structure. The only difference is that `scaled_circle_area` depends on `CircleArea`, but `scaled_rectangle_area` depends on `RectangleArea`.
-
-This repetition of scaled area computation can become tedious if there are many more shapes that we want to support in our application. Ideally, we would like to be able to define an area calculation trait as the common interface to calculate the area of all shapes, such as the following `CanCalculateArea` trait:
+This is `scaled_rectangle_area` again, with another function inside. Every further shape would need
+such a copy. One trait for the area of all shapes would end this:
 
 ```rust
 pub trait CanCalculateArea {
@@ -46,7 +54,7 @@ pub trait CanCalculateArea {
 }
 ```
 
-Now we can try to implement the `CanCalculateArea` trait on our contexts. For example, suppose that we have the following contexts defined:
+Let us try it on five structs. Some have a scale factor, and one also has a position:
 
 ```rust
 #[derive(HasField)]
@@ -83,7 +91,7 @@ pub struct ScaledCircle {
 }
 ```
 
-We can implement `CanCalculateArea` for each context as follows:
+Each of them implements the trait:
 
 ```rust
 impl CanCalculateArea for PlainRectangle {
@@ -117,9 +125,7 @@ impl CanCalculateArea for ScaledCircle {
 }
 ```
 
-There are quite a lot of boilerplate implementations that we need to make! If we keep multiple rectangle contexts in our application, like `PlainRectangle`, `ScaledRectangle`, and `ScaledRectangleIn2dSpace`, then we need to implement `CanCalculateArea` for all of them. But fortunately, the existing CGP functions like `rectangle_area` and `circle_area` help us simplify the implementation body of `CanCalculateArea`, as we only need to forward the call.
-
-Next, let's look at how we can define a unified `scaled_area` CGP function:
+One function now covers the scaled area of every shape, and the two copies can go:
 
 ```rust
 #[cgp_fn]
@@ -129,13 +135,14 @@ pub fn scaled_area(&self, #[implicit] scale_factor: f64) -> f64 {
 }
 ```
 
-Now we can call `scaled_area` on any context that contains a `scale_factor` field, *and* also implements `CanCalculateArea`. That is, we no longer need separate scaled area calculation functions for rectangles and circles!
+It works on every type with an `area` and a `scale_factor`. In exchange, we wrote five
+implementations, and the three for rectangles are the same.
 
-## Overlapping implementations with CGP components
+## Overlapping implementations
 
-The earlier implementation of `CanCalculateArea` by our shape contexts introduces quite a bit of boilerplate. It would be nice if we could automatically implement the traits for our contexts, if the context contains the required fields.
-
-For example, a naive attempt might be to write something like the following blanket implementations:
+The five implementations only repeat what the fields already say. A type with a `rectangle_area`
+should have that area, and a type with a `circle_area` that one. Two [blanket
+implementations](/docs/reference/glossary#blanket-implementation) say this in place of the five:
 
 ```rust
 impl<Context> CanCalculateArea for Context
@@ -157,15 +164,13 @@ where
 }
 ```
 
-But if we try that, we would get an error on the second implementation of `CanCalculateArea` with the following error:
+Rust rejects the second one:
 
+```text
+error[E0119]: conflicting implementations of trait `CanCalculateArea`
 ```
-conflicting implementations of trait `CanCalculateArea`
-```
 
-In short, we have run into the infamous [**coherence problem**](https://github.com/Ixrec/rust-orphan-rules) in Rust, which forbids us to write multiple trait implementations that may *overlap* with each other.
-
-The reason for this restriction is pretty simple to understand. For example, suppose that we define a context that contains the fields `width`, `height`, but *also* `radius` — which implementation should we expect the Rust compiler to choose?
+The reason is a type like this, which has the fields of both shapes:
 
 ```rust
 #[derive(HasField)]
@@ -176,9 +181,15 @@ pub struct IsThisRectangleOrCircle {
 }
 ```
 
-Although there are solid reasons why Rust disallows overlapping and orphan implementations, in practice it has fundamentally shaped the mindset of Rust developers to avoid a whole universe of design patterns just to work around the coherence restrictions.
+Both implementations would cover it, and Rust could not tell which area it has. So it forbids two
+implementations that may overlap, even when no such type exists. The rule is called
+[coherence](/docs/reference/glossary#coherence), and it guarantees that a trait means one thing for
+each type. Here it also stops us from writing each area once.
 
-CGP provides ways to partially work around the coherence restrictions, and enables overlapping implementations through **named** implementation. The way to do so is straightforward. First, we apply the `#[cgp_component]` macro to our `CanCalculateArea` trait:
+## Named implementations
+
+Coherence compares implementations of one trait for one type. CGP works within this rule: it gives
+every implementation a type of its own. First, we mark the trait:
 
 ```rust
 #[cgp_component(AreaCalculator)]
@@ -187,9 +198,11 @@ pub trait CanCalculateArea {
 }
 ```
 
-The `#[cgp_component]` macro generates an additional trait called `AreaCalculator`, which we call a **provider trait**. The original `CanCalculateArea` trait is now called a **consumer trait** to allow us to distinguish the two traits.
+`#[cgp_component]` leaves `CanCalculateArea` as it is, and generates a second trait beside it,
+`AreaCalculator`. Callers use the first one, which is called the **consumer trait**. Implementations
+are written for the second one, the **provider trait**.
 
-Using the `AreaCalculator` provider trait, we can now define implementations that resemble blanket implementations using the `#[cgp_impl]` macro:
+Now the two blanket implementations work, with few changes:
 
 ```rust
 #[cgp_impl(new RectangleAreaCalculator)]
@@ -213,11 +226,12 @@ where
 }
 ```
 
-Compared to the vanilla Rust implementation, we change the trait name to use the provider trait `AreaCalculator` instead of the consumer trait `CanCalculateArea`. Additionally, we use the `#[cgp_impl]` macro to give the implementation a **name**, `RectangleAreaCalculator`. The `new` keyword in front denotes that we are defining a new provider of that name for the first time.
+They implement `AreaCalculator`, and `#[cgp_impl]` gives each one a name. The word `new` declares
+the name as a new type. Such a named implementation is a **provider**. The two have different names,
+so they do not conflict, and any number of others can stand beside them.
 
-CGP providers like `RectangleAreaCalculator` are essentially **named implementations** of provider traits like `AreaCalculator`. Unlike regular Rust traits, each provider can freely implement the trait **without any coherence restriction**.
-
-Additionally, the `#[cgp_impl]` macro also provides additional syntactic sugar, so we can simplify our implementation as follows:
+`#[cgp_impl]` lets us write less. The context can stay unnamed, and `#[uses]` takes the place of the
+bound, as in a `#[cgp_fn]`:
 
 ```rust
 #[cgp_impl(new RectangleAreaCalculator)]
@@ -237,11 +251,8 @@ impl AreaCalculator {
 }
 ```
 
-When we write blanket implementations that are generic over the context type, we can omit the generic parameter and just refer to the generic context as `Self`. This shorter form, with `#[uses]` in place of the `where` clause, is the one to write in your own code; the longer form above shows what it stands for.
-
-`#[cgp_impl]` also supports the same shorthand as `#[cgp_fn]`, so we can use `#[uses]` to import the CGP functions `RectangleArea` and `CircleArea` to be used in our implementations.
-
-In fact, with `#[cgp_impl]`, we can skip defining the CGP functions altogether, and inline the function bodies directly:
+This short form is the one to write in your own code. The long one shows what it stands for. A
+provider can also read the fields itself, and then needs no other function:
 
 ```rust
 #[cgp_impl(new RectangleAreaCalculator)]
@@ -259,13 +270,13 @@ impl AreaCalculator {
 }
 ```
 
-Similar to `#[cgp_fn]`, we can use implicit arguments through the `#[implicit]` attribute. `#[cgp_impl]` would automatically fetch the fields from the context the same way as `#[cgp_fn]`.
+All three versions give the same areas. We keep the second one, because the next steps also call
+`rectangle_area` and `circle_area` directly.
 
-### Calling providers directly
+### Calling a provider
 
-Although we have defined the providers `RectangleAreaCalculator` and `CircleAreaCalculator`, they are not automatically applied to our shape contexts. Because the coherence restrictions are still enforced by Rust, we still need to do some manual steps to implement the consumer trait on our shape contexts.
-
-But before we do that, we can use a provider by directly calling it on a context. For example:
+No type has an `area` at this point, since we have removed the implementations of
+`CanCalculateArea`. But we can already call a provider by its name:
 
 ```rust
 let rectangle = PlainRectangle {
@@ -277,9 +288,8 @@ let area = RectangleAreaCalculator::area(&rectangle);
 assert_eq!(area, 6.0);
 ```
 
-Because at this point we haven't implemented `CanCalculateArea` for `PlainRectangle`, we can't use the method call syntax `rectangle.area()` to calculate the area just yet. But we can use the explicit syntax `RectangleAreaCalculator::area(&rectangle)` to specifically *choose* `RectangleAreaCalculator` to calculate the area of `rectangle`.
-
-The explicit nature of providers means that we can explicitly choose to use multiple providers on a context, even if they are overlapping. For example, we can use both `RectangleAreaCalculator` and `CircleAreaCalculator` on the `IsThisRectangleOrCircle` context that we have defined earlier:
+Each call says which implementation it wants. This works even for the struct with the fields of both
+shapes, where Rust could not choose:
 
 ```rust
 let rectangle_or_circle = IsThisRectangleOrCircle {
@@ -295,13 +305,11 @@ let circle_area = CircleAreaCalculator::area(&rectangle_or_circle);
 assert_eq!(circle_area, 16.0 * PI);
 ```
 
-The reason we can do so without Rust complaining is that we are explicitly choosing the provider that we want to use with the context. This means that every time we want to calculate the area of the context, we would have to choose the provider again.
+### Choosing one provider for a type
 
-### Explicit implementation of consumer traits
-
-To ensure consistency on the chosen provider for a particular context, we can **bind** a provider with the context by implementing the consumer trait *using* the chosen provider. One way to do so is for us to manually implement the consumer trait.
-
-It is worth noting that even though we have annotated the `CanCalculateArea` trait with `#[cgp_component]`, the original trait is still there, and we can still use it like any regular Rust trait. So we can implement the trait manually to forward the implementation to the providers we want to use, like:
+A caller that wants an area should not have to choose each time. The type can choose once, by
+implementing `CanCalculateArea` with a provider. It is still an ordinary trait, so we can do this by
+hand:
 
 ```rust
 impl CanCalculateArea for PlainRectangle {
@@ -335,11 +343,7 @@ impl CanCalculateArea for ScaledCircle {
 }
 ```
 
-If we compare to before, the boilerplate is still there, and we are only replacing the original calls like `self.rectangle_area()` with the explicit provider calls. The syntax `RectangleAreaCalculator::area(self)` is used, because we are explicitly using the `area` implementation from `RectangleAreaCalculator`, which is not yet bound to `self` at the time of implementation.
-
-Through the unique binding of a provider through a consumer trait implementation, we have effectively recovered the coherence requirement of Rust traits. This binding forces us to make a **choice** of which provider we want to use for a context, and that choice cannot be changed on the consumer trait after the binding is done.
-
-For example, we may choose to treat the `IsThisRectangleOrCircle` context as a circle, by forwarding the implementation to `CircleAreaCalculator`:
+The struct with both shapes has to choose as well. We treat it as a circle:
 
 ```rust
 impl CanCalculateArea for IsThisRectangleOrCircle {
@@ -349,7 +353,8 @@ impl CanCalculateArea for IsThisRectangleOrCircle {
 }
 ```
 
-With this, when we call the `.area()` method on a `IsThisRectangleOrCircle` value, it would always use the circle area implementation:
+Its `area` is now always that of a circle. Coherence holds again, because each type has one
+implementation of `CanCalculateArea`. Whoever wants the other area can still name the provider:
 
 ```rust
 let rectangle_or_circle = IsThisRectangleOrCircle {
@@ -368,7 +373,7 @@ let circle_area = CircleAreaCalculator::area(&rectangle_or_circle);
 assert_eq!(circle_area, 16.0 * PI);
 ```
 
-It is also worth noting that even though we have bound the `CircleAreaCalculator` provider with `IsThisRectangleOrCircle`, we can still explicitly use a different provider like `RectangleAreaCalculator` to calculate the area. There is no violation of coherence rules here, because an explicit provider call works the same as an explicit CGP function call, such as:
+The CGP functions work on it too, as they do on any type with the fields:
 
 ```rust
 let rectangle_area = rectangle_or_circle.rectangle_area();
@@ -378,11 +383,11 @@ let circle_area = rectangle_or_circle.circle_area();
 assert_eq!(circle_area, 16.0 * PI);
 ```
 
-In a way, CGP providers are essentially **named** CGP functions that implement some provider traits. So they can be used in similar ways as CGP functions, albeit with more verbose syntax.
+### The wiring table
 
-### Configurable static dispatch with `delegate_components!`
-
-To shorten this further, we can use the `delegate_components!` macro to define an **implementation table** that maps a CGP component to our chosen providers. So we can rewrite the above code as:
+The implementations by hand differ only in two names: the type, and the provider that it chooses.
+`delegate_components!` writes the rest. Replace the five implementations for the plain and scaled
+shapes with these tables:
 
 ```rust
 delegate_components! {
@@ -416,9 +421,11 @@ delegate_components! {
 }
 ```
 
-What the above code effectively does is to build **lookup tables** at **compile time** for Rust's trait system to know which provider implementation it should use to implement the consumer trait. The example lookup tables contain the following entries:
+Each block is a **lookup table** of one type. The key `AreaCalculatorComponent` stands for the
+trait, and is generated by `#[cgp_component]` from the name of the provider trait. Together, the
+tables say this:
 
-| Context | Component | Provider|
+| Type | Key | Provider |
 |--|--|--|
 | `PlainRectangle` | `AreaCalculatorComponent` | `RectangleAreaCalculator` |
 | `ScaledRectangle` | `AreaCalculatorComponent` | `RectangleAreaCalculator` |
@@ -426,21 +433,11 @@ What the above code effectively does is to build **lookup tables** at **compile 
 | `PlainCircle` | `AreaCalculatorComponent` | `CircleAreaCalculator` |
 | `ScaledCircle` | `AreaCalculatorComponent` | `CircleAreaCalculator` |
 
-The type `AreaCalculatorComponent` is called a **component name**, and it is used as a key in the table to identify the CGP trait `CanCalculateArea` that we have defined earlier. By default, the component name of a CGP trait uses the provider trait name followed by a `Component` suffix.
+The compiler looks up the provider of a type in its table, and the type then has the consumer trait.
+This is called **wiring**. You can also go on writing an implementation by hand, as we leave the one
+of `IsThisRectangleOrCircle`.
 
-Behind the scenes, `#[cgp_component]` generates a blanket implementation for the consumer trait, which it will automatically use to perform lookup on the tables we defined. If an entry is found and the requirements are satisfied, Rust would automatically implement the trait for us by forwarding it to the corresponding provider.
-
-Using `delegate_components!`, we no longer need to implement the consumer traits manually on our context. Instead, we just need to specify key-value pairs to map trait implementations to the providers that we have chosen for the context.
-
-:::note
-If you prefer explicit implementation over using `delegate_components!`, you can always choose to implement the consumer trait explicitly like we did earlier.
-
-Keep in mind that `#[cgp_component]` keeps the original `CanCalculateArea` trait intact. So you can still implement the trait manually like any regular Rust trait.
-:::
-
-### No change to `scaled_area`
-
-Now that we have turned `CanCalculateArea` into a CGP component, you might wonder: what do we need to change to use `CanCalculateArea` from `scaled_area`? And the answer is **nothing changes** — `scaled_area` stays exactly the same as before:
+Notice that `scaled_area` has not changed, although its trait has become a component:
 
 ```rust
 #[cgp_fn]
@@ -450,23 +447,21 @@ pub fn scaled_area(&self, #[implicit] scale_factor: f64) -> f64 {
 }
 ```
 
-This is an important property of the CGP design. Functions that depend on a consumer trait like `CanCalculateArea` through `#[uses]` do not need to know how the trait is implemented — they remain unchanged whether the underlying implementation is a manual `impl`, an explicit forwarding call, or a `delegate_components!` entry. The choice of provider is exclusively a concern of the context, not of the functions that call it.
+It asks for `CanCalculateArea`, and does not see whether a table or an `impl` provides it. Only the
+type knows the provider.
 
-## Zero-cost and safe static dispatch
+### What the table costs
 
-It is worth noting that the automatic implementation of CGP traits through `delegate_components!` is entirely safe and does not incur any runtime overhead. Behind the scene, the code generated by `delegate_components!` is *semantically equivalent* to the manual implementation of `CanCalculateArea` traits that we have shown in the earlier example.
+A table does the same as the implementations that we wrote by hand. The compiler reads it while it
+compiles the program, so a call such as `circle.area()` is a direct call to the provider's function.
+The running program has no table, and the call does not go through a vtable. The generated code is
+safe Rust. If a type lacks a field that its provider needs, the program does not compile.
 
-CGP does **not** use any extra machinery like vtables to look up the implementation at runtime — all the wirings happen only at compile time. Furthermore, the static dispatch is done entirely in **panic-free and safe Rust**, and there are **no unsafe** operations like pointer casting or type erasure. When there is any missing dependency, you get a compile error immediately, and you will never need to debug any unexpected CGP error at runtime.
+## A provider that uses another
 
-Furthermore, the compile-time resolution of the wiring happens *entirely within Rust's trait system*. CGP does **not** run any external compile-time processing or resolution algorithm through its macros. As a result, there is **no noticeable** compile-time performance difference between CGP code and vanilla Rust code that uses plain Rust traits.
-
-These properties are what makes CGP stand out compared to other programming frameworks. CGP strongly follows Rust's zero-cost abstraction principles. We strive to provide the best-in-class modular programming framework that does not introduce performance overhead at both runtime and compile time. And we strive to enable highly modular code in low-level and safety-critical systems, all while guaranteeing safety at compile time.
-
-## Importing providers with `#[use_provider]`
-
-Earlier, we have defined a general `CanCalculateArea` component that can be used by CGP functions like `scaled_area` to calculate the scaled area of any shape that contains a `scale_factor` field. But this means that if someone calls the `area` method, they would always get the unscaled version of the area.
-
-What if we want to configure it such that shapes that contain a `scale_factor` would always apply the scale factor when `area` is called? One approach is that we could implement separate scaled area providers for each inner shape provider, such as:
+The `area` of a scaled shape is still that of the unscaled one, and a caller has to remember
+`scaled_area`. We could let `area` itself include the scale factor. This takes two more providers,
+each of which calls one of the first two:
 
 ```rust
 #[cgp_impl(new ScaledRectangleAreaCalculator)]
@@ -486,15 +481,11 @@ impl AreaCalculator {
 }
 ```
 
-In the example above, we use a new `#[use_provider]` attribute provided by `#[cgp_impl]` to *import a provider* to be used within our provider implementation.
+`#[use_provider]` does for a provider what `#[uses]` does for a trait. It says which provider we
+call, and which provider trait this one implements. What `RectangleAreaCalculator` needs for its own
+work stays its own matter.
 
-To implement the provider trait `AreaCalculator` for `ScaledRectangleAreaCalculator`, we use `#[use_provider]` to import the base `RectangleAreaCalculator`, and require it to also implement `AreaCalculator`.
-
-Similarly, the implementation of `ScaledCircleAreaCalculator` depends on `CircleAreaCalculator` to implement `AreaCalculator`.
-
-By importing other providers, `ScaledRectangleAreaCalculator` and `ScaledCircleAreaCalculator` can skip the need to understand what the internal requirements are for the imported providers to implement their provider traits. We can focus on just applying the `scale_factor` argument to the resulting base area, and then return the result.
-
-We can now wire the `ScaledRectangle` and `ScaledCircle` contexts to use the new scaled area calculator providers, while leaving `PlainRectangle` and `PlainCircle` to use the base area calculators:
+The scaled shapes choose the new providers, and the plain ones keep theirs:
 
 ```rust
 delegate_components! {
@@ -526,7 +517,7 @@ delegate_components! {
 }
 ```
 
-With that, we can write some basic tests, and verify that calling `.area()` on scaled shapes now returns the scaled area:
+Every shape now gives its full area through the same method:
 
 ```rust
 let rectangle = PlainRectangle {
@@ -560,9 +551,8 @@ assert_eq!(scaled_circle.area(), 36.0 * PI);
 
 ## Higher-order providers
 
-In the previous section, we have defined two separate providers `ScaledRectangleAreaCalculator` and `ScaledCircleAreaCalculator` to calculate the scaled area of rectangles and circles. The duplication shows the same issue as we had in the beginning with separate `scaled_rectangle_area` and `scaled_circle_area` CGP functions defined.
-
-If we want to support scaled area *provider implementations* for all possible shapes, we can define a generalized `ScaledAreaCalculator` as a **higher-order provider** that works with any inner `AreaCalculator` provider. This can be done as follows:
+The two scaled providers bring back the repetition that we had with the scaled functions. They
+differ only in the provider that they call. So we make this provider a parameter:
 
 ```rust
 #[cgp_impl(new ScaledAreaCalculator<InnerCalculator>)]
@@ -574,11 +564,9 @@ impl<InnerCalculator> AreaCalculator {
 }
 ```
 
-Compared to the concrete `ScaledRectangleAreaCalculator` and `ScaledCircleAreaCalculator`, the `ScaledAreaCalculator` provider contains a **generic** `InnerCalculator` parameter to denote an inner provider that would be used to perform the inner area calculation.
-
-Aside from the generic `InnerCalculator` type, everything else in `ScaledAreaCalculator` stays the same as before. We use `#[use_provider]` to require `InnerCalculator` to implement the `AreaCalculator` provider trait, and then use it to calculate the base area before applying the scale factors.
-
-We can now update the `ScaledRectangle` and `ScaledCircle` contexts to use the `ScaledAreaCalculator` composed with the respective base area calculator providers:
+The body is the same as before. `InnerCalculator` can be any provider of the area, and a provider
+that takes another one in this way is a [higher-order
+provider](/docs/reference/glossary#higher-order-provider). One such provider serves every shape:
 
 ```rust
 delegate_components! {
@@ -596,7 +584,8 @@ delegate_components! {
 }
 ```
 
-If specifying the combined providers is too verbose, we also have the option to define **type aliases** to give the composed providers shorter names:
+A provider is an ordinary Rust type, so a combination of two can have an alias. These two take the
+place of the providers with the same names:
 
 ```rust
 pub type ScaledRectangleAreaCalculator =
@@ -606,18 +595,17 @@ pub type ScaledCircleAreaCalculator =
     ScaledAreaCalculator<CircleAreaCalculator>;
 ```
 
-This also shows that CGP providers are just plain Rust types. By leveraging generics, we can "pass" a provider as a type argument to a higher-order provider to produce new providers that have the composed behaviors.
+A triangle would now need one provider for its area. Its scaled version would be
+`ScaledAreaCalculator` around that provider.
 
-## Summary
+## The next step
 
-Over the course of this tutorial so far, we have worked through the arc from plain Rust code to configurable static dispatch with CGP.
+Every table on this page named a provider that fits its type. In [Checking and
+Debugging](/docs/tutorials/area-calculation/checking), we wire a circle to the provider for
+rectangles, and find out where Rust reports it.
 
-In the introduction, we identified the two fundamental limitations of conventional Rust approaches: explicit parameter threading and tight coupling between methods and concrete context structs.
+---
 
-In the first tutorial, we addressed those limitations with `#[cgp_fn]`, which lets us write context-generic functions that extract implicit arguments from any conforming context. We also introduced `CanCalculateArea` as a unified interface for area calculation, and showed that implementing it manually for every context introduces its own boilerplate.
-
-In this tutorial, we resolved the remaining boilerplate using CGP components. We annotated `CanCalculateArea` with `#[cgp_component]` to generate a provider trait, defined named provider implementations with `#[cgp_impl]`, and wired them to contexts using `delegate_components!`. We then saw how `#[use_provider]` enables providers to compose with other providers, and how higher-order providers like `ScaledAreaCalculator` use Rust generics to work across all inner calculators without duplication.
-
-Every step of this process is safe, zero-cost Rust: all wiring happens at compile time through the trait system, with no runtime overhead and no unsafe code.
-
-One question remains unasked. Every context we wired happened to be wired correctly — so what happens when one is not? In [Checking and Debugging](/docs/tutorials/area-calculation/checking), we will make that mistake on purpose and find out where Rust reports it.
+*This page was drafted by the author and revised by an AI agent from the CGP knowledge base. Its
+examples were verified by compiling them. See [How AI is used in this
+project](/docs/ai/disclaimer#blog-posts-and-tutorials).*
