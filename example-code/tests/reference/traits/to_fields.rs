@@ -1,41 +1,33 @@
-//! Code from `docs/reference/traits/shape/to_fields.md` — `ToFields`.
+//! Code from `docs/reference/extensible-data/shapes/to_fields.md` — *`ToFields`*.
 //!
-//! Pins the Examples program: a value taken apart into its shape by a generic function, then read
-//! from the product and rebuilt.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::traits::FromFields;
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::traits::ToFields;
+    use cgp::core::field::types::{Cons, Nil};
     use cgp::prelude::*;
 
-    #[derive(Clone, Debug, Eq, PartialEq, HasFields)]
+    #[derive(HasFields)]
     pub struct Config {
         pub host: String,
         pub port: u16,
     }
 
-    pub fn shape_of<T>(value: T) -> T::Fields
-    where
-        T: ToFields,
-    {
-        value.to_fields()
-    }
+    pub fn into_parts(config: Config) -> (String, u16) {
+        let Cons(host, Cons(port, Nil)) = config.to_fields();
 
-    pub fn demo() {
-        let config = Config {
-            host: "localhost".to_owned(),
-            port: 8080,
-        };
-
-        let fields = shape_of(config.clone());
-        assert_eq!(fields.1 .0.value, 8080);
-
-        assert_eq!(Config::from_fields(fields), config);
+        (host.value, port.value)
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_fields_move_out() {
+        assert_eq!(
+            into_parts(Config {
+                host: "localhost".to_owned(),
+                port: 80
+            }),
+            ("localhost".to_owned(), 80)
+        );
     }
 }

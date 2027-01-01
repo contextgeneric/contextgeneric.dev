@@ -1,45 +1,44 @@
-//! Code from `docs/reference/traits/shape/from_fields.md` — `FromFields`.
+//! Code from `docs/reference/extensible-data/shapes/from_fields.md` — *`FromFields`*.
 //!
-//! Pins the Examples program: a generic function that rebuilds a value from its shape, round-tripping
-//! a struct and an enum.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::traits::FromFields;
-    use cgp::core::field::traits::ToFields;
+/// The example at the top of the page.
+pub mod example {
+    use cgp::core::field::traits::{FromFields, ToFields};
     use cgp::prelude::*;
 
-    #[derive(Clone, Debug, Eq, PartialEq, HasFields)]
-    pub struct Config {
+    #[derive(HasFields)]
+    pub struct ConfigFile {
         pub host: String,
         pub port: u16,
     }
 
-    #[derive(Clone, Debug, PartialEq, HasFields)]
-    pub enum Shape {
-        Circle(f64),
-        Square(f64),
+    #[derive(HasFields)]
+    pub struct Endpoint {
+        pub host: String,
+        pub port: u16,
     }
 
-    pub fn round_trip<T>(value: T) -> T
+    pub fn convert<Source, Target>(source: Source) -> Target
     where
-        T: ToFields + FromFields,
+        Source: ToFields,
+        Target: FromFields<Fields = Source::Fields>,
     {
-        T::from_fields(value.to_fields())
+        Target::from_fields(source.to_fields())
     }
 
-    pub fn demo() {
-        let config = Config {
-            host: "localhost".to_owned(),
-            port: 8080,
-        };
-        assert_eq!(round_trip(config.clone()), config);
-
-        assert_eq!(round_trip(Shape::Square(2.0)), Shape::Square(2.0));
+    pub fn endpoint(file: ConfigFile) -> Endpoint {
+        convert(file)
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_fields_arrive() {
+        let endpoint = endpoint(ConfigFile {
+            host: "localhost".to_owned(),
+            port: 80,
+        });
+
+        assert_eq!(endpoint.host, "localhost");
+        assert_eq!(endpoint.port, 80);
     }
 }

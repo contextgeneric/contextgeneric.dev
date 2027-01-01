@@ -1,0 +1,5 @@
+error: expected `enum`
+ --> tests/compile_fail/reference/derives/derive_extract_field_errors_struct.rs:7:5
+  |
+7 | pub struct Person {
+  |     ^^^^^^

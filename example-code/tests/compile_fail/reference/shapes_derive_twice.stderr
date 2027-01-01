@@ -1,0 +1,17 @@
+error[E0119]: conflicting implementations of trait `cgp::macro_prelude::HasField<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>` for type `Person`
+ --> tests/compile_fail/reference/shapes_derive_twice.rs:8:9
+  |
+8 |     pub name: String,
+  |         ^^^^
+  |         |
+  |         first implementation here
+  |         conflicting implementation for `Person`
+
+error[E0119]: conflicting implementations of trait `HasFieldMut<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>` for type `Person`
+ --> tests/compile_fail/reference/shapes_derive_twice.rs:8:9
+  |
+8 |     pub name: String,
+  |         ^^^^
+  |         |
+  |         first implementation here
+  |         conflicting implementation for `Person`

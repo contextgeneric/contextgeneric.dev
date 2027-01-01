@@ -1,10 +1,9 @@
-//! Code from `docs/reference/traits/shape/to_fields_ref.md` — `ToFieldsRef`.
-//!
-//! Pins the Examples program: reading a value's borrowed shape and using the value afterwards.
+//! Code from `docs/reference/extensible-data/shapes/to_fields_ref.md` — *`ToFieldsRef`*.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::traits::ToFieldsRef;
+    use cgp::core::field::types::{Cons, Nil};
     use cgp::prelude::*;
 
     #[derive(HasFields)]
@@ -13,22 +12,20 @@ pub mod examples {
         pub port: u16,
     }
 
-    pub fn host_of(config: &Config) -> &String {
-        config.to_fields_ref().0.value
-    }
+    pub fn address(config: &Config) -> String {
+        let Cons(host, Cons(port, Nil)) = config.to_fields_ref();
 
-    pub fn demo() {
-        let config = Config {
-            host: "localhost".to_owned(),
-            port: 8080,
-        };
-
-        assert_eq!(host_of(&config), "localhost");
-        assert_eq!(config.port, 8080); // `config` is still usable
+        format!("{}:{}", host.value, port.value)
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_config_is_read() {
+        let config = Config {
+            host: "localhost".to_owned(),
+            port: 80,
+        };
+
+        assert_eq!(address(&config), "localhost:80");
+        assert_eq!(config.port, 80);
     }
 }

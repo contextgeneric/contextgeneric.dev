@@ -1,12 +1,10 @@
-//! Code from `docs/reference/traits/shape/has_fields_ref.md` — `HasFieldsRef`.
+//! Code from `docs/reference/extensible-data/shapes/has_fields_ref.md` — *`HasFieldsRef`*.
 //!
-//! Pins the Examples program: the borrowed shape of a struct at a given lifetime, including a
-//! field that is itself a reference and so gains a second one.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::traits::HasFieldsRef;
-    use cgp::core::field::types::Field;
     use cgp::prelude::*;
 
     #[derive(HasFields)]
@@ -15,37 +13,56 @@ pub mod examples {
         pub port: u16,
     }
 
+    pub type ConfigRef<'a> = <Config as HasFieldsRef>::FieldsRef<'a>;
+
+    pub fn listed<'a>(fields: ConfigRef<'a>) -> Struct! { host: &'a String, port: &'a u16 } {
+        fields
+    }
+}
+
+/// ## Forms: a reference to a reference, and a variant without fields.
+pub mod forms {
+    use cgp::core::field::traits::HasFieldsRef;
+    use cgp::prelude::*;
+
     #[derive(HasFields)]
-    pub struct Greeting<'a> {
-        pub name: &'a str,
+    pub struct Word<'a> {
+        pub text: &'a str,
     }
 
-    pub fn assert_shape_ref<'a, T, FieldsRef>()
-    where
-        T: HasFieldsRef<FieldsRef<'a> = FieldsRef> + 'a,
-    {
+    #[derive(HasFields)]
+    pub enum Status {
+        Active(u64),
+        Closed,
     }
 
-    pub fn demo() {
-        assert_shape_ref::<
-            'static,
-            Config,
-            Product![
-                Field<Symbol!("host"), &'static String>,
-                Field<Symbol!("port"), &'static u16>,
-            ],
-        >();
-        assert_shape_ref::<
-            'static,
-            Greeting<'static>,
-            Product![
-                Field<Symbol!("name"), &'static &'static str>,
-            ],
-        >();
+    pub fn word<'a, 'b>(
+        fields: <Word<'b> as HasFieldsRef>::FieldsRef<'a>,
+    ) -> Struct! { text: &'a &'b str } {
+        fields
+    }
+
+    pub fn status<'a>(
+        fields: <Status as HasFieldsRef>::FieldsRef<'a>,
+    ) -> Enum! { Active(&'a u64), Closed } {
+        fields
+    }
+}
+
+/// ## Errors: the bound with one lifetime takes a type that borrows.
+pub mod errors {
+    use super::super::super::shapes::example::describe;
+    use cgp::prelude::*;
+
+    #[derive(HasFields)]
+    pub struct Word<'a> {
+        pub text: &'a str,
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_word_is_described() {
+        let text = "hi".to_owned();
+
+        assert_eq!(describe(&Word { text: &text }), "text=hi;");
     }
 }

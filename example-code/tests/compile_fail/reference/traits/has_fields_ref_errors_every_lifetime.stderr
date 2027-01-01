@@ -1,0 +1,23 @@
+error[E0597]: `text` does not live long enough
+  --> tests/compile_fail/reference/traits/has_fields_ref_errors_every_lifetime.rs:25:28
+   |
+24 | pub fn describe_word(text: String) -> String {
+   |                      ---- binding `text` declared here
+25 |     describe(&Word { text: &text })
+   |     -----------------------^^^^^---
+   |     |                      |
+   |     |                      borrowed value does not live long enough
+   |     argument requires that `text` is borrowed for `'static`
+26 | }
+   | - `text` dropped here while still borrowed
+   |
+note: due to a current limitation of the type system, this implies a `'static` lifetime
+  --> tests/compile_fail/reference/traits/has_fields_ref_errors_every_lifetime.rs:14:5
+   |
+14 |     for<'a> T::FieldsRef<'a>: DescribeEntries,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: requirement that the value outlives `'static` introduced here
+  --> tests/compile_fail/reference/traits/has_fields_ref_errors_every_lifetime.rs:14:31
+   |
+14 |     for<'a> T::FieldsRef<'a>: DescribeEntries,
+   |                               ^^^^^^^^^^^^^^^

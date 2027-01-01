@@ -39,7 +39,7 @@ pub mod has_extractor_mut;
 pub mod has_extractor_ref;
 pub mod has_field;
 pub mod has_field_mut;
-// waits for its page: pub mod has_fields;
+pub mod has_fields;
 pub mod has_fields_ref;
 // waits for its page: pub mod has_optional_builder;
 pub mod into_builder;

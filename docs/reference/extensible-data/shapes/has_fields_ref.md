@@ -1,37 +1,35 @@
 ---
-title: 'HasFieldsRef — a borrowed whole shape'
+title: 'HasFieldsRef — a shape of borrowed values'
+description: 'The list of a Rust struct''s fields or an enum''s variants with a reference in the place of each value, and how to write a bound on it.'
 sidebar_label: 'HasFieldsRef'
 sidebar_position: 11
 slug: /reference/traits/shape/has_fields_ref
-description: 'Name a type''s whole shape with every value borrowed, so generic code can read a struct or enum without consuming it. Derived rather than written.'
 ---
 
 # `HasFieldsRef`
 
-A type's whole shape, with every value borrowed.
+`HasFieldsRef` names the [shape](./index.md#the-shape-of-a-type) of a type with a reference in the
+place of each value. In [Context-Generic Programming (CGP)](/docs/),
+[`#[derive(HasFields)]`](./derive_has_fields.md) implements it, and code that reads a value without
+taking it has it in a bound.
 
-:::info
+```rust
+use cgp::core::field::traits::HasFieldsRef;
+use cgp::prelude::*;
 
-### Generated machinery
+#[derive(HasFields)]
+pub struct Config {
+    pub host: String,
+    pub port: u16,
+}
 
-**You are not expected to implement `HasFieldsRef`.**
-[`#[derive(HasFields)]`](./derive_has_fields.md) emits it alongside the owned shape.
-What generic code writes is a bound; this page explains the type the derive produces, including the
-reserved lifetime name that shows up in an error message.
+pub type ConfigRef<'a> = <Config as HasFieldsRef>::FieldsRef<'a>;
+```
 
-:::
+`ConfigRef<'a>` is `Struct! { host: &'a String, port: &'a u16 }`. To get a value of it, call
+[`to_fields_ref`](./to_fields_ref.md).
 
-## Overview
-
-In [Context-Generic Programming (CGP)](/docs/), [`HasFields`](./has_fields.md) describes a type as
-a list of named entries holding owned values.
-Code that only *reads* a value should not have to consume it to walk its shape (a validator, a
-serializer, a routine that inspects a struct and hands it back), so there is a second description in
-which every entry holds a borrow instead.
-
-## Definition
-
-`HasFieldsRef` carries one generic associated type and no method:
+## Forms
 
 ```rust
 pub trait HasFieldsRef {
@@ -41,146 +39,44 @@ pub trait HasFieldsRef {
 }
 ```
 
-`Self` is the type being described. `FieldsRef<'a>` is the same shape as
-[`HasFields`](./has_fields.md)'s `Fields`, with each value borrowed for `'a`. It is a **generic
-associated type**, which lets one trait describe the shape at whatever lifetime a caller has, and
-the `where Self: 'a` clause keeps the borrowed shape from outliving the value it describes. There is
-no method, because the trait only names a type; the conversion that produces a value in this shape
-is [`ToFieldsRef`](./to_fields_ref.md).
+Import the trait from `cgp::core::field::traits`. It does not include
+[`HasFields`](./has_fields.md), so a bound on it gives no `Fields`.
 
-The two shape traits are independent rather than one extending the other, and that is deliberate: a
-type may be described owned, borrowed, or both.
+- **Every value gets a reference,** also one that is a reference already. A field of the type
+  `&'b str` becomes `&'a &'b str`.
+- **A variant without fields** stays `Nil`, since it has nothing to borrow.
 
-## Usage
+## Errors
 
-**It is not in the prelude.** Import it from `cgp::core::field::traits`.
-
-The impls come from [`#[derive(HasFields)]`](./derive_has_fields.md), which emits this
-alongside [`HasFields`](./has_fields.md) rather than as a separate opt-in.
-
-## Examples
-
-The borrowed shapes of two structs at the `'static` lifetime, one with a field that is itself a
-reference:
+**A bound for every lifetime is too strict for a type that borrows.** `describe` from [the
+example](./index.md#example) can also be written with `for<'a>`. It compiles, and then refuses this
+call:
 
 ```rust
-use cgp::core::field::traits::HasFieldsRef;
-use cgp::core::field::types::Field;
-use cgp::prelude::*;
-
-#[derive(HasFields)]
-pub struct Config {
-    pub host: String,
-    pub port: u16,
-}
-
-#[derive(HasFields)]
-pub struct Greeting<'a> {
-    pub name: &'a str,
-}
-
-pub fn assert_shape_ref<'a, T, FieldsRef>()
+pub fn describe<T>(value: &T) -> String
 where
-    T: HasFieldsRef<FieldsRef<'a> = FieldsRef> + 'a,
+    T: ToFieldsRef,
+    for<'a> T::FieldsRef<'a>: DescribeEntries,
 {
+    value.to_fields_ref().describe_entries()
 }
 
-pub fn demo() {
-    assert_shape_ref::<
-        'static,
-        Config,
-        Product![
-            Field<Symbol!("host"), &'static String>,
-            Field<Symbol!("port"), &'static u16>,
-        ],
-    >();
-    assert_shape_ref::<
-        'static,
-        Greeting<'static>,
-        Product![
-            Field<Symbol!("name"), &'static &'static str>,
-        ],
-    >();
+#[derive(HasFields)]
+pub struct Word<'a> {
+    pub text: &'a str,
+}
+
+pub fn describe_word(text: String) -> String {
+    describe(&Word { text: &text })
 }
 ```
 
-Each entry's value type `T` becomes `&'a T`, so `Greeting<'a>`'s `name: &'a str` field appears as
-`&'__a &'a str`, a borrow of a borrow, which the example instantiates at `'static` for both.
+rustc reports an `E0597`, `` `text` does not live long enough``, and says that the bound implies a
+`'static` lifetime. In a check of the wiring, the same bound gives an `E0477`. Name one
+lifetime instead, as `value: &'a T` with the bound `T::FieldsRef<'a>: DescribeEntries`.
 
-## When to use it
-
-**Bound on it when generic code reads a type's shape without consuming it**, and pair it with
-[`ToFieldsRef`](./to_fields_ref.md), which is the only way to obtain a value in this shape.
-
-- **Use [`HasFields`](./has_fields.md)** when the code takes ownership: building, converting,
-  destructuring.
-- **Use `HasFieldsRef` + [`ToFieldsRef`](./to_fields_ref.md)** when the original must survive. This
-  is the weaker requirement, so prefer it when it suffices.
-- **Use [`HasField`](../../fields/has_field.md)** when only one named field is needed. The
-  whole-shape traits are for code that walks everything.
-
-Being precise about which shape trait a routine requires pays, because each one narrows what
-a caller must supply.
-
-## Under the hood
-
-The derive emits the borrowed shape with a **reserved lifetime name**, `'__a`, so it cannot collide
-with a lifetime of yours. `cargo cgp expand` on the example's `Config` shows:
-
-```rust
-impl HasFieldsRef for Config {
-    type FieldsRef<'__a> = Product![
-        Field<Symbol!("host"), &'__a String>, Field<Symbol!("port"), &'__a u16>
-    ]
-    where
-        Self: '__a;
-}
-```
-
-The transformation is uniform: each entry's value type `T` becomes `&'__a T`, and the list is
-otherwise untouched: same length, same order, same tags. An enum's borrowed shape is the dual, an
-`Either` chain whose arms carry borrowed payloads.
-
-Because the rewrite is per-entry rather than structural, **a field that is already a reference gains
-another one**: a field of type `&'a Name` appears as `&'__a &'a Name`. That is correct, and it is
-the one thing about this trait that surprises people in an error message.
-
-## Common mistakes
-
-**A field that is already borrowed gets a second borrow.** `&'a Name` becomes `&'__a &'a Name` in
-`FieldsRef`, which reads oddly in a diagnostic and is not a bug.
-
-**The `where Self: 'a` clause propagates.** Any bound naming `FieldsRef<'a>` inherits it, so a
-signature that borrows the shape usually needs the lifetime spelled out rather than elided.
-
-**It is emitted by [`#[derive(HasFields)]`](./derive_has_fields.md), not by a derive of
-its own.** There is no `#[derive(HasFieldsRef)]`.
-
-**Naming the shape is not obtaining it.** [`ToFieldsRef`](./to_fields_ref.md) is the method half;
-this trait has none.
-
-## Related constructs
-
-- [`HasFields`](./has_fields.md): the owned shape, and where the family is explained in full.
-- [`ToFieldsRef`](./to_fields_ref.md): the conversion that produces a value in this shape.
-- [`ToFields`](./to_fields.md) and [`FromFields`](./from_fields.md): the owned conversions.
-- [`#[derive(HasFields)]`](./derive_has_fields.md): generates this impl.
-- [`Product!`](../../type-level/product.md) and [`Sum!`](../../type-level/sum.md): the list types a shape is
-  built from.
-- [`Field`](../../type-level/field.md): one entry of a shape.
-- [`MapTypeRef`](../maps/map_type_ref.md): the borrow markers the extractor family uses for
-  the same job.
-
-The ideas behind it:
-
-- [Extensible records](/docs/concepts/extensible-records): a struct as a product of named fields.
-
-## Source
-
-- [`has_fields.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/has_fields.rs):
-  `HasFieldsRef` and `HasFields`
-- Derive codegen:
-  [`cgp_data/derive_has_fields/`](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields)
+Source:
+[`has_fields.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/has_fields.rs)
 
 ---
 

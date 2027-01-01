@@ -1,0 +1,5 @@
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+ --> tests/compile_fail/reference/derives/derive_cgp_data_errors_named_variant.rs:8:5
+  |
+8 |     Rect { width: f64 },
+  |     ^^^^

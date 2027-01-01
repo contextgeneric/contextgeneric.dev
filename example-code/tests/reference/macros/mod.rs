@@ -21,6 +21,6 @@ pub mod delegate_components;
 pub mod r#enum;
 pub mod path;
 pub mod product;
-// waits for its page: pub mod r#struct;
+pub mod r#struct;
 pub mod sum;
 pub mod symbol;

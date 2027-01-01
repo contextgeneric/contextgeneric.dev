@@ -1,0 +1,8 @@
+error: expect body to be either a struct or enum
+  --> tests/compile_fail/reference/derives/derive_cgp_data_errors_union.rs:7:1
+   |
+ 7 | / pub union Bits {
+ 8 | |     pub word: u32,
+ 9 | |     pub half: u16,
+10 | | }
+   | |_^

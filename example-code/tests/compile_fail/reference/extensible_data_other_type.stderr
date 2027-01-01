@@ -1,0 +1,8 @@
+error[E0271]: type mismatch resolving `<__PartialTarget<IsNothing> as BuildField<Symbol<5, Chars<'c', Chars<'o', Chars<'u', Chars<'n', Chars<'t', Nil>>>>>>>>::Value == u32`
+  --> tests/compile_fail/reference/extensible_data_other_type.rs:20:23
+   |
+20 |     Target::builder().build_from(source);
+   |                       ^^^^^^^^^^ expected `u32`, found `u64`
+   |
+   = note: required for `Cons<cgp::macro_prelude::Field<Symbol<5, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'t', Nil>>>>>>, u32>, Nil>` to implement `cgp::cgp_core::cgp_field::impls::build_from::FieldsBuilder<__PartialSource<IsPresent>, __PartialTarget<IsNothing>>`
+   = note: required for `__PartialTarget<IsNothing>` to implement `CanBuildFrom<Source>`

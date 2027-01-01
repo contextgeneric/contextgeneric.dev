@@ -1,82 +1,22 @@
 ---
-title: 'Struct! — struct shapes'
+title: 'Struct! — the shape of a struct'
+description: 'Write the list of a Rust struct''s fields as a type, in the form of a struct body: both forms, the parts that are refused, and the expansion.'
 sidebar_label: 'Struct!'
 sidebar_position: 8
 slug: /reference/macros/struct
-description: 'The type-level shape of a struct, written as the body of a struct declaration.'
 ---
 
 # `Struct!`
 
-The type-level shape of a struct, written as the body of a struct declaration.
-
-## Overview
-
-In [Context-Generic Programming (CGP)](/docs/), generic code over records works on a struct's
-**shape**: one type that lists every field by name,
-which [`#[derive(HasFields)]`](./derive_has_fields.md) generates for a struct as its
-`Fields` type. Written out by hand, that shape is a [`Product!`](../../type-level/product.md) of
-[`Field`](../../type-level/field.md) entries that repeats each field name as a
-[type-level string](/docs/reference/glossary#type-level-string):
-
-```rust
-Product![Field<Symbol!("name"), String>, Field<Symbol!("age"), u8>]
-```
-
-`Struct!` writes the same type as the struct body it describes:
-
-```rust
-Struct! { name: String, age: u8 }
-```
-
-The two are the identical type, and it is exactly the `Fields` the derive gives a struct with that
-body. Reach for `Struct!` wherever code *names* a shape rather than deriving it: a
-[trait bound](https://doc.rust-lang.org/book/ch10-02-traits.html) on `HasFields`, a trait
-implemented for a shape, or a wiring entry. It is also the form
-[`cargo cgp check`](/docs/tooling/cargo-cgp/check) and [`cargo cgp expand`](/docs/tooling/cargo-cgp/expand) print
-a shape in, so a shape read in the tool's output can be copied back into code.
-
-## Usage
-
-The body is the inside of a struct declaration, in either of its two forms:
-
-```rust
-Struct! { name: String, age: u8 }   // like `struct S { name: String, age: u8 }`
-Struct!(u64, String)                // like `struct S(u64, String);`
-Struct! {}                          // an empty body
-```
-
-**The form comes from the entries, not from the brackets.** A procedural macro never sees the
-delimiter it was invoked with, so `Struct!(a: u8)` is the named form and `Struct! { u8, bool }` is
-the tuple form. Write braces for named fields and parentheses for a tuple body, by convention. An
-entry is a named field when it starts with a name followed by a single `:`, so a path type such as
-`core::marker::PhantomData<u8>` is a positional field.
-
-Both forms accept a trailing comma. A field name may be a raw identifier, and a name that is a
-keyword such as `type` must be written as one. Its tag is the name without the `r#`:
-`Struct! { r#type: u8 }` tags its field `"type"`, as the derive does. A field type is any Rust
-type, including generic parameters, references with
-[lifetimes](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html), and
-[associated-type](https://doc.rust-lang.org/reference/items/associated-items.html) projections.
-
-Two bodies give a type you might not expect, because `Struct!` follows the derive. A body with
-**exactly one positional field** is that field's type itself, so `Struct!(u64)` is plain `u64`
-rather than a list with one entry, and an **empty body** is `Nil`, the empty list. A single named
-field still makes a list. [Under the hood](#under-the-hood) shows both expansions.
-
-`Struct!` builds a type, never a value. A value of the shape comes from an existing struct through
-`to_fields()`, or is built with [`product!`](../../type-level/product.md), wrapping each field value with `.into()`.
-
-## Examples
-
-A function generic over every struct with a given shape bounds the shape directly. Here `rebuild`
-turns a value of the shape into any type whose `Fields` it is:
+`Struct! { name: String, age: u8 }` is the [shape](./index.md#the-shape-of-a-type) of a struct with
+these fields. In [Context-Generic Programming (CGP)](/docs/), generic code names such a type in a
+bound, in an impl, or in a wiring table:
 
 ```rust
 use cgp::core::field::traits::FromFields;
 use cgp::prelude::*;
 
-#[derive(Debug, PartialEq, HasFields)]
+#[derive(HasFields)]
 pub struct Person {
     pub name: String,
     pub age: u8,
@@ -89,36 +29,38 @@ where
     T::from_fields(fields)
 }
 
-let person: Person = rebuild(product!["Carol".to_owned().into(), 25u8.into()]);
-assert_eq!(person.age, 25);
+pub fn carol() -> Person {
+    rebuild(product!["Carol".to_owned().into(), 25.into()])
+}
 ```
 
-Each `.into()` wraps one value in its `Field`, and the field's name comes from the `Struct!` type
-the argument is expected to have.
+`rebuild` returns any struct with these two fields. For a struct of your own, write
+`<Person as HasFields>::Fields`, which stays right when a field is added.
 
-A shape is an ordinary type, so a trait can be implemented for it, in either form:
+## Forms
+
+The body has names with types, or types alone:
 
 ```rust
-pub trait Describe {
-    fn describe() -> &'static str;
-}
-
-impl Describe for Struct! { name: String, age: u8 } {
-    fn describe() -> &'static str {
-        "a person's shape"
-    }
-}
-
-impl Describe for Struct!(u8, u16) {
-    fn describe() -> &'static str {
-        "a pair's shape"
-    }
-}
+Struct! { name: String, age: u8 }   // the body of `struct S { .. }`
+Struct!(u64, String)                // the body of `struct S(..);`
+Struct! {}                          // the body of `struct S;`
 ```
 
-A shape can also key an `open` dispatch entry in [`delegate_components!`](../../wiring/delegate_components.md),
-so `App` chooses a provider by the structure of a record. This fragment assumes a component
-`CanDescribeShape<Shape>` and its providers `DescribePoint` and `DescribePair`, defined elsewhere:
+- **The entries decide the form, and not the brackets,** which a macro cannot see.
+  `Struct!(a: u8)` has a named field.
+- **A keyword needs its raw form.** `Struct! { r#type: u8 }` has the name `type`, as with the
+  derive.
+- **One type is a list with one entry,** so `Struct!(u64)` is not `u64`.
+- **It is a type.** To build a value, write [`product!`](../../type-level/product.md) and wrap each
+  entry with `into()`, as `carol` does. To get one from a struct, call
+  [`to_fields`](./to_fields.md).
+
+[`cargo cgp`](/docs/tooling/cargo-cgp) prints shapes in this form, so you can copy one from an error
+into your code.
+
+A shape can also stand in the key of a [table](../../wiring/delegate_components.md). Here `App`
+handles each shape with another provider:
 
 ```rust
 delegate_components! {
@@ -131,61 +73,24 @@ delegate_components! {
 }
 ```
 
-## When to use it
-
-**Write `Struct!` whenever you would otherwise spell a field list by hand.** A
-`Product![Field<Symbol!("name"), String>, …]` written out is longer, repeats every name as a string,
-and hides the fact that it describes a record.
-
-- **Let [`#[derive(HasFields)]`](./derive_has_fields.md) produce a struct's shape**, and use
-  `Struct!` only where code has to name a shape: in a bound, an impl, or a wiring entry. Restating a
-  struct you own as a `Struct!` next to it is a second copy that can drift.
-- **Use [`Enum!`](./enum.md) for an enum's shape**, a choice among variants rather than a record.
-- **Use [`Product!`](../../type-level/product.md) for a list that is not a set of named fields**, such as a handler
-  pipeline, or for the one field list `Struct!` cannot spell, described under
-  [Common mistakes](#common-mistakes).
-- **Use a plain struct when no generic code walks the fields.** A shape is worth naming when
-  independent code builds, reads, or converts records by their field names.
-
-## Under the hood
-
-`Struct!` expands exactly as `#[derive(HasFields)]` expands the same body, because the macro runs
-the derive's own code. Named fields become `Field` entries keyed by `Symbol!`, in declaration
-order:
+## Expansion
 
 ```rust
-// before
-Struct! { name: String, age: u8 }
+// Struct! { name: String, age: u8 }
+Product![Field<Symbol!("name"), String>, Field<Symbol!("age"), u8>]
 
-// after
-Cons<Field<Symbol!("name"), String>, Cons<Field<Symbol!("age"), u8>, Nil>>
+// Struct!(u64, String)
+Product![Field<Index<0>, u64>, Field<Index<1>, String>]
 ```
 
-Positional fields become `Field` entries keyed by [`Index<N>`](../../type-level/index_type.md):
-
-```rust
-// before
-Struct!(u64, String)
-
-// after
-Cons<Field<Index<0>, u64>, Cons<Field<Index<1>, String>, Nil>>
-```
-
-Two bodies follow special rules, both taken from the derive. A body with **exactly one positional
-field** is that field's type, with no `Field` and no list, so `Struct!(u64)` is `u64`: the same
-newtype rule that makes the shape of `struct Wrap(u64);` plain `u64`. An **empty body** is `Nil`,
-the shape of a unit struct. A single *named* field is not unwrapped: `Struct! { value: u64 }` is the
-one-element list `Cons<Field<Symbol!("value"), u64>, Nil>`.
-
-Every CGP name in the expansion is written with its full path, so the macro works in a module that
-imports nothing else from `cgp`.
+An empty body is [`Nil`](../../type-level/nil.md). [`#[derive(HasFields)]`](./derive_has_fields.md)
+writes the same types.
 
 ## Formal grammar
 
-The body is either a list of named fields or a list of types, in the Rust Reference's
-[notation](https://doc.rust-lang.org/reference/notation.html):
+In the Rust Reference's [notation](https://doc.rust-lang.org/reference/notation.html):
 
-```ebnf
+```text
 StructInput -> NamedFields | TupleFields
 
 NamedFields -> ( NamedField ( `,` NamedField )* `,`? )?
@@ -195,68 +100,32 @@ NamedField  -> IDENTIFIER `:` Type
 TupleFields -> ( Type ( `,` Type )* `,`? )?
 ```
 
-`IDENTIFIER` includes raw identifiers and excludes `_`, and `Type` is the Rust grammar's type
-production. The empty body matches both alternatives, and both give the same type.
+`IDENTIFIER` includes raw names, and leaves out `_`.
 
-## Common mistakes
+## Errors
 
-**A one-element positional list has no `Struct!` spelling.** `Struct!(T)` is `T`, by the newtype
-rule, so the list holding a single `Field<Index<0>, T>` is written
-`Product![Field<Index<0>, T>]`. A trailing comma does not help: `Struct!(T,)` is `T` as well, unlike
-the tuple type `(T,)`.
+**Other parts of a struct body are refused,** each with a message of its own:
 
-**The shape is a type, not a value.** A literal where a type belongs is rejected:
+| Written | Message |
+| --- | --- |
+| An attribute or a doc comment | `unsupported attribute` |
+| `pub name: String` | `a field of a type-level shape has no visibility; remove it` |
+| `_: u8` | ``a field of a type-level shape must be named; `_` is not allowed`` |
+| `a: u8, a: u16` | ``duplicate field `a` `` |
+| `a: u8, u16` | `cannot mix named and positional fields: ..` |
+| `type: u8` | `` `type` is a keyword: write the field name as `r#type` `` |
+| `age: 25` | `expected a type: a type-level shape lists field types, not values` |
 
-```text
-error: expected a type: a type-level shape lists field types, not values
-```
+**An imported type is not found in the body.** With
+[`#[use_type(HasErrorType.Error)]`](../../abstract-types/use_type.md), a bare `Error` in
+`Struct! { .. }` fails with `E0425`, and rustc proposes `std::error::Error`. Write
+`<Self as HasErrorType>::Error` there.
 
-Build a value with `product!` and `.into()`, or with `to_fields()`.
+**Clippy's `type_complexity`** can report a shape inside another type. Give the shape a name with
+`type`.
 
-**A struct body's other parts are rejected.** Attributes (doc comments included), visibility such as
-`pub`, a field named `_`, a field name given twice, and a body that mixes named and positional entries
-each fail with their own error, since a shape has no use for them.
-
-**A keyword field name needs its `r#`.** A keyword is not an identifier, so `Struct! { type: u8 }`
-is rejected:
-
-```text
-error: `type` is a keyword: write the field name as `r#type`
-```
-
-Write `Struct! { r#type: u8 }`, which tags the field `"type"`. The four keywords that have no raw
-form, `self`, `Self`, `super`, and `crate`, cannot name a field at all.
-
-**Clippy's `type_complexity` lint can fire on an ordinary shape.** Clippy measures the expanded type,
-in which every field name is a nested type-level string, so a shape nested in a larger type in a
-signature can cross the lint's threshold. A `type` alias for the shape, or
-`#[allow(clippy::type_complexity)]`, silences it.
-
-**An imported abstract type is not rewritten inside the body.** In an item that imports `Error` with
-[`#[use_type(HasErrorType.Error)]`](../../abstract-types/use_type.md), a bare `Error` written inside
-`Struct! { … }` is left as it is and fails as an unknown type. Write
-`<Self as HasErrorType>::Error` inside the macro instead.
-
-## Related constructs
-
-- [`Enum!`](./enum.md) — the enum counterpart, whose variant payloads follow the `Struct!` rules.
-- [`Product!`](../../type-level/product.md) — the list `Struct!` expands to.
-- [`Field`](../../type-level/field.md) — the entry each field becomes.
-- [`Symbol!`](../../type-level/symbol.md) and [`Index`](../../type-level/index_type.md) — the name and position tags.
-- [`HasFields`](./has_fields.md) — the trait whose `Fields` a `Struct!` names.
-- [`#[derive(HasFields)]`](./derive_has_fields.md) — the derive whose encoding `Struct!`
-  runs.
-
-The ideas behind it:
-
-- [Extensible records](/docs/concepts/extensible-records) — the record representation a shape
-  describes.
-
-## Source
-
-- Entry point: [`struct_type.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-lib/src/struct_type.rs)
-- Parsing the body: [`types/shape/struct_type.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/shape/struct_type.rs) and [`functions/shape/`](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-core/src/functions/shape)
-- The encoding shared with the derive: [`derive_has_fields/product.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_data/derive_has_fields/product.rs)
+Source:
+[`struct_type.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/shape/struct_type.rs)
 
 ---
 

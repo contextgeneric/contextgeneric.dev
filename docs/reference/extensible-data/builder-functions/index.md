@@ -153,7 +153,8 @@ Ok(Worker::init_config("jobs", "2")?.build_cache().finalize_build())
   directly, a provider written for `App` alone, and a [runtime
   choice](../../runtime-choice/index.md) are not available before `finalize_build`.
 - **The type derives [`CgpData`](../shapes/derive_cgp_data.md)** or `CgpRecord`. With
-  `#[derive(BuildField)]` alone, the unfinished type has no wiring.
+  `#[derive(BuildField)]` alone, the unfinished type has [no
+  wiring](../shapes/derive_cgp_data.md#wiring-of-an-unfinished-struct).
 - **`cargo cgp check` names the field** when a chain is wrong:
 
   | The chain | The error |

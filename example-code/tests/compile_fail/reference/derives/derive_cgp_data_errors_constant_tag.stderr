@@ -1,0 +1,16 @@
+error[E0308]: mismatched types
+ --> tests/compile_fail/reference/derives/derive_cgp_data_errors_constant_tag.rs:8:10
+  |
+6 | pub const _tag: u8 = 1;
+  | ------------------ constant defined here
+7 |
+8 | #[derive(CgpData)]
+  |          ^^^^^^^
+  |          |
+  |          expected `PhantomData<Symbol<4, Chars<'n', _>>>`, found `u8`
+  |          expected due to this
+  |          `_tag` is interpreted as a constant, not a new binding
+  |
+  = note: expected struct `PhantomData<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>`
+               found type `u8`
+  = note: this error originates in the derive macro `CgpData` (in Nightly builds, run with -Z macro-backtrace for more info)

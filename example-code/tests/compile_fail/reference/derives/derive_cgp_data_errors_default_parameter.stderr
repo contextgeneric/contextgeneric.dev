@@ -1,0 +1,5 @@
+error: generic parameters with a default must be trailing
+ --> tests/compile_fail/reference/derives/derive_cgp_data_errors_default_parameter.rs:6:17
+  |
+6 | pub struct Page<T = u32> {
+  |                 ^
