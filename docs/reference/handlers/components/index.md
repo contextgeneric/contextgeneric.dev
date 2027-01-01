@@ -124,9 +124,10 @@ delegate_components! {
 }
 ```
 
-`App.compute(PhantomData::<Kelvin>, 21.5)` uses `ToKelvin`. The type of the input can follow the
-code, as in `ComputerComponent.Kelvin.f64`. To choose by the input alone, write
-`ComputerComponent.<Code> Code.f64`.
+`App.compute(PhantomData::<Kelvin>, 21.5)` uses `ToKelvin`. An application with a single computation
+passes `PhantomData::<()>`, or `NoCode` from `cgp::extra::handler`, which is the same value. The
+type of the input can follow the code, as in `ComputerComponent.Kelvin.f64`. To choose by the input
+alone, write `ComputerComponent.<Code> Code.f64`.
 
 ## When to use it
 

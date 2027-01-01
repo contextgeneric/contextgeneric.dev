@@ -44,7 +44,7 @@ addresses:
 | Section | Coverage |
 |---|---|
 | `docs/concepts/` | complete — one file under `tests/concepts/` per page that shows code |
-| `docs/reference/` | partial — `errors.md`, every `macros/` page and every `attributes/` page that shows code, all of `derives/`, every `traits/` construct page, all of `providers/` that shows code (the singletons, and all of `error/`, `handler/`, `monad/`, and `dispatch/`), all of `components/` (each component page that shows code, including the `handler/` subsection), and all of `types/` (each type page that shows code, the `spines/` subsection included), and the group pages `abstract-types`, at `abstract_types.rs`, `checking`, at `checking.rs`, `components`, at `components_and_providers.rs`, `dependencies`, at `dependencies.rs`, `enum-dispatch`, at `enum_dispatch.rs`, `error-handling`, at `error_handling.rs`, `extensible-data`, at `extensible_data.rs`, `extensible-data/builder-functions`, at `builder_functions.rs`, `extensible-data/builder-traits`, at `builder_traits.rs`, `extensible-data/casts`, at `casts.rs`, `extensible-data/extraction`, at `extraction.rs`, `extensible-data/maps`, at `maps.rs`, `extensible-data/optional-fields`, at `optional_fields.rs`, `extensible-data/shapes`, at `shapes.rs`, `fields`, at `fields.rs`, `functions`, at `functions.rs`, `handlers`, at `handlers.rs`, `handlers/combinators`, at `handler_combinators.rs`, `handlers/components`, at `handler_components.rs`, `handlers/dispatch`, at `dispatch_combinators.rs`, `handlers/monads`, at `monads.rs`, `logging`, at `logging.rs`, `namespaces`, at `namespaces.rs`, `runtime-choice`, at `runtime_choice.rs`, `type-level`, at `type_level.rs`, and `wiring`, at `wiring.rs`; the section is filled in lazily |
+| `docs/reference/` | complete — one file for each construct page that shows code, at the page's address, but flat in `traits/` under the last part of the address, such as `traits/build_field.rs`; `crates_and_features.rs` and `errors.rs` for the two pages beside the groups; and one file for each group page, listed below. The index has no code. An expansion on a page comes from `cargo cgp expand`, and has no copy here |
 | `docs/tooling/cargo-cgp/` | complete — the four pages that show Rust: the programs they say compile under `tests/cargo_cgp/`, and the deliberate mistakes under `tests/compile_fail/cargo_cgp/` |
 | `docs/comparisons/` | complete — one file per page under `tests/comparisons/`; only the CGP side of each page is checked here, since the other language's snippets are compiled against the toolchain the page names |
 | `docs/tutorials/` | partial — `area-calculation/checking.md`, whose three quoted diagnostics are the reason it is mirrored, and `storage-backend.md`, one module per step assembled from the page's blocks, with its deliberate mistake at `tests/compile_fail/tutorials/`; the rest is filled in lazily |
@@ -52,6 +52,17 @@ addresses:
 | front page (`src/pages/index.tsx`) | complete — `tests/front_page.rs`, a standalone binary for the hero's CGP block, with the hero's rejected block at `tests/compile_fail/front_page/`; the text between each `front-page:` marker pair is exactly what the page shows, the rejected block starts at its fixture's first line so the page's quoted `E0119` names the lines the page numbers, and a test compares that quote with the fixture's snapshot |
 | `docs/overview.md` | complete — `tests/overview.rs`, a standalone binary with one module per key feature and stand-ins for the storage clients and the database pool the page names; the type-safe-wiring section's missing-field program is at `tests/compile_fail/overview/` |
 | remaining orientation pages | none yet |
+
+The file of a group page in `tests/reference/` has the name of the group's directory, such as
+`wiring.rs`. These have a longer name or another one:
+
+| Group | File |
+|---|---|
+| `components` | `components_and_providers.rs` |
+| `handlers/components` | `handler_components.rs` |
+| `handlers/combinators` | `handler_combinators.rs` |
+| `handlers/dispatch` | `dispatch_combinators.rs` |
+| `handlers/monads` and the parts of `extensible-data` | the last part alone, such as `monads.rs` and `shapes.rs` |
 
 Within a covered section the mapping is mechanical: the page at `/docs/concepts/coherence` is
 answered by `tests/concepts/coherence.rs`, and the page at

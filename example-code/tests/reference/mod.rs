@@ -11,6 +11,7 @@ pub mod casts;
 pub mod checking;
 pub mod components;
 pub mod components_and_providers;
+pub mod crates_and_features;
 pub mod dependencies;
 pub mod derives;
 pub mod dispatch_combinators;

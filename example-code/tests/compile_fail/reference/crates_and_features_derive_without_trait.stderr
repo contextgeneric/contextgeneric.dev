@@ -1,0 +1,7 @@
+error[E0404]: cannot find trait `HasField` in this scope
+  --> tests/compile_fail/reference/crates_and_features_derive_without_trait.rs:13:8
+   |
+13 |     T: HasField<Symbol!("name"), Value = String>,
+   |        ^^^^^^^^ not found in this scope
+   |
+   = note: a derive macro named `HasField` exists in another namespace

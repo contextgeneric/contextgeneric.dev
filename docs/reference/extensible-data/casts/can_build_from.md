@@ -80,7 +80,8 @@ The fields of tuple structs match by position.
 | Derives `BuildField` alone | `` `Label` does not implement `HasFields` `` |
 | Has a `text` of the type `u8` | ``associated type `Value` of `BuildField` on `__PartialMarker<..>` is `String`, but `u8` is required`` |
 
-The last message names no field. Look for the one of the source that has the second type.
+The last message names no field. Look for the one of the source that has the second type. rustc can
+also name the private trait `FieldsBuilder`, which walks the fields of the source.
 
 An [optional builder](../optional-fields/index.md) takes no whole struct, because `build_from` needs
 fields that are unset in the type. Call `build_from` first, and
