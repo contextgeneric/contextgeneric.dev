@@ -67,7 +67,7 @@ For structs, [`build_from`](./can_build_from.md) moves all fields of one into th
 [builder](../builder-traits/index.md) of another. The result is complete when every field of the
 target is set.
 
-All casts go by the names, and are resolved when the program is compiled. [Extensible
+All casts match by name, and are resolved when the program is compiled. [Extensible
 variants](/docs/concepts/extensible-variants) and [extensible
 records](/docs/concepts/extensible-records) explain the ideas.
 

@@ -41,8 +41,8 @@ pub fn hire(person: Person, employee_id: u64) -> Employee {
 }
 ```
 
-`hire` names no field that both types have. When both get a field `email`, it stays as it is. When
-`Employee` alone gets one, `hire` no longer compiles, because nothing sets it.
+`hire` names no field that both types have. When both get a field `email`, `hire` stays as it is.
+When `Employee` alone gets one, `hire` no longer compiles, because nothing sets it.
 
 ## Fields as a list
 
@@ -127,7 +127,7 @@ field, and a `match` a missing variant. For the other cases, start from what you
 ## The constructs
 
 Each part has a page with a line on every construct. The first two are for most programs, and the
-others are the traits that they rest on:
+others are the traits that they use:
 
 | Part | Constructs |
 | --- | --- |

@@ -118,8 +118,8 @@ In a bound, ask for the trait that the code uses. `ToFieldsRef` is enough to rea
   `#[derive(CgpData, HasField)]` fails with `E0119`.
 - **The order of the fields counts.** Two structs with the same fields in another order have
   different shapes.
-- **One letter makes a difference.** `HasField` reads one field, and `HasFields` describes the whole
-  type.
+- **Two names differ by one letter.** `HasField` reads one field, and `HasFields` describes the
+  whole type.
 
 ## The constructs
 

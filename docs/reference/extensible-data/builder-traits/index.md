@@ -82,8 +82,7 @@ Write a builder by hand when it has to check the fields against each other.
 - **Each step returns another type.** A builder that is filled in a loop, or in one branch of an
   `if`, needs [optional fields](../optional-fields/index.md).
 - **A field is set once.** To change it, take it out and set it again.
-- **A missing field is found at the end.** Every unfinished value is correct until
-  `finalize_build`.
+- **A missing field is found at the end.** No call before `finalize_build` checks for it.
 - **[`cargo cgp check`](/docs/tooling/cargo-cgp/check) names the field** where rustc prints the
   types:
 
@@ -105,7 +104,7 @@ These are the calls of a build:
 | [`TakeField`](./take_field.md) | Takes a field out |
 | [`FinalizeBuild`](./finalize_build.md) | Returns the finished struct |
 
-Two more traits stand behind them:
+The calls use two more traits:
 
 | Construct | What it does |
 | --- | --- |

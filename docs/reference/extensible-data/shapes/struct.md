@@ -47,7 +47,7 @@ Struct!(u64, String)                // the body of `struct S(..);`
 Struct! {}                          // the body of `struct S;`
 ```
 
-- **The entries decide the form, and not the brackets,** which a macro cannot see.
+- **The entries decide the form,** since a macro cannot see the brackets around them.
   `Struct!(a: u8)` has a named field.
 - **A keyword needs its raw form.** `Struct! { r#type: u8 }` has the name `type`, as with the
   derive.

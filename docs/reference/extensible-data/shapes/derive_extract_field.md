@@ -45,9 +45,9 @@ pub fn area(shape: Shape) -> f64 {
 }
 ```
 
-`rest` is a shape that is no circle. After the rectangle, nothing is left, so the last step has no
-error case. You seldom write such a match by hand. [`UseDispatch`](../../enum-dispatch/index.md) and
-the [casts](../casts/index.md) do it for you.
+`rest` is a shape that cannot be a circle. After the rectangle, nothing is left, so the last step
+has no error case. You seldom write such a match by hand.
+[`UseDispatch`](../../enum-dispatch/index.md) and the [casts](../casts/index.md) do it for you.
 
 ## Forms
 

@@ -1,5 +1,5 @@
 ---
-title: 'ToOptional — relax a started build'
+title: 'ToOptional — make all fields optional'
 description: 'Make every field of an unfinished Rust struct optional, and keep those that are set, so that the rest can come in any order or be left out.'
 sidebar_label: 'ToOptional'
 sidebar_position: 2

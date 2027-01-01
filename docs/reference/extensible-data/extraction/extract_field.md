@@ -48,7 +48,7 @@ Import the trait from `cgp::core::field::traits`. `Tag` is the
 [`Symbol!`](../../type-level/symbol.md) of the variant's name, `Value` the payload, and `Remainder`
 the type without the variant.
 
-**The trait is on the extractor,** and not on the enum. A function can take either, and its bound
+**The extractor has the trait,** and the enum does not. A function can take either, and its bound
 differs:
 
 | The function takes | Its bound for an owned payload |
@@ -65,8 +65,8 @@ variant, and shows it.
 
 ## Errors
 
-**The same variant a second time** gives a strange message when one variant is left. Here `Done` is
-tried twice on the `Download` of the [group page](./index.md#example), which has two variants:
+**The same variant a second time** gives a misleading message when one variant is left. Here `Done`
+is tried twice on the `Download` of the [group page](./index.md#example), which has two variants:
 
 ```rust
 pub fn twice(download: Download) {
@@ -76,8 +76,9 @@ pub fn twice(download: Download) {
 }
 ```
 
-rustc then expects the tag of `Failed`, and compares the lengths of the two names: ``expected `6`,
-found `4` ``, as an `E0308`. [`cargo cgp check`](/docs/tooling/cargo-cgp/check) says what is wrong:
+rustc then expects the tag of `Failed`. It reports an `E0308` that compares the lengths of the two
+names: ``expected `6`, found `4` ``. [`cargo cgp check`](/docs/tooling/cargo-cgp/check) says what is
+wrong:
 
 ```text
 error[E0308]: [CGP-E050] variant `Done` of `Download` is already extracted

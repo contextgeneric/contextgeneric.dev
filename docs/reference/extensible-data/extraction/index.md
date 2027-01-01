@@ -50,8 +50,8 @@ After `bail`, the `download` can only be `Done`. So `bytes` needs no arm for a f
 ## The rest of a match
 
 `to_extractor` returns the same value as an **extractor**, whose type has a marker for each variant.
-Each `extract_field` asks for one variant. It returns the payload, or the rest, in whose type that
-variant is ruled out:
+Each `extract_field` asks for one variant. It returns the payload, or the rest of the match. The
+type of the rest rules that variant out:
 
 | After | `Done` | `Failed` |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ variant is ruled out:
 | `bail(..)?` | `IsPresent` | `IsVoid` |
 | The `Err` of `.extract_field(..)` for `Done` | `IsVoid` | `IsVoid` |
 
-No value has the last type, and `finalize_extract_result` exists only for a rest like that. When
+No value has the last type, and `finalize_extract_result` exists only for such a rest. When
 `Download` gets a third variant, `bytes` stops compiling until it handles it. [Extensible
 variants](/docs/concepts/extensible-variants) explains the idea.
 

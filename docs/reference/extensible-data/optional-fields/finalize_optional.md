@@ -1,5 +1,5 @@
 ---
-title: 'FinalizeOptional — finish or name the gap'
+title: 'FinalizeOptional — finish, or get the error'
 description: 'Finish a Rust struct whose fields are optional: get the struct, or an error with the name of the first field that was never set.'
 sidebar_label: 'FinalizeOptional'
 sidebar_position: 4
@@ -41,7 +41,7 @@ pub trait FinalizeOptional: PartialData {
 Import the trait from `cgp::extra::field::impls`.
 
 - **It checks the fields in the order of the struct,** and stops at the first one that is missing.
-- **No type needs a `Default`.** To fill the gaps, end the build with
+- **No type needs a `Default`.** To fill the missing fields, end the build with
   [`finalize_with_default`](./can_finalize_with_default.md).
 
 ### The error

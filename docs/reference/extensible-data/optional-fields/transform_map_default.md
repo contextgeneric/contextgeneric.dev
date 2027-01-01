@@ -11,7 +11,7 @@ slug: /reference/traits/optional/transform_map_default
 `TransformMapDefault` says how each [missing field](./index.md) gets its default, in
 [Context-Generic Programming (CGP)](/docs/).
 [`finalize_with_default`](./can_finalize_with_default.md) uses it, and you name it only in an
-operation of your own, such as one that fills the gaps and goes on:
+operation of your own, such as one that fills the missing fields and goes on with the builder:
 
 ```rust
 use cgp::core::field::impls::IsPresent;
@@ -44,7 +44,7 @@ for each state that a field can have, and the result is always `IsPresent`:
 The type of the field decides about the last row, and not what the `Option` holds. So an optional
 builder needs a `Default` for every field.
 
-To fill the gaps from another place, write a type of your own with these impls. The page of
+To fill the fields from another source, write a type of your own with these impls. The page of
 [`TransformMap`](../maps/transform_map.md) has the trait.
 
 Source:

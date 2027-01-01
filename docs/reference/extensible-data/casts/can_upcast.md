@@ -8,7 +8,7 @@ slug: /reference/traits/casting/can_upcast
 
 # `CanUpcast`
 
-`upcast` turns a value into an enum that has all variants of its own, as one of the
+`upcast` turns an enum into another one that has at least the same variants, as one of the
 [casts](./index.md) of [Context-Generic Programming (CGP)](/docs/). Here a queue of an application's
 events takes the events of each part:
 
@@ -81,8 +81,8 @@ rustc prints the name as a list of characters, and its notes can name a private 
 `FieldsExtractor`, which walks the variants.
 
 **An enum with 14 variants or more takes long to check** on Rust 1.89 to 1.98.1, when `upcast` is
-called as a method. It is seconds for 14 variants of the source, and minutes for 18. Rust 1.99 does
-not have the fault. On the earlier releases, name both types:
+called as a method. The check takes seconds for 14 variants of the source, and minutes for 18. Rust
+1.99 does not have the fault. On the earlier releases, name both types:
 
 ```rust
 <KeyboardEvent as CanUpcast<Event>>::upcast(KeyboardEvent::Quit, PhantomData)

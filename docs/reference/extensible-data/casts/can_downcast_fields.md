@@ -8,8 +8,8 @@ slug: /reference/traits/casting/can_downcast_fields
 
 # `CanDowncastFields`
 
-`downcast_fields` goes on where a [`downcast`](./can_downcast.md) did not fit. It is one of the
-[casts](./index.md) of [Context-Generic Programming (CGP)](/docs/):
+`downcast_fields` tries another enum after a [`downcast`](./can_downcast.md) that did not fit. It is
+one of the [casts](./index.md) of [Context-Generic Programming (CGP)](/docs/):
 
 ```rust
 use cgp::core::field::impls::{CanDowncast, CanDowncastFields};

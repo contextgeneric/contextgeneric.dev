@@ -39,7 +39,7 @@ their length and order. `Mapper` is a [`MapType`](./map_type.md) marker, of CGP 
   [`TransformMapFields`](./transform_map_fields.md).
 - **An entry is changed as a whole.** In the [shape](../shapes/index.md) of a struct, each entry is
   a `Field` with its name. So `Struct! { port: u16 }` becomes a list of
-  `Option<Field<Symbol!("port"), u16>>`, and the `Option` does not go inside.
+  `Option<Field<Symbol!("port"), u16>>`, with the `Option` around the `Field`.
 - **CGP has no trait that appends an entry or joins two lists.** Write one with an impl for
   [`Cons`](../../type-level/cons.md) and one for [`Nil`](../../type-level/nil.md).
 

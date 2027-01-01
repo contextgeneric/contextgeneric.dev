@@ -113,7 +113,8 @@ An enum gets the same five, whose conversions are a `match` on the variants.
 
 ## Errors
 
-Most of these types break a rule of Rust that the message names, and not the derive:
+Most of these types break a rule of Rust. The message names the rule, and does not mention the
+derive:
 
 | In your type | Error | What to do |
 | --- | --- | --- |

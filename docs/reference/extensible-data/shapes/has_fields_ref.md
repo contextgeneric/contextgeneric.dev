@@ -10,8 +10,8 @@ slug: /reference/traits/shape/has_fields_ref
 
 `HasFieldsRef` names the [shape](./index.md#the-shape-of-a-type) of a type with a reference in the
 place of each value. In [Context-Generic Programming (CGP)](/docs/),
-[`#[derive(HasFields)]`](./derive_has_fields.md) implements it, and code that reads a value without
-taking it has it in a bound.
+[`#[derive(HasFields)]`](./derive_has_fields.md) implements it. Code that only reads a value names
+the trait in its bound:
 
 ```rust
 use cgp::core::field::traits::HasFieldsRef;

@@ -63,7 +63,7 @@ the target are ruled out. It is not the source enum, and has none of its derives
 ## Errors
 
 **Every variant of the target has to be in the source.** A variant that only the source has can lead
-to an `Err` at run time. One that only the target has is an error of the compiler. For a target with
+to an `Err` at run time. One that only the target has does not compile. For a target with
 a variant `Touch`, [`cargo cgp check`](/docs/tooling/cargo-cgp/check) reports ``missing variant
 `Touch` on `Event` ``.
 

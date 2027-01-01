@@ -49,8 +49,8 @@ The [builder traits](../builder-traits/index.md) keep the state of each field in
 therefore returns another type, and a loop like the one above cannot compile.
 
 An optional builder holds an `Option` for each field. Its type stays the same, so `set` works in a
-loop, in a branch, and a second time. In return, the compiler no longer knows what is set, and the
-end of the build has to look.
+loop, in a branch, and a second time. In return, the compiler no longer knows what is set. The end
+of the build checks the fields while the program runs.
 
 ## When to use it
 
