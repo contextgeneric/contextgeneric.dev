@@ -192,6 +192,9 @@ module.
             - [CGP-E134] the abstract type `Scalar` of `HasScalarType` is bound to `String` on `Window`, but it requires `Copy`
   ```
 
+  A type that the context never chose gives [a message of its
+  own](../errors.md#when-an-abstract-type-is-not-bound).
+
 - **The fields have to fit the choice.** If `Window` chose `f32` and kept its `f64` fields, each
   call of `area` would fail:
 

@@ -1,0 +1,28 @@
+error[E0277]: the trait bound `RectangleArea: IsProviderFor<AreaCalculatorComponent, App>` is not satisfied
+  --> tests/compile_fail/reference/errors_check_without_parameters.rs:24:9
+   |
+24 |         AreaCalculatorComponent: RectangleArea,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<AreaCalculatorComponent, App, ()>` is not implemented for `RectangleArea`
+      but trait `IsProviderFor<AreaCalculatorComponent, App, Rectangle>` is implemented for it
+  --> tests/compile_fail/reference/errors_check_without_parameters.rs:14:1
+   |
+14 | / impl AreaCalculator<Rectangle> {
+15 | |     fn area(&self, shape: &Rectangle) -> f64 {
+16 | |         shape.width * shape.height
+17 | |     }
+18 | | }
+   | |_^
+   = help: for that trait implementation, expected `Rectangle`, found `()`
+   = note: required for `App` to implement `CanUseComponent<AreaCalculatorComponent>`
+note: required by a bound in `__CanUseApp`
+  --> tests/compile_fail/reference/errors_check_without_parameters.rs:22:1
+   |
+22 | / delegate_and_check_components! {
+23 | |     App {
+24 | |         AreaCalculatorComponent: RectangleArea,
+25 | |     }
+26 | | }
+   | |_^ required by this bound in `__CanUseApp`
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

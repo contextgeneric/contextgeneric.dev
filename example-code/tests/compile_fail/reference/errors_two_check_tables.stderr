@@ -1,0 +1,11 @@
+error[E0428]: the name `__CheckApp` is defined multiple times
+  --> tests/compile_fail/reference/errors_two_check_tables.rs:29:1
+   |
+23 | check_components! {
+   | ----------------- previous definition of the trait `__CheckApp` here
+...
+29 | check_components! {
+   | ^^^^^^^^^^^^^^^^^ `__CheckApp` redefined here
+   |
+   = note: `__CheckApp` must be defined only once in the type namespace of this module
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

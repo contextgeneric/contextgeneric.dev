@@ -218,6 +218,7 @@ to replace this key with `App`. Correct the name of the type, and leave the key.
 
 **The same check twice** fails with `E0119`, also when a list has two types that overlap, as
 `[Vec<u8>, <T> Vec<T>]`. The error marks the code from the name of the macro to the second check.
+The compile-errors page lists [the other mistakes in a check](../errors.md#mistakes-in-a-check).
 
 **An array** in `EncoderComponent: [u8; 4]` fails with ``expected `,` ``, since the brackets start a
 list. Write `[[u8; 4]]`.

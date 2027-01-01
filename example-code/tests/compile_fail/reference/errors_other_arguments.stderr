@@ -1,0 +1,28 @@
+error[E0277]: the trait bound `GreetPerson: IsProviderFor<GreeterComponent, Robot>` is not satisfied
+  --> tests/compile_fail/reference/errors_other_arguments.rs:20:9
+   |
+20 |         GreeterComponent: GreetPerson,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<GreeterComponent, Robot, ()>` is not implemented for `GreetPerson`
+      but trait `IsProviderFor<GreeterComponent, Person, ()>` is implemented for it
+  --> tests/compile_fail/reference/errors_other_arguments.rs:12:1
+   |
+12 | / impl Greeter for Person {
+13 | |     fn greet(&self) {
+14 | |         println!("Hello, person!");
+15 | |     }
+16 | | }
+   | |_^
+   = help: for that trait implementation, expected `Person`, found `Robot`
+   = note: required for `Robot` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CanUseRobot`
+  --> tests/compile_fail/reference/errors_other_arguments.rs:18:1
+   |
+18 | / delegate_and_check_components! {
+19 | |     Robot {
+20 | |         GreeterComponent: GreetPerson,
+21 | |     }
+22 | | }
+   | |_^ required by this bound in `__CanUseRobot`
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,11 @@
+error[E0119]: conflicting implementations of trait `HasArea` for type `Nil`
+  --> tests/compile_fail/reference/errors_impl_beside_dispatch.rs:4:11
+   |
+ 4 | pub trait HasArea {
+   |           ^^^^^^^ conflicting implementation for `Nil`
+...
+24 | impl HasArea for cgp::core::field::types::Nil {
+   | --------------------------------------------- first implementation here
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `cgp::macro_prelude::Nil` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `cgp::macro_prelude::Nil` in future versions

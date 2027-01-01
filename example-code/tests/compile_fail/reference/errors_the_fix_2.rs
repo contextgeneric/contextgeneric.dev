@@ -14,13 +14,13 @@ pub trait HasName {
 #[uses(HasName)]
 impl Greeter {
     fn greet(&self) {
-        let _ = self.name();
+        println!("Hello, {}!", self.name());
     }
 }
 
 #[derive(HasField)]
 pub struct Person {
-    pub age: u8,
+    pub age: u8, // `GreetHello` needs a `name`
 }
 
 delegate_components! {
@@ -30,7 +30,5 @@ delegate_components! {
 }
 
 fn main() {
-    // error[E0599]: the method `greet` exists for struct `Person`, but its trait bounds
-    //              were not satisfied
-    Person { age: 0 }.greet();
+    Person { age: 30 }.greet();
 }

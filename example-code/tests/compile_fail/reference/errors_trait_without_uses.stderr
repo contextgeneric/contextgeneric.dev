@@ -1,0 +1,23 @@
+error[E0599]: the method `get_count` exists for reference `&__Context__`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/errors_trait_without_uses.rs:10:33
+   |
+10 |     format!("{name} ({})", self.get_count())
+   |                                 ^^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `<CopyField as ValueGetter<&__Context__, Symbol<5, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>::Value = u64`
+      `<CopyField as ValueGetter<__Context__, Symbol<5, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>::Value = u64`
+      `CopyField: ValueGetter<&__Context__, Symbol<5, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'t', Nil>>>>>>>`
+      `CopyField: ValueGetter<__Context__, Symbol<5, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'t', Nil>>>>>>>`
+  --> tests/compile_fail/reference/errors_trait_without_uses.rs:3:1
+   |
+ 3 | #[cgp_fn]
+   | ^^^^^^^^^
+ 4 | pub fn get_count(&self, #[implicit] count: u64) -> u64 {
+   |        ^^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+ 8 | #[cgp_fn]: GetCount
+   |          ++++++++++

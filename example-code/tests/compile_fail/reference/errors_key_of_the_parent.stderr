@@ -1,0 +1,7 @@
+error[E0119]: conflicting implementations of trait `ChildNamespace<_>` for type `GreeterComponent`
+  --> tests/compile_fail/reference/errors_key_of_the_parent.rs:30:9
+   |
+29 |     new ChildNamespace: BaseNamespace {
+   |                         ------------- first implementation here
+30 |         GreeterComponent: GreetGoodbye,
+   |         ^^^^^^^^^^^^^^^^ conflicting implementation for `GreeterComponent`

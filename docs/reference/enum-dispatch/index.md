@@ -134,7 +134,8 @@ an edit of every function. [Dispatching](/docs/concepts/dispatching) explains th
 - **A variant without fields has the payload `Nil`,** from `cgp::core::field::types`. One entry or
   impl for `Nil` serves all such variants of an enum.
 - **Every variant needs an implementation.** A [check](../checking/check_components.md) of the
-  enum's entry covers all of them, and the error names the payload without one.
+  enum's entry covers all of them, and the error names the payload without one. The compile-errors
+  page [shows the messages](../errors.md#dispatch-on-an-enum).
 - **Two variants with the same payload type get the same code,** because the type of the payload
   decides.
 - **An enum that borrows,** such as `Token<'a>`, [works by reference only for `'static`

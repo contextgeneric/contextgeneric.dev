@@ -1,0 +1,24 @@
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> tests/compile_fail/reference/errors_unused_generic.rs:19:10
+   |
+19 |         <T> GreeterComponent: GreetWith<T>,
+   |          ^ unconstrained type parameter
+   |
+help: use the type parameter `T` in the `App` type and use it in the type definition
+   |
+15 ~ pub struct App<T>;
+16 |
+17 | delegate_components! {
+18 ~     App<T> {
+   |
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> tests/compile_fail/reference/errors_unused_generic.rs:19:10
+   |
+17 | / delegate_components! {
+18 | |     App {
+19 | |         <T> GreeterComponent: GreetWith<T>,
+   | |          ^ unconstrained type parameter
+20 | |     }
+21 | | }
+   | |_- help: remove the unused type parameter `T`

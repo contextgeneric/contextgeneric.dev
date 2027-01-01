@@ -122,7 +122,8 @@ The crate makes each future `Send`, so the context has to be `Sync`.
 
 CGP's own [`#[async_trait]`](../components/async_trait.md) does not box the future. With it, the
 macro accepts the component, and the field's type then fails with `E0038`,
-`` the trait `DynFetcher` is not dyn compatible ``.
+`` the trait `DynFetcher` is not dyn compatible ``. The compile-errors page [explains the
+message](../errors.md#a-trait-object-that-rust-refuses).
 
 ### A type of your own
 

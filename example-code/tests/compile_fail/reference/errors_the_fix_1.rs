@@ -14,13 +14,13 @@ pub trait HasName {
 #[uses(HasName)]
 impl Greeter {
     fn greet(&self) {
-        let _ = self.name();
+        println!("Hello, {}!", self.name());
     }
 }
 
 #[derive(HasField)]
 pub struct Person {
-    pub age: u8,
+    pub age: u8, // `GreetHello` needs a `name`
 }
 
 delegate_components! {
@@ -29,8 +29,6 @@ delegate_components! {
     }
 }
 
-// error[E0277]: [CGP-E001] missing field `name` on `Person`
-//   root cause: [CGP-E110] missing field `name` on `Person`
 check_components! {
     Person {
         GreeterComponent,

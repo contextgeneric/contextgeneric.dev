@@ -148,6 +148,8 @@ error[E0308]: [CGP-E073] the module type `Amount` of `Transfers` is not open her
    = help: open it in the definition's `#[use_type]`, as `#[use_type(Transfers.{open Amount})]`
 ```
 
+Other uses of such a type have [errors of their own](../errors.md#a-type-of-a-cgp-module).
+
 **The call of another macro.** The name is not replaced there, so
 `matches!(outcome, Outcome::Done(_))` fails with `E0284`. Write the context yourself, as
 `Outcome::<Self>::Done(_)`, and for a tuple struct `Pair::<Self> { 0: first, 1: second }`.

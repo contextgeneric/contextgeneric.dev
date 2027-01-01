@@ -1,0 +1,5 @@
+error[E0220]: associated type `Error` not found for `Self`
+ --> tests/compile_fail/reference/errors_type_not_imported.rs:4:58
+  |
+4 | pub fn check_port(&self, port: u16) -> Result<u16, Self::Error> {
+  |                                                          ^^^^^ associated type `Error` not found

@@ -144,6 +144,9 @@ Start with a need, and turn it into a promise when a caller asks for it.
   error[E0599]: [CGP-E030] the trait `CanCalculateArea` is used but not declared as a dependency
   ```
 
+  The compile-errors page has [the message for each kind of
+  dependency](../errors.md#using-something-you-did-not-declare).
+
 ## The constructs
 
 | Construct | What it does |
