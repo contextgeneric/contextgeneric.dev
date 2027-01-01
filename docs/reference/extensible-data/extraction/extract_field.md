@@ -65,8 +65,8 @@ variant, and shows it.
 
 ## Errors
 
-**The same variant a second time** gives a strange message when one variant is left. Here `Done` of
-a `Download` with two variants is tried twice:
+**The same variant a second time** gives a strange message when one variant is left. Here `Done` is
+tried twice on the `Download` of the [group page](./index.md#example), which has two variants:
 
 ```rust
 pub fn twice(download: Download) {

@@ -12,7 +12,8 @@ function can handle a single variant of any enum that has it, and leave the othe
 
 ## Example
 
-`bail` ends with an error when an event is `Failed`. It works for every enum with such a variant:
+`bail` ends with an error when an event is `Failed`. It works for every enum with a variant of this
+name that holds a `String`:
 
 ```rust
 use cgp::core::field::traits::{ExtractField, FinalizeExtractResult, HasExtractor};

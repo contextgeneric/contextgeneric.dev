@@ -57,8 +57,8 @@ the fields. The call is on the builder, and not on the target type, and returns 
 it mixes with [`build_field`](../builder-traits/build_field.md), for a field that no source has, and
 with [`finalize_with_default`](../optional-fields/can_finalize_with_default.md).
 
-**Every field of the source is moved.** When the target lacks one, the call does not compile, and
-the field is not dropped.
+**Every field of the source is moved.** When the target lacks one, the call does not compile, so
+no field gets lost unseen.
 
 [`CgpData`](../shapes/derive_cgp_data.md) has more than the call needs:
 
@@ -82,8 +82,9 @@ The fields of tuple structs go by their positions.
 
 The last message names no field. Look for the one of the source that has the second type.
 
-An [optional builder](../optional-fields/index.md) takes no whole struct, because its fields count
-as set. Call `build_from` first, and [`to_optional`](../optional-fields/to_optional.md) after it.
+An [optional builder](../optional-fields/index.md) takes no whole struct, because `build_from` needs
+fields that are unset in the type. Call `build_from` first, and
+[`to_optional`](../optional-fields/to_optional.md) after it.
 
 Source:
 [`build_from.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/impls/build_from.rs)

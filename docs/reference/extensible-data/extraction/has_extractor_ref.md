@@ -63,9 +63,10 @@ where
 }
 ```
 
-But no caller can pass an enum that borrows something itself, such as
-`enum Token<'a> { Word(&'a str), Number(u64) }`. The call fails with `E0521` or `E0597`, which ask
-for a `'static` value. `HasFieldsRef` has [the same limit](../shapes/has_fields_ref.md).
+But it refuses an enum that borrows something itself, unless the borrow is `'static`. For
+`enum Token<'a> { Word(&'a str), Number(u64) }` with a borrowed word, the call fails with `E0521` or
+`E0597`, whose note names the `'static`. `HasFieldsRef` has [the same
+limit](../shapes/has_fields_ref.md).
 
 Source:
 [`extract_field.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/extract_field.rs)

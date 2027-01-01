@@ -10,7 +10,7 @@ slug: /reference/traits/variant/from_variant
 
 `FromVariant` constructs a variant by its name, in code that does not know the enum. It is the
 opposite of [extraction](./index.md) in [Context-Generic Programming (CGP)](/docs/). `fail` returns
-any enum that has a variant `Failed`:
+any enum whose variant `Failed` holds a `String`:
 
 ```rust
 use cgp::core::field::traits::FromVariant;

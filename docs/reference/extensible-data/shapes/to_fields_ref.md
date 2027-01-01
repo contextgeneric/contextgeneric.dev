@@ -47,8 +47,8 @@ Import the trait from `cgp::core::field::traits`. A bound `T: ToFieldsRef` inclu
 [`HasFieldsRef`](./has_fields_ref.md), and not [`HasFields`](./has_fields.md).
 
 - **In generic code, name the lifetime** of the borrow, as in `value: &'a T` with a bound on
-  `T::FieldsRef<'a>`. A bound [for every lifetime](./has_fields_ref.md#errors) refuses types that
-  hold a reference.
+  `T::FieldsRef<'a>`. A bound [for every lifetime](./has_fields_ref.md#errors) refuses a type that
+  holds a reference, unless the reference is `'static`.
 - **To move the fields out,** call [`to_fields`](./to_fields.md).
 
 Source:

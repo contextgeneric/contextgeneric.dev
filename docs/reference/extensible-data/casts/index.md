@@ -90,8 +90,9 @@ of them:
 
 - **Imports:** the traits come from `cgp::core::field::impls`.
   [`#[derive(CgpData)]`](../shapes/derive_cgp_data.md) on both types is enough.
-- **The name and the type both count.** A cast does not convert a `u32` into a `u64`, and a
-  recursive enum does not widen. The `Box<KeyExpr>` inside a `KeyExpr` is no `Box<Expr>`.
+- **The name and the type both count.** A cast does not convert a `u32` into a `u64`. For the
+  same reason, a recursive enum does not widen: a `Box<KeyExpr>` inside a `KeyExpr` is no
+  `Box<Expr>`.
 - **The order does not count.** The variants and fields can stand in any order.
 - **A cast uses up its source,** apart from a downcast of a [borrowed
   enum](./can_downcast_fields.md#a-borrowed-enum).

@@ -43,6 +43,9 @@ The derive takes no arguments. A struct is refused with ``expected `enum` ``, an
 This derive also takes an enum with explicit numbers, and one with a `Drop` impl. `CgpData` and
 `ExtractField` refuse both.
 
+A constant with the name `_tag` in the same module breaks the derive (`E0308`), which is an open
+bug. Rename the constant.
+
 ## Expansion
 
 Each variant has one impl:

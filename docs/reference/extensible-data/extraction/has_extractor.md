@@ -46,8 +46,8 @@ Import the trait from `cgp::core::field::traits`.
   variant is ruled out. To get an enum from a rest, use
   [`downcast_fields`](../casts/can_downcast_fields.md).
 
-An extractor has none of the methods and derives of its enum. Generic code gets the enum from it
-through [`PartialData`](../builder-traits/partial_data.md).
+An extractor has none of the methods and derives of its enum. Generic code that holds one can name
+the type of the enum through [`PartialData`](../builder-traits/partial_data.md).
 
 Source:
 [`extract_field.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-field/src/traits/extract_field.rs)
