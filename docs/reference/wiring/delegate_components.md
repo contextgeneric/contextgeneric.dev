@@ -237,11 +237,13 @@ brackets nor parameters.
 
 ### Namespace statements {#the-namespace-statements}
 
-Two more statements bring in the entries of a [namespace](../namespaces/cgp_namespace.md):
+Two more statements bring in the entries of a [namespace](../namespaces/index.md):
 
-- **`namespace AppNamespace;`** joins one namespace. Its name is a single word, so import it first.
-- **`for <T, Provider> in Defaults { .. }`** copies the entries of a namespace, under keys that you
-  write in the braces.
+- **`namespace AppNamespace;`** [joins one namespace](../namespaces/cgp_namespace.md#joining). Its
+  name is a single word, so import it first.
+- **`for <T, Provider> in Defaults { .. }`** [copies the entries of a
+  namespace](../namespaces/cgp_namespace.md#copying-entries-with-a-loop), under keys that you write
+  in the braces.
 
 Statements can stand in any order, as long as all of them come before the first entry.
 
