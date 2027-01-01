@@ -186,8 +186,10 @@ delegate_components! {
 ```
 
 A second application adds the same entry. When the shared code gets another type, it is bound once
-in `AppTypes`, and the applications do not change. [Namespaces](../sharing-wiring/namespaces.md)
-explains the paths.
+in `AppTypes`, and the applications do not change. An application cannot replace a single one of
+them, since the entry for `@app.types` [covers every type below
+it](../sharing-wiring/namespaces.md#overriding-a-bound-entry).
+[Namespaces](../sharing-wiring/namespaces.md) explains the paths.
 
 ## The type in a field of the context
 
