@@ -56,8 +56,9 @@ delegate_components! {
 invalid port "80a": invalid digit found in string
 ```
 
-Many applications need no more than this one entry. But `parse_port` does not name `anyhow`, so
-another application can choose differently.
+Many applications need no more than this one entry, and the tutorial [Handle Errors and
+Log](/docs/tutorials/errors-and-logging) builds such a program. But `parse_port` does not name
+`anyhow`, so another application can choose differently.
 
 ## An error type of your own
 

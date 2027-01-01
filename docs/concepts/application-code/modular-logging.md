@@ -252,6 +252,8 @@ After `app.parse_port("8080")`, the field `log_lines` holds `LevelDebug parsing 
 
 - [Logging](/docs/reference/logging) in the reference says what to wire for each purpose, and has a
   page for each construct.
+- [Handle Errors and Log](/docs/tutorials/errors-and-logging) is a tutorial that builds a program
+  with `anyhow` and `tracing`.
 - [Modular error handling](./modular-error-handling.md) explains the same idea for errors.
 - [Impl-side dependencies](../core-ideas/impl-side-dependencies.md) explains how a function can need
   something that its trait does not show.
