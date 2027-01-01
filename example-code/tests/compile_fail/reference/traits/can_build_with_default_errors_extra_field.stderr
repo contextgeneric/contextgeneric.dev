@@ -1,0 +1,22 @@
+error[E0277]: the trait bound `__PartialPoint2d<IsPresent, IsPresent>: UpdateField<Symbol<1, cgp::macro_prelude::Chars<'z', Nil>>, IsPresent>` is not satisfied
+  --> tests/compile_fail/reference/traits/can_build_with_default_errors_extra_field.rs:21:5
+   |
+21 |     Point2d::build_with_default(point)
+   |     ^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `UpdateField<Symbol<1, cgp::macro_prelude::Chars<'z', Nil>>, IsPresent>` is not implemented for `__PartialPoint2d<IsPresent, IsPresent>`
+  --> tests/compile_fail/reference/traits/can_build_with_default_errors_extra_field.rs:8:1
+   |
+ 8 | pub struct Point2d {
+   | ^^^^^^^^^^^^^^^^^^
+help: the following other types implement trait `UpdateField<Tag, M>`
+  --> tests/compile_fail/reference/traits/can_build_with_default_errors_extra_field.rs:9:9
+   |
+ 9 |     pub x: u64,
+   |         ^ `__PartialPoint2d<__M1__, __F1__>` implements `UpdateField<Symbol<1, cgp::macro_prelude::Chars<'x', Nil>>, __M2__>`
+10 |     pub y: u64,
+   |         ^ `__PartialPoint2d<__F0__, __M1__>` implements `UpdateField<Symbol<1, cgp::macro_prelude::Chars<'y', Nil>>, __M2__>`
+   = note: required for `__PartialPoint2d<IsPresent, IsPresent>` to implement `BuildField<Symbol<1, cgp::macro_prelude::Chars<'z', Nil>>>`
+   = note: required for `Cons<cgp::macro_prelude::Field<Symbol<1, cgp::macro_prelude::Chars<'z', Nil>>, u64>, Nil>` to implement `cgp::cgp_core::cgp_field::impls::build_from::FieldsBuilder<__PartialPoint3d<IsNothing, IsNothing, IsPresent>, __PartialPoint2d<IsPresent, IsPresent>>`
+   = note: required for `__PartialPoint2d<IsNothing, IsNothing>` to implement `CanBuildFrom<Point3d>`
+   = note: required for `Point2d` to implement `CanBuildWithDefault<Point3d>`

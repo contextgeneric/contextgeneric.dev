@@ -1,48 +1,64 @@
-//! Code from `docs/reference/traits/builder/update_field.md` — `UpdateField`.
+//! Code from `docs/reference/extensible-data/builder-traits/update_field.md` — *`UpdateField`*.
 //!
-//! Pins the Examples program: the two transitions `BuildField` and `TakeField` pin, each written as
-//! a direct `update_field` call with the target marker named. Leaving the marker to inference, and
-//! a field the record does not declare, are trybuild fixtures.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::impls::IsNothing;
-    use cgp::core::field::impls::IsPresent;
-    use cgp::core::field::traits::BuildField;
-    use cgp::core::field::traits::FinalizeBuild;
-    use cgp::core::field::traits::HasBuilder;
+/// The example at the top of the page.
+pub mod example {
+    use cgp::core::field::impls::IsOptional;
     use cgp::core::field::traits::UpdateField;
     use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq, BuildField)]
+    pub fn unset_host<Partial>(partial: Partial) -> Partial::Output
+    where
+        Partial: UpdateField<Symbol!("host"), IsOptional, Mapper = IsOptional>,
+    {
+        let (_old, partial) = partial.update_field(PhantomData, None);
+
+        partial
+    }
+
+    use cgp::extra::field::impls::{FinalizeOptional, HasOptionalBuilder, SetOptional};
+
+    #[derive(CgpData)]
+    pub struct Login {
+        pub host: String,
+        pub user: String,
+    }
+
+    #[test]
+    fn the_host_is_missing_again() {
+        let login = Login::optional_builder().set(PhantomData::<Symbol!("host")>, "a".to_owned());
+        let Err(error) = unset_host(login).finalize_optional() else {
+            panic!("the host is unset")
+        };
+
+        assert_eq!(error.name, "host");
+    }
+}
+
+/// ## Errors: the call that names the state, with the three things that it holds.
+pub mod errors {
+    use cgp::core::field::impls::{IsNothing, IsPresent};
+    use cgp::core::field::traits::{HasBuilder, UpdateField};
+    use cgp::prelude::*;
+
+    #[derive(HasFields, BuildField)]
     pub struct Person {
         pub first_name: String,
         pub last_name: String,
     }
 
-    pub fn demo() {
-        // IsNothing -> IsPresent: the old storage is `()`.
+    #[test]
+    fn a_field_goes_both_ways() {
         let (old, partial) = UpdateField::<Symbol!("first_name"), IsPresent>::update_field(
             Person::builder(),
             PhantomData,
-            "Alice".to_owned(),
+            "Ada".to_owned(),
         );
-        assert_eq!(old, ());
-
-        // IsPresent -> IsNothing: the old storage is the value.
-        let (taken, partial) =
+        let (taken, _partial) =
             UpdateField::<Symbol!("first_name"), IsNothing>::update_field(partial, PhantomData, ());
-        assert_eq!(taken, "Alice");
 
-        let person = partial
-            .build_field(PhantomData::<Symbol!("first_name")>, "Bob".to_owned())
-            .build_field(PhantomData::<Symbol!("last_name")>, "Chen".to_owned())
-            .finalize_build();
-        assert_eq!(person.first_name, "Bob");
-    }
-
-    #[test]
-    fn test_demo() {
-        demo();
+        assert_eq!(old, ());
+        assert_eq!(taken, "Ada");
     }
 }

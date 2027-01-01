@@ -1,41 +1,34 @@
-//! Code from `docs/reference/traits/optional/transform_map_default.md` — `TransformMapDefault`.
-//!
-//! Pins the Examples program: a generic function that drives the marker across a builder with
-//! `TransformMapFields`, then finalizes the all-present result.
+//! Code from `docs/reference/extensible-data/optional-fields/transform_map_default.md` — *`TransformMapDefault`*.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::impls::IsPresent;
-    use cgp::core::field::traits::BuildField;
-    use cgp::core::field::traits::FinalizeBuild;
-    use cgp::core::field::traits::HasBuilder;
     use cgp::core::field::traits::TransformMapFields;
     use cgp::extra::field::impls::TransformMapDefault;
+
+    pub fn fill<Partial>(partial: Partial) -> Partial::Output
+    where
+        Partial: TransformMapFields<TransformMapDefault, IsPresent>,
+    {
+        partial.transform_map_fields()
+    }
+
+    use cgp::core::field::traits::{BuildField, FinalizeBuild, HasBuilder};
     use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq, CgpData)]
-    pub struct Context {
-        pub foo: String,
-        pub bar: u64,
-    }
-
-    pub fn fill_defaults<Builder>(builder: Builder) -> Builder::Output
-    where
-        Builder: TransformMapFields<TransformMapDefault, IsPresent>,
-    {
-        builder.transform_map_fields()
-    }
-
-    pub fn demo() {
-        let full = fill_defaults(
-            Context::builder().build_field(PhantomData::<Symbol!("foo")>, "foo".to_owned()),
-        );
-        let context = full.finalize_build();
-        assert_eq!(context.bar, 0);
+    #[derive(CgpData)]
+    pub struct Login {
+        pub host: String,
+        pub user: String,
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_user_is_filled() {
+        let login =
+            fill(Login::builder().build_field(PhantomData::<Symbol!("host")>, "a".to_owned()))
+                .finalize_build();
+
+        assert_eq!(login.host, "a");
+        assert_eq!(login.user, "");
     }
 }

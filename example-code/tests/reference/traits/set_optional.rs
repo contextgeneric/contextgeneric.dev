@@ -1,34 +1,59 @@
-//! Code from `docs/reference/traits/optional/set_optional.md` — `SetOptional`.
+//! Code from `docs/reference/extensible-data/optional-fields/set_optional.md` — *`SetOptional`*.
 //!
-//! Pins the Examples program: fields set in any order, and one re-set with the replaced value returned.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::extra::field::impls::{FinalizeOptional, HasOptionalBuilder, SetOptional};
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::field::impls::{HasOptionalBuilder, SetOptional};
     use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq, CgpData)]
-    pub struct Context {
-        pub foo: String,
-        pub bar: u64,
+    #[derive(CgpData)]
+    pub struct Login {
+        pub host: String,
+        pub user: String,
     }
 
-    pub fn demo() {
-        let builder = Context::optional_builder()
-            .set(PhantomData::<Symbol!("bar")>, 42)
-            .set(PhantomData::<Symbol!("foo")>, "foo".to_owned());
+    pub fn has_duplicate(hosts: &[&str]) -> bool {
+        let mut login = Login::optional_builder();
 
-        // Setting an already-set field hands back what it replaced.
-        let (replaced, builder) =
-            builder.set_optional(PhantomData::<Symbol!("foo")>, "bar".to_owned());
-        assert_eq!(replaced, Some("foo".to_owned()));
+        for host in hosts {
+            let (earlier, next) =
+                login.set_optional(PhantomData::<Symbol!("host")>, (*host).to_owned());
 
-        let context = builder.finalize_optional().unwrap();
-        assert_eq!(context.foo, "bar");
+            if earlier.is_some() {
+                return true;
+            }
+
+            login = next;
+        }
+
+        false
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_second_host_is_a_duplicate() {
+        assert!(has_duplicate(&["a", "b"]));
+        assert!(!has_duplicate(&["a"]));
+    }
+}
+
+/// ## Forms: a field is unset.
+pub mod forms {
+    use cgp::core::field::impls::IsOptional;
+    use cgp::core::field::traits::UpdateField;
+    use cgp::extra::field::impls::{HasOptionalBuilder, SetOptional};
+    use cgp::prelude::*;
+
+    use super::example::Login;
+
+    #[test]
+    fn the_host_is_none() {
+        let login = Login::optional_builder().set(PhantomData::<Symbol!("host")>, "a".to_owned());
+
+        let (old, login) =
+            UpdateField::<Symbol!("host"), IsOptional>::update_field(login, PhantomData, None);
+
+        assert_eq!(old.as_deref(), Some("a"));
+        assert_eq!(login.host, None);
     }
 }

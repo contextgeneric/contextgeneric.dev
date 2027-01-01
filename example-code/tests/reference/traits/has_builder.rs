@@ -1,60 +1,60 @@
-//! Code from `docs/reference/traits/builder/has_builder.md` — `HasBuilder`.
-//!
-//! Pins the Examples program: a record extended from a narrower one through `build_from`, and a set
-//! field read back off a partial value mid-build. An incomplete build, and a `build_from` source
-//! without `HasFields`, are trybuild fixtures.
+//! Code from `docs/reference/extensible-data/builder-traits/has_builder.md` — *`HasBuilder`*.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::impls::CanBuildFrom;
-    use cgp::core::field::traits::BuildField;
-    use cgp::core::field::traits::FinalizeBuild;
-    use cgp::core::field::traits::HasBuilder;
-    use cgp::core::field::traits::HasField;
+/// The example at the top of the page.
+pub mod example {
+    use cgp::core::field::traits::{BuildField, FinalizeBuild, HasBuilder};
     use cgp::prelude::*;
 
-    // `build_from` walks the *source's* field list, so the source needs `HasFields` too.
-    #[derive(HasFields, BuildField)]
-    pub struct FooBar {
-        pub foo: u64,
-        pub bar: String,
+    #[derive(BuildField)]
+    pub struct Tag {
+        pub name: String,
     }
 
-    #[derive(Debug, PartialEq, BuildField)]
-    pub struct FooBarBaz {
-        pub foo: u64,
-        pub bar: String,
-        pub baz: bool,
-    }
-
-    pub fn extend(foo_bar: FooBar) -> FooBarBaz {
-        FooBarBaz::builder()
-            .build_from(foo_bar)
-            .build_field(PhantomData::<Symbol!("baz")>, true)
+    pub fn named<Target, Partial>(name: String) -> Target
+    where
+        Target: HasBuilder,
+        Target::Builder: BuildField<Symbol!("name"), Value = String, Output = Partial>,
+        Partial: FinalizeBuild<Target = Target>,
+    {
+        Target::builder()
+            .build_field(PhantomData, name)
             .finalize_build()
     }
 
-    pub fn demo() {
-        // A set field can be read back off a still-incomplete builder.
-        let partial = FooBarBaz::builder().build_field(PhantomData::<Symbol!("baz")>, true);
-        assert!(*partial.get_field(PhantomData::<Symbol!("baz")>));
-
-        let foo_bar_baz = extend(FooBar {
-            foo: 1,
-            bar: "bar".to_owned(),
-        });
-        assert_eq!(
-            foo_bar_baz,
-            FooBarBaz {
-                foo: 1,
-                bar: "bar".to_owned(),
-                baz: true,
-            }
-        );
+    pub fn rust_tag() -> Tag {
+        named("rust".to_owned())
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_tag_has_its_name() {
+        assert_eq!(rust_tag().name, "rust");
+    }
+}
+
+/// ## Forms: a struct without fields, and a `builder` of the type itself.
+pub mod forms {
+    use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
+    use cgp::prelude::*;
+
+    #[derive(BuildField)]
+    pub struct Unit;
+
+    #[derive(BuildField)]
+    pub struct Note {
+        pub text: String,
+    }
+
+    impl Note {
+        pub fn builder() -> &'static str {
+            "my own"
+        }
+    }
+
+    #[test]
+    fn both_functions_can_be_called() {
+        let Unit = Unit::builder().finalize_build();
+
+        assert_eq!(Note::builder(), "my own");
+        <Note as HasBuilder>::builder();
     }
 }

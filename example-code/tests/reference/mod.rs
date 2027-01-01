@@ -6,6 +6,7 @@
 pub mod abstract_types;
 pub mod attributes;
 pub mod builder_functions;
+pub mod builder_traits;
 pub mod checking;
 pub mod components;
 pub mod components_and_providers;
@@ -20,6 +21,7 @@ pub mod functions;
 pub mod logging;
 pub mod macros;
 pub mod namespaces;
+pub mod optional_fields;
 pub mod providers;
 pub mod runtime_choice;
 pub mod shapes;

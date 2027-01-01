@@ -255,7 +255,7 @@ finalize.
 
 **Two sources may not carry the same field.** Merging `FooBar { foo, bar }` and then
 `FooBaz { foo, baz }` into one builder sets `foo` twice, which fails on the second merge as
-[`BuildField`](../builder-traits/build_field.md#common-mistakes)'s build-twice mismatch:
+[`BuildField`](../builder-traits/build_field.md#errors)'s build-twice mismatch:
 
 ```text
 error[E0271]: type mismatch resolving `<__PartialFooBarBaz<IsPresent, IsPresent, IsNothing> as UpdateField<Symbol<3, Chars<'f', Chars<'o', Chars<'o', Nil>>>>, IsPresent>>::Mapper == IsNothing`

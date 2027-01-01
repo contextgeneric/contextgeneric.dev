@@ -1,0 +1,13 @@
+warning: unused import: `cgp::prelude::*`
+ --> tests/compile_fail/reference/traits/finalize_optional_errors_literal.rs:4:5
+  |
+4 | use cgp::prelude::*;
+  |     ^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0639]: cannot create non-exhaustive struct using struct expression
+ --> tests/compile_fail/reference/traits/finalize_optional_errors_literal.rs:9:5
+  |
+9 |     MissingField { name: "user" }
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

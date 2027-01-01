@@ -1,40 +1,53 @@
-//! Code from `docs/reference/traits/optional/can_build_with_default.md` — `CanBuildWithDefault`.
+//! Code from `docs/reference/extensible-data/optional-fields/can_build_with_default.md` — *`CanBuildWithDefault`*.
 //!
-//! Pins the Examples program: a record widened into one with an extra field, in one call and as the
-//! three calls it stands for. A source field the target lacks is a trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::impls::CanBuildFrom;
-    use cgp::core::field::traits::HasBuilder;
-    use cgp::extra::field::impls::{CanBuildWithDefault, CanFinalizeWithDefault};
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::field::impls::CanBuildWithDefault;
     use cgp::prelude::*;
 
-    #[derive(Debug, Clone, Eq, PartialEq, CgpData)]
+    #[derive(CgpData)]
     pub struct Point2d {
         pub x: u64,
         pub y: u64,
     }
 
-    #[derive(Debug, Clone, Eq, PartialEq, CgpData)]
+    #[derive(CgpData)]
     pub struct Point3d {
         pub x: u64,
         pub y: u64,
         pub z: u64,
     }
 
-    pub fn demo() {
-        let point_3d = Point3d::build_with_default(Point2d { x: 1, y: 2 });
-        assert_eq!(point_3d, Point3d { x: 1, y: 2, z: 0 });
-
-        let written_out: Point3d = Point3d::builder()
-            .build_from(Point2d { x: 1, y: 2 })
-            .finalize_with_default();
-        assert_eq!(written_out, point_3d);
+    pub fn lift(point: Point2d) -> Point3d {
+        Point3d::build_with_default(point)
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_new_field_is_zero() {
+        let point = lift(Point2d { x: 1, y: 2 });
+
+        assert_eq!((point.x, point.y, point.z), (1, 2, 0));
+    }
+}
+
+/// ## Forms: the three calls.
+pub mod forms {
+    use cgp::core::field::impls::CanBuildFrom;
+    use cgp::core::field::traits::HasBuilder;
+    use cgp::extra::field::impls::CanFinalizeWithDefault;
+
+    use super::example::{Point2d, Point3d};
+
+    pub fn lift(point: Point2d) -> Point3d {
+        Point3d::builder().build_from(point).finalize_with_default()
+    }
+
+    #[test]
+    fn the_calls_do_the_same() {
+        let point = lift(Point2d { x: 1, y: 2 });
+
+        assert_eq!((point.x, point.y, point.z), (1, 2, 0));
     }
 }

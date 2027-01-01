@@ -1,0 +1,11 @@
+error[E0308]: mismatched types
+  --> tests/compile_fail/reference/traits/builder_traits_loop.rs:18:17
+   |
+15 |     let mut order = Order::builder();
+   |                     ---------------- expected due to this value
+...
+18 |         order = order.build_field(PhantomData::<Symbol!("item")>, item);
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `__PartialOrder<IsNothing, IsNothing>`, found `__PartialOrder<IsPresent, IsNothing>`
+   |
+   = note: expected struct `__PartialOrder<IsNothing, IsNothing>`
+              found struct `__PartialOrder<IsPresent, IsNothing>`

@@ -1,0 +1,21 @@
+error[E0599]: the method `finalize_optional` exists for struct `__PartialLogin<IsNothing, IsNothing>`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/traits/finalize_optional_errors_strict_builder.rs:16:30
+   |
+10 | pub struct Login {
+   | ---------------- method `finalize_optional` not found for this struct
+...
+16 |     let _ = Login::builder().finalize_optional();
+   |                              ^^^^^^^^^^^^^^^^^
+   |
+   = note: the following trait bounds were not satisfied:
+           `<&__PartialLogin<IsNothing, IsNothing> as PartialData>::Target = _`
+           which is required by `&__PartialLogin<IsNothing, IsNothing>: FinalizeOptional`
+           `&__PartialLogin<IsNothing, IsNothing>: PartialData`
+           which is required by `&__PartialLogin<IsNothing, IsNothing>: FinalizeOptional`
+           `<&mut __PartialLogin<IsNothing, IsNothing> as PartialData>::Target = _`
+           which is required by `&mut __PartialLogin<IsNothing, IsNothing>: FinalizeOptional`
+           `&mut __PartialLogin<IsNothing, IsNothing>: PartialData`
+           which is required by `&mut __PartialLogin<IsNothing, IsNothing>: FinalizeOptional`
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `finalize_optional`, perhaps you need to implement it:
+           candidate #1: `FinalizeOptional`
