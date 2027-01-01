@@ -1,6 +1,6 @@
 {
-  "label": "Components",
-  "position": 4,
+  "label": "Components and providers",
+  "position": 1,
   "link": {
     "type": "doc",
     "id": "reference/components/index"

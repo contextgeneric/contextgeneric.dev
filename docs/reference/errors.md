@@ -33,13 +33,13 @@ stable `rustc` prints.
 **The same mistake produces two different errors depending on how you run into it**, and
 knowing which one you are looking at decides whether there is a cause in the message to find at all.
 
-CGP wiring is lazy: [`delegate_components!`](./macros/delegate_components.md) records that a
+CGP wiring is lazy: [`delegate_components!`](./wiring/delegate_components.md) records that a
 [**context**](/docs/reference/glossary#context), the type the method runs on, which supplies the
 values it needs as its fields, uses some provider, and nothing checks that the provider's own
 requirements hold. That check happens later, and
 *how* it happens decides what you see.
 
-- **Surfaced.** When a [`check_components!`](./macros/check_components.md) block forces the question, the
+- **Surfaced.** When a [`check_components!`](./checking/check_components.md) block forces the question, the
   compiler proves the obligation outright and names the bound that failed. The cause is in the message.
 - **Hidden.** When you instead call the method on the context, the compiler sees a blanket impl
   among several candidates, abandons it, and reports only that the method's bounds were not
@@ -190,7 +190,7 @@ check_components! {
 ### When the derive is missing entirely
 
 A variant worth knowing, because the fix differs and the usual landmark disappears. If the struct
-*has* the field but never derived [`HasField`](./derives/derive_has_field.md), it implements the
+*has* the field but never derived [`HasField`](./fields/derive_has_field.md), it implements the
 accessor for nothing at all, and the tool reports that as one cause rather than one per field:
 
 ```text
@@ -243,7 +243,7 @@ the `ScalarTypeProviderComponent: UseType<f64>` line that chose it.
 
 ### When two decisions disagree about a type
 
-A provider can *pin* an [abstract type](./macros/cgp_type.md) to a concrete one while the context wires
+A provider can *pin* an [abstract type](./abstract-types/cgp_type.md) to a concrete one while the context wires
 that same abstract type to something else. The trait half of the bound still holds, so the compiler
 reports a projection mismatch rather than a missing impl:
 
@@ -272,7 +272,7 @@ requirement came from and the reduced type is what you compare the field against
 
 ### When the provider is a stack
 
-With a [higher-order provider](./attributes/use_provider.md) the question is which layer to fix, and the
+With a [higher-order provider](./dependencies/use_provider.md) the question is which layer to fix, and the
 tool answers it in the shape of the tree. An inner-layer failure shows **two** provider hops:
 
 ```text
@@ -290,7 +290,7 @@ An outer-layer failure shows **one**, with the inner provider never named. Eithe
 correct and the fix is to supply the field; the depth only tells you which layer wanted it.
 
 When a stack is deep enough that this is still awkward, the `#[check_providers(...)]` form of
-[`check_components!`](./macros/check_components.md) asserts each layer separately, so a dependency
+[`check_components!`](./checking/check_components.md) asserts each layer separately, so a dependency
 missing only from the wrapper fails on its line alone.
 
 ### When one mistake prints many errors
@@ -326,8 +326,8 @@ until the failure moves.
 A neighbouring failure that reads like a dependency problem but is not: the lookup does not find a
 provider *at all*, rather than one being found whose requirements fail.
 
-The common case is a component registered into a [namespace](./macros/cgp_namespace.md) under a path that
-nothing ever binds: a [`#[prefix]`](./attributes/prefix.md) routes the lookup somewhere, and no
+The common case is a component registered into a [namespace](./namespaces/cgp_namespace.md) under a path that
+nothing ever binds: a [`#[prefix]`](./namespaces/prefix.md) routes the lookup somewhere, and no
 `#[default_impl]`, namespace entry, or direct wiring puts a provider there:
 
 ```text
@@ -419,7 +419,7 @@ path. The tool words each shape with its own code: `[CGP-E040]` for a consumer t
 A provider header names a component too, without writing it. `#[cgp_impl]` and `#[cgp_provider]`
 derive the key from the provider trait's path, so `impl Greeter` names `GreeterComponent`, and a
 provider in another module than its component imports the key beside the trait or names the trait
-by its path, as [Importing the component key](./macros/cgp_impl.md#importing-the-component-key)
+by its path, as [Importing the component key](./components/cgp_impl.md#importing-the-component-key)
 shows. A missing import
 is an `E0425` on the trait's name, which the tool words as `[CGP-E041]` with the import. A trait
 imported under another name, or a component whose `name:` renames its key or gives it parameters,
@@ -474,7 +474,7 @@ In the raw form, ``conflicting implementations of trait `ChildNs<_>` for type `G
 the tell is that the conflicting *self type* is a [component
 marker](/docs/reference/glossary#component-marker) rather than a context. The fix there is to leave
 the key unbound in the base so each child can bind it. When the parent *redirects* the key rather
-than binding it, as it does for a component carrying [`#[prefix]`](./attributes/prefix.md), the key
+than binding it, as it does for a component carrying [`#[prefix]`](./namespaces/prefix.md), the key
 was written in the wrong form rather than overridden, and the tool says so with a different code:
 
 ```text
@@ -503,7 +503,7 @@ your own trait.
 
 ### A lookup that never terminates
 
-Wiring a component to [`UseContext`](./providers/use_context.md) when the context's only source of that
+Wiring a component to [`UseContext`](./wiring/use_context.md) when the context's only source of that
 component *is* that wiring makes the lookup chase its own tail:
 
 ```text
@@ -563,7 +563,7 @@ already leads with the cause.
 
 ### An imported type that does not exist
 
-[`#[use_type]`](./attributes/use_type.md) works by substitution and cannot see which associated types a
+[`#[use_type]`](./abstract-types/use_type.md) works by substitution and cannot see which associated types a
 trait declares, so a wrong name is lowered faithfully and caught by name resolution:
 
 ```text
@@ -589,7 +589,7 @@ compiler's own suggestion respells only the signature, which does not compile.
 
 ### A name the generated code cannot see
 
-[`#[impl_generics]`](./attributes/impl_generics.md) adds a parameter to the generated *impl* alone, so
+[`#[impl_generics]`](./dependencies/impl_generics.md) adds a parameter to the generated *impl* alone, so
 the generated trait cannot see it. Naming it in the signature, which stays on the trait, refers to
 nothing:
 
@@ -602,7 +602,7 @@ error[E0433]: cannot find type `Db` in this scope
 
 The `&Pool<Db>` argument is fine, because it is stripped into a field bound on the impl, where `Db`
 *is* in scope. The `Db::Row` return type is not. **The fix** is a choice the macro cannot make for
-you: promote the type to an [abstract type](./macros/cgp_type.md) so it can be named everywhere, or
+you: promote the type to an [abstract type](./abstract-types/cgp_type.md) so it can be named everywhere, or
 keep `#[impl_generics]` and stop naming it. A bare unresolved name without path context reports as
 `E0425` instead, so grep for both.
 
@@ -650,8 +650,8 @@ hand-written getter naming whatever type the field actually has.
 
 ## Using something you did not declare
 
-A group with one cause: the body of a [`#[cgp_fn]`](./macros/cgp_fn.md) or
-[`#[cgp_impl]`](./macros/cgp_impl.md) becomes a blanket impl over a generated context parameter, so
+A group with one cause: the body of a [`#[cgp_fn]`](./functions/cgp_fn.md) or
+[`#[cgp_impl]`](./components/cgp_impl.md) becomes a blanket impl over a generated context parameter, so
 anything the body calls must be *declared* as a bound on it. Rust's raw errors here are unhelpful because
 they talk about that generated parameter; the tool names the missing declaration instead.
 
@@ -681,7 +681,7 @@ In both cases rustc's own suggestion is worse than useless: it leaks the generat
 parameter, and for the second it proposes the *consumer* trait, which is the wrong fix.
 
 Two neighbours share the cause. `[CGP-E035]` is an abstract type of the context named without
-[`#[use_type]`](./attributes/use_type.md), and `[CGP-E036]` is a requirement of the component, added through
+[`#[use_type]`](./abstract-types/use_type.md), and `[CGP-E036]` is a requirement of the component, added through
 `#[extend]` or `#[use_type]`, that a provider does not declare. Each `help` names the attribute to add.
 
 ### Naming the wrong half of a component
@@ -762,14 +762,14 @@ and the section of this page that explains its class.
 
 ## Related constructs
 
-- [`check_components!`](./macros/check_components.md) — turns a hidden failure into a surfaced one, and
+- [`check_components!`](./checking/check_components.md) — turns a hidden failure into a surfaced one, and
   the first thing to reach for.
-- [`delegate_components!`](./macros/delegate_components.md) — the wiring nearly every error here is about.
-- [`IsProviderFor`](./traits/wiring/is_provider_for.md) — the marker that carries a provider's requirements into
+- [`delegate_components!`](./wiring/delegate_components.md) — the wiring nearly every error here is about.
+- [`IsProviderFor`](./checking/is_provider_for.md) — the marker that carries a provider's requirements into
   a diagnostic; the reason a checked error names the cause at all.
-- [`CanUseComponent`](./traits/wiring/can_use_component.md) — what a check asserts.
+- [`CanUseComponent`](./checking/can_use_component.md) — what a check asserts.
 - [`cargo cgp check`](/docs/tooling/cargo-cgp/check) — the tool every rewritten output on this page came from.
-- [`Symbol!`](./macros/symbol.md) — the type-level field name whose raw `Chars<…>` list the tool
+- [`Symbol!`](./type-level/symbol.md) — the type-level field name whose raw `Chars<…>` list the tool
   resugars.
 
 The ideas behind it:

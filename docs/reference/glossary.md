@@ -25,7 +25,7 @@ A type that generic code names without fixing, leaving each context to choose it
 runtime, or a scalar can be abstract, so intermediate code refers to it without taking it as a
 separate type parameter.
 
-[Abstract types](/docs/concepts/abstract-types) · [`#[cgp_type]`](./macros/cgp_type.md)
+[Abstract types](/docs/concepts/abstract-types) · [`#[cgp_type]`](./abstract-types/cgp_type.md)
 
 ### aggregate provider
 
@@ -33,7 +33,7 @@ A zero-sized provider holding a wiring table of its own, so a bundle of componen
 it as one reusable unit. It is dispatched *to* by contexts and is never its own context.
 
 [Aggregate providers](/docs/concepts/aggregate-providers) ·
-[`delegate_components!`](./macros/delegate_components.md)
+[`delegate_components!`](./wiring/delegate_components.md)
 
 ### application context
 
@@ -48,7 +48,7 @@ is to be a name the wiring hangs off.
 A trait with a single blanket implementation covering every type that satisfies its bounds, rather
 than a component with interchangeable providers. `#[cgp_fn]` and `#[blanket_trait]` generate these.
 
-[`#[cgp_fn]`](./macros/cgp_fn.md) · [`#[blanket_trait]`](./macros/blanket_trait.md)
+[`#[cgp_fn]`](./functions/cgp_fn.md) · [`#[blanket_trait]`](./functions/blanket_trait.md)
 
 ### check trait
 
@@ -57,7 +57,7 @@ latent wiring gap into a compile error at the wiring site. Wiring is otherwise *
 entry alone does not verify that the provider's dependencies hold.
 
 [Checking your wiring](/docs/concepts/check-traits) ·
-[`check_components!`](./macros/check_components.md)
+[`check_components!`](./checking/check_components.md)
 
 ### component
 
@@ -66,15 +66,15 @@ trait, a provider trait, and a marker used as the wiring key. A component may co
 associated types, and consts, exactly as an ordinary trait may.
 
 [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits) ·
-[`#[cgp_component]`](./macros/cgp_component.md)
+[`#[cgp_component]`](./components/cgp_component.md)
 
 ### component marker
 
 The zero-sized type naming a component in a wiring table, such as `GreeterComponent`. It is the key
 the table looks a provider up by, and it does not carry behavior of its own.
 
-[`#[cgp_component]`](./macros/cgp_component.md) ·
-[`DelegateComponent`](./traits/wiring/delegate_component.md)
+[`#[cgp_component]`](./components/cgp_component.md) ·
+[`DelegateComponent`](./wiring/delegate_component.md)
 
 ### consumer trait
 
@@ -82,7 +82,7 @@ The ordinary, `self`-style trait that callers use, such as `CanGreet`. It stays 
 and can also be implemented directly on a type, without any provider machinery.
 
 [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits) ·
-[`#[cgp_component]`](./macros/cgp_component.md)
+[`#[cgp_component]`](./components/cgp_component.md)
 
 ### context
 
@@ -106,7 +106,7 @@ component does not by itself check that the provider's dependencies hold; a chec
 
 [Type-level tables](/docs/concepts/type-level-tables) ·
 [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits) ·
-[`DelegateComponent`](./traits/wiring/delegate_component.md)
+[`DelegateComponent`](./wiring/delegate_component.md)
 
 ### dispatch
 
@@ -114,7 +114,7 @@ Routing an input to the handler that matches it, chosen by the wiring rather tha
 of the value. Variant dispatch is checked for exhaustiveness at compile time, without a wildcard arm.
 
 [Dispatching](/docs/concepts/dispatching) ·
-[Dispatch combinators](./providers/dispatch/index.md)
+[Dispatch combinators](./handlers/dispatch/index.md)
 
 ### environmental context
 
@@ -140,7 +140,7 @@ A struct whose fields are exposed to generic code as type-level data, so a value
 field by field without naming its concrete type.
 
 [Extensible records](/docs/concepts/extensible-records) ·
-[`#[derive(CgpRecord)]`](./derives/derive_cgp_record.md)
+[`#[derive(CgpRecord)]`](./extensible-data/shapes/derive_cgp_record.md)
 
 ### extensible variant
 
@@ -148,7 +148,7 @@ An enum whose variants are exposed to generic code as type-level data, so a valu
 or matched variant by variant without naming its concrete type.
 
 [Extensible variants](/docs/concepts/extensible-variants) ·
-[`#[derive(CgpVariant)]`](./derives/derive_cgp_variant.md)
+[`#[derive(CgpVariant)]`](./extensible-data/shapes/derive_cgp_variant.md)
 
 ### getter trait
 
@@ -157,7 +157,7 @@ cannot reach: a field on another type, an accessor other code requires by name, 
 inferred from the field.
 
 [Implicit arguments](/docs/concepts/implicit-arguments) ·
-[`#[cgp_auto_getter]`](./macros/cgp_auto_getter.md)
+[`#[cgp_auto_getter]`](./fields/cgp_auto_getter.md)
 
 ### handler
 
@@ -165,7 +165,7 @@ A component in CGP's computation family, which models a computation along the ax
 versus async, fallible versus infallible, and input-taking versus input-free. `Handler` itself is the
 general async, fallible case.
 
-[Handlers](/docs/concepts/handlers) · [`Handler`](./components/handler/handler.md)
+[Handlers](/docs/concepts/handlers) · [`Handler`](./handlers/components/handler.md)
 
 ### higher-order provider
 
@@ -173,7 +173,7 @@ A provider taking another provider as a generic parameter and constraining it wi
 bound, so its inner behavior is chosen by wiring rather than fixed.
 
 [Higher-order providers](/docs/concepts/higher-order-providers) ·
-[`#[use_provider]`](./attributes/use_provider.md)
+[`#[use_provider]`](./dependencies/use_provider.md)
 
 ### impl-side dependency
 
@@ -181,14 +181,14 @@ A requirement an implementation declares without adding it to the interface call
 can require `HasName` while the consumer trait says nothing about it, so the bound never reaches a
 caller.
 
-[Impl-side dependencies](/docs/concepts/impl-side-dependencies) · [`#[uses]`](./attributes/uses.md)
+[Impl-side dependencies](/docs/concepts/impl-side-dependencies) · [`#[uses]`](./dependencies/uses.md)
 
 ### implicit argument
 
 A provider argument that looks like an ordinary function parameter but is read from a same-named field
 on the context. It is the default way to read a context field.
 
-[Implicit arguments](/docs/concepts/implicit-arguments) · [`#[implicit]`](./attributes/implicit.md)
+[Implicit arguments](/docs/concepts/implicit-arguments) · [`#[implicit]`](./fields/implicit.md)
 
 ### marker type
 
@@ -196,14 +196,14 @@ A zero-sized type without data, used as a name the compiler can resolve rather t
 Providers and component markers are both marker types, and neither is ever instantiated.
 
 [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits) ·
-[`PhantomData`](./types/phantom_data.md)
+[`PhantomData`](./type-level/phantom_data.md)
 
 ### namespace
 
 A reusable wiring table a context can join, optionally inheriting from a parent, so a growing
 configuration stays short. Lookups without a direct entry on the context forward through it.
 
-[Namespaces](/docs/concepts/namespaces) · [`cgp_namespace!`](./macros/cgp_namespace.md)
+[Namespaces](/docs/concepts/namespaces) · [`cgp_namespace!`](./namespaces/cgp_namespace.md)
 
 ### parameter-targeted component
 
@@ -218,7 +218,7 @@ The intermediate value produced while a record is being built or taken apart fie
 markers recording which fields are present so far.
 
 [Extensible records](/docs/concepts/extensible-records) ·
-[`MapType`](./traits/type-level/map_type.md)
+[`MapType`](./extensible-data/maps/map_type.md)
 
 ### provider
 
@@ -227,7 +227,7 @@ the type level. Two providers whose implementations would otherwise overlap can 
 implements the provider trait on its own type.
 
 [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits) ·
-[`#[cgp_impl]`](./macros/cgp_impl.md)
+[`#[cgp_impl]`](./components/cgp_impl.md)
 
 ### provider trait
 
@@ -235,7 +235,7 @@ The interface a provider implements, with `Self` moved out into an explicit cont
 `Greeter<Context>`. Writing a provider with `#[cgp_impl]` means you rarely write this form by hand.
 
 [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits) ·
-[`#[cgp_impl]`](./macros/cgp_impl.md)
+[`#[cgp_impl]`](./components/cgp_impl.md)
 
 ### selector
 
@@ -257,8 +257,8 @@ The type-level list of a struct's fields or an enum's variants, which `#[derive(
 type as its `Fields`. Code that names a shape can write it as the declaration body, with `Struct!`
 or `Enum!`.
 
-[Extensible records](/docs/concepts/extensible-records) · [`Struct!`](./macros/struct.md) ·
-[`Enum!`](./macros/enum.md)
+[Extensible records](/docs/concepts/extensible-records) · [`Struct!`](./extensible-data/shapes/struct.md) ·
+[`Enum!`](./extensible-data/shapes/enum.md)
 
 ### target
 
@@ -273,7 +273,7 @@ parameter-targeted.
 A string encoded as a type, used to name a field or a path so that the compiler can resolve it. It is
 written with the `Symbol!` macro and recovered as ordinary text where a runtime name is needed.
 
-[`Symbol!`](./macros/symbol.md) · [`Chars`](./types/chars.md)
+[`Symbol!`](./type-level/symbol.md) · [`Chars`](./type-level/chars.md)
 
 ### value context
 
@@ -290,7 +290,7 @@ lookup.
 
 [Type-level tables](/docs/concepts/type-level-tables) ·
 [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits) ·
-[`delegate_components!`](./macros/delegate_components.md)
+[`delegate_components!`](./wiring/delegate_components.md)
 
 ## Rust terms
 
@@ -384,7 +384,7 @@ CGP, `#[extend]` adds one to a generated trait, and it is the only way to give a
 supertrait.
 
 [Rust Reference: Traits](https://doc.rust-lang.org/reference/items/traits.html) ·
-[`#[extend]`](./attributes/extend.md)
+[`#[extend]`](./dependencies/extend.md)
 
 ### trait
 

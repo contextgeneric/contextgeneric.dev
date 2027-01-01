@@ -197,7 +197,7 @@ row. The [Extensible records](/docs/concepts/extensible-records) page develops t
 CGP tracks field presence with a flag per field, as Rémy's presence polymorphism does. The flags are
 [`MapType`](/docs/reference/traits/type-level/map_type) markers on a partial record: `IsPresent`
 stores the value, `IsNothing` stores nothing, and the
-[optional-field extensions](/docs/reference/traits/optional/) add `IsOptional`. A builder starts
+[optional-field extensions](/docs/reference/extensible-data/optional-fields/) add `IsOptional`. A builder starts
 with every field marked `IsNothing`, and each step changes one marker. `FinalizeBuild` is
 implemented only when every marker is `IsPresent`. On the variant side, `IsVoid` marks a case that
 extraction has ruled out.

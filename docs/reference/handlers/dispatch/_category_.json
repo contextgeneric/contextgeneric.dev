@@ -1,0 +1,8 @@
+{
+  "label": "Dispatch combinators",
+  "position": 3,
+  "link": {
+    "type": "doc",
+    "id": "reference/handlers/dispatch/index"
+  }
+}
