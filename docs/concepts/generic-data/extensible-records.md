@@ -1,176 +1,141 @@
 ---
-title: 'Build a struct field by field, checked at compile time'
+title: 'Build a struct from parts, checked at compile time'
 sidebar_label: 'Extensible records'
 sidebar_position: 1
 slug: /concepts/extensible-records
-description: 'How a struct field list becomes a type, how a builder records which fields are present, and how independent providers assemble a record the compiler checks.'
+description: 'How a Rust struct can give other code the names and types of its fields, so that one struct fills another, and how the compiler finds a field that is missing.'
 ---
 
 # Extensible records
 
-[Context-Generic Programming](/docs/) (CGP) extends Rust with pluggable trait implementations whose
-providers can contribute fields. Extensible records let generic code read and assemble structs
-through their field names and types. A provider can contribute fields without knowing the final
-struct, so several independent providers can supply parts of a larger value. As those parts are
-assembled, the builder's type tracks which fields are present, letting the compiler check that
-construction is complete.
-
-This page starts from a struct literal, shows the field list a derive exposes, and follows a
-builder that merges records into a target the compiler checks.
-
-## What a closed struct cannot do
-
-A struct literal assembles a known type by supplying its fields in one expression. Individual field
-values can come from reusable functions, as in this application constructor:
-
-```rust
-let app = App {
-    database: connect_to_database()?,
-    http_client: build_http_client()?,
-    metrics: start_metrics()?,
-    // …and every future subsystem edits this same expression
-};
-```
-
-The helpers can already be independent of `App`: each returns a value that the constructor puts
-in the appropriate field. When one place should know the application's complete structure, this
-is a straightforward way to assemble it.
-
-To reuse the assembly itself across different targets, however, that connection also needs an
-abstraction. A subsystem might return a small configuration record whose fields belong in several
-application types. CGP exposes field names and types through traits so a generic builder can merge
-that record into any compatible target.
-
-## A struct as a list of named fields
-
-[`#[derive(CgpData)]`](/docs/reference/derives/derive_cgp_data) gives a struct the traits needed for
-generic field access, structural conversion, and incremental construction:
+An application reads its settings from two files, and each file has a struct of its own. In the end,
+one `App` needs the fields of both:
 
 ```rust
 #[derive(CgpData)]
-pub struct DatabaseClient {
-    pub url: String,
-    pub pool_size: u32,
+pub struct DatabaseConfig {
+    pub database: String,
+}
+
+#[derive(CgpData)]
+pub struct HttpConfig {
+    pub http_timeout: u32,
+    pub feature_flag: bool,
+}
+
+#[derive(CgpData)]
+pub struct App {
+    pub database: String,
+    pub http_timeout: u32,
+    pub feature_flag: bool,
+}
+
+pub fn copy_by_hand(database: DatabaseConfig, http: HttpConfig) -> App {
+    App {
+        database: database.database,
+        http_timeout: http.http_timeout,
+        feature_flag: http.feature_flag,
+    }
 }
 ```
 
-The generated `HasFields::Fields` associated type describes the struct as a product of named fields:
+`copy_by_hand` names every field, although the structs agree on the names already. A new field in
+`HttpConfig` needs a new line here. The function also works for one target alone. Another
+application with some of these fields needs another function.
+
+[Context-Generic Programming (CGP)](/docs/) lets code work with the fields of a struct without
+naming the struct. Such structs are called **extensible records**, after a feature of some
+functional languages.
+
+## Filling one struct from others
+
+The attribute [`#[derive(CgpData)]`](/docs/reference/derives/derive_cgp_data) above makes the fields
+available. The copy then needs no field names:
 
 ```rust
-Product![Field<Symbol!("url"), String>, Field<Symbol!("pool_size"), u32>]
+use cgp::core::field::impls::CanBuildFrom;
+use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
+
+pub fn merge(database: DatabaseConfig, http: HttpConfig) -> App {
+    App::builder()
+        .build_from(database)
+        .build_from(http)
+        .finalize_build()
+}
 ```
 
-Within the product, each `Field` associates a name tag with a value type. The tag
-`Symbol!("url")` represents the name as a type, giving trait bounds a way to identify it during
-compilation. The product describes all of these fields together, whereas an enum's sum describes
-one alternative at a time.
+`builder()` starts an `App` without any field. Each `build_from` moves all fields of its argument
+into the fields with the same name and type. `finalize_build` returns the finished `App`.
 
-This field list is the struct's **shape**. When a bound or implementation needs to name it,
-[`Struct! { url: String, pool_size: u32 }`](/docs/reference/macros/struct) expresses the same list
-using familiar struct syntax. The macro uses the derive's encoding, so both forms produce exactly
-the same type.
+A mistake does not compile. If `http` was left out, `finalize_build()` would not exist, and
+[`cargo cgp check`](/docs/tooling/cargo-cgp/check) names the missing fields:
 
-An operation does not always need the entire shape. `HasFields` describes the complete structure,
-while `HasField<Tag>` lets code require just one field, as [implicit arguments](../core-ideas/implicit-arguments.md)
-do. In either case, generated Rust implementations connect the trait request to the field, so the
-program need not inspect names at runtime.
+```text
+error[E0599]: [CGP-E050] fields `http_timeout` and `feature_flag` of `App` are not set
+```
+
+It is also an error when `HttpConfig` has a field that `App` lacks. No value is dropped silently.
+
+## A struct as a list of fields
+
+The derive describes the struct as a type. For `HttpConfig`, this type is a list with the name and
+the type of each field:
+
+```rust
+Product![Field<Symbol!("http_timeout"), u32>, Field<Symbol!("feature_flag"), bool>]
+```
+
+The names are types as well, written with [`Symbol!`](/docs/reference/macros/symbol), so the
+compiler can compare them. This list is the **shape** of the struct. Code that needs to write one
+uses [`Struct!`](/docs/reference/macros/struct), which looks like the struct itself:
+
+```rust
+Struct! { http_timeout: u32, feature_flag: bool }
+```
+
+A struct with unnamed fields, such as `Point(f64, f64)`, has a list too. Its names are the
+positions, `Index<0>` and `Index<1>`. This also holds for a struct with a single field, such as
+`Meters(f64)`, whose shape is a list of one.
+
+Generic code goes through such a list from the first field to the last. `build_from` does this, and
+so does code that writes any struct as JSON. Code that needs one field asks for this field alone, as
+an [implicit argument](../core-ideas/implicit-arguments.md) does.
 
 ## Partial records
 
-A **partial record** stores field values while its type tracks which fields have been supplied.
-The builder can merge several source records before producing the final struct:
+Between `builder()` and `finalize_build()`, the value is neither an `App` nor a list. It is a
+**partial record**: a struct that the derive adds, with the same fields, and with a parameter for
+each. The parameter says whether the field is set.
 
-```rust
-let app: App = App::builder()
-    .build_from(database)
-    .build_from(http)
-    .finalize_build();
-```
+Setting a field returns a value of another type. This is how the compiler knows at each point which
+fields are there. `finalize_build` is defined only for the type with all of them, and no field can
+be set twice.
 
-Starting with every field absent, `builder()` creates the partial record that will become `App`.
-The `database` and `http` records then contribute their fields through `build_from`. Each call moves
-the source values into matching target fields and returns a new builder type that records those
-fields as present.
+The fields can be read before the record is complete, one by one. A step can therefore use what an
+earlier step has set. [Application builders](../application-code/application-builders.md) uses this
+to build an application from one function for each field.
 
-For a merge to work, both the names and value types must match. Every source field needs a place
-in the target builder, so `build_from` cannot silently discard an extra source field. `CgpData`
-supplies the source's whole-field and extraction support along with the target's builder support;
-the `CanBuildFrom` trait that provides the merge method comes from `cgp::core::field::impls`.
+## The limits
 
-`finalize_build` is available only when every field in the strict builder is present. If `App`
-requires an `http_timeout` field, supplying only the database configuration leaves construction
-incomplete:
+- **Names and types have to match exactly.** A `timeout` of one struct does not fill an
+  `http_timeout`. Two fields that are both `timeout: u32` match, also when one means seconds and the
+  other milliseconds.
+- **Every field has to be set,** also one of the type `Option<T>`. The [optional
+  fields](/docs/reference/extensible-data/optional-fields) of CGP allow a field to stay empty, or to
+  get a default.
+- **The struct needs the derive.** For a struct of another crate without it, write the copy by hand.
 
-```rust
-// `http_timeout` has never been set, so there is no `finalize_build` to call.
-let app: App = App::builder()
-    .build_from(DatabaseConfig { database: "postgres://…".to_owned() })
-    .finalize_build();
-```
-
-At the final call, the builder still records `http_timeout` as absent. It therefore lacks the
-finalization trait, and Rust rejects the call before the program can run. Construction cannot
-return a partially initialized `App` through this strict builder.
-
-When contributions are independent, their order does not matter. If one provider reads a field
-built by another, however, it must run after that field has been supplied. The same types that
-track completeness also enforce this dependency between construction steps.
-
-## The extensible builder pattern
-
-The **extensible builder pattern** assembles a target from independent providers, each producing a
-small record. A dispatcher runs the providers, merges their outputs, and finalizes the target.
-Each provider needs to know its own output fields, but not the final target or the other contributors.
-
-Once the providers are independent of the target, wiring can choose which ones contribute to a
-particular application. Replacing a subsystem changes that selection while leaving the generic
-dispatcher intact. Another application can reuse the providers for a different compatible record,
-and the compiler checks whether their combined fields complete it.
-
-[Dispatching](../choosing-implementations/dispatching.md) explains how `BuildWithHandlers`, `BuildAndSetField`, and
-`BuildAndMerge` sequence field computations. `BuildAndMergeOutputs` provides the related convenience
-form for assembling a target from provider outputs.
-
-## What it costs
-
-Generic construction requires the corresponding traits. Deriving `CgpData` supplies them for a
-supported struct, but a foreign struct without that support does not become accessible automatically.
-A local wrapper or explicit conversion may be needed at that boundary.
-
-Because the compiler checks only names and types, contributors must also agree on what the fields
-mean. Two subsystems using `timeout: u32` for unrelated purposes still describe the same field.
-Conversely, renaming a required field changes that contract and can break a merge or leave the
-target incomplete when checked.
-
-The types that enforce completeness can also make failures harder to read. An error may show the
-target's fields and presence markers rather than simply naming an omitted field. When that happens,
-checking smaller assembly steps can help locate the missing or incompatible contribution.
-
-Completeness applies to `Option<T>` fields too. The strict builder needs a value for each one,
-even if that value is `None` and the application treats the setting as optional. CGP's optional-field
-and default extensions can express other conventions, but they add rules beyond the strict
-construction illustrated here.
-
-A struct literal or ordinary constructor is simpler when the assembly code can name the target.
-Extensible construction is useful when a framework builds user-defined records or when several
-applications reuse independently written subsystem providers.
+For two structs that are merged at one place, the function at the top of the page is shorter and
+just as safe.
 
 ## Where to go next
 
-These pages explain related data operations and the traits used here:
-
-- [Extensible variants](./extensible-variants.md): Tracking excluded enum variants to prove exhaustiveness.
-- [Dispatching](../choosing-implementations/dispatching.md): Running the providers that construct and merge fields.
-- [`#[derive(CgpData)]`](/docs/reference/derives/derive_cgp_data): The combined extensible-data derive.
-- [`#[derive(HasField)]`](/docs/reference/derives/derive_has_field) and
-  [`#[derive(HasFields)]`](/docs/reference/derives/derive_has_fields): Individual field access and the
-  whole-structure representation.
-- [`#[derive(BuildField)]`](/docs/reference/derives/derive_build_field) and
-  [`HasBuilder`](/docs/reference/traits/builder/has_builder): Partial records and construction.
-- [`HasFields`](/docs/reference/traits/shape/has_fields), [`Field`](/docs/reference/types/field), and
-  [`Symbol!`](/docs/reference/macros/symbol): The types that describe a record's fields.
-- [Comparison: Row polymorphism](/docs/comparisons/row-polymorphism): Records as rows, with containment, concatenation, and presence flags.
-- [Comparison: Reflection](/docs/comparisons/reflection): A derived shape beside runtime and compile-time reflection descriptors.
+- [Extensible variants](./extensible-variants.md) does the same for the variants of an enum.
+- [Application builders](../application-code/application-builders.md) is the most common use of
+  partial records.
+- [Extensible data](/docs/reference/extensible-data) in the reference has every derive and trait.
+- *Comparison:* [Row polymorphism](/docs/comparisons/row-polymorphism) sets these records beside
+  those of functional languages.
 
 ---
 

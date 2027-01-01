@@ -128,6 +128,46 @@ pub mod the_bound_completed_for_you {
     }
 }
 
+/// ## Inner-provider bounds: a provider that takes two others
+pub mod a_provider_that_takes_two_others {
+    use cgp::prelude::*;
+
+    use super::{
+        AreaCalculator, AreaCalculatorComponent, CanCalculateArea, CircleArea, RectangleArea,
+    };
+
+    #[cgp_impl(new SumOfAreas<First, Second>)]
+    #[use_provider(First: AreaCalculator, Second: AreaCalculator)]
+    impl<First, Second> AreaCalculator {
+        fn area(&self) -> f64 {
+            First::area(self) + Second::area(self)
+        }
+    }
+
+    #[derive(HasField)]
+    pub struct Window {
+        pub width: f64,
+        pub height: f64,
+        pub radius: f64,
+    }
+
+    delegate_components! {
+        Window {
+            AreaCalculatorComponent: SumOfAreas<RectangleArea, CircleArea>,
+        }
+    }
+
+    #[test]
+    fn the_areas_are_added() {
+        let window = Window {
+            width: 2.0,
+            height: 3.0,
+            radius: 1.0,
+        };
+        assert_eq!(window.area(), 6.0 + core::f64::consts::PI);
+    }
+}
+
 /// ## Composing without naming a context
 ///
 /// Two wrappers stacked, and the whole stack given a name. The alias carries no bounds at all: the

@@ -8,22 +8,8 @@ description: 'How CGP splits one trait into a consumer trait for callers and a p
 
 # Consumer and provider traits
 
-[Context-Generic Programming](/docs/) (CGP) extends Rust with pluggable trait implementations: a
-component connects callers to implementations through two related traits. Callers use the
-**consumer trait** to invoke methods on a context, the type receiving the call. Implementers use
-the **provider trait** to supply those methods through separate provider types. The context chooses
-a provider through wiring, so implementations can vary while callers keep the same interface.
-
-This page follows the connection between the two traits, from a method call through the generated
-forwarding implementations to the chosen provider. It then shows how the macros produce those
-connections, where application state lives, and what the separation costs.
-
-## Ordinary Rust traits
-
-An ordinary Rust trait lets different types expose the same method with different behavior.
-For example, a production application may fetch stored objects from Amazon S3, while a test
-application reads them from a local folder. Each type can implement `CanFetchStorageObject`,
-giving callers a shared interface:
+An application fetches stored objects from Amazon S3, and its tests read them from a local folder.
+In ordinary Rust, both types implement one trait:
 
 ```rust
 pub trait CanFetchStorageObject {
@@ -52,38 +38,70 @@ impl CanFetchStorageObject for TestApp {
 }
 ```
 
-Here, `App` and `TestApp` are the contexts on which `fetch_storage_object` operates. Each represents
-an application and carries the data its implementation needs: an S3 client and a bucket for `App`,
-and a folder for `TestApp`. The S3 request is omitted, while the test implementation reads the
-object from a file in its folder. To keep the example short, the method is synchronous, although a
-real storage client would be async, as
-[Swap a Storage Backend per Application](/docs/tutorials/storage-backend) shows.
+Code that fetches an object works with `App` and with `TestApp`. The S3 request is left out here.
+The method is synchronous to keep the example short, while a real storage client is async, as the
+tutorial [Swap a Storage Backend per Application](/docs/tutorials/storage-backend) shows.
 
-To share each behavior with other application types, it might seem natural to write a
-[blanket implementation](/docs/reference/glossary#blanket-implementation). The S3 implementation
-could work for any type that has an S3 client, expressed as a `HasS3Client` bound, and the local
-implementation for any type that names a folder, through `HasLocalDir`. Offering both, however,
-creates a conflict:
+The trouble starts when a second application wants to fetch from S3 too. Its implementation would be
+a copy of the first. A [blanket implementation](/docs/reference/glossary#blanket-implementation) for
+every type with an S3 client could be shared, and so could one for every type with a folder. But
+Rust does not accept both:
 
 ```rust
 impl<T: HasS3Client> CanFetchStorageObject for T { /* ... */ }
 impl<T: HasLocalDir> CanFetchStorageObject for T { /* ... */ }   // error[E0119]
 ```
 
-A type could satisfy both bounds, which would leave Rust with two implementations of
-`CanFetchStorageObject` for that type, so the compiler rejects the pair. Helper functions and other
-composition techniques can still share the code, with each application connecting its trait
-implementation to the behavior it wants. CGP makes that connection through a separate trait for
-reusable implementations and a wiring table that selects one.
+A type may have a client and a folder, and would then have two implementations of one trait.
+[Bypassing coherence](./coherence.md) explains why Rust rules this out.
+
+[Context-Generic Programming (CGP)](/docs/) extends Rust with pluggable trait implementations by
+giving the two sides of a trait a trait each. Callers use one of them, and implementations target
+the other.
 
 ## Splitting one trait in two
 
-The consumer trait keeps the caller's interface, including the original methods and receiver.
-The provider trait moves the consumer's `Self` into a `Context` parameter. Its methods receive
-the context as an explicit argument, leaving the implementing type free to name the behavior.
+[`#[cgp_component]`](/docs/reference/macros/cgp_component) makes a component of the trait, and
+[`#[cgp_impl]`](/docs/reference/macros/cgp_impl) writes an implementation that has a name:
 
-The signatures below show the split. They omit a generated checking bound on the provider trait,
-which the call trace below names:
+```rust
+use cgp::prelude::*;
+
+#[cgp_component(StorageObjectFetcher)]
+pub trait CanFetchStorageObject {
+    fn fetch_storage_object(&self, object_id: &str) -> anyhow::Result<Vec<u8>>;
+}
+
+#[cgp_impl(new FetchS3Object)]
+impl StorageObjectFetcher {
+    fn fetch_storage_object(
+        &self,
+        #[implicit] storage_client: &aws_sdk_s3::Client,
+        #[implicit] bucket_id: &str,
+        object_id: &str,
+    ) -> anyhow::Result<Vec<u8>> {
+        // fetch `object_id` from `bucket_id` through `storage_client`
+    }
+}
+
+#[cgp_impl(new FetchLocalObject)]
+impl StorageObjectFetcher {
+    fn fetch_storage_object(
+        &self,
+        #[implicit] local_dir: &str,
+        object_id: &str,
+    ) -> anyhow::Result<Vec<u8>> {
+        Ok(std::fs::read(format!("{local_dir}/{object_id}"))?)
+    }
+}
+```
+
+`FetchS3Object` and `FetchLocalObject` are **providers**. Each says which fields it needs, as
+[implicit arguments](./implicit-arguments.md), and neither names an application.
+
+Behind this code are two traits. The **consumer trait** is the one that you wrote, and callers use
+it. The macro adds the **provider trait**. In it, the type that the method runs on is no longer
+`Self`. It is a parameter, `Context`, and the method gets the value as an ordinary argument:
 
 ```rust
 // what callers use
@@ -100,55 +118,46 @@ pub trait StorageObjectFetcher<Context> {
 }
 ```
 
-The diagram shows the two roles and the provider structs that implement the second one.
+The listing leaves out one bound of the provider trait, which the end of the next section names.
 
 ![Diagram: one trait splits into a consumer trait that callers use and a provider trait that implementations target. Two provider structs implement the provider trait, and a call through the consumer trait goes through the context's wiring, which selects one of them.](/img/consumer-provider-split.svg)
 
-The implementations can now keep their original context bounds while using separate marker
-structs as `Self`. With the method bodies omitted, their declarations look like this:
+The place of `Self` is now free, and each provider takes it. `FetchS3Object` implements
+`StorageObjectFetcher<Context>` for every `Context` with the right fields, and `FetchLocalObject`
+does the same. The two no longer overlap, also for a type that has all the fields, because they are
+implementations for two different types. These types belong to the crate that writes them, so the
+orphan rule is met as well.
 
-```rust
-pub struct FetchS3Object;
-pub struct FetchLocalObject;
-
-impl<Context: HasS3Client> StorageObjectFetcher<Context> for FetchS3Object {
-    /* ... */
-}
-
-impl<Context: HasLocalDir> StorageObjectFetcher<Context> for FetchLocalObject {
-    /* ... */
-}
-```
-
-Even if a context satisfies both `HasS3Client` and `HasLocalDir`, these implementations have
-different `Self` types and can coexist. Each local provider struct also lets its crate implement a
-provider trait defined elsewhere. The split therefore follows ordinary Rust coherence rules, as
-[Bypassing coherence](./coherence.md) explains.
-
-The same split applies to a component with several methods, associated types, or constants. Those
-items can stay together when one provider choice should determine their implementation; this
-example uses a single method to make the relationship easier to see.
+A component can have several methods, associated types, and constants. One provider then supplies
+all of them.
 
 ## Providers as type-level names
 
-The structs `FetchS3Object` and `FetchLocalObject` serve only as names for implementations. They are
-zero-sized, and CGP neither constructs values of them nor stores application data in them. Instead,
-that data stays in the context, while explicit method arguments supply inputs such as the object's
-ID.
+A provider is a struct without data, and the program never creates one. It only names an
+implementation. The data stays in the [context](/docs/reference/glossary#context), here `App` or
+`TestApp`.
 
-Because the state belongs to the context, it helps to distinguish the two meanings of `Self`
-when reading provider code. In [`#[cgp_impl]`](/docs/reference/macros/cgp_impl), the method's
-`self` receiver refers to the context, and the macro rewrites references to `Self` to the context
-type. The provider's own associated types and constants retain their provider meaning. In a raw
-Rust provider implementation, `Self` simply names the provider type following `for`.
+So `self` has to mean something else than usual. In `#[cgp_impl]`, `self` is the context, and `Self`
+is its type. The macro rewrites both to the explicit argument and the parameter. Only the provider's
+own associated types and constants keep their usual meaning. In a provider that is written without
+the macro, `Self` is the provider.
 
 ## How a call finds its provider
 
-With the behaviors defined, each application needs to choose which provider supplies its
-`fetch_storage_object` method. Wiring records that choice in a table of types that the compiler
-resolves:
+Each application says in a [wiring](/docs/reference/glossary#wiring) table which provider it uses:
 
 ```rust
+#[derive(HasField)]
+pub struct App {
+    pub storage_client: aws_sdk_s3::Client,
+    pub bucket_id: String,
+}
+
+#[derive(HasField)]
+pub struct TestApp {
+    pub local_dir: String,
+}
+
 delegate_components! {
     App {
         StorageObjectFetcherComponent: FetchS3Object,
@@ -162,17 +171,11 @@ delegate_components! {
 }
 ```
 
-The table maps the same component key to a different provider for each context.
-
 ![Diagram: the wiring table has three columns, context, component key, and provider. App maps StorageObjectFetcherComponent to FetchS3Object, and TestApp maps it to FetchLocalObject. A call resolves through the table at compile time to a direct call on the selected provider.](/img/wiring-table.svg)
 
-The key in both tables is `StorageObjectFetcherComponent`, a marker generated alongside the two
-traits. Those traits, the marker, and the forwarding implementations form the **component**. The
-entry for this key selects `FetchS3Object` on `App` and `FetchLocalObject` on `TestApp`.
-
-When a caller writes `app.fetch_storage_object("alice.png")`, the compiler follows `App`'s selection
-to `FetchS3Object` and checks whether that provider can work with `App`. Because this is static
-dispatch, the running program needs neither a wiring table nor a provider lookup.
+`StorageObjectFetcherComponent` is a type that the macro generates as the key of the component. A
+table is written as an implementation of a trait, so only the compiler reads it. [Type-level
+tables](../sharing-wiring/type-level-tables.md) shows how this works in plain Rust.
 
 To see how method syntax reaches that selection, consider the two generated blanket
 implementations. The consumer implementation supplies `CanFetchStorageObject` whenever the context
@@ -218,8 +221,8 @@ gives `App` its own `StorageObjectFetcher<App>` implementation, which in turn su
 throughout, so the final provider receives the same application value on which the caller invoked
 the method.
 
-The other bound, [`IsProviderFor`](/docs/reference/traits/wiring/is_provider_for), is the checking
-bound omitted from the earlier `StorageObjectFetcher` declaration. Provider macros generate it with
+The other bound, [`IsProviderFor`](/docs/reference/traits/wiring/is_provider_for), is the bound that
+the listing of the provider trait leaves out. Provider macros generate it with
 each provider's bounds, and
 [Checking your wiring](./check-traits.md#the-isproviderfor-marker) explains how a check uses it to
 name a missing requirement.
@@ -235,77 +238,20 @@ mechanism in plain Rust, beside the value-level map it mirrors. The second imple
 [prototype chain](/docs/reference/glossary#prototype-chain): a type without a provider of its own asks the one its entry names, and that one may delegate in
 turn, as [Prototype chains](../sharing-wiring/type-level-tables.md#prototype-chains) shows.
 
-## Writing a component
+## What a call costs
 
-The macros generate these connections while letting you write methods from the context's point
-of view. `#[cgp_component]` produces the trait pair and forwarding implementations, and
-`#[cgp_impl]` lets each provider keep a familiar receiver. For the storage example, that gives:
+The compiler follows this route while it compiles the program. The running program contains a direct
+call of `FetchS3Object`, without a table, a lookup, or a [vtable](/docs/reference/glossary#vtable).
+The one exception is a component that a context wires to `UseDyn`, to [choose a provider at
+runtime](../choosing-implementations/runtime-choice.md).
 
-```rust
-use cgp::prelude::*;
+The compiler follows the route only when something uses the trait. A table that names a provider
+with a missing field therefore compiles, until the first call. [Checking your
+wiring](./check-traits.md) shows how to find such a mistake beside the table.
 
-#[cgp_component(StorageObjectFetcher)]
-pub trait CanFetchStorageObject {
-    fn fetch_storage_object(&self, object_id: &str) -> anyhow::Result<Vec<u8>>;
-}
+## What callers see
 
-#[cgp_impl(new FetchS3Object)]
-impl StorageObjectFetcher {
-    fn fetch_storage_object(
-        &self,
-        #[implicit] storage_client: &aws_sdk_s3::Client,
-        #[implicit] bucket_id: &str,
-        object_id: &str,
-    ) -> anyhow::Result<Vec<u8>> {
-        // fetch `object_id` from `bucket_id` through `storage_client`
-    }
-}
-
-#[cgp_impl(new FetchLocalObject)]
-impl StorageObjectFetcher {
-    fn fetch_storage_object(
-        &self,
-        #[implicit] local_dir: &str,
-        object_id: &str,
-    ) -> anyhow::Result<Vec<u8>> {
-        Ok(std::fs::read(format!("{local_dir}/{object_id}"))?)
-    }
-}
-
-#[derive(HasField)]
-pub struct App {
-    pub storage_client: aws_sdk_s3::Client,
-    pub bucket_id: String,
-}
-
-#[derive(HasField)]
-pub struct TestApp {
-    pub local_dir: String,
-}
-
-delegate_components! {
-    App {
-        StorageObjectFetcherComponent: FetchS3Object,
-    }
-}
-
-delegate_components! {
-    TestApp {
-        StorageObjectFetcherComponent: FetchLocalObject,
-    }
-}
-```
-
-Each `#[implicit]` argument reads a same-named field exposed by the context's `HasField` derive.
-The macro turns it into a local binding and removes it from the public signature, so callers still
-write `app.fetch_storage_object(object_id)`. The S3 request is still a placeholder, while the local
-provider reads the object from a file in the test application's folder.
-
-The fields differ between providers: `FetchS3Object` needs `storage_client` and `bucket_id`, while
-`FetchLocalObject` needs `local_dir`. Because these are
-[impl-side dependencies](./impl-side-dependencies.md), neither requirement appears in
-`CanFetchStorageObject`. A caller can therefore use the selected behavior with that trait bound
-alone:
+A caller names the consumer trait, and nothing else:
 
 ```rust
 pub fn fetch_profile_picture(
@@ -316,48 +262,22 @@ pub fn fetch_profile_picture(
 }
 ```
 
-The same `fetch_profile_picture` function accepts `App` as well as `TestApp`. Its bound names only
-`CanFetchStorageObject`, so each application's wiring supplies the behavior without the function
-knowing the provider or its fields.
+The function accepts `App` and `TestApp`. The client, the bucket, and the folder do not appear in
+its signature, since they are [dependencies of the implementations](./impl-side-dependencies.md).
 
-Because the consumer trait is still an ordinary Rust trait, a context can also implement it
-directly and omit providers and wiring, as at the start of the page. This lets an application
-adopt components one trait at a time. For a given context, however, a direct implementation would
-overlap with a usable wired implementation of the same consumer trait, so it cannot have both.
-
-## What it costs
-
-The compiler checks whether the wiring supplies a usable implementation once code requires the
-trait. Until then, a missing entry or unsatisfied provider dependency may remain undetected.
-[`check_components!`](/docs/reference/macros/check_components) brings those checks to a place you
-choose, usually beside the table. If one fails, [`cargo cgp check`](/docs/tooling/cargo-cgp/check)
-leads with the root cause for the classes it recognizes. [Checking your wiring](./check-traits.md)
-explains those diagnostics and their limits.
-
-Even with static dispatch, a reader tracing the call has to find the table entry and follow it
-to the provider. The split is useful when it lets several contexts reuse a provider or select
-different behaviors while a caller such as `fetch_profile_picture` keeps the same interface.
+The consumer trait is still an ordinary Rust trait. A context can implement it directly, as at the
+start of this page, and needs no provider for it then. One context cannot do both for the same
+trait, because the direct implementation and the one from the table would overlap.
 
 ## Where to go next
 
-To apply the same separation in your own code, consider the dependencies each provider needs
-and the choices each context must make. These pages develop those ideas and show the component
-model in practice:
-
-- [Bypassing coherence](./coherence.md): Why distinct provider types permit reusable alternatives.
-- [Type-level tables](../sharing-wiring/type-level-tables.md): How a trait works as a compile-time table, in plain
-  Rust.
-- [Checking your wiring](./check-traits.md): The checking bound on the provider trait, and how a check
-  uses it.
-- [Impl-side dependencies](./impl-side-dependencies.md): How a provider states requirements without
-  adding them to the caller's interface.
-- [Area calculation tutorial](/docs/tutorials/area-calculation/): Building the same split from plain
-  functions and calling providers before introducing wiring.
-- [`#[cgp_component]`](/docs/reference/macros/cgp_component),
-  [`#[cgp_impl]`](/docs/reference/macros/cgp_impl), and
-  [`delegate_components!`](/docs/reference/macros/delegate_components): Exact syntax and generated code.
-- [Comparison: Dynamic dispatch](/docs/comparisons/dynamic-dispatch): How compile-time wiring compares with vtables and prototype chains.
-- [Comparison: Policy-based design](/docs/comparisons/policy-based-design): The corresponding split in C++ policy classes and host templates.
+- [Impl-side dependencies](./impl-side-dependencies.md) explains how a provider keeps its needs out
+  of the trait.
+- [Checking your wiring](./check-traits.md) is about tables with something missing.
+- [Area calculation](/docs/tutorials/area-calculation/) is a tutorial that builds the same split
+  step by step, from plain functions.
+- *Comparison:* [Dynamic dispatch](/docs/comparisons/dynamic-dispatch) sets the route of a call
+  beside vtables and prototype chains.
 
 ---
 

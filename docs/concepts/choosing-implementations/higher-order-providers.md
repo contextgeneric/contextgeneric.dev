@@ -8,21 +8,17 @@ description: 'How a provider takes another provider as a parameter, so a wrapper
 
 # Higher-order providers
 
-[Context-Generic Programming](/docs/) (CGP) extends Rust with pluggable trait implementations that
-compose. A **higher-order provider** takes another provider as a type parameter and uses it to
-perform part of its work. This separates a reusable transformation, such as scaling a result, from
-the inner implementation that produces the result. Wiring can then combine the same wrapper with
-different inner providers, while both operate on the same context.
+A drawing program stores its shapes at a small size, and shows them larger. The area of a scaled
+shape is the area of the shape, multiplied by the square of the scale. This holds for a rectangle as
+well as for a circle, so one piece of code should be enough for both.
 
-This page builds a scaling wrapper, shows the bound that names its inner provider, and covers
-compositions named before any context uses them, the `UseContext` default, a provider carried by a
-value, and what deeper compositions cost.
+In [Context-Generic Programming (CGP)](/docs/), a [provider](/docs/reference/glossary#provider) can
+take another provider as a type parameter, and leave a part of its work to it. Such a provider is
+called a **higher-order provider**.
 
 ## Wrapping a provider
 
-Scaling an area illustrates what a wrapper can share. Whatever calculation produces the base area,
-the scaling step multiplies it by the scale factor squared. Giving that step a provider parameter
-lets it reuse the same body with different base calculations:
+`ScaledArea` asks its parameter `Inner` for the area, and scales the result:
 
 ```rust
 #[cgp_impl(new ScaledArea<Inner>)]
@@ -50,7 +46,7 @@ delegate_components! { ScaledCircle    { AreaCalculatorComponent: ScaledArea<Cir
 
 Both wired types carry their shape data and a scale factor. They must satisfy the scaling wrapper's
 field requirement as well as the inner calculation's requirements: dimensions for `RectangleArea`,
-or a radius for `CircleArea`. The wrapper does not need to know which of those calculations it uses.
+or a radius for `CircleArea`. The wrapper is the same for both.
 
 All of these choices are expressed through types, so the program stores no inner provider value
 and performs no runtime provider lookup. The calculations themselves still run as ordinary method
@@ -80,7 +76,20 @@ same requirement more briefly. Given `Inner: AreaCalculator`, the attribute inse
 argument and adds the completed bound to the implementation's `where` clause. This is the preferred
 form for declaring an inner-provider dependency.
 
-With that bound in place, the method still calls `Inner::area(self)` explicitly. The attribute
+A provider can take several others, and the attribute then has a list. This one is for a shape that
+consists of two parts:
+
+```rust
+#[cgp_impl(new SumOfAreas<First, Second>)]
+#[use_provider(First: AreaCalculator, Second: AreaCalculator)]
+impl<First, Second> AreaCalculator {
+    fn area(&self) -> f64 {
+        First::area(self) + Second::area(self)
+    }
+}
+```
+
+With the bound in place, the method still calls `Inner::area(self)` explicitly. The attribute
 supplies the requirement for that call without rewriting the call itself. Using `self.area()`
 would ask the context's consumer trait for an implementation, which may lead back to the wrapper
 rather than to `Inner`.
@@ -205,40 +214,29 @@ data, without calling it or requiring a provider-trait implementation. `ScaledAr
 parameter differently: `Inner` supplies a calculation, so the wrapper both constrains it with a
 provider-trait bound and invokes it.
 
-## What it costs
+## The limits of a wrapper
 
-An inner-provider parameter adds a choice to the API and a bound to the implementation. Use it when
-one transformation needs to work with independently selected implementations. A fixed implementation
-with nothing to vary does not benefit from an extra provider parameter.
-
-The default needs care when an inner request could return to the same wrapper. If the wrapper
-asks for the very component instance being resolved, `UseContext` creates a cycle rather than a
-base calculation. The sum avoids this because it requests element calculations from a collection
-calculation. Other wrappers likewise need an independently available inner implementation.
-
-A failed requirement inside `ScaledArea<RectangleArea>` can also be difficult to assign to the
-right layer. Checking each provider separately against the context with
-[`#[check_providers]`](/docs/reference/macros/check_components) helps distinguish a missing scaling
-dependency from missing rectangle dimensions.
-
-As compositions grow deeper, both the compiler and the reader have more work to follow. Rust must
-resolve the nested bounds for each context that uses them, while a reader traces the provider types
-and their delegation steps. The explicit `Inner::area(self)` call helps show the inner choice, once
-the reader is familiar with provider-style calls.
+- **`UseContext` must not lead back to the same wrapper.** If a wrapper asks the context for the
+  very calculation that the context gave to the wrapper, the compiler finds a cycle. `SumAreas`
+  avoids this, because it asks for the area of an element and not of the list.
+- **An error can come from any layer.** `ScaledArea<RectangleArea>` fails for a missing scale and
+  for a missing width.
+  [`#[check_providers]`](../core-ideas/check-traits.md#checking-each-provider-layer) checks the
+  layers one by one.
+- **Each parameter is one more choice for the person who writes the table.** When only one inner
+  provider makes sense, call it in the code, and leave the parameter out.
 
 ## Where to go next
 
-These pages explain related forms of composition and their checks:
-
-- [Aggregate providers](../sharing-wiring/aggregate-providers.md): Sharing a group of wiring choices through one provider.
-- [Checking your wiring](../core-ideas/check-traits.md): Checking the context and individual provider layers.
-- [Handlers](../generic-data/handlers.md): Higher-order providers used as computation and pipeline combinators.
-- [`#[use_provider]`](/docs/reference/attributes/use_provider): Inner-provider bounds and context arguments.
-- [`UseContext`](/docs/reference/providers/use_context): Forwarding to the context's consumer trait.
-- [`#[cgp_impl]`](/docs/reference/macros/cgp_impl): Provider definitions and explicit provider structs.
-- [`delegate_components!`](/docs/reference/macros/delegate_components): Wiring and `open` dispatch.
-- [Comparison: ML modules](/docs/comparisons/ml-modules): Higher-order providers as functors, with the wiring table in place of functor application.
-- [Comparison: Policy-based design](/docs/comparisons/policy-based-design): A host template with policy parameters as a higher-order provider.
+- [`#[use_provider]`](/docs/reference/attributes/use_provider) and
+  [`UseContext`](/docs/reference/providers/use_context) in the reference have the exact rules.
+- [Handlers](../generic-data/handlers.md) chains steps with providers that take a whole list of
+  others.
+- [Aggregate providers](../sharing-wiring/aggregate-providers.md) combines providers for several
+  components.
+- *Comparison:* [Policy-based design](/docs/comparisons/policy-based-design) sets these providers
+  beside the template parameters of C++, and [ML modules](/docs/comparisons/ml-modules) beside
+  functors.
 
 ---
 

@@ -8,19 +8,9 @@ description: 'How a companion trait exposes a sendable future when an async CGP 
 
 # Recovering `Send` bounds
 
-[Context-Generic Programming](/docs/) (CGP) leaves `Send` out of the futures its async trait methods
-return, so generic code that needs a sendable future has to recover that bound. CGP's
-`#[async_trait]` returns an unboxed future without promising `Send`, and a caller cannot infer
-sendability from the consumer trait alone. A companion trait can expose the stronger guarantee, with
-forwarding implementations that verify it for concrete context and API pairs.
-
-This page shows what the async rewrite promises, why spawning needs more, and how a companion trait
-with concrete forwarding implementations supplies the guarantee.
-
-## What the async trait promises
-
-CGP's `#[async_trait]` rewrites an async method into a method returning `impl Future`. This
-component fragment assumes imports from `cgp::prelude::*`:
+A server handles each request in a task of its own, with `tokio::spawn`. The task may move between
+threads, so Tokio accepts only a future that is `Send`. If the task awaits an async method of a
+trait, this method has to return such a future too. But nothing in the trait says so:
 
 ```rust
 #[cgp_component(ApiHandler)]
@@ -32,10 +22,18 @@ pub trait CanHandleApi<Api> {
 }
 ```
 
-After expansion, `handle_api` returns `impl Future<Output = Self::Response>`. The rewrite needs
-neither boxing nor allocation, but its signature gives callers no `Send` guarantee. Even if a
-particular implementation returns a sendable future, generic code with only
-`App: CanHandleApi<Api>` cannot rely on that property.
+This is a component of [Context-Generic Programming (CGP)](/docs/), and the gap is the same for
+every trait in Rust. This page shows how to close it on stable Rust.
+
+## What an async method promises
+
+Rust reads `async fn handle_api(..) -> Self::Response` as a method that returns
+`impl Future<Output = Self::Response>`. The future is not boxed, and the signature does not say
+whether it is `Send`. CGP's [`#[async_trait]`](/docs/reference/macros/async_trait) changes nothing
+about this. It only allows the lint that warns about an `async fn` in a public trait.
+
+One implementation may return a future that is `Send`. Generic code that has only the bound
+`App: CanHandleApi<Api>` cannot rely on it.
 
 Leaving `Send` out of the signature permits implementations whose futures cannot move between
 threads. Other implementations may return sendable futures, but generic callers have to allow for
@@ -127,29 +125,30 @@ companion method's promise. If the provider holds a non-sendable value across an
 implementation can still fail. The forwarding body exposes a verified `Send` property rather than
 changing the future's ability to move between threads.
 
-## What it costs
+## Other ways
 
-Each context and API pair that exposes the stronger interface needs a forwarding implementation.
-A macro can generate those repetitive bodies, but Rust must still verify the `Send` requirement
-for each pair.
+The companion trait keeps the futures unboxed, and costs an implementation for each pair of a
+context and an API. Two other designs avoid this:
 
-That also leaves another interface to maintain. Each method needing the stronger guarantee needs
-its own signature and forwarding body. Methods without that requirement can remain on the original
-[supertrait](/docs/reference/glossary#supertrait), where callers can still use them.
+- **The promise in the trait itself.** If every implementation has to return a `Send` future, write
+  the method as `fn handle_api(..) -> impl Future<Output = Self::Response> + Send`. An
+  implementation that holds an `Rc` across an `await` is then refused.
+- **The crate `async-trait`.** Its attribute, which has the same name, returns a boxed future that
+  is `Send`. Each call then allocates.
 
-A companion trait is useful when the base interface must support both sendable and non-sendable
-futures. If every implementation must return a `Send` future, an explicit `impl Future + Send`
-return type on the base trait can express that requirement directly. If the task can stay on a
-local executor, the additional guarantee may be unnecessary.
+In both designs, the future holds a reference to the [context](/docs/reference/glossary#context), so
+every context has to be `Sync`, and each provider says so with `#[uses(Sync)]`.
+
+A task that stays on one thread, such as one from `tokio::task::spawn_local`, needs none of this.
 
 ## Where to go next
 
-These pages explain the async components and the wiring checked by a concrete forwarding impl:
-
-- [Handlers](../generic-data/handlers.md): CGP's async computation interfaces.
-- [Consumer and provider traits](../core-ideas/consumer-and-provider-traits.md): How a context call reaches
-  the selected provider.
-- [`#[async_trait]`](/docs/reference/macros/async_trait): The unboxed future rewrite and its bounds.
+- [`#[async_trait]`](/docs/reference/macros/async_trait) in the reference compares CGP's attribute
+  with the crate.
+- [`CanSendRun`](/docs/reference/components/send_runner) is a companion trait that CGP has already,
+  for a task without input and output.
+- [Handlers](../generic-data/handlers.md) has async components whose futures leave the same question
+  open.
 
 ---
 

@@ -1,138 +1,154 @@
 ---
-title: 'Choose how a pipeline continues on a result'
+title: 'Try several steps until one succeeds'
 sidebar_label: 'Monadic handlers'
 sidebar_position: 4
 slug: /concepts/monadic-handlers
-description: 'How monadic handlers put a pipeline continuation rule in a type, the err, ok, and identity monads, and how a monad transformer stacks two result layers.'
+description: 'How a chain of steps decides after each one whether to go on: a list of attempts, a chain that ends at the first error, and why both are the same idea, a monad.'
 ---
 
 # Monadic handlers
 
-[Context-Generic Programming](/docs/) (CGP) extends Rust with pluggable trait implementations, and
-monadic handlers make the rule that joins them a choice too. They separate a pipeline's
-computations from the rule that decides whether another step should run. The same composition
-machinery can stop at the first error, stop at the first success, or pass every output onward. A
-monad supplies that continuation rule, while the providers supply the work performed at each step.
-
-Ordinary [handler composition](./handlers.md) already connects outputs to inputs. Monadic
-composition extends that connection to cases where the next step needs a value inside a result,
-or where one branch should end the pipeline. This page shows where direct composition stops, how a
-monad marker sets the continuation rule, and how the resulting pipeline is wired.
-
-## When direct composition does not fit
-
-When computers compose directly, one step passes its whole output to the next, which works only if
-the next computer accepts that type. A fallible increment makes the difficulty visible; this
-fragment assumes imports from `cgp::prelude::*`:
+A weather station gets its temperature as text, in Celsius or in Fahrenheit with an `F` behind it.
+Two functions each read one of the forms. When a function cannot read the text, it gives it back in
+the `Err`:
 
 ```rust
+pub fn parse_celsius(text: String) -> Result<f64, String> {
+    text.parse().map_err(|_| text)
+}
+
+pub fn parse_fahrenheit(text: String) -> Result<f64, String> {
+    let degrees = text.strip_suffix('F').and_then(|number| number.parse::<f64>().ok());
+
+    match degrees {
+        Some(degrees) => Ok((degrees - 32.0) / 1.8),
+        None => Err(text),
+    }
+}
+
+pub fn parse(text: String) -> Result<f64, String> {
+    parse_celsius(text).or_else(parse_fahrenheit)
+}
+```
+
+`or_else` runs the second function only when the first one has failed, with the value from its
+`Err`. Each application that accepts other forms needs another `parse`.
+
+In [Context-Generic Programming (CGP)](/docs/), an application [chains steps in its
+wiring](./handlers.md). This page is about chains in which the result of a step decides whether the
+next one runs.
+
+## A list of attempts
+
+With [`#[cgp_computer]`](/docs/reference/macros/cgp_computer) on both functions, a table can name
+them as `ParseCelsius` and `ParseFahrenheit`.
+[`PipeMonadic`](/docs/reference/providers/monad/pipe_monadic) tries them in their order:
+
+```rust
+use cgp::extra::handler::{CanCompute, ComputerComponent};
+use cgp::extra::monad::monadic::or_else::OrElseMonadic;
+use cgp::extra::monad::providers::PipeMonadic;
+
+pub struct App;
+
+delegate_components! {
+    App {
+        namespace DefaultNamespace;
+
+        @cgp.extra.handler.ComputerComponent:
+            PipeMonadic<OrElseMonadic, Product![ParseCelsius, ParseFahrenheit]>,
+    }
+}
+
+pub fn parse_reading(text: &str) -> Result<f64, String> {
+    App.compute(PhantomData::<()>, text.to_owned())
+}
+```
+
+`21.5` and `70.7F` both give about `21.5`. For `warm`, the result is the `Err` of the last attempt.
+An application with a third form adds a function to its list.
+
+The usual chain, [`PipeHandlers`](/docs/reference/providers/handler/pipe_handlers), cannot do this.
+It gives the whole output of a step to the next one. `ParseFahrenheit` would get a `Result`, and it
+takes a `String`.
+
+## The rule between two steps
+
+`OrElseMonadic` is a marker, a type without data. It says what happens between two steps. CGP has
+three such markers, and each corresponds to a way to call functions in plain Rust:
+
+| Marker | The next step gets | The chain ends at | In plain Rust |
+| --- | --- | --- | --- |
+| `OrElseMonadic` | The value in an `Err` | The first `Ok` | `a.or_else(b).or_else(c)` |
+| `AndThenMonadic` | The value in an `Ok` | The first `Err` | `a.and_then(b).and_then(c)` |
+| `IdentMonadic` | The whole output | The last step | `c(b(a))` |
+
+The steps of a chain do not contain the rule. Here, the same step stands three times in a chain that
+ends at the first error:
+
+```rust
+use cgp::extra::monad::monadic::and_then::AndThenMonadic;
+
 #[cgp_computer]
 pub fn increment(value: u8) -> Result<u8, &'static str> {
     value.checked_add(1).ok_or("overflow")
 }
-```
 
-The generated `Increment` computer takes a `u8` but returns `Result<u8, &'static str>`. If a second
-copy receives that whole result, its input type does not fit. To connect the two, the pipeline needs
-to unpack an `Ok` and continue with its `u8`, or return an `Err` before running the next increment.
+pub struct Counter;
 
-Composition through `TryComputer` or `Handler` already propagates the interface's outer error with
-`?`, so this mismatch is specific to treating the result as a `Computer`'s output value. Monadic
-composition lets the pipeline choose that continuation behavior separately. It can reproduce error
-propagation here or choose a different rule, such as stopping when an attempt succeeds.
-
-## Choosing the continuation rule
-
-The continuation rule belongs to a **monad**, which describes how computations compose through a
-surrounding type. For CGP's result-based monads, this includes which branch supplies the next input,
-which branch stops the pipeline, and how a plain value enters the result type. The identity monad
-uses the same idea for ordinary composition, with no result wrapper.
-
-`PipeMonadic` combines that choice with a type-level list of providers. This type fragment uses
-`PipeMonadic` from `cgp::extra::monad::providers` and `ErrMonadic` from
-`cgp::extra::monad::monadic::err`:
-
-```rust
-PipeMonadic<ErrMonadic, Product![Increment, Increment, Increment]>
-```
-
-With `ErrMonadic`, each `Ok` supplies the next `Increment` with its contained value, so starting
-from `1` produces `Ok(4)`. Starting from `253` reaches `254`, then `255`, before the last increment
-returns `Err("overflow")`. An input of `255` fails immediately and skips the remaining steps.
-The provider types therefore assemble the same control flow as successive `?` expressions.
-
-## The built-in monads
-
-Choose the marker according to which result should end the pipeline:
-
-| Marker | Input passed to the next step | Result that ends the pipeline |
-| --- | --- | --- |
-| `ErrMonadic` | The value inside `Ok` | `Err` |
-| `OkMonadic` | The value inside `Err` | `Ok` |
-| `IdentMonadic` | The complete output | Every step continues |
-
-For a sequence of attempts, `OkMonadic` reverses the stopping rule: the first success ends the
-search. A failed attempt returns the next step's input inside `Err`. Variant dispatch uses this to
-pass an unmatched remainder from one attempt to another until a handler accepts it.
-
-If every step should continue, `IdentMonadic` forwards the complete output without unpacking it.
-This keeps the same composition machinery, but requires the next provider to accept that exact
-output type. It therefore leaves the `Increment` input mismatch unresolved.
-
-When a computation has nested results, monad transformers let both layers participate in the
-continuation decision. For `Result<Result<T, E>, F>`, `OkMonadicTrans<ErrMonadic>` stops on an outer
-`Err(F)` or an inner `Ok(T)`. Only `Ok(Err(E))` continues, supplying `E` to the next step. The order
-of the nested rules matters because it determines how each result layer is interpreted.
-
-## Wiring a monadic pipeline
-
-The composed pipeline fits into the same wiring as any other handler provider. This fragment
-assumes an `App` context and imports `ComputerComponent` from `cgp::extra::handler`:
-
-```rust
 delegate_components! {
-    App {
-        ComputerComponent: PipeMonadic<ErrMonadic, Product![Increment, Increment]>,
+    Counter {
+        namespace DefaultNamespace;
+
+        @cgp.extra.handler.ComputerComponent:
+            PipeMonadic<AndThenMonadic, Product![Increment, Increment, Increment]>,
     }
 }
 ```
 
-Once wired, the pipeline is available through the ordinary `CanCompute` interface. A caller
-supplies the `()` code tag and a `u8`, then receives `Result<u8, &'static str>` without needing to
-name a monad. The context's table determines how those increments are composed.
+`Counter` computes `Ok(4)` for `1`. For `254`, the first step returns `Ok(255)` and the second one
+the error. The third does not run.
 
-Rust selects the providers from their types at compile time, so the marker and list need no
-runtime instances or lookup table. The increments and branches still execute when the pipeline
-runs. The same `PipeMonadic` machinery supports async and fallible handler forms, retaining their
-execution and error behavior.
+The rule that connects two steps in this way is called a **monad**, which gives the page its name.
+The word comes from functional programming. A monad can also be a rule of your own, such as one that
+goes on with a `Some` and ends at a `None`, and [the
+reference](/docs/reference/traits/monad/monadic_bind) shows how to write it.
 
-## What it costs
+## When an ordinary chain is enough
 
-A fixed sequence of fallible operations is usually clearer as a function using `?`. Monadic
-composition is useful when contexts select different sequences or when reusable steps need a
-continuation rule such as stopping at the first success.
+The most common rule is to stop at the first error, and it seldom needs a monad. A chain that is
+wired as a [`TryComputer`](/docs/reference/components/handler/try_computer) or a
+[`Handler`](/docs/reference/components/handler/handler) can fail with the error of its context.
+`PipeHandlers` then stops at the first `Err` by itself, as [Handlers](./handlers.md) shows.
 
-Moving the continuation rule into types can make an incompatible stage harder to identify.
-The error may involve associated outputs and monad traits without pointing directly to the stage
-that does not fit. Checking a short pipeline before extending it narrows the possible source of a
-mismatch.
+`AndThenMonadic` is for a `Computer`, where a `Result` is an output like any other. This is useful
+for an `Err` that is no error of the application, such as the text that `parse_celsius` gives back.
 
-With nested monads, understanding a call also means following the decision at each result layer.
-A transformer is useful when those layers represent distinct choices, but its provider type may
-not explain them to a reader. Documenting exactly which cases continue makes that control flow
-easier to follow.
+For the two components that can fail, the markers mean something else. The error of the context
+always ends the chain, and the marker is about a second `Result` inside the first. To go on after an
+error of the context, write the chain for a `Computer`, and [promote
+it](/docs/reference/providers/monad/pipe_monadic#attempts-with-the-error-of-the-context).
+
+## The limits
+
+- **All steps agree on the type that ends the chain.** Under `OrElseMonadic`, each attempt returns
+  the same type in its `Ok`. Under `AndThenMonadic`, each has the same error type. A `?` in a
+  function would convert the error, and a chain does not.
+- **An attempt has to hand on what the next one needs.** `parse_celsius` gives the text back in its
+  `Err`. A function that returns only a message loses it.
+- **The rule is the same between all steps.** For a chain that changes its rule in the middle, put
+  one chain as a step into another.
+
+Within one function, `or_else`, `and_then`, and `?` are shorter. A chain in the wiring helps when
+applications have different lists.
 
 ## Where to go next
 
-These pages cover the computations, applications, and traits behind the pipeline:
-
-- [Handlers](./handlers.md): The computation interfaces and ordinary composition.
-- [Dispatching](../choosing-implementations/dispatching.md): Variant matching as a sequence of attempts.
-- [Monad providers](/docs/reference/providers/monad): `PipeMonadic`, marker and transformer types,
-  and the per-step `BindOk` and `BindErr` providers.
-- [`MonadicBind`](/docs/reference/traits/monad/monadic_bind),
-  [`MonadLayer`](/docs/reference/traits/monad/monad_layer), and
-  [`MonadicTrans`](/docs/reference/traits/monad/monadic_trans): The composition and lifting interfaces.
+- [Monads](/docs/reference/providers/monad) in the reference has the markers, the imports, and the
+  chains for each component.
+- [Handlers](./handlers.md) explains the steps themselves.
+- [Dispatching on enum variants](../choosing-implementations/dispatching.md) is for attempts that
+  each test one variant of an enum. It needs no list.
 
 ---
 

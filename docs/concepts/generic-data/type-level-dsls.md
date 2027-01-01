@@ -8,38 +8,28 @@ description: 'How Rust types can represent a program, how providers give each sy
 
 # Type-level DSLs
 
-[Context-Generic Programming](/docs/) (CGP) extends Rust with pluggable trait implementations that
-can interpret a type as a program. A type-level domain-specific language represents a program as
-Rust types and gives its operations meaning through CGP providers. The program's structure can stay
-the same while different contexts select different interpretations, and new syntax forms can bring
-their own providers. Rust checks and resolves those choices at compile time; the selected operations
-execute when called.
-
-The [handler](./handlers.md) family's `Code` parameter gives the program type a place in a
-computation's interface. An interpreter can use the structure of that type to choose and combine
-providers for the program's parts. This page builds a small arithmetic language, shows what the
-compiler resolves and what still runs, and covers extending the language and adding a surface
-syntax.
-
-## Programs as types
-
-To describe a language this way, give each syntax form a marker type. Its parameters can then
-refer to other forms, allowing expressions to nest. These fragments assume `PhantomData` and CGP's
-prelude are imported:
+The calculation `(2 + 3) * 4` can be written as a Rust type. Three structs are enough, one for each
+kind of expression:
 
 ```rust
 pub struct Literal<const N: u64>;
 pub struct Add<Left, Right>(pub PhantomData<(Left, Right)>);
 pub struct Multiply<Left, Right>(pub PhantomData<(Left, Right)>);
-```
 
-Nesting the markers represents a compound expression:
-
-```rust
 type Program = Multiply<Add<Literal<2>, Literal<3>>, Literal<4>>;
 ```
 
-The nesting describes `(2 + 3) * 4`, but the markers themselves do not evaluate it. Instead, they
+`Program` does not calculate anything. With [Context-Generic Programming (CGP)](/docs/), a
+[context](/docs/reference/glossary#context) says what each of the structs means, by a
+[provider](/docs/reference/glossary#provider) for each. One context calculates the value of
+`Program`, and another can print it.
+
+A small language of this kind is called a **type-level DSL**, for domain-specific language. The
+compiler puts the providers together, and the finished program contains no interpreter.
+
+## Programs as types
+
+The nesting of the types describes the order of the calculation. The structs
 form the language's **abstract syntax**, leaving providers to decide what the expression means. One
 interpreter can calculate its value while another formats the same expression as text.
 
@@ -153,17 +143,10 @@ For a few fixed computations without that need, direct Rust functions are easier
 
 ## Where to go next
 
-These pages explain the constructs used to build and package the language:
-
-- [Handlers](./handlers.md): Computations parameterized by `Code` and input.
-- [Dispatching](../choosing-implementations/dispatching.md): Type-directed selection applied to data.
-- [Namespaces](../sharing-wiring/namespaces.md): Sharing and extending interpreter wiring.
-- [`Computer`](/docs/reference/components/handler/computer) and
-  [`Handler`](/docs/reference/components/handler/handler): Synchronous and async fallible
-  interpreter interfaces.
-- [`delegate_components!`](/docs/reference/macros/delegate_components): `open` and generic path keys.
-- [`Product!`](/docs/reference/macros/product) and [`Symbol!`](/docs/reference/macros/symbol):
-  Type-level lists and strings.
+- [Handlers](./handlers.md) explains the code and the input of a computation.
+- [Namespaces](../sharing-wiring/namespaces.md) shows how another crate can extend a shared table.
+- *In practice:* [Hypershell](/docs/projects/hypershell/) is a language for shell scripts that is
+  built in this way.
 
 ---
 

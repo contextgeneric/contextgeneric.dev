@@ -8,16 +8,12 @@ description: 'How a trait with an associated type works as a compile-time map, s
 
 # Type-level tables
 
-[Context-Generic Programming](/docs/) (CGP) extends Rust with pluggable trait implementations, and a
-context's wiring records which implementation it selects for each component. That record is a
-table, but not one the running program holds. It is a set of trait implementations that the
-compiler looks up while it checks types.
+A Rust trait can work as a map. Its implementations are the entries, and the compiler looks them up
+while it checks types. [Context-Generic Programming (CGP)](/docs/) stores its wiring in such maps,
+and this page builds one in plain Rust.
 
-This page shows how a trait can hold such a table, in plain Rust and without any CGP. Its tables
-are plain types rather than contexts, and each lookup returns a `&'static str`, so you can set each one
-beside the ordinary value-level code it mirrors, written with a global `HashMap`. Each section then
-ends by naming the CGP construct built on its operation, with a link to the page that shows it at
-work.
+Each lookup below returns a `&'static str`, so that you can compare it with the same lookup in a
+`HashMap`, which follows it. Each section ends with the part of CGP that works in this way.
 
 ## A table and its entries
 
@@ -540,21 +536,14 @@ listed, iterated, or changed while the program runs, and each lookup adds work f
 
 ## Where to go next
 
-These pages show the same tables in CGP's wiring:
-
-- [Consumer and provider traits](../core-ideas/consumer-and-provider-traits.md): How a call reaches its provider
-  through a context's table.
-- [Aggregate providers](./aggregate-providers.md): A table used as a provider and shared between
-  contexts.
-- [Namespaces](./namespaces.md): Tables written from the key's side, and path keys.
-- [`DelegateComponent`](/docs/reference/traits/wiring/delegate_component) and
-  [`delegate_components!`](/docs/reference/macros/delegate_components): The table trait and the macro
-  that writes it.
-- [`RedirectLookup`](/docs/reference/providers/redirect_lookup),
-  [`UseDelegate`](/docs/reference/providers/use_delegate), [`Path!`](/docs/reference/macros/path), and
-  [`PathCons`](/docs/reference/types/path_cons): Path keys and nested tables.
-- [Comparison: Rust's own proposals](/docs/comparisons/rust-language-proposals): The context as a
-  dictionary of providers, and the cycles it cannot yet express.
+- [Consumer and provider traits](../core-ideas/consumer-and-provider-traits.md) follows a call
+  through the table of a context.
+- [Namespaces](./namespaces.md) uses tables that are written from the key's side, and keys that are
+  paths.
+- [`DelegateComponent`](/docs/reference/traits/wiring/delegate_component) is the trait behind every
+  wiring table.
+- *Comparison:* [Rust's own proposals](/docs/comparisons/rust-language-proposals) describes the
+  context as a dictionary of providers, and the cycles that it cannot express yet.
 
 ---
 

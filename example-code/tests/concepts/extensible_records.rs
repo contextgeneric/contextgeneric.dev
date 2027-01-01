@@ -1,96 +1,90 @@
 //! Code from `docs/concepts/extensible-records.md` — *Extensible records*.
 
-/// ## A struct as a list of named fields
-pub mod a_struct_as_a_list_of_named_fields {
-    use cgp::core::field::traits::HasFields;
-    use cgp::core::field::types::Field;
+/// The page except for its two forms of a shape, which the second test has.
+pub mod example {
     use cgp::prelude::*;
 
-    #[derive(Debug, Eq, PartialEq, CgpData)]
-    pub struct DatabaseClient {
-        pub url: String,
-        pub pool_size: u32,
+    #[derive(CgpData)]
+    pub struct DatabaseConfig {
+        pub database: String,
     }
 
-    /// The derive gives the struct a type-level description of its own shape. Naming it here is
-    /// what pins the claim the page makes about it.
-    #[test]
-    fn the_shape_is_a_type() {
-        fn assert_shape<T>()
-        where
-            T: HasFields<
-                Fields = Product![Field<Symbol!("url"), String>, Field<Symbol!("pool_size"), u32>],
-            >,
-        {
-        }
-
-        assert_shape::<DatabaseClient>();
+    #[derive(CgpData)]
+    pub struct HttpConfig {
+        pub http_timeout: u32,
+        pub feature_flag: bool,
     }
 
-    /// The page's `Struct!` spelling of the same shape.
-    #[test]
-    fn struct_writes_the_same_shape() {
-        fn assert_shape<T>()
-        where
-            T: HasFields<Fields = Struct! { url: String, pool_size: u32 }>,
-        {
-        }
-
-        assert_shape::<DatabaseClient>();
-    }
-}
-
-/// ## Partial records
-pub mod partial_records {
-    use cgp::core::field::traits::FinalizeBuild;
-    use cgp::core::field::traits::HasBuilder;
-    use cgp::prelude::*;
-
-    #[derive(Debug, Eq, PartialEq, CgpData)]
+    #[derive(CgpData)]
     pub struct App {
         pub database: String,
         pub http_timeout: u32,
         pub feature_flag: bool,
     }
 
-    #[derive(Debug, Eq, PartialEq, CgpData)]
-    pub struct DatabaseConfig {
-        pub database: String,
+    pub fn copy_by_hand(database: DatabaseConfig, http: HttpConfig) -> App {
+        App {
+            database: database.database,
+            http_timeout: http.http_timeout,
+            feature_flag: http.feature_flag,
+        }
     }
 
-    #[derive(Debug, Eq, PartialEq, CgpData)]
-    pub struct HttpConfig {
-        pub http_timeout: u32,
-        pub feature_flag: bool,
+    use cgp::core::field::impls::CanBuildFrom;
+    use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
+
+    pub fn merge(database: DatabaseConfig, http: HttpConfig) -> App {
+        App::builder()
+            .build_from(database)
+            .build_from(http)
+            .finalize_build()
     }
 
     #[test]
-    fn independent_pieces_merge_into_a_whole() {
-        use cgp::core::field::impls::CanBuildFrom;
-
-        let database = DatabaseConfig {
-            database: "postgres://…".to_owned(),
+    fn both_functions_fill_the_application() {
+        let database = || DatabaseConfig {
+            database: "postgres://".to_owned(),
         };
-
-        let http = HttpConfig {
+        let http = || HttpConfig {
             http_timeout: 30,
             feature_flag: true,
         };
 
-        let app: App = App::builder()
-            .build_from(database)
-            .build_from(http)
-            .finalize_build();
+        for app in [copy_by_hand(database(), http()), merge(database(), http())] {
+            assert_eq!(app.database, "postgres://");
+            assert_eq!(app.http_timeout, 30);
+            assert!(app.feature_flag);
+        }
+    }
 
-        assert_eq!(app.http_timeout, 30);
-        assert!(app.feature_flag);
+    #[derive(CgpData)]
+    pub struct Meters(pub f64);
+
+    #[test]
+    fn a_shape_is_a_list_of_fields() {
+        use cgp::core::field::traits::HasFields;
+        use cgp::core::field::types::{Field, Index};
+
+        fn same<T: HasFields<Fields = Fields>, Fields>() {}
+
+        same::<
+            HttpConfig,
+            Product![Field<Symbol!("http_timeout"), u32>, Field<Symbol!("feature_flag"), bool>],
+        >();
+        same::<HttpConfig, Struct! { http_timeout: u32, feature_flag: bool }>();
+        same::<Meters, Product![Field<Index<0>, f64>]>();
+    }
+
+    #[test]
+    fn a_field_can_be_read_before_the_record_is_complete() {
+        use cgp::core::field::traits::HasField;
+
+        let partial = App::builder().build_from(DatabaseConfig {
+            database: "postgres://".to_owned(),
+        });
+        assert_eq!(
+            partial.get_field(PhantomData::<Symbol!("database")>),
+            "postgres://"
+        );
     }
 }
-
-/// ## Finalizing early does not compile
-///
-/// The partial record tracks which fields are present, and the operation that turns it back into
-/// the struct exists only at the all-present configuration.
-///
-/// Rejected snippet — trybuild fixture `tests/compile_fail/concepts/extensible_records_finalizing_early_does_not_compile.rs`.
-pub mod finalizing_early_does_not_compile {}

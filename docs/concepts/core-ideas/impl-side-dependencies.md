@@ -8,20 +8,7 @@ description: 'How a provider keeps its trait, value, and type requirements out o
 
 # Impl-side dependencies
 
-[Context-Generic Programming](/docs/) (CGP) extends Rust with pluggable trait implementations whose
-own requirements stay with the implementation. A trait exposes operations that callers can use,
-while an implementation may need additional traits, values, or types to carry them out. A
-requirement kept on the implementation without appearing in the trait's interface is an
-**impl-side dependency**. Callers can then depend on the trait alone, and the compiler checks the
-implementation's requirements when resolving that trait for a context.
-
-This page develops that separation in ordinary Rust blanket implementations, then applies it to
-CGP providers. It covers dependencies on traits, field values, and context-selected types,
-including why types used in public signatures must remain available through the interface.
-
-## The cost of a `where` clause
-
-For example, a generic greeting function can obtain a name through a `HasName` bound on the context:
+A generic function that greets needs a name, so it asks for one in its bounds:
 
 ```rust
 pub trait HasName {
@@ -36,8 +23,7 @@ where
 }
 ```
 
-Calling this function from generic code means establishing `HasName` there too. If another bound
-does not already imply it, the caller can repeat the requirement:
+Every generic function that calls `greet` needs this bound too:
 
 ```rust
 pub fn greet_twice<Context>(context: &Context) -> String
@@ -48,10 +34,12 @@ where
 }
 ```
 
-`greet_twice` needs `HasName` only because it calls `greet`; it never reads the name itself. Further
-generic callers must supply or imply the same bound. If `greet` gains another dependency, those
-forwarding layers may need new bounds as well. Repeating them is straightforward in a small API, but
-maintaining them becomes harder as the chain grows.
+`greet_twice` never reads the name. It repeats `HasName` only because `greet` needs it, and so does
+each generic function above it. When `greet` gets another requirement, all of them change.
+
+[Context-Generic Programming (CGP)](/docs/) keeps such requirements with the implementation. Callers
+ask for the operation alone. A requirement that the interface does not show is called an **impl-side
+dependency**.
 
 ## Moving the requirement onto the implementation
 
@@ -96,9 +84,13 @@ greeting later needs another dependency, its implementation can add a bound whil
 keeps `Context: CanGreet`. The concrete contexts must satisfy the new bound, so some may stop
 compiling even though the generic caller's signature stays the same.
 
-This separation already works in ordinary Rust. CGP extends it with separate provider types and
-wiring when several implementations need to coexist, including ones with overlapping context
-bounds. [Consumer and provider traits](./consumer-and-provider-traits.md) explains that extension.
+A [supertrait](/docs/reference/glossary#supertrait) is the opposite of this. In
+`trait CanGreet: HasName`, the name belongs to the interface. Every caller may then use `name()`,
+and the author of the trait cannot remove it without breaking them.
+
+All of this is ordinary Rust. CGP adds a short form: [`#[cgp_fn]`](/docs/reference/macros/cgp_fn)
+writes the trait and the implementation from one function. It also allows several implementations
+with different needs.
 
 ## Providers with different requirements
 
@@ -190,122 +182,34 @@ use `greet()` without supplying a name. The compiler checks that the context sup
 the value is read when the method runs. [Implicit arguments](./implicit-arguments.md) explains
 how the field name, type, and borrowing determine that requirement.
 
-## Keeping type choices on the context {#type-dependencies-and-why-they-need-no-parameter}
+## A type in the interface
 
-A context can supply types as well as values. To see how that changes an interface, consider a
-job runner that accepts a runtime and a storage backend, with a generic error type chosen by its
-caller. With the execution body omitted, its signature looks like this:
+A type can be hidden in the same way, as long as no signature of the trait names it. Examples are
+the runtime and the database handle that a provider uses inside a method.
 
-```rust
-pub fn run_job<E, R, S>(store: &S, runtime: &R) -> Result<(), E>
-where
-    E: From<S::Error> + From<R::Error>,
-    R: Runtime,
-    S: Store,
-{
-    /* job execution omitted */
-}
-```
+An error type is different. A method that returns a `Result` shows the error to its callers, so the
+choice of the type belongs to the interface. Callers still need no type parameter for it, because
+the context chooses the type once, for all its components. [Abstract types](./abstract-types.md)
+explains how.
 
-A generic forwarding function may need to carry `E`, `R`, and `S` and establish their bounds even
-if it only passes the values to `run_job`. Concrete callers can often infer or fix these types,
-so the declarations do not necessarily spread to every caller. The maintenance work arises in
-generic layers that must preserve choices they do not otherwise use.
+## The limits of hiding
 
-Putting the error choice on the context changes what those layers need to name. The associated
-type `HasErrorType::Error` lets a component describe its result without a separate `E` parameter:
-
-```rust
-#[cgp_component(JobRunner)]
-#[use_type(HasErrorType.Error)]
-pub trait CanRunJob {
-    fn run_job(&self) -> Result<(), Error>;
-}
-```
-
-Here, `#[use_type]` imports `Error` into the signature and adds `HasErrorType` as a supertrait of
-`CanRunJob`. Because callers receive values of that type, this dependency remains part of the
-interface. Runtime and storage requirements can stay on the job provider as long as its public
-methods do not expose their types.
-
-An operation that forwards to `run_job` can share that associated error:
-
-```rust
-#[cgp_fn]
-#[uses(CanRunJob)]
-#[use_type(HasErrorType.Error)]
-pub fn run_jobs(&self) -> Result<(), Error> {
-    self.run_job()?;
-    self.run_job()
-}
-```
-
-The generated `RunJobs` trait exposes this forwarding operation. Its blanket implementation
-requires `CanRunJob` to make the calls, while `#[use_type]` adds `HasErrorType` to both the trait
-and the implementation so they can name the result. Code above this layer can use `RunJobs` alone:
-
-```rust
-pub fn run_batch<Context>(context: &Context) -> Result<(), Context::Error>
-where
-    Context: RunJobs,
-{
-    context.run_jobs()
-}
-```
-
-The `RunJobs` bound implies `HasErrorType`, so `run_batch` can name `Context::Error` without another
-bound or a separate error parameter. It needs neither `CanRunJob` nor the job provider's runtime
-and storage requirements in its signature. Those requirements still have to be satisfied by the
-concrete context and its selected provider before the caller can use it.
-
-The shared error also means one error choice per context. If a caller needs a different result
-error, it can convert at the boundary or use another context. By comparison, the earlier generic
-`E` parameter leaves that choice open at each call.
-
-Associated types reduce the separate parameters that callers carry, but types used in public
-arguments and results must still be available through the interface. A type used only inside a
-provider can remain an impl-side dependency. [Abstract types](./abstract-types.md) develops
-that distinction.
-
-## What it costs
-
-The caller's smaller interface leaves more for the context author to establish. Assembling a
-context means following its wiring to the chosen provider and inspecting the dependencies there,
-because the trait alone does not describe everything that implementation needs.
-
-Recording the wiring also leaves its requirements to be checked when the trait is used or
-explicitly checked. A missing trait or field can remain undetected until then. If a provider gains
-a new bound, an existing context may stop compiling even though the consumer trait stays the same.
-
-The resulting errors can describe generated bounds rather than the dependencies as you wrote them.
-For example, an implicit field may appear as a missing `HasField` implementation with a nested
-type-level field name. [`check_components!`](/docs/reference/macros/check_components) puts the check
-where you choose, usually beside the wiring, and helps expose the missing dependency. For the
-classes it recognizes, [`cargo cgp check`](/docs/tooling/cargo-cgp/check) leads with the root cause.
-[Checking your wiring](./check-traits.md) explains those diagnostics and their limits.
-
-When one blanket implementation gives you enough reuse, ordinary Rust can express it directly,
-or [`#[cgp_fn]`](/docs/reference/macros/cgp_fn) can generate it from a function. Components and
-wiring are useful when you need alternative providers. A plain generic function is also a good
-fit when its explicit parameters and bounds are the interface you want callers to see.
+- **The trait does not say what an implementation needs.** To give a context a provider, you have to
+  look at the provider itself, or let the compiler tell you what is missing.
+- **A new requirement still reaches the contexts.** The signatures of generic callers stay the same,
+  and a context that lacks the new field no longer compiles.
+- **The compiler looks at the requirements late.** It does so when something uses the trait.
+  [Checking your wiring](./check-traits.md) moves this to the place where the context chooses the
+  provider.
 
 ## Where to go next
 
-To apply this separation, consider which requirements a caller needs to use directly and which
-belong to the selected implementation. These pages explain the dependency forms and how to
-check them:
-
-- [Implicit arguments](./implicit-arguments.md): Reading context values without public method arguments.
-- [Abstract types](./abstract-types.md): Sharing context-selected types and deciding which reach the interface.
-- [Consumer and provider traits](./consumer-and-provider-traits.md): Connecting a caller to its implementation.
-- [Checking your wiring](./check-traits.md): Verifying the selected provider's requirements.
-- [`#[uses]`](/docs/reference/attributes/uses),
-  [`#[implicit]`](/docs/reference/attributes/implicit), and
-  [`#[use_type]`](/docs/reference/attributes/use_type): The dependency syntax used here.
-- [`#[cgp_fn]`](/docs/reference/macros/cgp_fn) and
-  [`#[blanket_trait]`](/docs/reference/macros/blanket_trait): Generating blanket implementations.
-- [Comparison: Dependency injection](/docs/comparisons/dependency-injection): How impl-side dependencies compare with constructor parameters and containers.
-- [Comparison: Capabilities](/docs/comparisons/capabilities): How context requirements relate to the different meanings of "capability".
+- [Implicit arguments](./implicit-arguments.md) has the rules for values that come from the context.
+- [Abstract types](./abstract-types.md) is about types that the context chooses.
+- [Dependencies](/docs/reference/dependencies) in the reference says which attribute to use for
+  which need.
+- *Comparison:* [Dependency injection](/docs/comparisons/dependency-injection) sets this beside
+  constructor parameters and containers.
 
 ---
 

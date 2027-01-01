@@ -8,15 +8,14 @@ description: 'Why Rust rejects overlapping blanket implementations, and how CGP 
 
 # Bypassing coherence
 
-Rust's coherence rules keep trait lookup consistent across a program. For a given trait, its type
-arguments, and an implementing type, at most one implementation applies. Generic code can therefore
-rely on trait bounds without asking callers to choose an implementation, but the same guarantee
-rules out overlapping implementations even when each would be useful on its own.
-[Context-Generic Programming](/docs/) (CGP) extends Rust with pluggable trait implementations by
-giving each implementation its own provider type, from which a context selects one through wiring.
+A `String` can be printed, and it can also be read as bytes. A library that encodes values could
+offer a generic implementation for each of the two properties. Rust refuses a program that has both,
+because it allows at most one implementation of a trait for each type. This rule is called
+**coherence**.
 
-This page explains why that guarantee matters, how the provider split works within it, and where
-ownership and wiring limit the available choices.
+[Context-Generic Programming (CGP)](/docs/) extends Rust with pluggable trait implementations: both
+encoders exist under names of their own, and each type picks one. CGP does this within the rule.
+What the rule protects is therefore the first thing to see.
 
 ## Traits as dependency injection
 
@@ -217,49 +216,31 @@ and `Vec<u8>`. A downstream crate cannot independently wire that foreign key ont
 types, and a second conflicting entry for a type and component remains an error. The result is
 one choice per value type across the program.
 
-Applications that need independent choices for the same data type can wire their own
-[application contexts](/docs/reference/glossary#application-context), with the data passed as a
-component parameter. [Modularity Hierarchy](../choosing-implementations/modularity-hierarchy.md) develops that arrangement
-and explains when the additional choice is useful.
+An entry records a choice, and does not yet show that it works. [Checking your
+wiring](./check-traits.md) explains how to let the compiler look at the table.
 
-## What it costs
+## The limits of the choice
 
-Every wired type needs an entry naming its provider, and that wiring has to be read and maintained.
-Shared bundles and namespaces can reduce the repetition, but tracing a choice then means following
-it through their additional definitions.
-
-Recording the choice leaves another question open: whether the provider's requirements hold for the
-context. Rust checks those requirements when the trait is checked or used, so a table can compile
-even though a later call will fail. To check beside the wiring, use
-[`check_components!`](/docs/reference/macros/check_components). If the check fails,
-[`cargo cgp check`](/docs/tooling/cargo-cgp/check) leads with the root cause for the classes it
-recognizes. [Checking your wiring](./check-traits.md) explains those diagnostics and their limits.
-
-These choices also apply only to the component interface you define. They do not give an existing
-trait such as `Ord` multiple implementations or change which ordering standard collections use.
+- **A value type has one choice in the whole program.** Two applications that want to encode a
+  `String` in different ways need [application
+  contexts](/docs/reference/glossary#application-context) of their own, as [Modularity
+  Hierarchy](../choosing-implementations/modularity-hierarchy.md) shows.
+- **The choice exists only for components.** An existing trait such as `Ord` still has one
+  implementation for each type, and the collections of the standard library still use it.
+- **A table cannot have a general entry and an exception.** An entry for every `Vec<T>` conflicts
+  with one for `Vec<u8>`, by the same rule on overlap.
 
 ## Where to go next
 
-To decide how much implementation choice your code needs, start with the modularity hierarchy.
-From there, these pages explain the trait split in more detail, show it in use, and compare it
-with related approaches:
-
-- [Modularity Hierarchy](../choosing-implementations/modularity-hierarchy.md): When a plain trait is enough and when further
-  provider choices are useful.
-- [Consumer and provider traits](./consumer-and-provider-traits.md): How a method call reaches its provider.
-- [Type-level tables](../sharing-wiring/type-level-tables.md): How the wiring table works as a compile-time map.
-- [Hello World tutorial](/docs/tutorials/hello) and
-  [Area calculation series](/docs/tutorials/area-calculation/): Working examples of the component model.
-- [`#[cgp_component]`](/docs/reference/macros/cgp_component),
-  [`#[cgp_impl]`](/docs/reference/macros/cgp_impl), and
-  [`delegate_components!`](/docs/reference/macros/delegate_components): The constructs used here.
-- [RustLab 2025 talk](/blog/rustlab-2025-coherence): A longer account of coherence and CGP's approach.
-- [Blog post: Try incoherent traits on stable Rust today](/blog/incoherent-rust-today): Which parts
-  of the Rust discussion of incoherent traits CGP can express on stable Rust, and where it falls
-  short.
-- [Comparison: Type classes](/docs/comparisons/type-classes): How Haskell, Agda, and Lean handle coherence.
-- [Comparison: Rust's own proposals](/docs/comparisons/rust-language-proposals): Changes Rust has considered for its coherence rules.
-- [Comparison: Traits without coherence](/docs/comparisons/traits-without-coherence): How Cairo, Scala, OCaml, and Haskell choose among several impls of one trait.
+- [Modularity Hierarchy](../choosing-implementations/modularity-hierarchy.md) helps you decide how
+  much choice a program needs, and when a plain trait is enough.
+- [Consumer and provider traits](./consumer-and-provider-traits.md) follows a method call to its
+  provider.
+- *Blog post:* [Try incoherent traits on stable Rust today](/blog/incoherent-rust-today) applies the
+  idea to the traits that were proposed for Rust in 2026. The [RustLab 2025
+  talk](/blog/rustlab-2025-coherence) is a longer account of coherence.
+- *Comparison:* [Traits without coherence](/docs/comparisons/traits-without-coherence) shows how
+  Cairo, Scala, OCaml, and Haskell choose among several implementations.
 
 ---
 

@@ -19,7 +19,7 @@ pub mod implicit_arguments;
 pub mod modular_error_handling;
 pub mod modular_logging;
 pub mod modularity_hierarchy;
-// waits for its page: pub mod monadic_handlers;
+pub mod monadic_handlers;
 pub mod namespaces;
 pub mod runtime_choice;
 pub mod send_bounds;

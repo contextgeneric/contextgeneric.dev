@@ -8,14 +8,13 @@ description: 'How a provider bundle records a group of wiring choices once, why 
 
 # Aggregate providers
 
-[Context-Generic Programming](/docs/) (CGP) extends Rust with pluggable trait implementations whose
-choices can be bundled. An **aggregate provider** collects provider choices into a wiring table that
-several contexts can reuse. Each context delegates a group of components to that table, so changing
-the shared choices can update them together. The chosen providers still receive the original context
-and use its data; the bundle only connects them.
+A rectangle, a picture, and a floor tile all calculate their area and their perimeter from a width
+and a height. In [Context-Generic Programming (CGP)](/docs/), each of the three names the same two
+[providers](/docs/reference/glossary#provider) in its table. When one of the providers changes,
+three tables change.
 
-This page defines a bundle, traces a call through it, explains why a bundle is checked through a
-context that uses it, and compares it with a namespace.
+An **aggregate provider**, or bundle, is a table with a name of its own. It holds the two entries
+once, and the other types point to it.
 
 ## Wiring a bundle
 
@@ -48,9 +47,8 @@ delegate_components! {
 }
 ```
 
-With these entries, `Rectangle` uses the bundle's choices for both components, provided it meets
-their requirements. Another context can delegate the same keys to `GeometryComponents` to share
-those choices, and editing the bundle then changes both contexts together.
+`Rectangle` now uses the bundle's choice for both components. The picture and the tile have the same
+entry, and a change in the bundle reaches all three.
 
 ## Delegating through a bundle
 
@@ -125,47 +123,71 @@ The separate assertions ask whether `RectangleArea` and `GeometryComponents` can
 component for `Rectangle`. Comparing their failures helps locate the broken layer, while keeping
 the bundle in its intended role as a provider for that context.
 
-## When a namespace is the better tool
+## A bundle for a whole path
 
-With a small group, `[A, B]: TheBundle` makes the adopted choices easy to see at the context's
-wiring site. As the group grows, though, every context still has to list the components it takes
-from the bundle. Maintaining those lists can become another source of repetition.
+`Rectangle` lists the two components that it takes from the bundle. With twenty components, this
+list would be long. Components can share a [path](./namespaces.md) instead, by the attribute
+[`#[prefix]`](/docs/reference/attributes/prefix):
 
-When those repeated lists become difficult to maintain, a [namespace](./namespaces.md) can let
-contexts inherit a shared table instead. Its paths organize the lookups and leave chosen
-destinations for applications to fill. To allow that customization, the shared namespace must
-leave those paths unbound, since a context cannot override an inherited binding.
+```rust
+#[cgp_component(AreaCalculator)]
+#[prefix(@app.geometry in DefaultNamespace)]
+pub trait CanCalculateArea {
+    fn area(&self) -> f64;
+}
 
-A bundle therefore keeps adoption explicit at the context's table, while a namespace can share
-the routes themselves. Which form is easier to maintain depends on whether naming each adopted
-component is useful or has become repetition.
+#[cgp_component(PerimeterCalculator)]
+#[prefix(@app.geometry in DefaultNamespace)]
+pub trait CanCalculatePerimeter {
+    fn perimeter(&self) -> f64;
+}
+```
 
-## What it costs
+A context that joins the namespace gives the whole path to the bundle with one entry:
 
-Centralizing choices gives readers another table to inspect when tracing a call. Nesting bundles
-adds further tables to that trace, even though the compiler resolves the chain statically. The
-shared choices need to justify this extra reading.
+```rust
+delegate_components! {
+    Picture {
+        namespace DefaultNamespace;
 
-Repeated wiring across contexts provides a concrete reason to maintain a bundle. With only one
-context, however, the bundle may add a name and a delegation step without reducing repetition, and
-reuse that is only anticipated may not be enough to justify it.
+        @app.geometry: GeometryComponents,
+    }
+}
+```
 
-The bundle's role is a convention rather than a separate kind of declaration. Both a context and
-a bundle can receive a delegation table, which is why the wrong check can treat the bundle as a
-context. Naming it `GeometryComponents` helps readers recognize the distinction, but the checks
-still need to use the intended context.
+The bundle stays as it is, with the names of the components as its keys. A third component at the
+same path needs an entry in the bundle, and none in `Picture`. The libraries for errors and logs are
+used in this way: `UseAnyhowError` in `@cgp.core.error: UseAnyhowError` is a bundle.
+
+A bundle can also choose [types](../core-ideas/abstract-types.md#one-choice-for-a-whole-program), so
+that several applications agree on them.
+
+## Bundles and namespaces
+
+A [namespace](./namespaces.md) is the other way to share entries. A context joins it with one line,
+and gets everything in it. A bundle is named in an entry, so the table still says which components
+come from it. Another context can take one component from the same bundle and leave the rest.
+
+Start with a bundle for a few components that belong together. A namespace is for the entries that
+all your applications have in common.
+
+## The limits of a bundle
+
+- **A bundle is all or nothing for a path.** An entry for a component below `@app.geometry`
+  conflicts with the entry for the path. To replace one provider of the bundle, list the components,
+  and leave this one out.
+- **The table no longer shows the provider.** To find the code behind `rectangle.area()`, a reader
+  has to open the bundle too.
+- **A bundle and a context look the same.** Both are types with a table, so nothing stops you from
+  checking the wrong one. A name such as `GeometryComponents` shows what it is.
 
 ## Where to go next
 
-These pages explain related wiring choices and checks:
-
-- [Namespaces](./namespaces.md): Sharing tables through paths and inheritance.
-- [Type-level tables](./type-level-tables.md): The lookups a bundle chains together.
-- [Consumer and provider traits](../core-ideas/consumer-and-provider-traits.md): How delegation preserves the context.
-- [Checking your wiring](../core-ideas/check-traits.md): Context checks and checks on individual providers.
-- [`delegate_components!`](/docs/reference/macros/delegate_components): The `new` and grouped-key forms.
-- [`check_components!`](/docs/reference/macros/check_components): The `#[check_providers]` form.
-- [Comparison: Dynamic dispatch](/docs/comparisons/dynamic-dispatch): Delegation through a bundle, with `self` still bound to the context.
+- [Namespaces](./namespaces.md) is about tables that many contexts join.
+- [Checking your wiring](../core-ideas/check-traits.md) explains what a check looks at.
+- [Wiring](/docs/reference/wiring) in the reference has every form of an entry.
+- *Comparison:* [Dynamic dispatch](/docs/comparisons/dynamic-dispatch) sets a call through a bundle
+  beside the prototypes of JavaScript.
 
 ---
 
