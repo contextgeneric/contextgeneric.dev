@@ -35,8 +35,9 @@ be here when you return.
 
 ## The concepts by topic
 
-The sidebar offers a reading order from the trait model to its applications. The groups below
-bring related pages together, so you can also follow a particular question across the section.
+The sidebar groups the pages by what you may want to understand, from the trait model to its
+applications. The lists below say what each page covers, so you can also follow a particular
+question across the section.
 
 ### Traits and implementation choices
 

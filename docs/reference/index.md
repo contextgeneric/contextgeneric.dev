@@ -37,8 +37,8 @@ a trait needs a second implementation.
 ## Constructs by task
 
 The rest of the reference is grouped by the job a construct does rather than by what kind of thing
-it is. If you know which *file* you want rather than which job, the sidebar groups the same pages by
-kind: macros, attributes, derives, and so on.
+it is. The sidebar groups the pages in the same way, and each group opens with a list of its
+constructs.
 
 ### Define and implement a trait
 

@@ -35,7 +35,11 @@ pulls in a module tree that mirrors that section's pages:
 sit in: `tests/quickstart.rs` answers `docs/quickstart.md`, `tests/overview.rs` answers `docs/overview.md`, and `tests/front_page.rs` answers the front page. Use this form only for a page that has no
 section; a page inside one belongs in that section's module tree.
 
-One file per page, at the matching path with the file name in `snake_case`:
+One file per page, at the path that matches the page's address, with the file name in `snake_case`.
+A reference or concept page can stand in the directory of a group, and then its `slug` gives the
+address: `docs/reference/components/cgp_impl.md` has the address `/docs/reference/macros/cgp_impl`,
+and its code is in `tests/reference/macros/cgp_impl.rs`. The table gives each section by its
+addresses:
 
 | Section | Coverage |
 |---|---|
@@ -49,9 +53,9 @@ One file per page, at the matching path with the file name in `snake_case`:
 | `docs/overview.md` | complete — `tests/overview.rs`, a standalone binary with one module per key feature and stand-ins for the storage clients and the database pool the page names; the type-safe-wiring section's missing-field program is at `tests/compile_fail/overview/` |
 | remaining orientation pages | none yet |
 
-Within a covered section the mapping is mechanical: `docs/concepts/coherence.md` is answered by
-`tests/concepts/coherence.rs`, and `docs/concepts/consumer-and-provider-traits.md` by
-`tests/concepts/consumer_and_provider_traits.rs`.
+Within a covered section the mapping is mechanical: the page at `/docs/concepts/coherence` is
+answered by `tests/concepts/coherence.rs`, and the page at
+`/docs/concepts/consumer-and-provider-traits` by `tests/concepts/consumer_and_provider_traits.rs`.
 
 A page that shows no code gets no file: `docs/concepts/modularity-hierarchy.md` is prose and tables,
 so it has no module here, and neither does a section index.

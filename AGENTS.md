@@ -170,6 +170,12 @@ The site stays a stock Docusaurus build that fails on a broken link or anchor:
 - Keep `onBrokenLinks` and `onBrokenAnchors` set to `throw`; fix every reference when a page or heading
   moves.
 - Take a page's position from `sidebar_position` and its directory's `_category_.json`.
+- Put a reference or concept page in the directory of its group, and keep the address of a page that
+  moves with a `slug` from the docs root, such as `slug: /reference/macros/cgp_fn`. Leave a redirect
+  stub under `static/` for an address that no page has any more, as the knowledge base's [Addresses
+  and
+  redirects](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/website/site.md#addresses-and-redirects)
+  describes.
 - Update the announcement bar in `docusaurus.config.ts` by hand with every release announcement.
 - Keep the site stock: do not add plugins, and do not add React beyond the landing page.
 - Allow one exception, which the author approved: the newsletter's subscribe form, which the rehype
