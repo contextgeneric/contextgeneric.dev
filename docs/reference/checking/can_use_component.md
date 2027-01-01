@@ -227,7 +227,7 @@ fix:
 
 - **The entry bound failing means the wiring is absent.** The check's help line names the
   unimplemented `DelegateComponent<Component>` for the context, as
-  [`DelegateComponent`](../wiring/delegate_component.md#common-mistakes) shows, and the fix is a wiring
+  [`DelegateComponent`](../wiring/delegate_component.md#errors) shows, and the fix is a wiring
   line.
 - **The provider bound failing means the wiring is incomplete.** The component is wired, but the
   chosen provider's requirements are not met, and the notes carry the provider's unsatisfied bound

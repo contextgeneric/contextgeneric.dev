@@ -1,0 +1,10 @@
+error[E0782]: expected a type, found a trait
+  --> tests/compile_fail/reference/macros/delegate_components_errors_trait_as_key.rs:20:9
+   |
+20 |         CanGreet: GreetHello,
+   |         ^^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+20 |         dyn CanGreet: GreetHello,
+   |         +++

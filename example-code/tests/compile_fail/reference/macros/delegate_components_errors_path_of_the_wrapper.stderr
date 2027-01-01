@@ -1,0 +1,5 @@
+error: expected `,`
+  --> tests/compile_fail/reference/macros/delegate_components_errors_path_of_the_wrapper.rs:28:64
+   |
+28 |         AreaCalculatorComponent: cgp::prelude::UseDelegate<new AreaCalculatorComponents {
+   |                                                                ^^^^^^^^^^^^^^^^^^^^^^^^

@@ -1,11 +1,9 @@
-//! Code from `docs/reference/providers/with_delegated_type.md` — *`WithDelegatedType`*.
+//! Code from `docs/reference/wiring/with_delegated_type.md` — *`WithDelegatedType`*.
 //!
-//! `WithDelegatedType` (`WithProvider<UseDelegatedType<..>>`) is the form that wires the foundational
-//! `UseDelegatedType` provider. This pins that one entry answers two abstract-type components, each
-//! resolving to the concrete type held in the `AppTypes` table.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::types::WithDelegatedType;
     use cgp::prelude::*;
 
@@ -19,22 +17,18 @@ pub mod examples {
         type Index;
     }
 
-    pub struct App;
-    pub struct AppTypes;
-
     delegate_components! {
-        AppTypes {
+        new AppTypes {
             ScalarTypeProviderComponent: f64,
             IndexTypeProviderComponent: usize,
         }
     }
 
+    pub struct App;
+
     delegate_components! {
         App {
-            [
-                ScalarTypeProviderComponent,
-                IndexTypeProviderComponent,
-            ]: WithDelegatedType<AppTypes>,
+            [ScalarTypeProviderComponent, IndexTypeProviderComponent]: WithDelegatedType<AppTypes>,
         }
     }
 
@@ -43,5 +37,41 @@ pub mod examples {
             ScalarTypeProviderComponent,
             IndexTypeProviderComponent,
         }
+    }
+
+    #[test]
+    fn the_types_come_from_the_table() {
+        let _: <App as HasScalarType>::Scalar = 1.0f64;
+        let _: <App as HasIndexType>::Index = 1usize;
+    }
+}
+
+/// ## Forms: a `type` statement in the table of types gives the provider, and not the type.
+pub mod a_type_statement_in_the_table {
+    use cgp::core::types::WithDelegatedType;
+    use cgp::prelude::*;
+
+    #[cgp_type]
+    pub trait HasScalarType {
+        type Scalar;
+    }
+
+    delegate_components! {
+        new AppTypes {
+            type scalar_type_provider::Scalar = f64;
+        }
+    }
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            ScalarTypeProviderComponent: WithDelegatedType<AppTypes>,
+        }
+    }
+
+    #[test]
+    fn the_scalar_is_the_provider() {
+        let _: <App as HasScalarType>::Scalar = UseType::<f64>(PhantomData);
     }
 }

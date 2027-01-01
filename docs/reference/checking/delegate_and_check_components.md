@@ -13,7 +13,7 @@ Wire a context and check that wiring in one macro.
 ## Overview
 
 In [Context-Generic Programming (CGP)](/docs/), wiring is
-[lazy](../wiring/delegate_components.md#common-mistakes): a
+[lazy](../wiring/delegate_components.md): a
 [`delegate_components!`](../wiring/delegate_components.md) entry is accepted without verifying that the provider it
 names can actually satisfy the component, so a **context** (the type the method runs on, which
 supplies the values it needs as its own fields) can compile while being broken. The fix is a

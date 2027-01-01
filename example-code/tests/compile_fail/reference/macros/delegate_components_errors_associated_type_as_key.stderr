@@ -1,0 +1,5 @@
+error: expected `,`
+  --> tests/compile_fail/reference/macros/delegate_components_errors_associated_type_as_key.rs:30:14
+   |
+30 |         <Foo as HasKey>::Key: GreetHello,
+   |              ^^

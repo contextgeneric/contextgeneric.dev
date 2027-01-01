@@ -1,0 +1,21 @@
+error[E0119]: conflicting implementations of trait `Computer<_, _, _>` for type `cgp::prelude::UseDelegate<_>`
+ --> tests/compile_fail/reference/attributes/derive_delegate_errors_one_wrapper_twice.rs:5:1
+  |
+5 | #[cgp_component(Computer)]
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  | |
+  | first implementation here
+  | conflicting implementation for `cgp::prelude::UseDelegate<_>`
+  |
+  = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: conflicting implementations of trait `IsProviderFor<ComputerComponent, _, (_, _)>` for type `cgp::prelude::UseDelegate<_>`
+ --> tests/compile_fail/reference/attributes/derive_delegate_errors_one_wrapper_twice.rs:5:1
+  |
+5 | #[cgp_component(Computer)]
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  | |
+  | first implementation here
+  | conflicting implementation for `cgp::prelude::UseDelegate<_>`
+  |
+  = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)

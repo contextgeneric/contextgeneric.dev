@@ -1,0 +1,27 @@
+error[E0277]: the trait bound `UseDelegatedType<AppTypes>: TypeProvider<App, IndexTypeProviderComponent>` is not satisfied
+  --> tests/compile_fail/reference/providers/with_delegated_type_errors_missing_type.rs:26:9
+   |
+26 |         IndexTypeProviderComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TypeProvider<App, IndexTypeProviderComponent>` is not implemented for `UseDelegatedType<AppTypes>`
+   |
+help: the trait `TypeProvider<Context, Tag>` is conditionally implemented for `UseDelegatedType<Components>`
+  --> $CARGO/cgp-type-$VERSION/src/impls/use_delegated_type.rs
+  ::: $CARGO/cgp-type-$VERSION/src/impls/use_delegated_type.rs
+   |
+   = note: unsatisfied requirement introduced here: `AppTypes: DelegateComponent<IndexTypeProviderComponent>`
+note: required for `WithProvider<UseDelegatedType<AppTypes>>` to implement `IsProviderFor<IndexTypeProviderComponent, App>`
+  --> tests/compile_fail/reference/providers/with_delegated_type_errors_missing_type.rs:7:1
+   |
+ 7 | #[cgp_type]
+   | ^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<IndexTypeProviderComponent>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/with_delegated_type_errors_missing_type.rs:24:1
+   |
+24 | / check_components! {
+25 | |     App {
+26 | |         IndexTypeProviderComponent,
+27 | |     }
+28 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_type` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -9,7 +9,8 @@ slug: /reference/traits/is_type_component
 # `IsTypeComponent`
 
 `IsTypeComponent` marks the key of an [abstract type](./index.md) in [Context-Generic Programming
-(CGP)](/docs/). The `type` statement of a table accepts only a key with this marker.
+(CGP)](/docs/). The [`type` statement](../wiring/delegate_components.md#the-type-statement) of a
+table accepts only a key with this marker.
 [`#[cgp_type]`](./cgp_type.md) writes it, so you meet the trait in expansions and seldom name it.
 
 Through the marker, the compiler finds a wrong import. Here `Error` is the one of the standard

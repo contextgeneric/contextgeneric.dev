@@ -21,3 +21,4 @@ pub mod providers;
 pub mod runtime_choice;
 pub mod traits;
 pub mod types;
+pub mod wiring;

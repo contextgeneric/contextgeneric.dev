@@ -68,7 +68,7 @@ one construct for each:
 | --- | --- | --- |
 | Declare the type | [`#[cgp_type]`](./cgp_type.md) | On the trait `HasScalarType` |
 | Use it by its name | [`#[use_type]`](./use_type.md) | On the function `area` |
-| Choose it for a context | The `type` statement in [`delegate_components!`](../wiring/delegate_components.md) | `f64` and `u32` |
+| Choose it for a context | The [`type` statement](../wiring/delegate_components.md#the-type-statement) in `delegate_components!` | `f64` and `u32` |
 
 ## Why it is not a parameter
 

@@ -1,0 +1,5 @@
+error: expected one of: `for`, parentheses, `fn`, `unsafe`, `extern`, identifier, `::`, `<`, `dyn`, square brackets, `*`, `&`, `!`, `impl`, `_`, lifetime
+  --> tests/compile_fail/reference/macros/delegate_components_errors_pub_before_new.rs:16:5
+   |
+16 |     pub new GreetingComponents {
+   |     ^^^

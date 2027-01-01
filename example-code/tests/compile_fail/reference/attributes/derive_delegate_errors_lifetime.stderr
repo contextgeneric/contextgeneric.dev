@@ -1,0 +1,5 @@
+error: expected identifier
+ --> tests/compile_fail/reference/attributes/derive_delegate_errors_lifetime.rs:6:31
+  |
+6 | #[derive_delegate(UseDelegate<'a>)]
+  |                               ^^

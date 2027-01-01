@@ -1,0 +1,5 @@
+error: expected square brackets
+  --> tests/compile_fail/reference/macros/delegate_components_errors_parameters_before_a_list.rs:30:9
+   |
+30 |         <T> [WidthKey<T>, AreaCalculatorComponent]: RectangleArea,
+   |         ^

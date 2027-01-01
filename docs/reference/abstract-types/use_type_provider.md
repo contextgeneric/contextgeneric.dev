@@ -9,7 +9,8 @@ slug: /reference/providers/use_type
 # `UseType`
 
 `UseType<T>` is the [provider](/docs/reference/glossary#provider) of [Context-Generic Programming
-(CGP)](/docs/) that chooses `T` for an [abstract type](./index.md). A `type` statement writes it for
+(CGP)](/docs/) that chooses `T` for an [abstract type](./index.md). A [`type`
+statement](../wiring/delegate_components.md#the-type-statement) writes it for
 you. These two tables mean the same:
 
 ```rust

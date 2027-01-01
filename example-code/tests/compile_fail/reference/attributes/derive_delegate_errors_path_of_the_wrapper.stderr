@@ -1,0 +1,5 @@
+error: expected `<`
+ --> tests/compile_fail/reference/attributes/derive_delegate_errors_path_of_the_wrapper.rs:6:22
+  |
+6 | #[derive_delegate(cgp::prelude::UseDelegate<Code>)]
+  |                      ^

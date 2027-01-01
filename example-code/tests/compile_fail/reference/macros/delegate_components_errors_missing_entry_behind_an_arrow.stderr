@@ -1,0 +1,33 @@
+error[E0277]: the trait bound `EmptyComponents: DelegateComponent<GreeterComponent>` is not satisfied
+  --> tests/compile_fail/reference/macros/delegate_components_errors_missing_entry_behind_an_arrow.rs:24:26
+   |
+24 |         GreeterComponent -> EmptyComponents,
+   |                          ^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<GreeterComponent>` is not implemented for `EmptyComponents`
+  --> tests/compile_fail/reference/macros/delegate_components_errors_missing_entry_behind_an_arrow.rs:17:9
+   |
+17 |     new EmptyComponents {}
+   |         ^^^^^^^^^^^^^^^
+help: the trait `DelegateComponent<GreeterComponent>` is implemented for `App`
+  --> tests/compile_fail/reference/macros/delegate_components_errors_missing_entry_behind_an_arrow.rs:24:9
+   |
+24 |         GreeterComponent -> EmptyComponents,
+   |         ^^^^^^^^^^^^^^^^
+
+error[E0277]: the trait bound `EmptyComponents: DelegateComponent<GreeterComponent>` is not satisfied
+  --> tests/compile_fail/reference/macros/delegate_components_errors_missing_entry_behind_an_arrow.rs:24:26
+   |
+24 |         GreeterComponent -> EmptyComponents,
+   |                          ^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<GreeterComponent>` is not implemented for `EmptyComponents`
+  --> tests/compile_fail/reference/macros/delegate_components_errors_missing_entry_behind_an_arrow.rs:17:9
+   |
+17 |     new EmptyComponents {}
+   |         ^^^^^^^^^^^^^^^
+help: the trait `DelegateComponent<GreeterComponent>` is implemented for `App`
+  --> tests/compile_fail/reference/macros/delegate_components_errors_missing_entry_behind_an_arrow.rs:24:9
+   |
+24 |         GreeterComponent -> EmptyComponents,
+   |         ^^^^^^^^^^^^^^^^

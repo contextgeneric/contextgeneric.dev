@@ -1,0 +1,5 @@
+error: expected `:`
+  --> tests/compile_fail/reference/macros/delegate_components_errors_path_after_braces.rs:23:44
+   |
+23 |         @FooProviderComponent.{String, u32}.bool: DummyFoo,
+   |                                            ^

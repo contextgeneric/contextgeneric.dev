@@ -1,0 +1,5 @@
+error: expected `;`
+  --> tests/compile_fail/reference/macros/delegate_components_errors_module_called_open.rs:24:31
+   |
+24 |         open::GreeterComponent: GreetHello,
+   |                               ^

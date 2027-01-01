@@ -156,9 +156,9 @@ impl HasEntry<Vec<u8>> for MyTable {
 The compiler resolves every lookup while it checks types, so the compiled program contains no table
 and never consults one.
 
-CGP's wiring tables follow the same rules. The
-[common mistakes on `DelegateComponent`](/docs/reference/traits/wiring/delegate_component#common-mistakes)
-show the errors that a missing entry and a duplicate entry produce there.
+CGP's wiring tables follow the same rules. The reference shows the error for [a missing
+entry](/docs/reference/traits/wiring/delegate_component#errors), and the one for [two entries with one
+key](/docs/reference/macros/delegate_components#errors).
 
 ## A lookup as a type
 
