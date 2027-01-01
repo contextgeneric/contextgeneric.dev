@@ -15,7 +15,7 @@ PureScript rows and OCaml polymorphic variants.
 
 ## In your terms
 
-A **context** is the type a CGP method runs on. The examples here operate directly on records and
+A **context** is the type a CGP method runs on. Most examples here operate directly on records and
 enums, so their contexts are [value contexts](/docs/reference/glossary#value-context). Field access
 uses derived traits; component-based operations can also use wiring to select providers.
 
@@ -29,7 +29,7 @@ The row operations map onto CGP constructs as follows:
 | Record concatenation (`ρ₁ ⊙ ρ₂ ~ ρ₃`) | `CanBuildFrom`, which moves the fields of one struct into the builder of another |
 | A presence flag per label | The `IsPresent` and `IsNothing` markers on a [partial record](/docs/reference/glossary#partial-record) |
 | A row-typed sum | An enum's derived `Fields`, a `Sum!` over `Either` and `Void` |
-| Variant injection and branching | `CanUpcast`, and the extensible visitor's dispatch |
+| Variant injection and branching | `CanUpcast`, and dispatch through `UseDispatch` |
 
 ## The idea
 
@@ -167,10 +167,11 @@ person.full_name();     // "Ada Lovelace"
 employee.full_name();   // "Ada Lovelace"; `badge` plays the part of `r`
 ```
 
-Each implicit argument desugars to a bound such as `HasField<Symbol!("first_name"), Value = String>`
-, which is the containment predicate. The context's other fields play the role of the tail variable.
-Unlike PureScript, CGP never names the row variable. It does not infer or carry a residual row; it
-resolves each containment bound against the concrete context in use.
+Each implicit argument desugars to a bound such as
+`HasField<Symbol!("first_name"), Value: AsRef<str>>`, which is the containment predicate. The
+context's other fields play the role of the tail variable. Unlike PureScript, CGP never names the
+row variable. It does not infer or carry a residual row; it resolves each containment bound against
+the concrete context in use.
 
 ### Combining fields in a builder {#building-a-record-is-row-combination}
 
@@ -230,12 +231,48 @@ ExtendedReading::Flag(true).downcast(PhantomData::<Reading>).is_err();   // true
 ```
 
 CGP's [extensible visitor](/docs/concepts/extensible-variants) combines handlers to cover every
-variant, corresponding to branching in row theory. The `MatchWithValueHandlers` dispatcher derives
-one extract-and-handle step per variant from the enum's shape and runs the steps as a pipeline. Each
-failed extraction rules out a variant at the type level, so the final match is provably exhaustive
-without a wildcard arm. `CanUpcast` and `CanDowncast` play roles similar to `inj` and `prj` in *Data
-types à la carte*. A projection can fail; exhaustiveness comes from combining handlers that cover
-the whole sum.
+variant, which corresponds to branching in row theory. A component opts in with
+[`#[derive_dispatch]`](/docs/reference/attributes/derive_dispatch). Each payload type then has a
+provider of its own, and an enum is wired to
+[`UseDispatch`](/docs/reference/providers/use_dispatch), which sends a value to the provider of its
+current variant:
+
+```rust
+use cgp::core::component::UseDispatch;
+
+#[cgp_component(Formatter)]
+#[derive_dispatch]
+pub trait CanFormat<Value> {
+    fn format(&self, #[dispatch] value: &Value) -> String;
+}
+
+pub struct App;
+
+delegate_components! {
+    App {
+        open FormatterComponent;
+
+        @FormatterComponent.[u64, bool]: FormatWithDisplay,
+        @FormatterComponent.String: FormatQuoted,
+        @FormatterComponent.[Reading, ExtendedReading]: UseDispatch,
+    }
+}
+```
+
+`App.format(&ExtendedReading::Flag(true))` reaches `FormatWithDisplay`, and both enums use the same
+handlers for the variants they share. Here the context is `App`, an [environmental
+context](/docs/reference/glossary#environmental-context), and the enum is the value passed to it.
+The two omitted providers format a value with `Display`, and a string in quotes.
+
+`UseDispatch` tests one variant after another. Each test that fails rules out its variant at the
+type level, so the match is provably exhaustive without a wildcard arm. A variant whose payload has
+no provider is a compile error: without the entry for `bool`,
+[`cargo cgp check`](/docs/tooling/cargo-cgp/check) reports "missing wiring for
+`@FormatterComponent.bool` on `App`". [Dispatching on enum variants](/docs/concepts/dispatching)
+develops this form, and the cases that need another one.
+
+`CanUpcast` and `CanDowncast` play roles similar to `inj` and `prj` in *Data types à la carte*. A
+projection can fail; exhaustiveness comes from combining handlers that cover the whole sum.
 
 ### Trait implementations as evidence {#providers-are-the-theorys-computational-evidence}
 
@@ -312,6 +349,7 @@ These pages develop the patterns and the neighbouring comparisons:
 - [Extensible records](/docs/concepts/extensible-records): the builder pattern in full.
 - [Extensible variants](/docs/concepts/extensible-variants): the visitor pattern and the expression
   problem.
+- [Dispatching on enum variants](/docs/concepts/dispatching): one provider for each variant.
 - [Reflection](./reflection.md): the same type-level shapes compared with runtime and compile-time
   reflection.
 - [Algebraic effects](./algebraic-effects.md): rows applied to effects, and how CGP's dependencies
@@ -322,7 +360,7 @@ These pages develop the patterns and the neighbouring comparisons:
 ## Sources
 
 The PureScript snippet was compiled with PureScript 0.15.15 against the prelude and the OCaml
-snippet with OCaml 5.5.0. The CGP snippets were compiled against `cgp` `0.8.0`.
+snippet with OCaml 5.5.0. The CGP snippets were compiled against `cgp` `0.9.0`.
 
 - [Wikipedia, *Structural type system*](https://en.wikipedia.org/wiki/Structural_type_system), [*Nominal type system*](https://en.wikipedia.org/wiki/Nominal_type_system), and [*Row polymorphism*](https://en.wikipedia.org/wiki/Row_polymorphism): the definitions and their contrast.
 - [PureScript language reference, *Types*](https://github.com/purescript/documentation/blob/master/language/Types.md), [Pursuit, *Prim*](https://pursuit.purescript.org/builtins/docs/Prim), and [*Prim.Row*](https://pursuit.purescript.org/builtins/docs/Prim.Row): rows, records, open-row syntax, and the row type classes.

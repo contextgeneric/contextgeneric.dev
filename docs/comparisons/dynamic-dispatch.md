@@ -6,13 +6,15 @@ description: 'How vtables, prototype chains, and dictionary lookup choose a meth
 
 # Dynamic dispatch
 
-How does a method call find the code it runs? [Context-Generic Programming](/docs/) (CGP) extends Rust with
-pluggable trait implementations, chosen at compile time: each context names its implementations in a table, and the
-compiler resolves a call through that table to a direct call, with static dispatch in place of a vtable lookup.
-Dynamic dispatch answers the same question at runtime. This page is for readers who know vtables in Java,
-Go's interfaces, or Rust's `dyn Trait`, or prototypes and classes in JavaScript and Python. It explains each answer,
-then shows where CGP's lookup matches and differs. CGP is a library on stable Rust, its consumer traits are ordinary
-traits, and it works beside runtime dispatch rather than replacing it.
+How does a method call find the code it runs? [Context-Generic Programming](/docs/) (CGP) extends
+Rust with pluggable trait implementations, chosen at compile time: each context names its
+implementations in a table, and the compiler resolves a call through that table to a direct call,
+with static dispatch in place of a vtable lookup. Dynamic dispatch answers the same question at
+runtime. This page is for readers who know vtables in Java, Go's interfaces, or Rust's `dyn Trait`,
+or prototypes and classes in JavaScript and Python. It explains each answer, then shows where CGP's
+lookup matches and differs. CGP is a library on stable Rust, its consumer traits are ordinary
+traits, and it works beside runtime dispatch rather than replacing it: a context can also take one
+of its implementations from a field while the program runs.
 
 ## In your terms
 
@@ -28,6 +30,7 @@ languages it compares, and this table maps each runtime piece of it onto CGP and
 | `context.name` in `greet_hello`, trusted to exist | The same field, a requirement of `GreetHello` that the compiler checks | [Impl-side dependencies](/docs/concepts/impl-side-dependencies) |
 | `greet = greet_hello`, a class choosing its function | A [wiring](/docs/reference/glossary#wiring) entry in `delegate_components!`, keyed by `GreeterComponent` | [Type-level tables](/docs/concepts/type-level-tables) |
 | `personPrototype`, an object that others ask | An [aggregate provider](/docs/reference/glossary#aggregate-provider) such as `PersonPrototype` | [Aggregate providers](/docs/concepts/aggregate-providers) |
+| `person.greet = greetFormally`, a method replaced while the program runs | A [trait object](/docs/reference/glossary#trait-object) in a field, which `UseDyn` calls | [Choosing a provider at runtime](/docs/concepts/runtime-choice) |
 | `undefined`, `AttributeError`, `TypeError` | `check_components!`, failing when the program is built | [Checking your wiring](/docs/concepts/check-traits) |
 
 ## The idea
@@ -256,6 +259,7 @@ when a missing method shows up, and whether the choice can change:
 | Name lookup (JavaScript, Python) | A name looked up in the receiver | Found when the line runs | Yes |
 | Method table (Java, Rust `dyn`, Go) | The receiver's class or vtable | A compile error | No |
 | CGP wiring | The context's table, read by the compiler | A compile error once used or checked | No, fixed at build |
+| CGP wiring to `UseDyn` | A trait object in the context's field, through its vtable | A compile error once used or checked | Yes, by assigning the field |
 
 Every context below is a [value context](/docs/reference/glossary#value-context), the value being greeted.
 
@@ -433,9 +437,70 @@ the bundle, and [Type-level tables](/docs/concepts/type-level-tables#prototype-c
 
 ### Runtime values inside a context
 
-Static wiring and runtime dispatch work together. A dyn-compatible consumer trait can be a `dyn Trait` over
-different CGP contexts, each using its own wiring inside the call. A context can also hold trait objects or enums for
-choices made at runtime.
+Static wiring and runtime dispatch work together. A dyn-compatible consumer trait can be a
+`dyn Trait` over different CGP contexts, each using its own wiring inside the call. A context can
+also hold trait objects or enums for choices made at runtime.
+
+A trait object in a field can even be a component's provider. This takes one more attribute on the
+component, [`#[derive_dyn]`](/docs/reference/attributes/derive_dyn), which generates a trait
+`DynGreeter<Context>` for the trait objects. The two greeters stay as they are. `Member` has the
+fields of both, so it can store either one, and it wires the component to the field with
+[`UseDyn`](/docs/reference/providers/use_dyn):
+
+```rust
+use cgp::core::component::{AsDyn, UseDyn};
+
+#[cgp_component(Greeter)]
+#[derive_dyn]
+pub trait CanGreet {
+    fn greet(&self) -> String;
+}
+
+#[derive(HasField)]
+pub struct Member {
+    pub name: String,
+    pub salutation: String,
+    pub last_name: String,
+    pub greeter: Box<dyn DynGreeter<Member>>,
+}
+
+delegate_components! {
+    Member {
+        GreeterComponent: UseDyn<Symbol!("greeter")>,
+    }
+}
+
+check_components! { Member { GreeterComponent } }
+
+check_components! {
+    #[check_trait(CheckMemberGreeters)]
+    #[check_providers(GreetHello, GreetFormally)]
+    Member { GreeterComponent }
+}
+```
+
+[`AsDyn`](/docs/reference/providers/as_dyn) turns a provider into a value that the field can hold:
+
+```rust
+let mut member = Member {
+    name: "Ada".to_owned(),
+    salutation: "Dr.".to_owned(),
+    last_name: "Lovelace".to_owned(),
+    greeter: Box::new(AsDyn::<GreetHello>::new()),
+};
+println!("{}", member.greet()); // Hello, Ada!
+
+member.greeter = Box::new(AsDyn::<GreetFormally>::new());
+println!("{}", member.greet()); // Good day, Dr. Lovelace.
+```
+
+`member.greet()` reads the field and makes one indirect call, through the vtable. The greeter behind
+it reads the fields of `Member` by type-level names, as it does under static wiring. The field can
+change while the program runs, as the `greet` of a JavaScript object can, but it chooses only among
+greeters that the program was built with. The second check names both of them. If `Member` had no
+`salutation`, the build would fail at the name of `GreetFormally`, before anyone chooses it.
+[Choosing a provider at runtime](/docs/concepts/runtime-choice) develops this form with a
+configuration file.
 
 ## What each approach costs
 
@@ -450,34 +515,41 @@ over 1,000 people asked about type hints, said they "value the ability to catch 
 refactoring code". Rust's trait objects dispatch at runtime but keep compile-time checks, under the
 [dyn-compatibility rules](https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility).
 
-CGP moves the choice into compilation and pays for it in declarations, wiring, and compile-time work. Static wiring
-cannot discover plugins, replace a provider on a live value, or handle an undeclared operation. A lookup that needs
-its own answer overflows the trait solver, as the cycle on
-[Type-level tables](/docs/concepts/type-level-tables#what-it-costs) shows. Reading fields by name has costs
-of its own, as [Implicit arguments](/docs/concepts/implicit-arguments#what-it-costs) states: renaming a field breaks
-the providers that read it, the struct does not list those providers, and Rust cannot tell whether two fields with the
-same name and type mean the same thing. CGP's raw diagnostics expose generated traits and types;
-[`cargo cgp check`](/docs/tooling/cargo-cgp/check) leads with the root cause for the classes it recognizes, and the
-tool does not yet reshape every class. The [Modularity Hierarchy](/docs/concepts/modularity-hierarchy) compares these
-costs with ordinary traits, generics, and trait objects.
+CGP moves the choice into compilation and pays for it in declarations, wiring, and compile-time
+work. Static wiring cannot discover plugins, replace a provider on a live value, or handle an
+undeclared operation. A `UseDyn` entry does replace a provider on a live value, for the price of an
+indirect call. It still cannot load a provider that the program was built without, and it covers
+only the operations that the component declares. A lookup that needs its own answer overflows the
+trait solver, as the cycle on [Type-level tables](/docs/concepts/type-level-tables#what-it-costs)
+shows. Reading fields by name has costs of its own, as [Implicit
+arguments](/docs/concepts/implicit-arguments#what-it-costs) states: renaming a field breaks the
+providers that read it, the struct does not list those providers, and Rust cannot tell whether two
+fields with the same name and type mean the same thing. CGP's raw diagnostics expose generated
+traits and types; [`cargo cgp check`](/docs/tooling/cargo-cgp/check) leads with the root cause for
+the classes it recognizes, and the tool does not yet reshape every class. The [Modularity
+Hierarchy](/docs/concepts/modularity-hierarchy) compares these costs with ordinary traits, generics,
+and trait objects.
 
 ## Where runtime dispatch is the better choice
 
-Runtime dispatch fits implementations chosen while the program runs: a collection of values of different types,
-services selected from configuration, plugins, and behavior changed on a live object. An enum fits a small closed set
-of cases. Plugin loading also needs a way to load code and agree on an interface, which a vtable alone does not
-provide. Runtime field access reaches further as well. Java's reflection and dynamic languages read the fields of
-objects whose classes the program does not own, while CGP reads a field only where the context derives `HasField`.
-The orphan rule rejects that implementation for a type from another crate, so such a type needs a local wrapper that
-holds its fields. CGP's wiring fits choices known when the program is built, where reusable
-providers justify the tables, and a CGP context can hold `dyn Trait` values for the rest.
+Runtime dispatch fits implementations chosen while the program runs: a collection of values of
+different types, services selected from configuration, plugins, and behavior changed on a live
+object. An enum fits a small closed set of cases. Plugin loading also needs a way to load code and
+agree on an interface, which a vtable alone does not provide. Runtime field access reaches further
+as well. Java's reflection and dynamic languages read the fields of objects whose classes the
+program does not own, while CGP reads a field only where the context derives `HasField`. The orphan
+rule rejects that implementation for a type from another crate, so such a type needs a local wrapper
+that holds its fields. CGP's wiring fits choices known when the program is built, where reusable
+providers justify the tables. A `UseDyn` entry fits a choice among those providers that a
+configuration file or a running program makes.
 
 ## What to expect that differs
 
 These follow from CGP resolving its lookup at compile time:
 
-- **A direct call:** the running program needs neither a wiring table nor a lookup; the provider's own work still
-  runs, and a static call is not guaranteed to inline.
+- **A direct call:** the running program needs neither a wiring table nor a lookup; the provider's
+  own work still runs, and a static call is not guaranteed to inline. A component wired to `UseDyn`
+  is the exception, with one call through a vtable.
 - **Answer or delegate:** a context either delegates a component or implements it, never both, because two
   implementations that could both apply break [coherence](/docs/reference/glossary#coherence).
 - **One key per component:** each component's marker type, such as `GreeterComponent`, is the key its blanket
@@ -496,14 +568,17 @@ These pages go further:
 - [Impl-side dependencies](/docs/concepts/impl-side-dependencies): Requirements that stay with the provider.
 - [Checking your wiring](/docs/concepts/check-traits): Where a missing field or entry is reported.
 - [Aggregate providers](/docs/concepts/aggregate-providers): A shared table in the chain.
+- [Choosing a provider at runtime](/docs/concepts/runtime-choice): A provider in a field, chosen by
+  a configuration file.
 - [Row polymorphism](./row-polymorphism.md): Structural interfaces and field requirements.
 - [Reflection](./reflection.md): Inspecting data and types at compile time or runtime.
 
 ## Sources
 
-The CGP and Rust snippets were compiled against `cgp` 0.8.0 and rustc 1.100.0 in the site's verification crate, with
-a `check_components!` assertion per wired context. The other snippets ran as shown, with the Go snippet's `package` and
-`import` lines restored, on Node 25.4.0, Python 3.14.10, OpenJDK 25.0.5, and Go 1.27.4.
+The CGP and Rust snippets were compiled against `cgp` 0.9.0 and rustc 1.100.0 in the site's
+verification crate, with a `check_components!` assertion per wired context. The other snippets ran
+as shown, with the Go snippet's `package` and `import` lines restored, on Node 25.4.0, Python
+3.14.10, OpenJDK 25.0.5, and Go 1.27.4.
 
 - [*Dynamic dispatch* (Wikipedia)](https://en.wikipedia.org/wiki/Dynamic_dispatch): late binding and message sends.
 - [MDN, *Property accessors*](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Property_accessors),

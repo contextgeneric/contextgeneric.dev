@@ -149,6 +149,26 @@ The generated implementation requires field access with the matching names and t
 refers to a named implicit binding. The
 [Implicit arguments](/docs/concepts/implicit-arguments) page explains CGP's field access and borrowing.
 
+An implicit argument can also read a field of an earlier argument, which `in` names. Here `user`
+comes from the request, and `host` from the context:
+
+```rust
+#[cgp_fn]
+pub fn describe_request(
+    &self,
+    request: &Request,
+    #[implicit(in request)] user: &str,
+    #[implicit] host: &str,
+) -> String {
+    format!("{user} asks {host} for {}", request.path)
+}
+```
+
+Callers write `server.describe_request(&request)`. Scala's nearest form is a `using` parameter whose
+type is a member of an earlier parameter, as in `(using ctx: u.Context)` after `(u: Universe)`.
+There the earlier parameter determines the type, and the value still comes from the implicit scope
+([Scala reference](https://docs.scala-lang.org/scala3/reference/contextual/using-clauses.html)).
+
 ### A shared environment
 
 Several providers can read the same runtime value from a shared context. For example, a context
@@ -308,8 +328,7 @@ These pages develop the mechanisms and related comparisons:
 ## Sources
 
 The Haskell snippets were compiled with GHC 9.10 and the Scala snippets with Scala 3.8.4. The CGP
-snippets were compiled against `cgp` `0.8.0` with a `check_components!` assertion per wired
-context.
+snippets were compiled against `cgp` `0.9.0` with a `check_components!` assertion per wired context.
 
 - [Scala 3 Book, *Context Parameters*](https://docs.scala-lang.org/scala3/book/ca-context-parameters.html) and [Scala 3 Reference, *Given Instances*](https://docs.scala-lang.org/scala3/reference/contextual/givens.html): `using` clauses, `given` instances, and the 3.6 syntax change.
 - [Baeldung, *Scala 3 Implicit Redesign*](https://www.baeldung.com/scala/scala-3-implicit-redesign): the rename from `implicit` to `given`/`using` and the reasons for it.

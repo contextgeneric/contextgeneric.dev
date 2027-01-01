@@ -362,11 +362,11 @@ These pages develop the ideas this comparison rests on:
 
 ## Sources
 
-The Cairo snippet was compiled and run with Cairo 2.21.0 (`cairo-run`), and the errors it quotes come
-from that release. The Haskell snippet was compiled with GHC 9.10 and the Scala snippet with Scala
-3.8.4, as on their own comparison pages. The modular-implicits snippet follows the proposal paper and
-cannot run on released OCaml. The CGP snippets
-were compiled against `cgp` `0.8.0` with a `check_components!` assertion on `App`.
+The Cairo snippet was compiled and run with Cairo 2.21.0 (`cairo-run`), and the errors it quotes
+come from that release. The Haskell snippet was compiled with GHC 9.10 and the Scala snippet with
+Scala 3.8.4, as on their own comparison pages. The modular-implicits snippet follows the proposal
+paper and cannot run on released OCaml. The CGP snippets were compiled against `cgp` `0.9.0` with a
+`check_components!` assertion on `App`.
 
 - [Cairo Book, *Traits in Cairo*](https://www.starknet.io/cairo-book/ch08-02-traits-in-cairo.html) and [*Generic Data Types*](https://www.starknet.io/cairo-book/ch08-01-generic-data-types.html): the `impl Name of Trait` form, named and anonymous impl parameters, and inferred impls.
 - [Cairo design discussion #2744](https://github.com/starkware-libs/cairo/discussions/2744): Cairo's lack of orphan rules and of a uniqueness requirement.

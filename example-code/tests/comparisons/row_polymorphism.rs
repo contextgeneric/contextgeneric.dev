@@ -117,3 +117,61 @@ pub mod an_enum_is_a_row_typed_sum {
         assert!(narrow.is_err());
     }
 }
+
+/// ## Widening, narrowing, and handling variants
+///
+/// The part that handles the variants, with the enums of the part before it.
+pub mod handling_variants {
+    use core::fmt::Display;
+
+    use cgp::core::component::UseDispatch;
+    use cgp::prelude::*;
+
+    use super::an_enum_is_a_row_typed_sum::{ExtendedReading, Reading};
+
+    #[cgp_component(Formatter)]
+    #[derive_dispatch]
+    pub trait CanFormat<Value> {
+        fn format(&self, #[dispatch] value: &Value) -> String;
+    }
+
+    #[cgp_impl(new FormatWithDisplay)]
+    impl<Value: Display> Formatter<Value> {
+        fn format(&self, value: &Value) -> String {
+            value.to_string()
+        }
+    }
+
+    #[cgp_impl(new FormatQuoted)]
+    impl Formatter<String> {
+        fn format(&self, value: &String) -> String {
+            format!("\"{value}\"")
+        }
+    }
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            open FormatterComponent;
+
+            @FormatterComponent.[u64, bool]: FormatWithDisplay,
+            @FormatterComponent.String: FormatQuoted,
+            @FormatterComponent.[Reading, ExtendedReading]: UseDispatch,
+        }
+    }
+
+    check_components! {
+        App {
+            FormatterComponent: [Reading, ExtendedReading],
+        }
+    }
+
+    #[test]
+    fn both_enums_reach_the_same_handlers() {
+        assert_eq!(App.format(&Reading::Temperature(21)), "21");
+        assert_eq!(App.format(&Reading::Label("north".to_owned())), "\"north\"");
+        assert_eq!(App.format(&ExtendedReading::Temperature(21)), "21");
+        assert_eq!(App.format(&ExtendedReading::Flag(true)), "true");
+    }
+}

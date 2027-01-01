@@ -219,7 +219,8 @@ resolved against a context type, without dynamic handler installation. The
 ### Raising errors
 
 CGP's error components choose how to construct an error, while Rust's `Result` controls propagation.
-This provider can produce an error without fixing the context's concrete error type:
+With [`#[handle_error]`](/docs/reference/attributes/handle_error), this provider can produce an
+error without fixing the context's concrete error type:
 
 ```rust
 #[cgp_component(Loader)]
@@ -229,47 +230,45 @@ pub trait CanLoad {
 }
 
 #[cgp_impl(new LoadOrFail)]
-#[uses(CanRaiseError<String>)]
-#[use_type(HasErrorType.Error)]
+#[handle_error]
 impl Loader {
     fn load(&self, path: &str) -> Result<String, Error> {
         if path.is_empty() {
-            return Err(Self::raise_error("empty path".to_owned()));
+            return Err(raise_error!("empty path"));
         }
+
         Ok(format!("contents of {path}"))
     }
 }
 ```
 
-The context chooses both the error type and the provider used for each source error type:
+The context chooses the error type, and how a message or another error becomes a value of it. One
+entry makes both choices for `anyhow`:
 
 ```rust
-use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
-use cgp::extra::error::RaiseFrom;
+use cgp_error_anyhow::UseAnyhowError;
 
 delegate_components! {
     App {
-        open ErrorRaiserComponent;
+        namespace DefaultNamespace;
 
-        ErrorTypeProviderComponent: UseType<String>,
+        @cgp.core.error: UseAnyhowError,
         LoaderComponent: LoadOrFail,
-
-        @ErrorRaiserComponent.String: RaiseFrom,
     }
 }
 ```
 
-`Self::raise_error(...)` returns an error value; the surrounding `return Err(...)` exits `load`.
-A caller can then propagate that result with `?`. An aborting effect handler instead abandons the
-captured continuation. CGP's wiring supplies error-construction behavior without adding that
-control-flow mechanism. [Modular error handling](/docs/concepts/modular-error-handling) explains
-the error components in detail.
+`raise_error!` returns an error value, and the surrounding `return Err(...)` exits `load`. A caller
+can then propagate that result with `?`. An aborting effect handler instead abandons the captured
+continuation. CGP's wiring supplies error-construction behavior without adding that control-flow
+mechanism. [Modular error handling](/docs/concepts/modular-error-handling) explains the error
+components in detail.
 
 ### Checking provider dependencies
 
-A provider's impl-side dependencies state the traits and fields it needs from a context.
-For example, `LoadOrFail` requires `CanRaiseError<String>`. A check verifies those requirements
-transitively for the selected implementation:
+A provider's impl-side dependencies state the traits and fields it needs from a context. For
+example, `LoadOrFail` requires a context that can turn a message into its error. A check verifies
+those requirements transitively for the selected implementation:
 
 ```rust
 check_components! {
@@ -287,18 +286,11 @@ state, or panic through ordinary Rust APIs. The
 
 ### Configuring abstract types through the same wiring
 
-CGP wiring can select associated types as well as operation implementations. This independent
-configuration chooses the context's error type:
-
-```rust
-use cgp::core::error::ErrorTypeProviderComponent;
-
-delegate_components! {
-    App {
-        ErrorTypeProviderComponent: UseType<anyhow::Error>,
-    }
-}
-```
+CGP wiring can select associated types as well as operation implementations. The entry for
+`UseAnyhowError` above already does both. It chooses how errors are constructed, and it makes
+`anyhow::Error` the `Error` type of `App`, so `App.load(path)` returns an `anyhow::Result<String>`.
+An application that wires [another error library](/docs/projects/cgp-crates) gets another return
+type from the same provider.
 
 The same table can therefore select error-construction behavior and the concrete `Error` type.
 This follows from Rust's associated types and CGP's
@@ -365,7 +357,10 @@ store or resume repeatedly. Normal return resumes the caller in place, while pan
 retain their usual Rust meanings.
 
 The context type determines provider selection. CGP does not choose the nearest handler on the
-runtime stack. Different context values may carry different data while sharing the same wiring.
+runtime stack. Different context values may carry different data while sharing the same wiring. That
+data can include a provider: a component wired to [`UseDyn`](/docs/reference/providers/use_dyn)
+calls the provider that a field of the context holds. Even then, the choice is found in the context
+and not on the stack.
 
 A wiring table does not impose a handler-stack order. Each entry selects a provider for its key.
 Provider composition can still be order-sensitive: a wrapper may act before or after an inner
@@ -388,9 +383,9 @@ These pages expand the CGP mechanisms and nearby comparisons:
 
 ## Sources
 
-The Koka `ask` snippet was compiled with Koka 3.2.3, and the `choice` handler follows the Koka book's
-own example; the OCaml snippet was compiled with OCaml 5.5.0 and the Flix snippet run with Flix
-0.76.0. The CGP snippets were compiled against `cgp` `0.8.0` with a `check_components!`
+The Koka `ask` snippet was compiled with Koka 3.2.3, and the `choice` handler follows the Koka
+book's own example; the OCaml snippet was compiled with OCaml 5.5.0 and the Flix snippet run with
+Flix 0.76.0. The CGP snippets were compiled against `cgp` `0.9.0` with a `check_components!`
 assertion per wired context.
 
 - [Plotkin & Pretnar, *Handling Algebraic Effects* (LMCS 2013)](https://homepages.inf.ed.ac.uk/gdp/publications/handling-algebraic-effects.pdf) and [*Handlers of Algebraic Effects* (ESOP 2009)](https://homepages.inf.ed.ac.uk/gdp/publications/Effect_Handlers.pdf): effects as operations with an equational theory and handlers interpreting them through the continuation.

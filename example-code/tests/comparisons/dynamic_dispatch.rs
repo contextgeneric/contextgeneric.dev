@@ -264,3 +264,68 @@ pub mod runtime_values_inside_a_context {
         assert_eq!(greetings, ["Hello, Ada!", "Good day, Dr. Lovelace."]);
     }
 }
+
+/// ## Runtime values inside a context
+///
+/// The part with a provider in a field. The contexts of the page's earlier parts have no such
+/// field, so the program stands in a module of its own.
+pub mod a_provider_in_a_field {
+    use cgp::core::component::{AsDyn, UseDyn};
+    use cgp::prelude::*;
+
+    #[cgp_component(Greeter)]
+    #[derive_dyn]
+    pub trait CanGreet {
+        fn greet(&self) -> String;
+    }
+
+    #[cgp_impl(new GreetHello)]
+    impl Greeter {
+        fn greet(&self, #[implicit] name: &str) -> String {
+            format!("Hello, {name}!")
+        }
+    }
+
+    #[cgp_impl(new GreetFormally)]
+    impl Greeter {
+        fn greet(&self, #[implicit] salutation: &str, #[implicit] last_name: &str) -> String {
+            format!("Good day, {salutation} {last_name}.")
+        }
+    }
+
+    #[derive(HasField)]
+    pub struct Member {
+        pub name: String,
+        pub salutation: String,
+        pub last_name: String,
+        pub greeter: Box<dyn DynGreeter<Member>>,
+    }
+
+    delegate_components! {
+        Member {
+            GreeterComponent: UseDyn<Symbol!("greeter")>,
+        }
+    }
+
+    check_components! { Member { GreeterComponent } }
+
+    check_components! {
+        #[check_trait(CheckMemberGreeters)]
+        #[check_providers(GreetHello, GreetFormally)]
+        Member { GreeterComponent }
+    }
+
+    #[test]
+    fn assigning_the_field_replaces_the_greeter() {
+        let mut member = Member {
+            name: "Ada".to_owned(),
+            salutation: "Dr.".to_owned(),
+            last_name: "Lovelace".to_owned(),
+            greeter: Box::new(AsDyn::<GreetHello>::new()),
+        };
+        assert_eq!(member.greet(), "Hello, Ada!");
+
+        member.greeter = Box::new(AsDyn::<GreetFormally>::new());
+        assert_eq!(member.greet(), "Good day, Dr. Lovelace.");
+    }
+}

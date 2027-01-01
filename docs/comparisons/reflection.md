@@ -78,8 +78,10 @@ fn jsonStringify(value: anytype, writer: anytype) !void {
 
 Zig resolves the loop and field accesses at compile time, without runtime lookup. A generic
 `comptime` routine is checked for each concrete instantiation, so type-dependent errors appear when
-it is used. Zig can also construct a new nominal type from a `std.builtin.Type` value through
-`@Type`; CGP does not offer that operation.
+it is used. Zig can also construct a new nominal type from computed field names and types, with the
+builtin `@Struct`. Before Zig 0.16, the builtin `@Type` did this from a `std.builtin.Type` value
+([release notes](https://ziglang.org/download/0.16.0/release-notes.html)). CGP does not offer that
+operation.
 
 ### Compile-time reflection in Rust
 
@@ -302,7 +304,7 @@ approaches.
 Runtime reflection fits programs that inspect types while running: an editor over live values, a
 heterogeneous component registry, or deserialization into a type chosen from configuration. Some
 language reflection systems can also inspect foreign types without a CGP derive. Constructing a new
-nominal type from a computed shape calls for a facility such as Zig's `@Type` or C++26's splicers.
+nominal type from a computed shape calls for a facility such as Zig's `@Struct` or C++26's splicers.
 CGP fits generic operations over known shapes when static field types and per-context behavior
 matter.
 
@@ -323,7 +325,7 @@ CGP's structural interface differs from a reflection API in several ways:
 - **Shapes must be exposed.** Derives such as `HasFields` and `CgpData` provide the required traits.
   CGP cannot inspect an arbitrary foreign type that lacks those implementations.
 - **Nominal types must be declared.** CGP can compose products and sums, but it cannot generate a
-  new nominal struct or enum from a computed shape as Zig's `@Type` can.
+  new nominal struct or enum from a computed shape as Zig's `@Struct` can.
 
 ## Where to go next
 
@@ -341,11 +343,16 @@ These pages develop the constructs and the neighbouring comparisons:
 ## Sources
 
 The Zig snippet was compiled with Zig 0.16; the Rust snippet is the nightly source's own doc test
-and is unstable. The CGP snippets were compiled against `cgp` `0.8.0` with a
-`check_components!` assertion on the wired context.
+and is unstable. The CGP snippets were compiled against `cgp` `0.9.0` with a `check_components!`
+assertion on the wired context.
 
 - [`bevy_reflect` documentation](https://docs.rs/bevy_reflect/latest/bevy_reflect/), [`TypeInfo`](https://docs.rs/bevy/latest/bevy/reflect/enum.TypeInfo.html), and [`TypeRegistry`](https://docs.rs/bevy/latest/bevy/reflect/struct.TypeRegistry.html): the `Reflect` trait, the shape descriptor, and the runtime registry.
-- [Zig language reference](https://ziglang.org/documentation/master/), [Comptime (zig.guide)](https://zig.guide/language-basics/comptime/), and [*Compile-Time Reflection with @typeInfo*](https://hive.blog/hive-196387/@scipio/learn-zig-series-32-compile-time-reflection-with-typeinfo): `comptime`, `@typeInfo`, `@Type`, `inline for`, and `@field`.
+- [Zig language reference](https://ziglang.org/documentation/master/), [Comptime
+  (zig.guide)](https://zig.guide/language-basics/comptime/), and [*Compile-Time Reflection with
+  @typeInfo*](https://hive.blog/hive-196387/@scipio/learn-zig-series-32-compile-time-reflection-with-typeinfo):
+  `comptime`, `@typeInfo`, `inline for`, and `@field`.
+- [Zig 0.16 release notes](https://ziglang.org/download/0.16.0/release-notes.html): `@Struct` and
+  the other builtins that replace `@Type`.
 - [Rust tracking issue #146922](https://github.com/rust-lang/rust/issues/146922), the source at [`library/core/src/mem/type_info.rs`](https://github.com/rust-lang/rust/blob/master/library/core/src/mem/type_info.rs), and the [*Reflection and comptime* project goal](https://goals.rust-lang.org/2026/reflection-and-comptime.html): the `type_info` API, the compile-time-only restriction, and the stabilization plan.
 - [fasterthanli.me, *Introducing facet*](https://fasterthanli.me/articles/introducing-facet-reflection-for-rust): the derive-generates-data approach and its motivation.
 - [`cgp-serde`, `SerializeRecordFields`](https://github.com/contextgeneric/cgp-serde/blob/main/crates/cgp-serde/src/providers/fields.rs): the production version of this page's field recursion, over serde.
