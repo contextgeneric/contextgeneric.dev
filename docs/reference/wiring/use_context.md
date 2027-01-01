@@ -79,8 +79,7 @@ them. [Higher-order providers](/docs/concepts/higher-order-providers) explains s
 Some providers of CGP have `UseContext` as their default as well, such as
 [`MatchWithValueHandlers`](../handlers/dispatch/match_with_value_handlers.md). In
 [`CopyField`](../fields/copy_field.md) and [`CloneField`](../fields/clone_field.md), it reads a
-field of the context. The alias [`WithContext`](./with_context.md) is another provider, and no
-longer name for this one.
+field of the context. Despite its name, [`WithContext`](./with_context.md) is a different provider.
 
 ## Expansion
 

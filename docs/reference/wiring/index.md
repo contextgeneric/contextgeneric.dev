@@ -87,7 +87,9 @@ type parameter of the trait, here the shape.
 
 An entry has a key on its left side, and a provider on its right. Both are types, so the compiler
 does the lookup, and the program calls the provider directly. [Type-level
-tables](/docs/concepts/type-level-tables) builds such a table in plain Rust.
+tables](/docs/concepts/type-level-tables) builds such a table in plain Rust. To write tables step by
+step, follow the [Static Dispatch tutorial](/docs/tutorials/area-calculation/static-dispatch), or
+the [storage tutorial](/docs/tutorials/storage-backend), which gives a test a backend of its own.
 
 The value of an entry can also lead to another place. The compiler follows it until it finds a
 provider with the method:

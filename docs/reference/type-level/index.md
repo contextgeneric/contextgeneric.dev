@@ -120,6 +120,8 @@ pub fn person_field_names() -> Vec<&'static str> {
 ```
 
 `person_field_names()` returns `["name", "age"]`. The derive writes the list `Fields` for `Person`.
+For a tuple struct, this trait fails with `E0599`, since its fields have an
+[`Index`](./index_type.md) in place of a name.
 [Extensible records](/docs/concepts/extensible-records) explains what such a list makes possible.
 
 ## When to use it

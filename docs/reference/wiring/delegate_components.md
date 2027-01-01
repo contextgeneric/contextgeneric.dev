@@ -303,11 +303,11 @@ The macro refuses these forms, with a message that does not always name the caus
 | `type @app.size = u32;`, a path without a key | `this path names no component` | `type @app.size.Width = u32;` |
 | `type @MyApp.Width = u32;`, a path that starts with a type of your own | `is not the key of an abstract type` | `@MyApp.Width: UseType<u32>` |
 
-`new` has an open bug with the parameters of the struct. It takes no unsized one, so
-`<T: ?Sized> new BoxComponents<T>` fails with `E0277`. It also takes each argument for a new
-parameter. `new ByteComponents<u8>` compiles, and declares a struct with a parameter called `u8`.
-Only a warning about the name `u8` shows it.
-Declare such a struct by hand, and leave out `new`.
+`new` has an open bug with the parameters of the struct. It refuses an unsized one, so
+`<T: ?Sized> new BoxComponents<T>` fails with `E0277`. It also reads every argument as the name of a
+parameter. `new ByteComponents<u8>` therefore compiles, and declares a struct with a parameter that
+is called `u8`. Only a warning about this name shows the mistake. In both cases, declare the struct
+by hand, and leave out `new`.
 
 ## Expansion {#under-the-hood}
 

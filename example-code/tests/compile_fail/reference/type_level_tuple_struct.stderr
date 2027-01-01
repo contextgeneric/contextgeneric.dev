@@ -1,0 +1,24 @@
+error[E0599]: the associated function or constant `field_names` exists for struct `Cons<cgp::macro_prelude::Field<cgp::macro_prelude::Index<0>, String>, Cons<cgp::macro_prelude::Field<cgp::macro_prelude::Index<1>, u8>, Nil>>`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/type_level_tuple_struct.rs:34:34
+   |
+34 |     <Pair as HasFields>::Fields::field_names();
+   |                                  ^^^^^^^^^^^ associated function or constant cannot be called due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `Cons<cgp::macro_prelude::Field<cgp::macro_prelude::Index<1>, u8>, Nil>: FieldNames`
+      `cgp::macro_prelude::Index<0>: StaticString`
+  --> tests/compile_fail/reference/type_level_tuple_struct.rs:20:10
+   |
+18 | impl<Tag, Value, Rest> FieldNames for Cons<Field<Tag, Value>, Rest>
+   |                        ----------     -----------------------------
+19 | where
+20 |     Tag: StaticString,
+   |          ^^^^^^^^^^^^ unsatisfied trait bound introduced here
+21 |     Rest: FieldNames,
+   |           ^^^^^^^^^^ unsatisfied trait bound introduced here
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `FieldNames` defines an item `field_names`, perhaps you need to implement it
+  --> tests/compile_fail/reference/type_level_tuple_struct.rs:8:1
+   |
+ 8 | pub trait FieldNames {
+   | ^^^^^^^^^^^^^^^^^^^^

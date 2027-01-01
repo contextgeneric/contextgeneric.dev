@@ -10,8 +10,8 @@ slug: /reference/traits/namespace/default_impls1
 
 `DefaultImpls1` holds the default [providers](/docs/reference/glossary#provider) that a component of
 [Context-Generic Programming (CGP)](/docs/) has for single types. Providers register in it with
-[`#[default_impl]`](./default_impl.md), and a table of a [namespace](./index.md) or an application
-copies them.
+[`#[default_impl]`](./default_impl.md). A loop then copies them into the table of an application or
+a [namespace](./index.md).
 
 ```rust
 use cgp::core::component::DefaultImpls1;
