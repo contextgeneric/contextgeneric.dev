@@ -1,0 +1,21 @@
+error[E0521]: borrowed data escapes outside of function
+  --> tests/compile_fail/reference/traits/has_field_mut_errors_pointer_to_a_borrow.rs:17:13
+   |
+16 | pub fn rename<'a>(boxed: &mut Box<Borrowed<'a>>) {
+   |               --  ----- `boxed` is only valid in the function body
+   |               |
+   |               lifetime `'a` defined here
+17 |     let _ = boxed.get_field_mut(PhantomData::<Symbol!("name")>);
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |             |
+   |             `boxed` escapes the function body here
+   |             argument requires that `'a` must outlive `'static`
+   |
+note: `'static` lifetime requirement from `<Context as HasFieldMut<Tag>>::get_field_mut` introduced here
+  --> $CARGO/cgp-field-$VERSION/src/traits/has_field_mut.rs
+  ::: $CARGO/cgp-field-$VERSION/src/traits/has_field_mut.rs
+   |
+   = note: lifetime requirement introduced here
+   = note: requirement occurs because of a mutable reference to `Box<Borrowed<'_>>`
+   = note: mutable references are invariant over their type parameter
+   = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance

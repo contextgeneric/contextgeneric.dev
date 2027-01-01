@@ -127,10 +127,8 @@ providers each wrapped in the same adapter, and essentially never otherwise.
   rather than the type named. This trait computes a type; nothing wraps anything at run time by itself.
 - **Use [`HasFields`](../shapes/has_fields.md) instead** if you only need a type's existing shape.
 
-One name worth disambiguating, because three similar ones sit close together. `MapFields` applies one
-marker across a whole list; [`MapType`](./map_type.md) is a single marker naming *one* field's storage;
-and [`MapField`](../../fields/map_field.md), singular, with no *s*, is a lifetime helper for reading a nested field.
-Three similar names, three unrelated jobs.
+Two similar names sit close together. `MapFields` applies one marker across a whole list, and
+[`MapType`](./map_type.md) is a single marker that names *one* field's storage.
 
 ## Under the hood
 
@@ -202,7 +200,6 @@ width.
 - [Type-level lists](../../type-level/index.md): the `Cons`/`Nil` and `Either`/`Void` chains
   underneath.
 - [`HasFields`](../shapes/has_fields.md): where a type's existing shape comes from.
-- [`MapField`](../../fields/map_field.md): the similarly-named lifetime helper, which does something else entirely.
 
 The ideas behind it:
 

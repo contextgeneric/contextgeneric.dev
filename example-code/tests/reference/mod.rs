@@ -12,6 +12,7 @@ pub mod derives;
 pub mod enum_dispatch;
 pub mod error_handling;
 pub mod errors;
+pub mod fields;
 pub mod functions;
 pub mod logging;
 pub mod macros;

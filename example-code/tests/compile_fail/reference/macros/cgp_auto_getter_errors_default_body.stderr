@@ -1,0 +1,29 @@
+error[E0599]: the method `name` exists for reference `&Anonymous`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/macros/cgp_auto_getter_errors_default_body.rs:15:11
+   |
+12 | pub struct Anonymous;
+   | -------------------- doesn't satisfy `<_ as HasField<Symbol<4, Chars<'n', Chars<'a', Chars<'m', Chars<'e', Nil>>>>>>>::Value = String`, `Anonymous: HasName` or `_: HasField<Symbol<4, Chars<'n', Chars<'a', Chars<'m', Chars<'e', Nil>>>>>>`
+...
+15 |     value.name()
+   |           ^^^^ method cannot be called on `&Anonymous` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&Anonymous: HasField<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>`
+      `<&Anonymous as HasField<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>>::Value = String`
+      `<Anonymous as HasField<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>>::Value = String`
+      `Anonymous: HasField<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>`
+  --> tests/compile_fail/reference/macros/cgp_auto_getter_errors_default_body.rs:5:1
+   |
+ 5 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+ 6 | pub trait HasName {
+   |           ^^^^^^^
+note: the trait `HasField` must be implemented
+  --> $CARGO/cgp-field-$VERSION/src/traits/has_field.rs
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `HasName` defines an item `name`, perhaps you need to implement it
+  --> tests/compile_fail/reference/macros/cgp_auto_getter_errors_default_body.rs:6:1
+   |
+ 6 | pub trait HasName {
+   | ^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)

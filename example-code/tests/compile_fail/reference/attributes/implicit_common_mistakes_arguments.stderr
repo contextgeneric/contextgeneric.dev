@@ -1,5 +1,0 @@
-error[E0425]: cannot find type `width` in this scope
- --> tests/compile_fail/reference/attributes/implicit_common_mistakes_arguments.rs:5:27
-  |
-5 | fn area(&self, #[implicit(width)] width: f64) -> f64 {
-  |                           ^^^^^ not found in this scope

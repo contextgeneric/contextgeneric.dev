@@ -1,0 +1,5 @@
+error: Expected an identifier
+ --> tests/compile_fail/reference/attributes/implicit_errors_pattern.rs:7:28
+  |
+7 | fn area(&self, #[implicit] (width, height): (f64, f64)) -> f64 {
+  |                            ^^^^^^^^^^^^^^^

@@ -1,0 +1,5 @@
+error: an implicit argument without a source reads its field from `self`, which this function does not take; add `self`, or read from an earlier argument, as `#[implicit(in foo)]`
+ --> tests/compile_fail/reference/attributes/implicit_errors_no_self.rs:8:21
+  |
+8 | fn area(#[implicit] width: f64, #[implicit] height: f64) -> f64 {
+  |                     ^^^^^

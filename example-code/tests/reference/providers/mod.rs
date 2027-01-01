@@ -5,6 +5,8 @@
 
 pub mod as_dyn;
 pub mod chain_getters;
+pub mod clone_field;
+pub mod copy_field;
 pub mod dispatch;
 pub mod error;
 pub mod handler;
@@ -18,6 +20,7 @@ pub mod use_delegated_type;
 pub mod use_dispatch;
 pub mod use_dyn;
 pub mod use_field;
+pub mod use_field_ref;
 pub mod use_fields;
 pub mod use_type;
 pub mod with_context;

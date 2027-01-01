@@ -13,7 +13,7 @@ pub mod generics;
 pub mod handle_error;
 pub mod handle_log;
 pub mod impl_generics;
-// waits for its page: pub mod implicit;
+pub mod implicit;
 // waits for its page: pub mod prefix;
 pub mod use_builder;
 pub mod use_provider;

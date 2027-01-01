@@ -1,0 +1,20 @@
+warning: unused import: `cgp::prelude::*`
+ --> tests/compile_fail/reference/types/mref_errors_compare.rs:3:5
+  |
+3 | use cgp::prelude::*;
+  |     ^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0369]: binary operation `==` cannot be applied to type `MRef<'_, String>`
+ --> tests/compile_fail/reference/types/mref_errors_compare.rs:8:11
+  |
+8 |     first == second
+  |     ----- ^^ ------ MRef<'_, String>
+  |     |
+  |     MRef<'_, String>
+  |
+note: `MRef<'_, String>` does not implement `PartialEq<MRef<'_, String>>`
+ --> $CARGO/cgp-field-$VERSION/src/types/mref.rs
+  |
+  = note: `MRef<'_, String>` is defined in another crate

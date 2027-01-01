@@ -1,0 +1,5 @@
+error: if associated type is defined, exactly one getter method must be defined
+ --> tests/compile_fail/reference/macros/cgp_auto_getter_errors_type_with_two_methods.rs:7:1
+  |
+7 | pub trait HasName {
+  | ^^^

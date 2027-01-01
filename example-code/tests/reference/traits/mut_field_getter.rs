@@ -1,16 +1,15 @@
-//! Code from `docs/reference/traits/field-access/mut_field_getter.md` — `MutFieldGetter`.
+//! Code from `docs/reference/fields/mut_field_getter.md` — *`MutFieldGetter`*.
 //!
-//! Pins the Examples program: a getter with a `&mut self` method, answered through `WithField`,
-//! whose `WithProvider` impl bounds on `MutFieldGetter`.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::impls::WithField;
+/// The example at the top of the page.
+pub mod example {
+    use cgp::core::field::impls::UseField;
     use cgp::prelude::*;
 
-    #[cgp_getter(CounterGetter)]
+    #[cgp_getter]
     pub trait HasCounter {
-        fn counter_mut(&mut self) -> &mut u64;
+        fn counter(&mut self) -> &mut u64;
     }
 
     #[derive(HasField)]
@@ -20,7 +19,7 @@ pub mod examples {
 
     delegate_components! {
         App {
-            CounterGetterComponent: WithField<Symbol!("request_count")>,
+            CounterGetterComponent: UseField<Symbol!("request_count")>,
         }
     }
 
@@ -30,14 +29,10 @@ pub mod examples {
         }
     }
 
-    pub fn demo() {
-        let mut app = App { request_count: 0 };
-        *app.counter_mut() += 1;
-        assert_eq!(app.request_count, 1);
-    }
-
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_getter_writes() {
+        let mut app = App { request_count: 0 };
+        *app.counter() += 1;
+        assert_eq!(app.request_count, 1);
     }
 }

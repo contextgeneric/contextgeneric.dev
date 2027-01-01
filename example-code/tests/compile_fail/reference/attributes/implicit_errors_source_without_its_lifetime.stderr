@@ -1,0 +1,5 @@
+error: the source's type leaves out a lifetime, which the `where` clause of the impl cannot infer; name the lifetime, as in `&Request<'a>`
+  --> tests/compile_fail/reference/attributes/implicit_errors_source_without_its_lifetime.rs:12:64
+   |
+12 | pub fn path_length(&self, request: &Request<'_>, #[implicit(in request)] path: &str) -> usize {
+   |                                                                ^^^^^^^

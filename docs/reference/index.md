@@ -69,17 +69,16 @@ choice](./runtime-choice/index.md) take the provider from a field:
 
 ### Read values out of the context
 
-An [`#[implicit]`](./fields/implicit.md) argument is the default way to read a field: it looks
-like an ordinary function parameter and is filled from a same-named field on the context. The field
+An [`#[implicit]`](./fields/implicit.md) argument is the default way to read a field: it looks like
+an ordinary function parameter and is filled from a same-named field on the context. The field
 access itself comes from [`#[derive(HasField)]`](./fields/derive_has_field.md) and the
 [`HasField`](./fields/has_field.md) trait, whose mutable form is
-[`HasFieldMut`](./fields/has_field_mut.md). Four further traits sit underneath.
-[`FieldGetter`](./fields/field_getter.md) and
-[`MutFieldGetter`](./fields/mut_field_getter.md) are the provider-side forms of field
-access, which a getter component is wired through, and
-[`MapField`](./fields/map_field.md) with its provider-side mirror
-[`FieldMapper`](./fields/field_mapper.md) reads through a field of a generic context,
-where a chained `get_field` would need a lifetime bound on the field's type.
+[`HasFieldMut`](./fields/has_field_mut.md). An owned argument copies its field through
+[`CopyField`](./fields/copy_field.md), or clones it through [`CloneField`](./fields/clone_field.md).
+Further traits sit underneath, for a getter provider of your own:
+[`FieldGetter`](./fields/field_getter.md), [`MutFieldGetter`](./fields/mut_field_getter.md),
+[`ValueGetter`](./fields/value_getter.md), and [`FieldMapper`](./fields/field_mapper.md), which
+reads through a field of a generic context.
 
 Getter traits are the sparing alternative, for the cases an implicit argument cannot reach.
 [`#[cgp_auto_getter]`](./fields/cgp_auto_getter.md) generates one from the method name;

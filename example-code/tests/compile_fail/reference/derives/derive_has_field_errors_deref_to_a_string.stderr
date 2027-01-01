@@ -1,0 +1,10 @@
+error[E0119]: conflicting implementations of trait `cgp::macro_prelude::HasField<Symbol<5, cgp::macro_prelude::Chars<'v', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'e', Nil>>>>>>>` for type `Name`
+  --> tests/compile_fail/reference/derives/derive_has_field_errors_deref_to_a_string.rs:10:9
+   |
+10 |     pub value: String,
+   |         ^^^^^
+   |
+   = note: conflicting implementation in crate `cgp_field`:
+           - impl<Context, Tag, Target, Value> cgp::macro_prelude::HasField<Tag> for Context
+             where <Context as Deref>::Target == Target, <Target as cgp::macro_prelude::HasField<Tag>>::Value == Value, Context: cgp::cgp_core::cgp_field::traits::has_field::DerefMap, Target: cgp::macro_prelude::HasField<Tag>;
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasField<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'v', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Nil>>>>>>>` for type `std::string::String` in future versions

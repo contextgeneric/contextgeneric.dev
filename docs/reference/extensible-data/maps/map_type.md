@@ -189,7 +189,6 @@ two families have been crossed.
 
 **`MapType` and [`MapFields`](./map_fields.md) are different traits.** One marker naming one field's
 storage, against one marker applied across a whole list. The names are close and the jobs are not.
-[`MapField`](../../fields/map_field.md), singular, with no *s*, is a third, unrelated thing again.
 
 **A new marker gets you `update_field` and nothing more.** Implementing `MapType` is easy, and the
 generic `UpdateField` impls accept it, but the finalize impls, the `HasField` impls on a partial

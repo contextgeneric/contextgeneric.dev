@@ -1,27 +1,20 @@
-//! Code from `docs/reference/traits/field-access/has_field.md` — `HasField`.
+//! Code from `docs/reference/fields/has_field.md` — *`HasField`*.
 //!
-//! Pins the Examples program: a provider that bounds on a field and reads it, the `#[implicit]` form
-//! of the same read, and a read through a `Box` that resolves by the `Deref` forwarding impl. A
-//! misspelled field name and a `Deref` type that also derives the field are trybuild fixtures.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page, and ### Reading through a pointer.
+pub mod example {
+    use std::ops::Deref;
+    use std::sync::{Arc, Mutex};
+
     use cgp::core::field::traits::HasField;
     use cgp::prelude::*;
 
-    #[cgp_component(Greeter)]
-    pub trait CanGreet {
-        fn greet(&self) -> String;
-    }
-
-    #[cgp_impl(new GreetHello)]
-    impl Greeter
+    fn print_name<T>(value: &T)
     where
-        Self: HasField<Symbol!("name"), Value = String>,
+        T: HasField<Symbol!("name"), Value = String>,
     {
-        fn greet(&self) -> String {
-            format!("Hello, {}!", self.get_field(PhantomData::<Symbol!("name")>))
-        }
+        println!("{}", value.get_field(PhantomData::<Symbol!("name")>));
     }
 
     #[derive(HasField)]
@@ -29,76 +22,28 @@ pub mod examples {
         pub name: String,
     }
 
-    delegate_components! {
-        Person {
-            GreeterComponent: GreetHello,
+    // The wrapper of the page's text, with a field of another name.
+    #[derive(HasField)]
+    pub struct Employee {
+        pub person: Person,
+        pub team: String,
+    }
+
+    impl Deref for Employee {
+        type Target = Person;
+
+        fn deref(&self) -> &Person {
+            &self.person
         }
-    }
-
-    check_components! {
-        Person {
-            GreeterComponent,
-        }
-    }
-
-    pub fn read_name<Context>(context: &Context) -> &String
-    where
-        Context: HasField<Symbol!("name"), Value = String>,
-    {
-        context.get_field(PhantomData)
-    }
-
-    pub fn demo() {
-        let person = Person {
-            name: "Ada".to_owned(),
-        };
-        assert_eq!(person.greet(), "Hello, Ada!");
-
-        // `Box<Person>` has the field through the `Deref` forwarding impl.
-        let boxed = Box::new(Person {
-            name: "Alice".to_owned(),
-        });
-        assert_eq!(read_name(&boxed), "Alice");
     }
 
     #[test]
-    fn test_demo() {
-        demo();
-    }
-
-    /// The `#[implicit]` form of the same read.
-    pub mod implicit {
-        use cgp::prelude::*;
-
-        #[cgp_component(Greeter)]
-        pub trait CanGreet {
-            fn greet(&self) -> String;
-        }
-
-        #[cgp_impl(new GreetHello)]
-        impl Greeter {
-            fn greet(&self, #[implicit] name: &str) -> String {
-                format!("Hello, {name}!")
-            }
-        }
-
-        #[derive(HasField)]
-        pub struct Person {
-            pub name: String,
-        }
-
-        delegate_components! {
-            Person {
-                GreeterComponent: GreetHello,
-            }
-        }
-
-        #[test]
-        fn the_implicit_argument_reads_the_same_field() {
-            let person = Person {
-                name: "Ada".to_owned(),
-            };
-            assert_eq!(person.greet(), "Hello, Ada!");
-        }
+    fn each_pointer_has_the_field() {
+        let person = || Person { name: "Ada".to_owned() };
+        print_name(&person());
+        print_name(&Box::new(person()));
+        print_name(&Arc::new(person()));
+        print_name(&Mutex::new(person()).lock().unwrap());
+        print_name(&Employee { person: person(), team: "Tools".to_owned() });
     }
 }

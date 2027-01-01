@@ -1,0 +1,62 @@
+error[E0277]: the trait bound `UseContext: MutFieldGetter<App, CounterGetterComponent>` is not satisfied
+  --> tests/compile_fail/reference/traits/mut_field_getter_errors_with_context.rs:26:9
+   |
+26 |         CounterGetterComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^ the trait `MutFieldGetter<App, CounterGetterComponent>` is not implemented for `UseContext`
+   |
+help: the following other types implement trait `MutFieldGetter<Context, Tag>`
+  --> $CARGO/cgp-field-$VERSION/src/impls/use_field.rs
+  ::: $CARGO/cgp-field-$VERSION/src/impls/use_field.rs
+   |
+   = note: `UseField<Tag>`
+  --> $CARGO/cgp-field-$VERSION/src/impls/use_ref.rs
+  ::: $CARGO/cgp-field-$VERSION/src/impls/use_ref.rs
+   |
+   = note: `UseFieldRef<Tag, Value>`
+note: required for `WithProvider<UseContext>` to implement `IsProviderFor<CounterGetterComponent, App>`
+  --> tests/compile_fail/reference/traits/mut_field_getter_errors_with_context.rs:8:1
+   |
+ 8 | #[cgp_getter]
+   | ^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<CounterGetterComponent>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/traits/mut_field_getter_errors_with_context.rs:24:1
+   |
+24 | / check_components! {
+25 | |     App {
+26 | |         CounterGetterComponent,
+27 | |     }
+28 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_getter` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `App: CanUseComponent<CounterGetterComponent>` is not satisfied
+  --> tests/compile_fail/reference/traits/mut_field_getter_errors_with_context.rs:26:9
+   |
+26 |         CounterGetterComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `HasField<CounterGetterComponent>` is not implemented for `App`
+      but trait `HasField<Symbol<7, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>>` is implemented for it
+  --> tests/compile_fail/reference/traits/mut_field_getter_errors_with_context.rs:15:9
+   |
+15 |     pub counter: u64,
+   |         ^^^^^^^
+   = help: for that trait implementation, expected `Symbol<7, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>`, found `CounterGetterComponent`
+   = note: required for `UseContext` to implement `FieldGetter<App, CounterGetterComponent>`
+note: required for `WithProvider<UseContext>` to implement `IsProviderFor<CounterGetterComponent, App>`
+  --> tests/compile_fail/reference/traits/mut_field_getter_errors_with_context.rs:8:1
+   |
+ 8 | #[cgp_getter]
+   | ^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<CounterGetterComponent>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/traits/mut_field_getter_errors_with_context.rs:24:1
+   |
+24 | / check_components! {
+25 | |     App {
+26 | |         CounterGetterComponent,
+27 | |     }
+28 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_getter` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
