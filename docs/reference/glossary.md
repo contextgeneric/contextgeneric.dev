@@ -44,6 +44,15 @@ is to be a name the wiring hangs off.
 
 [Modularity Hierarchy](/docs/concepts/modularity-hierarchy)
 
+### backend
+
+A crate that connects the errors or the logs of CGP to one library, such as `cgp-error-anyhow` or
+`cgp-log-tracing`. An application adds it beside `cgp`, and wires it in one entry.
+
+[Modular error handling](/docs/concepts/modular-error-handling) · [Modular
+logging](/docs/concepts/modular-logging) · [Handle Errors and
+Log](/docs/tutorials/errors-and-logging)
+
 ### blanket trait
 
 A trait with a single blanket implementation covering every type that satisfies its bounds, rather
@@ -58,7 +67,8 @@ than a component with interchangeable providers. `#[cgp_fn]`, `#[cgp_module]`, a
 A method that `#[builder]` generates from a function. It runs the function on an application that is
 still being built, and puts the result into one field.
 
-[Builder functions](./extensible-data/builder-functions/index.md) ·
+[Application builders](/docs/concepts/application-builders) · [Builder
+functions](./extensible-data/builder-functions/index.md) ·
 [`#[builder]`](./extensible-data/builder-functions/builder.md)
 
 ### CGP module
@@ -67,7 +77,7 @@ A module marked with `#[cgp_module]`, whose functions become the methods of one 
 structs can have fields of types that the context chooses, and nobody who names such a struct
 repeats those types.
 
-[Functions and modules](./functions/index.md) · [`#[cgp_module]`](./functions/cgp_module.md)
+[CGP modules](/docs/concepts/cgp-modules) · [`#[cgp_module]`](./functions/cgp_module.md)
 
 ### check trait
 
@@ -133,7 +143,8 @@ Sending a value to the implementation that matches it. Dispatch on a type is dec
 at compile time. Dispatch on an enum looks at the variant while the program runs, and the compiler
 checks that every variant has an implementation.
 
-[Dispatching](/docs/concepts/dispatching) · [Enum dispatch](./enum-dispatch/index.md)
+[Dispatching on enum variants](/docs/concepts/dispatching) · [Enum
+dispatch](./enum-dispatch/index.md)
 
 ### dyn provider
 
@@ -141,7 +152,8 @@ A provider that a context takes from a field while the program runs, so that a c
 a test can choose it. The field holds a value of the trait that `#[derive_dyn]` generates, and the
 component is wired to `UseDyn`.
 
-[Runtime choice](./runtime-choice/index.md) · [`#[derive_dyn]`](./runtime-choice/derive_dyn.md)
+[Choosing a provider at runtime](/docs/concepts/runtime-choice) · [Runtime
+choice](./runtime-choice/index.md) · [`#[derive_dyn]`](./runtime-choice/derive_dyn.md)
 
 ### environmental context
 
@@ -179,9 +191,9 @@ or matched variant by variant without naming its concrete type.
 
 ### getter trait
 
-A trait declaring a named accessor for a value the context holds, used where an implicit argument
-cannot reach: a field on another type, an accessor other code requires by name, or a return type
-inferred from the field.
+A trait declaring a named accessor for a value that a type holds, used where an implicit argument
+cannot reach: a field of a value that is not an argument, an accessor other code requires by name,
+or a return type inferred from the field.
 
 [Implicit arguments](/docs/concepts/implicit-arguments) ·
 [`#[cgp_auto_getter]`](./fields/cgp_auto_getter.md)
@@ -212,8 +224,8 @@ caller.
 
 ### implicit argument
 
-A provider argument that looks like an ordinary function parameter but is read from a same-named field
-on the context. It is the default way to read a context field.
+An argument of a function or a provider that the caller does not pass. It is read from the field of
+the context with the same name, or from a field of an earlier argument that it names with `in`.
 
 [Implicit arguments](/docs/concepts/implicit-arguments) · [`#[implicit]`](./fields/implicit.md)
 
@@ -223,6 +235,7 @@ A call that looks like a method or a macro, such as `.wrap_error(..)` or `log_in
 attribute on the function turns into a call of the context. The name exists only inside a function
 with that attribute. A call in the form of a macro is also called a magic macro.
 
+[Modular error handling](/docs/concepts/modular-error-handling) ·
 [`#[handle_error]`](./error-handling/handle_error.md#the-magic-methods) ·
 [`#[handle_log]`](./logging/handle_log.md#the-macros)
 
@@ -238,7 +251,8 @@ either. A dyn provider has a value of another type, `AsDyn`, which stands for th
 ### namespace
 
 A reusable wiring table a context can join, optionally inheriting from a parent, so a growing
-configuration stays short. Lookups without a direct entry on the context forward through it.
+configuration stays short. The context adds entries of its own for what the namespace leaves open,
+and cannot replace an entry that the namespace has.
 
 [Namespaces](/docs/concepts/namespaces) · [`cgp_namespace!`](./namespaces/cgp_namespace.md)
 

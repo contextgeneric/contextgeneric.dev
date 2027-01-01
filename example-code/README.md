@@ -50,7 +50,7 @@ addresses:
 | `docs/tutorials/` | mirrored — every page, one module per step assembled from the page's blocks, with each deliberate mistake at `tests/compile_fail/tutorials/` |
 | `docs/quickstart.md` | complete — `tests/quickstart.rs`, a standalone binary rather than a section tree |
 | front page (`src/pages/index.tsx`) | complete — `tests/front_page.rs`, a standalone binary for the hero's CGP block, with the hero's rejected block at `tests/compile_fail/front_page/`; the text between each `front-page:` marker pair is exactly what the page shows, the rejected block starts at its fixture's first line so the page's quoted `E0119` names the lines the page numbers, and a test compares that quote with the fixture's snapshot |
-| `docs/overview.md` | complete — `tests/overview.rs`, a standalone binary with one module per key feature and stand-ins for the storage clients and the database pool the page names; the type-safe-wiring section's missing-field program is at `tests/compile_fail/overview/` |
+| `docs/overview.md` | complete — `tests/overview.rs`, a standalone binary with one module per key feature and per example under *Beyond choosing implementations*, and stand-ins for the storage clients and the database pool the page names; the type-safe-wiring section's missing-field program is at `tests/compile_fail/overview/` |
 | remaining orientation pages | none yet |
 
 The file of a group page in `tests/reference/` has the name of the group's directory, such as
