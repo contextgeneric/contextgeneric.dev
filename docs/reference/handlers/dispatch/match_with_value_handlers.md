@@ -63,8 +63,7 @@ the enum, and its parts can appear in an error.
 
 ### A reference as the input
 
-Here the input of the `Computer` is a `&mut Reading`, and the handler changes the payload in its
-place:
+Here the input of the `Computer` is a `&mut Reading`, and the handler changes the payload in place:
 
 ```rust
 use core::ops::AddAssign;

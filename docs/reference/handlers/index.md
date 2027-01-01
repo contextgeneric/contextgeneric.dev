@@ -103,7 +103,7 @@ function or a method:
 | Run a task that has no input and no output | [`CanRun`](./components/runner.md) |
 
 A component of your own gives the operation a name and a signature, such as `app.notify(..)`. A
-handler gives up both, and gets the chains in return.
+handler has neither, but it can stand in a chain.
 
 ## Rules for the group
 

@@ -59,8 +59,8 @@ delegate_components! {
 }
 ```
 
-After the arm, neither `Storm` nor `Frost` is left, so the list is complete. `show_alarm` knows
-nothing of `Message`.
+After the arm, neither `Storm` nor `Frost` is left, so the list is complete. `show_alarm` does not
+depend on `Message`.
 
 ## Forms
 

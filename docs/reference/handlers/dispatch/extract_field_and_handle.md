@@ -1,6 +1,6 @@
 ---
 title: 'ExtractFieldAndHandle — one arm of a match'
-description: 'The CGP provider that asks an enum for one variant, and runs a handler on its payload or returns the rest, for the list of MatchWithHandlers.'
+description: 'The CGP provider that tests an enum for one variant, and runs a handler on its payload or returns the rest, for the list of MatchWithHandlers.'
 sidebar_label: 'ExtractFieldAndHandle'
 sidebar_position: 5
 slug: /reference/providers/dispatch/extract_field_and_handle

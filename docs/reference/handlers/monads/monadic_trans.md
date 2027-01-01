@@ -59,9 +59,9 @@ where
 }
 ```
 
-The step now has the outer marker `M` as a parameter. When it stops, it asks `M` through
-[`MonadLayer`](./monad_layer.md) for the whole output, such as an `Ok(None)`. A chain for a
-`TryComputer` can use the marker:
+The step now has the outer marker `M` as a parameter. When it stops, it uses the
+[`MonadLayer`](./monad_layer.md) of `M` to make the whole output, such as an `Ok(None)`. A chain for
+a `TryComputer` can use the marker:
 
 ```rust
 #[cgp_computer]
@@ -105,8 +105,8 @@ pub trait MonadicTrans<M> {
 `AndThenMonadic` it is `AndThenMonadicTrans<M>`, for `OrElseMonadic` it is `OrElseMonadicTrans<M>`,
 and for `IdentMonadic` it is `M`.
 
-For a component that can fail, `PipeMonadic` asks for the marker inside `AndThenMonadic`. For a
-[`Handler`](../components/handler.md), the step also needs an impl of
+For a component that can fail, `PipeMonadic` uses the form of the marker inside `AndThenMonadic`.
+For a [`Handler`](../components/handler.md), the step also needs an impl of
 [`AsyncComputer`](../components/async_computer.md).
 
 Source:

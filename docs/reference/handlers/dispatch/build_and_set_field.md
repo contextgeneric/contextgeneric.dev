@@ -68,7 +68,7 @@ provider is.
 
 ### A field from another
 
-A provider can read what the steps before it have set. It asks for the field with
+A provider can read what the steps before it have set. It names the field in a bound on
 [`HasField`](../../fields/has_field.md):
 
 ```rust

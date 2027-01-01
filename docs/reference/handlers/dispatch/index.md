@@ -54,7 +54,7 @@ does not name the enum, and works for every other enum whose payloads can be dis
 
 ## How a matcher works
 
-A **matcher** has a list with one arm for each variant. An arm asks whether the value is its
+A **matcher** has a list with one arm for each variant. An arm tests whether the value is its
 variant. If it is, the arm gives the payload to its handler, and the match ends. Otherwise, the next
 arm gets the rest, which is a type without the variants tried so far. After the last arm, no variant
 may be left. The compiler checks this, so a list that lacks a variant is an error.
@@ -65,7 +65,7 @@ another handler.
 
 ## A struct from independent parts
 
-The builders go the other way. Each provider in the list returns a part of the struct, and an
+The builders do the reverse. Each provider in the list returns a part of the struct, and an
 application puts the parts together in its wiring:
 
 ```rust

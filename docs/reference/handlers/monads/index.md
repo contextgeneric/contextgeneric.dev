@@ -73,7 +73,7 @@ Every step under the first two returns a `Result`, also the last one. Under `And
 steps have the same error type, because no step converts an error, as a `?` would. Under
 `OrElseMonadic`, they have the same type in `Ok`.
 
-`AndThenMonadicTrans<M>` and `OrElseMonadicTrans<M>` look into [a `Result` inside another
+`AndThenMonadicTrans<M>` and `OrElseMonadicTrans<M>` are for [a `Result` inside another
 one](./pipe_monadic.md#a-result-inside-a-result).
 
 [Monadic handlers](/docs/concepts/monadic-handlers) explains the idea, and says what a monad is.

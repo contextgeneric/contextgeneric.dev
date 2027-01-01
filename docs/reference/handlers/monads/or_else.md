@@ -49,7 +49,7 @@ pub fn parse(text: &str) -> Result<f64, String> {
 }
 ```
 
-`ReadWord` runs only for a text that is no number.
+`ReadWord` runs only for a text that is not a number.
 
 ## Forms
 

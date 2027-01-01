@@ -8,7 +8,7 @@ slug: /reference/providers/dispatch/handle_field_value
 
 # `HandleFieldValue`
 
-`HandleFieldValue` stands between an arm of a match and a handler that wants the payload alone. It
+`HandleFieldValue` stands between an arm of a match and a handler that takes the payload alone. It
 belongs to the [dispatch combinators](./index.md) of [Context-Generic Programming (CGP)](/docs/).
 
 ```rust

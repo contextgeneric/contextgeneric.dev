@@ -91,8 +91,8 @@ explained on the pages beside them.
 
 ### Consumer and provider traits
 
-A component has a trait for callers and one for providers. Most pages have the name of the first
-one. The handlers and a few others differ:
+A component has a trait for callers and one for providers, and its page is named after one of the
+two. This table leads from the other name to the page:
 
 | Name | Page |
 | --- | --- |

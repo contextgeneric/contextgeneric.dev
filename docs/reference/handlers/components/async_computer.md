@@ -77,7 +77,7 @@ Import `CanComputeAsync`, `AsyncComputer`, and the key `AsyncComputerComponent` 
 - **A [`Computer`](./computer.md)** serves here through
   [`PromoteAsync`](../combinators/promote_async.md), and
   [`UseField`](./computer.md#a-handler-in-a-field) passes the call on to a field.
-- **The future may not be `Send`,** as far as generic code knows. The page of
+- **Generic code cannot rely on a `Send` future,** since the trait does not promise one. The page of
   [`Handler`](./handler.md#spawning-a-handler) says what this means for a spawned task.
 
 Source:

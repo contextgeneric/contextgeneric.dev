@@ -106,8 +106,8 @@ pub fn describe(value: &dyn LogValue) -> String {
 ```
 
 `Any` is for the types that `cgp` does not know, such as `RequestId`. It holds a `dyn LogAny`, and
-every `'static` type with `Display` has this trait. A logger that knows the type gets it back with
-`downcast_ref`.
+every `'static` type with `Display` implements this trait. A logger that knows the type gets it back
+with `downcast_ref`.
 
 Match `log_value()` itself, as here, or `*p` for a reference `p` to a `LogPrimitive`. A `match` on
 `p` gives `any` one more reference, and `as_any` can then fail to compile with `E0521`, or find no

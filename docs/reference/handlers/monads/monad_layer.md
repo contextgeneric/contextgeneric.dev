@@ -77,8 +77,8 @@ way:
 | `AndThenMonadic` | `Result<T, E>` | `T` | `Ok(value)` |
 | `OrElseMonadic` | `Result<T, E>` | `E` | `Err(value)` |
 
-`AndThenMonadicTrans<M>` and `OrElseMonadicTrans<M>` do this for the value of `M`, and then ask `M`
-for the whole output.
+`AndThenMonadicTrans<M>` and `OrElseMonadicTrans<M>` do this for the value of `M`, and then use `M`
+to make the whole output.
 
 Source:
 [`layer.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-monad/src/traits/layer.rs)

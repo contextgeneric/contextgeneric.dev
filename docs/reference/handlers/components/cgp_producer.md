@@ -52,7 +52,7 @@ There it accepts any input, and ignores it.
 [`#[cgp_computer]`](./cgp_computer.md#fallible-functions). The types in the output [have to be
 `pub`](./cgp_computer.md#forms) here too.
 
-The function can have nothing that a producer has no place for. The macro refuses these:
+The macro refuses a function that has one of these:
 
 | The function has | The error |
 | --- | --- |

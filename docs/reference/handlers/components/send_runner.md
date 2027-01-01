@@ -83,9 +83,9 @@ pub trait CanSendRun<Code> {
 Import `CanSendRun`, `SendRunner`, and the key `SendRunnerComponent` from `cgp::extra::run`.
 
 **The provider names its context and its task,** as `SendRunner<CleanCache> for App`. The compiler
-can then look into the future of `run`, and sees whether it is `Send`. Generic code sees only the
-trait `CanRun`, which does not promise it. So each task that generic code spawns needs such a
-provider. [Recovering `Send` bounds](/docs/concepts/send-bounds) explains why.
+can then check whether the future of `run` is `Send`. Generic code has only the trait `CanRun`,
+which does not promise it. So each task that generic code spawns needs such a provider. [Recovering
+`Send` bounds](/docs/concepts/send-bounds) explains why.
 
 A context that does not join `DefaultNamespace` can implement the trait directly instead:
 

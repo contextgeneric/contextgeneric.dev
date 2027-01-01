@@ -53,7 +53,7 @@ second `Circle` (`E0428`).
   another argument, `_target: PhantomData<T>`.
 - **Not accepted** are `impl Trait`, in the parameters or the output, and an `unsafe fn`.
 
-**The function does not see the context.** It has no `self`, and cannot have
+**The function has no access to the context.** It has no `self`, and cannot have
 [`#[implicit]`](../../fields/implicit.md) arguments. For a step that reads a field, write the
 [provider](./index.md#example) yourself.
 
@@ -75,9 +75,9 @@ pub fn checked_mean(low: f64, high: f64) -> Result<f64, anyhow::Error> {
   with an `E0271` that has both types. To serve contexts with different errors, write a
   [`TryComputer`](./try_computer.md) that raises its own.
 - **`compute` returns the whole `Result`,** as its output.
-- **Write out `Result<T, E>`.** The macro sees the words of a type, and not what an alias stands
-  for. It refuses `Result<T>`, as with `use anyhow::Result`. A type that starts with another name,
-  such as `anyhow::Result<T>`, is [an ordinary value](#errors).
+- **Write out `Result<T, E>`.** The macro reads only the words of a type, and cannot tell what an
+  alias stands for. It refuses `Result<T>`, as with `use anyhow::Result`. A type that starts with
+  another name, such as `anyhow::Result<T>`, is [an ordinary value](#errors).
 
 ### Async functions
 
@@ -181,8 +181,8 @@ Rust fills in the lifetime, and the macro does not. Write
 `fn first<'a>(text: &'a str) -> &'a str`. For the same reason, an argument `Cow<str>` has to be
 written as `Cow<'_, str>`.
 
-**`expected function, found ..`** (`E0618`). The macro names its parameters `arg_0`,
-`arg_1`, `_context`, and `_code`, and a function with such a name is hidden by them. Rename it.
+**`expected function, found ..`** (`E0618`). The macro uses `arg_0`, `arg_1`, `_context`, and
+`_code` as names of parameters, and these hide a function with the same name. Rename the function.
 
 Source:
 [`cgp_computer/`](https://github.com/contextgeneric/cgp/tree/main/crates/macros/cgp-macro-extra-core/src/types/cgp_computer)

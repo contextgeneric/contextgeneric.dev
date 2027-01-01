@@ -39,7 +39,7 @@ pub fn average(readings: &Vec<f64>) -> f64 {
 }
 ```
 
-The caller keeps the readings.
+The provider only borrows the readings, so the caller keeps them.
 
 ## Forms
 

@@ -121,7 +121,7 @@ The component therefore decides which provider serves a goal. Here `L` is the li
 | --- | --- | --- |
 | Stop at the first error | `PipeMonadic<AndThenMonadic, L>` | [`PipeHandlers<L>`](../combinators/pipe_handlers.md) |
 | Try until one step succeeds | `PipeMonadic<OrElseMonadic, L>` | The promoted chain below |
-| Look at a `Result` inside the success | A marker with `Trans` | `PipeMonadic` with the plain marker |
+| Go on or stop by a `Result` inside the success | A marker with `Trans` | `PipeMonadic` with the plain marker |
 
 ### Attempts with the error of the context
 
@@ -174,7 +174,7 @@ names in errors.
 ## Errors
 
 **A plain marker where the component can fail.** With `AndThenMonadic` and steps that return a
-`Result<T, anyhow::Error>`, a `Handler` looks for a second `Result`, and does not find one:
+`Result<T, anyhow::Error>`, a `Handler` expects a second `Result`, which the steps do not return:
 
 ```text
 `AndThen<AndThenMonadic, TryPromote<ParseCelsius>>` implements `AsyncComputer` only with `Input = Result<_, _>`, not `Input = String`

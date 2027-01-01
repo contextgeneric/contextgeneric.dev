@@ -51,7 +51,8 @@ A function with [`#[cgp_computer]`](../components/cgp_computer.md) has the bundl
 
 ## Forms
 
-The bundle is a table, with an entry for each component with an input but its own:
+The bundle is a table, with an entry for each component with an input, apart from
+`ComputerComponent`:
 
 ```rust
 delegate_components! {

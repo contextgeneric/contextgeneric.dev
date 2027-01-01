@@ -74,8 +74,8 @@ where
 The two that can fail return an error of the first step without running the second. They need the
 [error type of the context](../../error-handling/has_error_type.md).
 
-It serves no component for a borrowed input. `PromoteRef` around it
-[does](./pipe_handlers.md#a-borrowed-input), as for a list.
+It does not serve the components for a borrowed input by itself. Put
+[`PromoteRef`](./pipe_handlers.md#a-borrowed-input) around it, as for a list.
 
 Source:
 [`compose.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/compose.rs)

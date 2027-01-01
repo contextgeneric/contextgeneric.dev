@@ -69,8 +69,9 @@ context](../../error-handling/has_error_type.md).
 
 ## One provider for several components
 
-Write a step for the first row that it fits. `Calibrate` neither fails nor waits, so it is a
-`Computer`. Other providers, called promotions, then offer it as the more general components.
+Write a step as the first component of the table that fits it. `Calibrate` neither fails nor waits,
+so it is a `Computer`. Other providers, called promotions, then offer it as the more general
+components.
 
 A provider from [`#[cgp_computer]`](./cgp_computer.md) or [`#[cgp_producer]`](./cgp_producer.md)
 has its promotions built in, and a table names it alone. For one that you wrote with `#[cgp_impl]`,

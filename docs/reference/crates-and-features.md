@@ -60,21 +60,22 @@ The repository [`cgp-crates`](https://github.com/contextgeneric/cgp-crates) has 
 other libraries too. The pages on [error handling](./error-handling/index.md) and
 [logging](./logging/index.md) show the entry that an application adds to its wiring.
 
-An error of rustc can name crates that you did not add, as in `cgp_core::cgp_field::traits`. The
-crate `cgp` consists of these. Import the name from `cgp`, as the table below gives it.
+An error of rustc can name crates that you did not add, as in `cgp_core::cgp_field::traits`. These
+crates are the parts of `cgp`, so import the name from `cgp`, as the table below gives it.
 
 ### The name of the dependency
 
 The dependency has to be called `cgp`, because the code that the macros write names it so. With
 `my_cgp = { package = "cgp", .. }` in `Cargo.toml`, the macros fail with `E0433`, and the message
-says that `cgp` is not in the list of imported crates. One line in the root of your crate helps:
+says that `cgp` is not in the list of imported crates. To fix this, add one line to the root of your
+crate:
 
 ```rust
 extern crate my_cgp as cgp;
 ```
 
 It has to stand in `lib.rs` or `main.rs`, outside every module. A `use my_cgp as cgp;` does not
-help.
+work.
 
 ## The prelude
 
@@ -122,9 +123,9 @@ the example above, the bound fails:
 error[E0404]: cannot find trait `HasField` in this scope
 ```
 
-The compiler then proposes `use cgp::macro_prelude::HasField;`. That module serves the code that the
-macros write, so take the one from the table in its place. The same holds for the traits of the
-other derives, such as `HasFields` and `ExtractField`.
+The compiler then proposes `use cgp::macro_prelude::HasField;`. That module is meant for the code
+that the macros write, so import the trait from the module in the table instead. The same holds for
+the traits of the other derives, such as `HasFields` and `ExtractField`.
 
 ## The `alloc` feature
 

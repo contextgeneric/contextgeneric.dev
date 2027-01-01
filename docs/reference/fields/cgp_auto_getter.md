@@ -65,7 +65,7 @@ impl HasName for Employee {
 | [`MRef<'_, T>`](./mref.md) | `T` |
 | An owned `T` | `T`, with `Copy` |
 
-The function `copy_value` in an expansion makes the copy for an owned `T`.
+For an owned `T`, the expansion makes the copy with the function `copy_value`.
 
 The table is similar to that of [`#[implicit]`](./implicit.md#the-type-of-the-argument). One
 difference is an [open bug](#errors): a getter for `&str` reads only a `String`.

@@ -72,7 +72,7 @@ The component that the table asks for decides what `P` in `PromoteAsync<P>` has 
 A `Computer` becomes a `Handler` by two promotions, `PromoteAsync<Promote<P>>`, or by the bundle
 [`PromoteComputer<P>`](./promote_computer.md).
 
-**The step still runs in one piece.** `PromoteAsync` calls it inside an `async fn`, which has
+**The step still runs without a pause.** `PromoteAsync` calls it inside an `async fn`, which has
 nothing to await. A step that computes for a long time keeps its thread busy meanwhile, and the
 other tasks on the thread wait. Move such work to a blocking task of the runtime, in a `Handler` of
 your own.

@@ -136,7 +136,7 @@ in a chain that cannot fail. The next step then gets the whole `Result`:
 
 Wire the chain as a `TryComputer` instead.
 
-**An empty list.** `PipeHandlers<Product![]>` is no handler, and the message does not say so:
+**An empty list.** `PipeHandlers<Product![]>` is not a handler, and the message does not say so:
 
 ```text
 the trait bound `Product![]: handler::providers::pipe::ComposeProviders` is not satisfied

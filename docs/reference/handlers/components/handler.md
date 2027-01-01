@@ -101,10 +101,10 @@ where
 ### Spawning a handler
 
 A spawner such as `tokio::spawn` needs a future that is `Send`. With a known context, as `App`
-above, the compiler looks into the provider and sees whether it is. Generic code knows only the
-trait, which does not promise it, so `tokio::spawn` fails there with
-`future cannot be sent between threads safely`. [Recovering `Send`
-bounds](/docs/concepts/send-bounds) has the way around. For a task without an input,
+above, the compiler can check this in the provider. Generic code has only the trait, which does not
+promise a `Send` future. There, `tokio::spawn` fails with
+`future cannot be sent between threads safely`, and [Recovering `Send`
+bounds](/docs/concepts/send-bounds) shows the solution. For a task without an input,
 [`CanSendRun`](./send_runner.md) is ready to use.
 
 Source:

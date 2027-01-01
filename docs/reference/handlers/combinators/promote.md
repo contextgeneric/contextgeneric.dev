@@ -52,7 +52,7 @@ pub fn correct(station: &Station, text: String) -> Result<f64, anyhow::Error> {
 }
 ```
 
-The bundle [`PromoteComputer<Calibrate>`](./promote_computer.md) does the same here, and picks the
+The bundle [`PromoteComputer<Calibrate>`](./promote_computer.md) does the same here, and chooses the
 promotion for you.
 
 ## Forms

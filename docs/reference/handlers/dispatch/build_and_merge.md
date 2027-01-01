@@ -70,7 +70,7 @@ pub fn settings(station: &Station) -> Settings {
 }
 ```
 
-`ConfiguredSensor` reads the [context](/docs/reference/glossary#context), and knows nothing of
+`ConfiguredSensor` reads the [context](/docs/reference/glossary#context), and does not depend on
 `Settings`.
 
 ## Forms
