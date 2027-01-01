@@ -13,6 +13,8 @@ slug: /reference/providers/as_dyn
 choice](./index.md).
 
 ```rust
+use std::sync::Arc;
+
 use cgp::core::component::AsDyn;
 
 let notifier: Arc<dyn DynNotifier<App> + Send + Sync> =

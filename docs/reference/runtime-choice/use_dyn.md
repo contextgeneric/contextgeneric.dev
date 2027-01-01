@@ -13,6 +13,8 @@ the [context](/docs/reference/glossary#context), and calls the [provider that th
 holds](./index.md).
 
 ```rust
+use std::sync::Arc;
+
 use cgp::core::component::{AsDyn, UseDyn};
 
 #[derive(HasField)]
@@ -51,7 +53,7 @@ pub struct UseDyn<Tag>(pub PhantomData<Tag>);
   [`Index<0>`](../type-level/index_type.md) for a field of a tuple struct. The context needs
   [`#[derive(HasField)]`](../fields/derive_has_field.md).
 - **The field** holds any pointer to the trait object, such as a `Box`, an `Arc`, an `Rc`, or a
-  `&'static` reference. Add `+ Send + Sync` to the object where the context crosses threads.
+  `&'static` reference. Add `+ Send + Sync` to the object where threads share the context.
 - **The object** is of the generated trait, here `DynGreeter<App>`. The provider trait
   `Greeter<App>` has no methods with a `self`, so `dyn Greeter<App>` fails with `E0038`.
 

@@ -29,9 +29,8 @@ nothing extra, and the same interface still lets a provider elsewhere return an 
 getter can therefore leave open whether the context stores the value or makes it, without splitting
 into a separate trait for each case.
 
-Unlike the rest of this section, `MRef` is an ordinary runtime value rather than a type-level
-marker. It belongs here because it is a type you name in your own code, as the return type of a
-getter.
+`MRef` is an ordinary runtime value rather than a type-level marker, and you name it in your own
+code, as the return type of a getter.
 
 ## Definition
 

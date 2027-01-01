@@ -13,6 +13,9 @@ slug: /reference/attributes/derive_dyn
 trait that Rust accepts as a trait object, and connects it to the component.
 
 ```rust
+use cgp::core::component::UseDyn;
+use cgp::prelude::*;
+
 #[cgp_component(Greeter)]
 #[derive_dyn]
 pub trait CanGreet {

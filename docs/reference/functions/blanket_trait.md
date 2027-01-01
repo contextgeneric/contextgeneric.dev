@@ -275,8 +275,8 @@ reported as an unknown attribute rather than as a missing import:
 error: cannot find attribute `blanket_trait` in this scope
 ```
 
-Add `use cgp::core::macros::blanket_trait;`. It is the one macro in this section that needs an
-import: `#[cgp_fn]`, `#[cgp_component]`, and the rest are all re-exported by the prelude.
+Add `use cgp::core::macros::blanket_trait;`. `#[cgp_fn]` and `#[cgp_component]`, by contrast, come
+with the prelude.
 
 **A method without a default body is an error.** The macro forwards defaults into the impl, so a bare
 declaration leaves it nothing to emit. This is the opposite of an ordinary trait, where a bodiless method is

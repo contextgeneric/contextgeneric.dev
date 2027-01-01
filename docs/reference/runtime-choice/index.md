@@ -29,6 +29,11 @@ The attribute generates a second trait, `DynNotifier`. The application holds a v
 field, and wires the component to that field with `UseDyn`:
 
 ```rust
+use std::sync::Arc;
+
+use cgp::core::component::{AsDyn, UseDyn};
+use cgp_error_anyhow::UseAnyhowError;
+
 #[derive(HasField)]
 pub struct App {
     pub smtp_relay: String,
@@ -46,7 +51,8 @@ delegate_components! {
 }
 ```
 
-`NotifyByEmail` and `NotifyBySlack` are ordinary providers, written with
+The entry for errors chooses `anyhow`, through the crate `cgp-error-anyhow`, and has no part in the
+choice of the notifier. `NotifyByEmail` and `NotifyBySlack` are ordinary providers, written with
 [`#[cgp_impl]`](../components/cgp_impl.md). `AsDyn` turns the one that the configuration names into
 the value for the field:
 
@@ -100,8 +106,8 @@ dispatch](../enum-dispatch/index.md).
 
 ## Rules for the group
 
-- **Import `UseDyn` and `AsDyn`** from `cgp::core::component`. The attribute needs no import of its
-  own.
+- **Import `UseDyn` and `AsDyn`** from `cgp::core::component`, as in the example. The attribute
+  needs no import of its own.
 - **The choice is among the providers that the program names.** `notifier_from_config` lists them,
   and a provider that is missing there needs a new build.
 - **The context has to satisfy each provider that it may hold.** `App` has the settings for email
