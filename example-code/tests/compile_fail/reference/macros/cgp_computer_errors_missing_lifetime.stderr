@@ -1,0 +1,13 @@
+error: missing lifetime in associated type
+ --> tests/compile_fail/reference/macros/cgp_computer_errors_missing_lifetime.rs:7:29
+  |
+7 | pub fn first(text: &str) -> &str {
+  |                             ^ this lifetime must come from the implemented type
+  |
+note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
+ --> $CARGO/cgp-handler-$VERSION/src/components/computer.rs
+help: add a lifetime to the impl block and use it in the trait and associated type
+  |
+6 + <'a>
+7 ~ pub fn first(text: &'astr) -> &'a str {
+  |

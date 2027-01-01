@@ -1,32 +1,95 @@
-//! Code from `docs/reference/components/send_runner.md` — `CanSendRun`.
+//! Code from `docs/reference/handlers/components/send_runner.md` — *`CanSendRun`*.
 //!
-//! Pins the concrete `SendRunner` proxy from the page's Examples, together with the `SpawnAndRun`
-//! spawner that consumes it and the cast needed to compile and run them: a base `RunWithFooBar`
-//! runner, a `UseDelegate` table, and a `dummy_spawn` standing in for `tokio::spawn`. It follows the
-//! library's own async-and-send spawn test. The proxy is what discharges the `Send` bound at the
-//! concrete context.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/components/`.
 
-/// ## Examples
-pub mod examples {
-    use core::convert::Infallible;
-    use core::future::Future;
-
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::extra::run::{
-        CanRun, CanSendRun, Runner, RunnerComponent, SendRunner, SendRunnerComponent,
-    };
+/// The two examples at the top of the page. The task and its provider are those of the page on
+/// `CanRun`.
+pub mod example {
+    use cgp::extra::run::{CanSendRun, Runner, RunnerComponent};
     use cgp::prelude::*;
-    use futures::executor::block_on;
 
-    // Stands in for `tokio::spawn`: it demands the future be `Send + 'static`.
-    fn dummy_spawn<F>(_future: F)
+    #[cgp_impl(new RunInBackground<Task>)]
+    #[uses(CanSendRun<Task>, Clone, Send)]
+    #[use_type(HasErrorType.Error)]
+    impl<Code, Task: 'static> Runner<Code>
     where
-        F: Future + Send + 'static,
-        F::Output: Send + 'static,
+        Self: 'static,
     {
+        async fn run(&self, _code: PhantomData<Code>) -> Result<(), Error> {
+            let app = self.clone();
+
+            tokio::spawn(async move {
+                if let Err(error) = app.send_run(PhantomData::<Task>).await {
+                    eprintln!("the task failed: {error:?}");
+                }
+            });
+
+            Ok(())
+        }
     }
 
-    #[cgp_impl(new RunWithFooBar)]
+    use cgp::extra::run::{CanRun, SendRunner, SendRunnerComponent};
+    use cgp_error_anyhow::UseAnyhowError;
+
+    pub struct CleanInBackground;
+
+    #[cgp_impl(new SendCleanCache)]
+    impl SendRunner<CleanCache> for App {
+        async fn send_run(&self, code: PhantomData<CleanCache>) -> Result<(), anyhow::Error> {
+            self.run(code).await
+        }
+    }
+
+    delegate_components! {
+        App {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.run.RunnerComponent.CleanCache: RemoveCacheDir,
+            @cgp.extra.run.RunnerComponent.CleanInBackground: RunInBackground<CleanCache>,
+            @cgp.extra.run.SendRunnerComponent.CleanCache: SendCleanCache,
+        }
+    }
+
+    use super::super::runner::example::{CleanCache, RemoveCacheDir};
+
+    #[derive(Clone, HasField)]
+    pub struct App {
+        pub cache_dir: String,
+    }
+
+    #[tokio::test]
+    async fn the_cache_is_cleaned_meanwhile() {
+        let dir = std::env::temp_dir().join("cgp-website-send-runner");
+        std::fs::create_dir_all(&dir).unwrap();
+        let app = App {
+            cache_dir: dir.to_str().unwrap().to_owned(),
+        };
+
+        app.run(PhantomData::<CleanInBackground>).await.unwrap();
+
+        for _ in 0..500 {
+            if !dir.exists() {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        }
+
+        panic!("the task did not run");
+    }
+}
+
+/// ## Forms: the direct impl, in a context without the namespace.
+pub mod forms {
+    use std::io;
+
+    use cgp::core::error::error_type_provider;
+    use cgp::extra::run::{CanRun, CanSendRun, Runner, RunnerComponent};
+    use cgp::prelude::*;
+
+    use super::super::runner::example::CleanCache;
+
+    #[cgp_impl(new DoNothing)]
     #[use_type(HasErrorType.Error)]
     impl<Code> Runner<Code> {
         async fn run(&self, _code: PhantomData<Code>) -> Result<(), Error> {
@@ -34,51 +97,28 @@ pub mod examples {
         }
     }
 
-    #[cgp_impl(new SpawnAndRun<InCode>: RunnerComponent)]
-    #[use_type(HasErrorType.Error)]
-    impl<Code, InCode> Runner<Code>
-    where
-        Self: 'static + Send + Clone + CanSendRun<InCode>,
-    {
-        async fn run(&self, _code: PhantomData<Code>) -> Result<(), Error> {
-            let context = self.clone();
-
-            dummy_spawn(async move {
-                let _ = context.send_run(PhantomData).await;
-            });
-
-            Ok(())
-        }
-    }
-
-    #[derive(Clone)]
     pub struct App;
-
-    pub struct ActionA;
-    pub struct ActionB;
 
     delegate_components! {
         App {
             open RunnerComponent;
+            type error_type_provider::Error = io::Error;
 
-            ErrorTypeProviderComponent: UseType<Infallible>,
-            @RunnerComponent.ActionA: RunWithFooBar,
-            @RunnerComponent.ActionB: SpawnAndRun<ActionA>,
+            @RunnerComponent.CleanCache: DoNothing,
         }
     }
 
-    // Because this impl names the concrete `App` and `ActionA`, the future `context.run(code)` produces
-    // has a fully known type, so the compiler can prove it is `Send` and satisfy the `+ Send` bound.
-    #[cgp_provider]
-    impl SendRunner<App, ActionA> for App {
-        async fn send_run(context: &App, code: PhantomData<ActionA>) -> Result<(), Infallible> {
-            context.run(code).await
+    impl CanSendRun<CleanCache> for App {
+        async fn send_run(&self, code: PhantomData<CleanCache>) -> Result<(), io::Error> {
+            self.run(code).await
         }
     }
 
-    #[test]
-    fn the_proxy_lets_a_task_be_spawned() {
-        let app = App;
-        block_on(app.run(PhantomData::<ActionB>)).unwrap();
+    #[tokio::test]
+    async fn the_task_runs() {
+        tokio::spawn(async { App.send_run(PhantomData::<CleanCache>).await })
+            .await
+            .unwrap()
+            .unwrap();
     }
 }

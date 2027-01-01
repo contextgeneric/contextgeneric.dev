@@ -1,0 +1,16 @@
+error[E0034]: multiple applicable items in scope
+  --> tests/compile_fail/reference/components/handler_components_call_by_path.rs:31:10
+   |
+31 |     App::compute(app, PhantomData::<()>, 21.5);
+   |          ^^^^^^^ multiple `compute` found
+   |
+   = note: candidate #1 is defined in an impl of the trait `CanCompute` for the type `__Context__`
+   = note: candidate #2 is defined in an impl of the trait `Computer` for the type `__Provider__`
+help: use fully-qualified syntax to disambiguate
+   |
+31 -     App::compute(app, PhantomData::<()>, 21.5);
+31 +     <App as Computer>::compute(app, PhantomData::<()>, 21.5);
+   |
+31 -     App::compute(app, PhantomData::<()>, 21.5);
+31 +     CanCompute::compute(app, PhantomData::<()>, 21.5);
+   |

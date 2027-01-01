@@ -12,8 +12,6 @@
 /// takes precedence over the pattern in the test. Remove the line, and the fixture, with the page's
 /// revision.
 const ACCEPTED_NOW: &[&str] = &[
-    "reference/components/handler_common_mistakes_bundle_on_a_plain_computer.rs", // waits for its page
-    "reference/components/producer_common_mistakes_bundle_on_a_plain_producer.rs", // waits for its page
     "reference/providers/promote_try_computer_common_mistakes_hand_written_base.rs", // waits for its page
 ];
 

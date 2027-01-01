@@ -1,0 +1,5 @@
+error: cannot find attribute `implicit` in this scope
+ --> tests/compile_fail/reference/macros/cgp_computer_errors_implicit.rs:7:32
+  |
+7 | pub fn correct(celsius: f64, #[implicit] offset: f64) -> f64 {
+  |                                ^^^^^^^^

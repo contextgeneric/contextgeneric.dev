@@ -1,0 +1,5 @@
+error: Producer functions cannot return `impl Trait`
+ --> tests/compile_fail/reference/macros/cgp_producer_errors_impl_trait.rs:6:17
+  |
+6 | pub fn one() -> impl Copy {
+  |                 ^^^^^^^^^

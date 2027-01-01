@@ -1,0 +1,10 @@
+error[E0428]: the name `Circle` is defined multiple times
+ --> tests/compile_fail/reference/macros/cgp_computer_errors_same_name.rs:9:8
+  |
+6 | pub struct Circle(pub f64);
+  | --------------------------- previous definition of the type `Circle` here
+...
+9 | pub fn circle(radius: f64) -> Circle {
+  |        ^^^^^^ `Circle` redefined here
+  |
+  = note: `Circle` must be defined only once in the type namespace of this module

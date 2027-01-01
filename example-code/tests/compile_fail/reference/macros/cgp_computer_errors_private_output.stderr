@@ -1,0 +1,10 @@
+error[E0446]: private type `Circle` in public interface
+ --> tests/compile_fail/reference/macros/cgp_computer_errors_private_output.rs:7:1
+  |
+5 | struct Circle(f64);
+  | ------------- `Circle` declared as private
+6 |
+7 | #[cgp_computer]
+  | ^^^^^^^^^^^^^^^ can't leak private type
+  |
+  = note: this error originates in the attribute macro `cgp_computer` (in Nightly builds, run with -Z macro-backtrace for more info)

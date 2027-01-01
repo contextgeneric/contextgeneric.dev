@@ -1,0 +1,22 @@
+error: missing lifetime in associated type
+  --> tests/compile_fail/reference/components/computer_ref_errors_borrowed_output.rs:10:19
+   |
+ 9 | impl<Code> ComputerRef<Code, str> {
+   |     ------ you could add a lifetime on the impl block, if the trait or the self type could have one
+10 |     type Output = &str;
+   |                   ^ this lifetime must come from the implemented type
+   |
+note: in the trait the associated type is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type
+  --> $CARGO/cgp-handler-$VERSION/src/components/computer.rs
+
+error[E0106]: missing lifetime specifier
+  --> tests/compile_fail/reference/components/computer_ref_errors_borrowed_output.rs:12:68
+   |
+12 |     fn compute_ref(&self, _code: PhantomData<Code>, text: &str) -> &str {
+   |                    -                                      ----     ^ expected named lifetime parameter
+   |
+   = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from `__context__` or `text`
+help: consider introducing a named lifetime parameter
+   |
+12 |     fn compute_ref<'a>(&'a self, _code: PhantomData<Code>, text: &'a str) -> &'a str {
+   |                   ++++  ++                                        ++          ++

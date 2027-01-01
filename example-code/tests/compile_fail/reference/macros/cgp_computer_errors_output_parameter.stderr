@@ -1,0 +1,13 @@
+error: the parameter `T` appears in no argument type, so the generated `Computer` impl cannot determine it; take an argument whose type names `T`, or write the provider by hand as a `Computer` impl on a provider generic over `T`
+ --> tests/compile_fail/reference/macros/cgp_computer_errors_output_parameter.rs:8:14
+  |
+8 | pub fn parse<T: FromStr>(text: String) -> Option<T> {
+  |              ^
+
+warning: unused import: `core::str::FromStr`
+ --> tests/compile_fail/reference/macros/cgp_computer_errors_output_parameter.rs:5:5
+  |
+5 | use core::str::FromStr;
+  |     ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default

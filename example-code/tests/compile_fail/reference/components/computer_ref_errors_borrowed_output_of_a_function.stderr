@@ -1,0 +1,22 @@
+error[E0277]: the trait bound `PromoteRef<Same>: ComputerRef<App, (), str>` is not satisfied
+  --> tests/compile_fail/reference/components/computer_ref_errors_borrowed_output_of_a_function.rs:25:9
+   |
+25 |         ComputerRefComponent: ((), str),
+   |         ^^^^^^^^^^^^^^^^^^^^ the trait `ComputerRef<App, (), str>` is not implemented for `PromoteRef<Same>`
+   |
+help: the trait `ComputerRef<App, (), str>` is not implemented for `PromoteRef<Same>`
+      but trait `ComputerRef<App, (), str>` is implemented for it
+  --> $CARGO/cgp-handler-$VERSION/src/providers/promote_ref.rs
+   = note: required for `Same` to implement `ComputerRef<App, (), str>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerRefComponent, Nil>>>>>` to implement `IsProviderFor<ComputerRefComponent, App, ((), str)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerRefComponent, ((), str)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/components/computer_ref_errors_borrowed_output_of_a_function.rs:23:1
+   |
+23 | / check_components! {
+24 | |     App {
+25 | |         ComputerRefComponent: ((), str),
+26 | |     }
+27 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

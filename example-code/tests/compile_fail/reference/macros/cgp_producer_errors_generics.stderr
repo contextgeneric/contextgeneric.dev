@@ -1,0 +1,5 @@
+error: Producer functions must have empty generic parameters
+ --> tests/compile_fail/reference/macros/cgp_producer_errors_generics.rs:6:14
+  |
+6 | pub fn empty<T: Default>() -> T {
+  |              ^^^^^^^^^^

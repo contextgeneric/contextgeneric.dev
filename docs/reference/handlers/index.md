@@ -1,16 +1,130 @@
 ---
-title: 'Handlers'
+title: 'Chain computations in a wiring table'
 sidebar_label: 'Overview'
 sidebar_position: 0
-description: 'The CGP constructs for computations with a common interface, which a context can chain, adapt, and dispatch in its wiring.'
+description: 'Write each step of a computation as a Rust function, and let an application chain, replace, and adapt the steps in its wiring table.'
 ---
 
 # Handlers
 
-These constructs of [Context-Generic Programming (CGP)](/docs/) give computations a common interface,
-so that a context can chain and replace them in its wiring.
+A handler is one step of a computation: it takes an input and returns an output. In [Context-Generic
+Programming (CGP)](/docs/), every step has the same interface, so an application can chain steps in
+its wiring, and replace one without a change to the others.
+
+## Example
+
+A weather station reports its temperature as text. Three functions turn the text into a line for a
+display, and the application runs them in a row:
+
+```rust
+use cgp::extra::handler::{CanTryCompute, PipeHandlers, TryComputerComponent};
+use cgp::prelude::*;
+use cgp_error_anyhow::UseAnyhowError;
+
+#[cgp_computer]
+pub fn parse_celsius(text: String) -> Result<f64, anyhow::Error> {
+    Ok(text.trim().parse()?)
+}
+
+#[cgp_computer]
+pub fn to_fahrenheit(celsius: f64) -> f64 {
+    celsius * 1.8 + 32.0
+}
+
+#[cgp_computer]
+pub fn show_degrees(degrees: f64) -> String {
+    format!("{degrees:.1}°")
+}
+
+pub struct App;
+
+delegate_components! {
+    App {
+        namespace DefaultNamespace;
+
+        @cgp.core.error: UseAnyhowError,
+        @cgp.extra.handler.TryComputerComponent:
+            PipeHandlers<Product![ParseCelsius, ToFahrenheit, ShowDegrees]>,
+    }
+}
+
+pub fn display(text: String) -> Result<String, anyhow::Error> {
+    App.try_compute(PhantomData::<()>, text)
+}
+```
+
+`display("21.5".to_owned())` returns `70.7°`. For a text that is not a number, the chain stops at
+the first step and returns its error. An application that displays Celsius leaves `ToFahrenheit` out
+of its list, and uses the same functions.
+
+## The common interface
+
+[`#[cgp_computer]`](./components/cgp_computer.md) turns each function into a
+[provider](/docs/reference/glossary#provider), which has the name of the function in PascalCase. The
+table can name it, as it names `ParseCelsius`.
+
+All steps are called in the same way. `try_compute` takes the input, and before it a type that names
+the computation. An application with a single computation uses `()` there. One with several gives
+each [a name of its own](./components/index.md#several-computations).
+
+Two steps fit together when the output of the first is the input of the second. The compiler checks
+this for the whole list.
+
+## Fallible and async steps
+
+`parse_celsius` can fail, and the other two functions cannot. They stand in one list all the same,
+since a step that never fails can serve where failure is allowed. In the same way, a synchronous
+step can serve in an async chain. The opposite does not work: a step that fails or waits needs a
+chain that allows it.
+
+So there are four main forms of a handler, and an application chooses one for each computation:
+
+| | Cannot fail | Can fail |
+| --- | --- | --- |
+| Synchronous | [`Computer`](./components/computer.md) | [`TryComputer`](./components/try_computer.md) |
+| Async | [`AsyncComputer`](./components/async_computer.md) | [`Handler`](./components/handler.md) |
+
+[Handlers](/docs/concepts/handlers) explains the idea, and the [expression
+example](/docs/projects/cgp-examples/expression) is a program that is built from them.
+
+## When to use it
+
+Handlers are for computations that an application puts together. For a single operation, write a
+function or a method:
+
+| You want to | Use |
+| --- | --- |
+| Call one operation on a context | [`#[cgp_fn]`](../functions/cgp_fn.md) |
+| Let each application choose how one operation works | A [component](../components/index.md) of your own |
+| Chain steps, or replace one in a chain | [`PipeHandlers`](./combinators/pipe_handlers.md) |
+| Give each variant of an enum a step of its own | [`UseDispatch`](../enum-dispatch/index.md) |
+| The same for an enum inside a tuple, or behind a reference | The [dispatch combinators](./dispatch/index.md) |
+| Stop a chain early for another reason than an error | The [monads](./monads/index.md) |
+| Run a task that has no input and no output | [`CanRun`](./components/runner.md) |
+
+A component of your own gives the operation a name and a signature, such as `app.notify(..)`. A
+handler gives up both, and gets the chains in return.
+
+## Rules for the group
+
+- **Imports:** `#[cgp_computer]` and `#[cgp_producer]` are in the prelude. The other names come from
+  `cgp::extra::handler`, the dispatch combinators from `cgp::extra::dispatch`, and the monads from
+  the modules of `cgp::extra::monad`.
+- **Paths:** in a context that joins `DefaultNamespace`, the handler components are wired below
+  `@cgp.extra.handler`, as in the example.
+- **One error type:** every step that fails returns the
+  [error type of the context](../error-handling/has_error_type.md).
+- **[`cargo cgp check`](/docs/tooling/cargo-cgp/check) names the step that does not fit.** With the
+  last two steps of the example swapped, and a [check](../checking/check_components.md) of the
+  entry, it reports:
+
+  ```text
+  `ToFahrenheit` implements `Computer` only with `Input = f64`, not `Input = String`
+  ```
 
 ## The constructs
+
+Each part has a page with a line on every construct:
 
 | Part | Constructs |
 | --- | --- |

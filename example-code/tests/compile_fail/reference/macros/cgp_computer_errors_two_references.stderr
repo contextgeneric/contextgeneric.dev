@@ -1,0 +1,99 @@
+error[E0277]: the trait bound `PromoteRef<Step>: ComputerRef<App, (), (u64, u64)>` is not satisfied
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_two_references.rs:25:9
+   |
+25 |         ComputerRefComponent: ((), (u64, u64)),
+   |         ^^^^^^^^^^^^^^^^^^^^ the trait `ComputerRef<App, (), (u64, u64)>` is not implemented for `PromoteRef<Step>`
+   |
+help: the trait `ComputerRef<Context, Code, Input>` is conditionally implemented for `PromoteRef<Provider>`
+  --> $CARGO/cgp-handler-$VERSION/src/providers/promote_ref.rs
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/promote_ref.rs
+   |
+   = note: unsatisfied requirement introduced here: `for<'a> <Step as Computer<App, (), &'a (u64, u64)>>::Output == _`
+   |
+   = note: unsatisfied requirement introduced here: `for<'a> <Step as Computer<App, (), &'a (u64, u64)>>::Output == _`
+   |
+   = note: unsatisfied requirement introduced here: `for<'a> Step: Computer<App, (), &'a (u64, u64)>`
+   = note: required for `Step` to implement `ComputerRef<App, (), (u64, u64)>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerRefComponent, Nil>>>>>` to implement `IsProviderFor<ComputerRefComponent, App, ((), (u64, u64))>`
+   = note: required for `App` to implement `CanUseComponent<ComputerRefComponent, ((), (u64, u64))>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_two_references.rs:23:1
+   |
+23 | / check_components! {
+24 | |     App {
+25 | |         ComputerRefComponent: ((), (u64, u64)),
+26 | |     }
+27 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Step: DelegateComponent<ComputerComponent>` is not satisfied
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_two_references.rs:25:9
+   |
+25 |         ComputerRefComponent: ((), (u64, u64)),
+   |         ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<ComputerComponent>` is not implemented for `Step`
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_two_references.rs:9:8
+   |
+ 9 | pub fn step(a: &u64, b: &u64) -> u64 {
+   |        ^^^^
+   = help: `Step` implements trait `DelegateComponent<Key>`:
+             DelegateComponent<AsyncComputerComponent>
+             DelegateComponent<AsyncComputerRefComponent>
+             DelegateComponent<ComputerRefComponent>
+             DelegateComponent<HandlerComponent>
+             DelegateComponent<HandlerRefComponent>
+             DelegateComponent<TryComputerComponent>
+             DelegateComponent<TryComputerRefComponent>
+   = note: required for `Step` to implement `for<'a> Computer<App, (), &'a (u64, u64)>`
+   = note: required for `PromoteRef<Step>` to implement `IsProviderFor<ComputerRefComponent, App, ((), (u64, u64))>`
+   = note: 2 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerRefComponent, Nil>>>>>` to implement `IsProviderFor<ComputerRefComponent, App, ((), (u64, u64))>`
+   = note: required for `App` to implement `CanUseComponent<ComputerRefComponent, ((), (u64, u64))>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_two_references.rs:23:1
+   |
+23 | / check_components! {
+24 | |     App {
+25 | |         ComputerRefComponent: ((), (u64, u64)),
+26 | |     }
+27 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `for<'a> Step: IsProviderFor<ComputerComponent, App, ((), &'a (u64, u64))>` is not satisfied
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_two_references.rs:25:9
+   |
+25 |         ComputerRefComponent: ((), (u64, u64)),
+   |         ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `for<'a> IsProviderFor<ComputerComponent, App, ((), &'a (u64, u64))>` is not implemented for `Step`
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_two_references.rs:9:8
+   |
+ 9 | pub fn step(a: &u64, b: &u64) -> u64 {
+   |        ^^^^
+   = help: `Step` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, __Params__>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__>
+             IsProviderFor<ComputerComponent, __Context__, (__Code__, (&u64, &u64))>
+             IsProviderFor<ComputerRefComponent, __Context__, __Params__>
+             IsProviderFor<HandlerComponent, __Context__, __Params__>
+             IsProviderFor<HandlerRefComponent, __Context__, __Params__>
+             IsProviderFor<TryComputerComponent, __Context__, __Params__>
+             IsProviderFor<TryComputerRefComponent, __Context__, __Params__>
+   = note: required for `Step` to implement `for<'a> Computer<App, (), &'a (u64, u64)>`
+   = note: required for `PromoteRef<Step>` to implement `IsProviderFor<ComputerRefComponent, App, ((), (u64, u64))>`
+   = note: 2 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerRefComponent, Nil>>>>>` to implement `IsProviderFor<ComputerRefComponent, App, ((), (u64, u64))>`
+   = note: required for `App` to implement `CanUseComponent<ComputerRefComponent, ((), (u64, u64))>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_two_references.rs:23:1
+   |
+23 | / check_components! {
+24 | |     App {
+25 | |         ComputerRefComponent: ((), (u64, u64)),
+26 | |     }
+27 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,104 +1,52 @@
-//! Code from `docs/reference/components/handler/async_computer_ref.md` — `AsyncComputerRef`.
-//!
-//! Pins the `CountWords` provider from the page's Examples, wired onto a context and awaited through
-//! `CanComputeAsyncRef` over a borrowed input, and, from the Usage section, `PromoteRef` answering an
-//! owned input that dereferences to it.
+//! Code from `docs/reference/handlers/components/async_computer_ref.md` — *`AsyncComputerRef`*.
 
-/// ## Usage
-///
-/// Through `PromoteRef`, an `AsyncComputerRef` provider answers `compute_async` for an owned input that
-/// dereferences to its `Input`.
-pub mod usage {
-    use core::marker::PhantomData;
-
-    use cgp::extra::handler::AsyncComputerComponent;
-    use cgp::extra::handler::AsyncComputerRef;
-    use cgp::extra::handler::AsyncComputerRefComponent;
-    use cgp::extra::handler::{CanComputeAsync, PromoteRef};
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::handler::{AsyncComputerRef, AsyncComputerRefComponent, CanComputeAsyncRef};
     use cgp::prelude::*;
+    use tokio::sync::mpsc::Sender;
 
-    #[cgp_new_provider]
-    impl<Context, Code> AsyncComputerRef<Context, Code, String> for CountWords {
-        type Output = usize;
+    #[cgp_impl(new SendLine)]
+    impl<Code> AsyncComputerRef<Code, str> {
+        type Output = bool;
 
         async fn compute_async_ref(
-            _context: &Context,
+            &self,
             _code: PhantomData<Code>,
-            input: &String,
-        ) -> usize {
-            input.split_whitespace().count()
+            line: &str,
+            #[implicit] display: &Sender<String>,
+        ) -> bool {
+            display.send(line.to_owned()).await.is_ok()
         }
     }
 
-    pub struct App;
+    #[derive(HasField)]
+    pub struct Station {
+        pub display: Sender<String>,
+    }
 
     delegate_components! {
-        App {
-            AsyncComputerComponent: PromoteRef<CountWords>,
+        Station {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.AsyncComputerRefComponent: SendLine,
         }
     }
 
-    check_components! {
-        App {
-            AsyncComputerComponent: ((), Box<String>),
-        }
+    pub async fn show(station: &Station, line: &str) -> bool {
+        station.compute_async_ref(PhantomData::<()>, line).await
     }
 
-    #[test]
-    fn the_owned_input_is_dereferenced() {
-        let text = Box::new("two words".to_owned());
-        assert_eq!(
-            futures::executor::block_on(App.compute_async(PhantomData::<()>, text)),
-            2
-        );
-    }
-}
+    #[tokio::test]
+    async fn the_display_gets_the_line() {
+        let (display, mut lines) = tokio::sync::mpsc::channel(1);
+        let station = Station { display };
 
-/// ## Examples
-pub mod examples {
-    use core::marker::PhantomData;
+        assert!(show(&station, "70.7°").await);
+        assert_eq!(lines.recv().await.as_deref(), Some("70.7°"));
 
-    use cgp::extra::handler::AsyncComputerRef;
-    use cgp::extra::handler::AsyncComputerRefComponent;
-    use cgp::extra::handler::CanComputeAsyncRef;
-    use cgp::prelude::*;
+        drop(lines);
 
-    #[cgp_new_provider]
-    impl<Context, Code> AsyncComputerRef<Context, Code, String> for CountWords {
-        type Output = usize;
-
-        async fn compute_async_ref(
-            _context: &Context,
-            _code: PhantomData<Code>,
-            input: &String,
-        ) -> usize {
-            input.split_whitespace().count()
-        }
-    }
-
-    pub struct App;
-
-    delegate_components! {
-        App {
-            AsyncComputerRefComponent: CountWords,
-        }
-    }
-
-    check_components! {
-        App {
-            AsyncComputerRefComponent: ((), String),
-        }
-    }
-
-    pub async fn run(app: &App, text: &String) -> usize {
-        app.compute_async_ref(PhantomData::<()>, text).await
-    }
-
-    #[test]
-    fn run_counts_the_words_and_keeps_the_input() {
-        let text = "hello context generic world".to_owned();
-
-        assert_eq!(futures::executor::block_on(run(&App, &text)), 4);
-        assert_eq!(text.len(), 27);
+        assert!(!show(&station, "70.7°").await);
     }
 }

@@ -1,0 +1,25 @@
+error: future cannot be sent between threads safely
+  --> tests/compile_fail/reference/components/send_runner_errors_can_run.rs:18:9
+   |
+18 | /         tokio::spawn(async move {
+19 | |             if let Err(error) = app.run(PhantomData::<Task>).await {
+20 | |                 eprintln!("the task failed: {error:?}");
+21 | |             }
+22 | |         });
+   | |__________^ future created by async block is not `Send`
+   |
+   = help: within `{async block@$DIR/tests/compile_fail/reference/components/send_runner_errors_can_run.rs:18:22: 18:32}`, the trait `Send` is not implemented for `impl Future<Output = Result<(), <__Context__ as cgp::prelude::HasErrorType>::Error>>`
+note: `<__Context__ as CanRun<Task>>::run` is an `async fn` in trait, which does not automatically imply that its future is `Send`
+  --> $CARGO/cgp-run-$VERSION/src/lib.rs
+note: future is not `Send` as it awaits another future which is not `Send`
+  --> tests/compile_fail/reference/components/send_runner_errors_can_run.rs:19:33
+   |
+19 |             if let Err(error) = app.run(PhantomData::<Task>).await {
+   |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ await occurs here on type `impl Future<Output = Result<(), <__Context__ as cgp::prelude::HasErrorType>::Error>>`, which is not `Send`
+note: required by a bound in `tokio::spawn`
+  --> $CARGO/tokio-$VERSION/src/task/spawn.rs
+   |
+   |     pub fn spawn<F>(future: F) -> JoinHandle<F::Output>
+   |     where
+   |         F: Future + Send + 'static,
+   |                     ^^^^ required by this bound in `spawn`

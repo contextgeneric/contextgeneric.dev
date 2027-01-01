@@ -1,144 +1,99 @@
-//! Code from `docs/reference/components/handler/async_computer.md` — `AsyncComputer`.
-//!
-//! Pins the `DoubleAsync` provider from the page's Examples, wired onto a context and awaited through
-//! `CanComputeAsync`, and the providers the page's Usage section lists: a promoted synchronous
-//! computer, a `#[cgp_computer]` async function, and `UseField`.
+//! Code from `docs/reference/handlers/components/async_computer.md` — *`AsyncComputer`*.
 
-/// ## Usage
-///
-/// A synchronous `Computer` answers the async slot through `PromoteAsync`.
-pub mod usage {
-    use core::marker::PhantomData;
+/// The example at the top of the page.
+pub mod example {
+    use core::time::Duration;
 
-    use cgp::extra::handler::AsyncComputerComponent;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::{CanComputeAsync, PromoteAsync};
+    use cgp::extra::handler::{AsyncComputer, AsyncComputerComponent, CanComputeAsync};
     use cgp::prelude::*;
 
-    #[cgp_new_provider]
-    impl<Context, Code> Computer<Context, Code, u64> for Double {
-        type Output = u64;
+    #[cgp_impl(new Throttle)]
+    impl<Code, Input> AsyncComputer<Code, Input> {
+        type Output = Input;
 
-        fn compute(_context: &Context, _code: PhantomData<Code>, input: u64) -> u64 {
-            input * 2
+        async fn compute_async(
+            &self,
+            _code: PhantomData<Code>,
+            input: Input,
+            #[implicit] pause: Duration,
+        ) -> Input {
+            tokio::time::sleep(pause).await;
+            input
         }
     }
 
-    pub struct App;
+    #[derive(HasField)]
+    pub struct Station {
+        pub pause: Duration,
+    }
 
     delegate_components! {
-        App {
-            AsyncComputerComponent: PromoteAsync<Double>,
+        Station {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.AsyncComputerComponent: Throttle,
         }
     }
 
-    check_components! {
-        App {
-            AsyncComputerComponent: ((), u64),
-        }
+    pub async fn pass_on(station: &Station, celsius: f64) -> f64 {
+        station.compute_async(PhantomData::<()>, celsius).await
     }
 
-    #[test]
-    fn the_promoted_computer_answers_compute_async() {
-        let output = futures::executor::block_on(App.compute_async(PhantomData::<()>, 21));
-        assert_eq!(output, 42);
-    }
+    #[tokio::test]
+    async fn the_reading_comes_later() {
+        let station = Station {
+            pause: Duration::from_millis(20),
+        };
+        let start = std::time::Instant::now();
 
-    /// `#[cgp_computer]` on an `async fn` implements `AsyncComputer` directly, and `UseField<Tag>`
-    /// forwards the async computation to a field whose value computes it.
-    pub mod sources {
-        use core::marker::PhantomData;
-
-        use cgp::core::field::impls::UseField;
-        use cgp::extra::handler::AsyncComputerComponent;
-        use cgp::extra::handler::CanComputeAsync;
-        use cgp::prelude::*;
-
-        #[cgp_computer]
-        async fn double_later(input: u64) -> u64 {
-            input * 2
-        }
-
-        pub struct Doubler;
-
-        delegate_components! {
-            Doubler {
-                AsyncComputerComponent: DoubleLater,
-            }
-        }
-
-        #[derive(HasField)]
-        pub struct App {
-            pub doubler: Doubler,
-        }
-
-        delegate_components! {
-            App {
-                AsyncComputerComponent: UseField<Symbol!("doubler")>,
-            }
-        }
-
-        check_components! {
-            App {
-                AsyncComputerComponent: ((), u64),
-            }
-        }
-
-        #[test]
-        fn both_sources_answer_compute_async() {
-            let app = App { doubler: Doubler };
-
-            assert_eq!(
-                futures::executor::block_on(Doubler.compute_async(PhantomData::<()>, 21)),
-                42
-            );
-            assert_eq!(
-                futures::executor::block_on(app.compute_async(PhantomData::<()>, 21)),
-                42
-            );
-        }
+        assert_eq!(pass_on(&station, 21.5).await, 21.5);
+        assert!(start.elapsed() >= Duration::from_millis(20));
     }
 }
 
-/// ## Examples
-pub mod examples {
-    use core::marker::PhantomData;
-
-    use cgp::extra::handler::AsyncComputer;
-    use cgp::extra::handler::AsyncComputerComponent;
-    use cgp::extra::handler::CanComputeAsync;
+/// ## Forms: an `async fn`, a `Computer`, and a field.
+pub mod forms {
+    use cgp::core::field::impls::UseField;
+    use cgp::extra::handler::{AsyncComputerComponent, CanComputeAsync, PromoteAsync};
     use cgp::prelude::*;
 
-    #[cgp_new_provider]
-    impl<Context, Code> AsyncComputer<Context, Code, u64> for DoubleAsync {
-        type Output = u64;
+    use crate::reference::components::handler::computer::example::ToFahrenheit;
 
-        async fn compute_async(_context: &Context, _code: PhantomData<Code>, input: u64) -> u64 {
-            input * 2
-        }
+    #[cgp_computer]
+    pub async fn wait(input: u8) -> u8 {
+        tokio::task::yield_now().await;
+        input
     }
 
-    pub struct App;
+    pub struct Inner;
 
     delegate_components! {
-        App {
-            AsyncComputerComponent: DoubleAsync,
+        Inner {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.AsyncComputerComponent.<Code> Code.u8: Wait,
+            @cgp.extra.handler.AsyncComputerComponent.<Code> Code.f64: PromoteAsync<ToFahrenheit>,
         }
     }
 
-    check_components! {
-        App {
-            AsyncComputerComponent: ((), u64),
+    #[derive(HasField)]
+    pub struct Outer {
+        pub inner: Inner,
+    }
+
+    delegate_components! {
+        Outer {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.AsyncComputerComponent: UseField<Symbol!("inner")>,
         }
     }
 
-    pub async fn run(app: &App) -> u64 {
-        app.compute_async(PhantomData::<()>, 21).await
-    }
+    #[tokio::test]
+    async fn each_source_serves() {
+        let outer = Outer { inner: Inner };
 
-    #[test]
-    fn run_awaits_the_doubled_input() {
-        assert_eq!(futures::executor::block_on(run(&App)), 42);
+        assert_eq!(outer.compute_async(PhantomData::<()>, 1u8).await, 1);
+        assert_eq!(outer.compute_async(PhantomData::<()>, 0.0).await, 32.0);
     }
 }

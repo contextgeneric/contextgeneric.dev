@@ -1,25 +1,18 @@
-//! Code from `docs/reference/components/handler/computer_ref.md` — `ComputerRef`.
+//! Code from `docs/reference/handlers/components/computer_ref.md` — *`ComputerRef`*.
 //!
-//! Pins the `StringLength` provider from the page's Examples, wired for the borrowed input and, through
-//! `PromoteRef`, for an owned input that dereferences to it, and the reference-parameter function
-//! Common mistakes gives as the fix. The owned-input computer that cannot answer the borrowed slot is a
-//! trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/components/`.
 
-/// ## Examples
-pub mod examples {
-    use core::marker::PhantomData;
-
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::ComputerRefComponent;
-    use cgp::extra::handler::{CanCompute, CanComputeRef, ComputerRef, PromoteRef};
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::handler::{CanComputeRef, ComputerRef, ComputerRefComponent};
     use cgp::prelude::*;
 
-    #[cgp_new_provider]
-    impl<Context, Code> ComputerRef<Context, Code, String> for StringLength {
-        type Output = usize;
+    #[cgp_impl(new Average)]
+    impl<Code> ComputerRef<Code, [f64]> {
+        type Output = f64;
 
-        fn compute_ref(_context: &Context, _code: PhantomData<Code>, input: &String) -> usize {
-            input.len()
+        fn compute_ref(&self, _code: PhantomData<Code>, readings: &[f64]) -> f64 {
+            readings.iter().sum::<f64>() / readings.len() as f64
         }
     }
 
@@ -27,64 +20,80 @@ pub mod examples {
 
     delegate_components! {
         App {
-            ComputerRefComponent: StringLength,
-            ComputerComponent: PromoteRef<StringLength>,
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerRefComponent: Average,
         }
     }
 
-    check_components! {
-        App {
-            ComputerRefComponent: ((), String),
-            ComputerComponent: ((), Box<String>),
-        }
-    }
-
-    pub fn demo() {
-        let name = "hello".to_owned();
-
-        assert_eq!(App.compute_ref(PhantomData::<()>, &name), 5);
-        assert_eq!(App.compute(PhantomData::<()>, Box::new(name)), 5);
+    pub fn average(readings: &Vec<f64>) -> f64 {
+        App.compute_ref(PhantomData::<()>, readings.as_slice())
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_readings_stay() {
+        let readings = vec![1.0, 2.0];
+
+        assert_eq!(average(&readings), 1.5);
+        assert_eq!(readings.len(), 2);
     }
 }
 
-/// ## Common mistakes
-///
-/// The fix the page gives: a `#[cgp_computer]` function over a reference answers `compute_ref`. The
-/// owned-input computer behind `PromoteRef` is
-/// `tests/compile_fail/reference/components/computer_ref_common_mistakes_owned_input_computer.rs`.
-pub mod common_mistakes {
-    use core::marker::PhantomData;
-
-    use cgp::extra::handler::CanComputeRef;
-    use cgp::extra::handler::ComputerRefComponent;
+/// ### From a `Computer`, and as one.
+pub mod from_and_as_a_computer {
+    use cgp::extra::handler::{
+        CanCompute, CanComputeRef, Computer, ComputerComponent, ComputerRefComponent,
+        PromoteComputer, PromoteRef,
+    };
     use cgp::prelude::*;
 
+    use super::example::Average;
+
+    #[cgp_impl(new Count)]
+    impl<'a, Code> Computer<Code, &'a [f64]> {
+        type Output = usize;
+
+        fn compute(&self, _code: PhantomData<Code>, readings: &'a [f64]) -> usize {
+            readings.len()
+        }
+    }
+
+    pub struct Counter;
+
+    delegate_components! {
+        Counter {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerRefComponent: PromoteComputer<Count>,
+        }
+    }
+
     #[cgp_computer]
-    fn double(value: &u64) -> u64 {
-        value * 2
+    pub fn highest(readings: &[f64]) -> f64 {
+        readings.iter().copied().fold(f64::MIN, f64::max)
     }
 
     pub struct App;
 
     delegate_components! {
         App {
-            ComputerRefComponent: Double,
-        }
-    }
+            namespace DefaultNamespace;
 
-    check_components! {
-        App {
-            ComputerRefComponent: ((), u64),
+            @cgp.extra.handler.ComputerRefComponent: Highest,
+            @cgp.extra.handler.ComputerComponent: PromoteRef<Average>,
         }
     }
 
     #[test]
-    fn a_reference_parameter_answers_compute_ref() {
-        assert_eq!(App.compute_ref(PhantomData::<()>, &21), 42);
+    fn each_direction_works() {
+        assert_eq!(
+            App.compute_ref(PhantomData::<()>, [1.0, 3.0].as_slice()),
+            3.0
+        );
+        assert_eq!(App.compute(PhantomData::<()>, vec![1.0, 3.0]), 2.0);
+        assert_eq!(
+            Counter.compute_ref(PhantomData::<()>, [1.0, 3.0].as_slice()),
+            2
+        );
     }
 }

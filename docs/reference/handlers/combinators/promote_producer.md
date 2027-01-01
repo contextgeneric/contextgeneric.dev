@@ -143,7 +143,7 @@ error[E0277]: the trait bound `MagicNumber: DelegateComponent<ComputerComponent>
 ```
 
 Write the producer with `#[cgp_producer]`, or wire the hand-written producer to the bundle itself;
-the [`Producer`](../components/producer.md#common-mistakes) page shows both.
+the [`Producer`](../components/producer.md) page shows one.
 
 ## Related constructs
 
