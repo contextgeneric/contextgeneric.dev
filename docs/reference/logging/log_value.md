@@ -8,9 +8,9 @@ slug: /reference/traits/log_value
 
 # `LogValue`
 
-`LogValue` is the trait of the values that a [log](./index.md) field can have. In
-[Context-Generic Programming (CGP)](/docs/), it keeps a number a number and an error an error on the
-way to the logger.
+`LogValue` is the trait of the values that a [log](./index.md) field can have. In [Context-Generic
+Programming (CGP)](/docs/), a number reaches the logger as a number through it, and an error as an
+error.
 
 Implement it for a type of your own to use the type as `key = value`:
 

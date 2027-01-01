@@ -22,7 +22,7 @@ pub fn load_app(name: &str, cache_size: &str) -> Result<Self, Error> {
 }
 ```
 
-`App::load_app("main", "4")?` is an `App`, and not a struct that still needs `.finalize_build()`.
+`App::load_app("main", "4")?` is a finished `App`, without a call of `.finalize_build()`.
 
 ## Forms
 

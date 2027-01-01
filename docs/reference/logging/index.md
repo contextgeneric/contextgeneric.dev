@@ -1,6 +1,6 @@
 ---
 title: 'Logging with tracing or a logger of your own'
-description: 'Log from CGP functions with log_info! and its siblings, and send the lines to tracing with one wiring entry: the constructs for logging, with one program.'
+description: 'Log from CGP functions with log_info! and similar macros, and send the lines to tracing with one wiring entry: the constructs for logging, with one program.'
 sidebar_label: 'Overview'
 sidebar_position: 0
 ---
@@ -61,8 +61,8 @@ the debug line, because it shows lines from `INFO` on unless it is told otherwis
 
 The [context](/docs/reference/glossary#context) has two parts for its logs. A call of `log_info!`
 first asks the *filter*, which says whether the line is wanted. After a yes, the call computes its
-fields and its message, and hands them to the *logger*, which records them. A line that is off
-therefore costs only the question.
+fields and its message, and hands them to the *logger*, which records them. For a line that is off,
+only the filter runs.
 
 `log_info!` is a [magic method](/docs/reference/glossary#magic-method) in the form of a macro:
 [`#[handle_log]`](./handle_log.md) turns it into these two steps before the compiler sees it. The
@@ -155,7 +155,7 @@ These four are what the wiring of a context serves, with the type that they pass
 | [`CanLogWithContext`](./can_log_with_context.md) | Records a line, and lets the provider read the context |
 | [`CanLog`](./can_log.md) | Records a line from a function without a receiver |
 | [`HasCommonLogFields`](./has_common_log_fields.md) | Gives the fields that the context adds to each line |
-| [`LogEvent`](./log_event.md) | Holds the place, the message, and the fields of a line on its way to the logger |
+| [`LogEvent`](./log_event.md) | Holds the place, the message, and the fields of a line that is passed to the logger |
 
 These providers serve the traits without a library:
 

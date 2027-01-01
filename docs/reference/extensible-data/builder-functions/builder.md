@@ -45,9 +45,9 @@ The attribute stands below [`#[cgp_fn]`](../../functions/cgp_fn.md), or on a `pu
 [CGP module](../../functions/cgp_module.md). It names what the function fills, and the new method. A
 function can have one.
 
-The step is a trait with the method's name in PascalCase, here `BuildAddress`. Choose a method name
-whose trait does not collide with another item, or hide a trait of Rust: `=> send` gives a trait
-`Send`. The method also needs another name than the function.
+The step is a trait with the method's name in PascalCase, here `BuildAddress`. That name must not
+belong to another item. It can also hide a trait of Rust, as the `Send` of `=> send` does. The
+method also needs another name than the function.
 
 ### The target
 
@@ -156,7 +156,7 @@ where
 missing. A step with `..` has `CanBuildFrom` in its place, and one without a receiver starts from
 `HasBuilder::builder()`.
 
-`IsFieldBuilderStep<Tag>` and its sibling `IsRecordBuilderStep<Record>` mark a step for tools. They
+`IsFieldBuilderStep<Tag>` and `IsRecordBuilderStep<Record>` mark a step for tools. They
 are in `cgp::core::field::traits`, hold for every type, and ask for nothing.
 
 The step repeats the types of `#[use_type]` and the bounds of

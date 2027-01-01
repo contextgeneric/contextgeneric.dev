@@ -8,9 +8,9 @@ slug: /reference/types/formatted_arguments
 
 # `FormattedArguments`
 
-`FormattedArguments` is a formatted message on its way to an error. In [Context-Generic Programming
-(CGP)](/docs/), the calls of [`#[handle_error]`](./handle_error.md) pass each message to the [error
-providers](./index.md) in this type.
+`FormattedArguments` holds a formatted message that becomes an error. In [Context-Generic
+Programming (CGP)](/docs/), the calls of [`#[handle_error]`](./handle_error.md) pass each message to
+the [error providers](./index.md) in this type.
 
 You meet it in the wiring of an application, or in a provider that handles messages itself. This
 provider stores the text in a variant:

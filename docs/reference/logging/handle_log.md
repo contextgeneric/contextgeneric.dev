@@ -1,6 +1,6 @@
 ---
 title: '#[handle_log] — log from a function'
-description: 'The attribute that gives CGP functions, providers, and modules the macros log_info! and its siblings, with their fields, levels, and expansion.'
+description: 'The attribute that gives CGP functions, providers, and modules macros such as log_info!, with their fields, levels, and expansion.'
 sidebar_label: '#[handle_log]'
 sidebar_position: 1
 slug: /reference/attributes/handle_log

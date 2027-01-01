@@ -1,5 +1,5 @@
 ---
-title: 'CanFilterLog — is a log line wanted?'
+title: 'CanFilterLog — choose the wanted log lines'
 description: 'The CGP component that decides whether a log line is wanted before the line is built, with a filter by target as the example.'
 sidebar_label: 'CanFilterLog'
 sidebar_position: 4
@@ -9,8 +9,8 @@ slug: /reference/components/can_filter_log
 # `CanFilterLog`
 
 `CanFilterLog<Level>` says whether a line of a [log](./index.md) is wanted. The macros of
-[`#[handle_log]`](./handle_log.md) ask it before they compute anything, so a line that is off costs
-only the question. It is a component of [Context-Generic Programming (CGP)](/docs/), and a context
+[`#[handle_log]`](./handle_log.md) ask it before they compute anything, so only the filter runs for
+a line that is off. It is a component of [Context-Generic Programming (CGP)](/docs/), and a context
 wires its filter apart from its logger.
 
 Most contexts take the filter of their library. This one keeps only the lines with the target

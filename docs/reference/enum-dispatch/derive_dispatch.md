@@ -148,9 +148,9 @@ fn dispatch(__arg_0__: &__Context__, __arg_1__: __Extractor__) -> f64 {
 }
 ```
 
-The impl for the empty list is reached by no value, and compiles only when every variant was tried.
-A missing variant can therefore not slip through. The names with `__CgpDispatchWalk__` appear in
-errors, where you can read past them to the payload.
+No value reaches the impl for the empty list. It compiles only when every variant was tried, so the
+match is always complete. The names with `__CgpDispatchWalk__` appear in errors. Skip them there,
+and look for the payload.
 
 ## Errors
 
@@ -183,7 +183,7 @@ on the trait.
 **A provider for `UseDispatch` by hand** overlaps the generated one and fails with `E0119`, also for
 a type such as `String`. Write a provider of your own, and wire the type to it.
 
-**Return types that the macro cannot see through.** Rust reports these on generated code:
+**Types that the macro does not check.** Rust reports these on generated code:
 
 | You write | The error | Write |
 | --- | --- | --- |
@@ -204,7 +204,7 @@ a type such as `String`. Write a provider of your own, and wire the type to it.
   `fn encode<'a>(#[dispatch] value: &'a T) -> &'a str`.
 
 Two limits come from the types. An enum that contains itself, through a `Box`, overflows (`E0275`)
-with a provider that is generic over the context; write the provider of the box for the concrete
+with a provider that is generic over the context. Write the provider of the box for the concrete
 context. An enum without variants gets no impl of a trait with an associated type.
 
 Source:

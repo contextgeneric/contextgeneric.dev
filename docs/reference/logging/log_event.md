@@ -1,5 +1,5 @@
 ---
-title: 'LogEvent — one log line on its way'
+title: 'LogEvent — the parts of a log line'
 description: 'The type that carries the place, the message, and the fields of a CGP log line to the logger, with LogSite and LogFields.'
 sidebar_label: 'LogEvent'
 sidebar_position: 10
@@ -8,7 +8,7 @@ slug: /reference/types/log_event
 
 # `LogEvent`
 
-`LogEvent` holds one line of a [log](./index.md) on its way to the logger: its place in the source,
+`LogEvent` holds one line of a [log](./index.md) for the logger: its place in the source,
 its message, and its fields. The macros of [`#[handle_log]`](./handle_log.md) in
 [Context-Generic Programming (CGP)](/docs/) create one for each line.
 

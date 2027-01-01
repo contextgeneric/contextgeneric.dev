@@ -286,7 +286,7 @@ pub fn parse_port(&self, raw: &str) -> Result<u16, Error> {
 }
 ```
 
-The compiler suggests a bound on `__Context__` that nobody would write.
+The compiler suggests a bound on `__Context__`, a name that your code does not have.
 [`cargo cgp check`](/docs/tooling/cargo-cgp/check) names the two ways to declare the type:
 
 ```text

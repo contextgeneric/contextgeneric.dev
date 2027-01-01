@@ -8,8 +8,8 @@ sidebar_position: 0
 # Enum dispatch
 
 An enum often holds values whose types have implementations of their own. With the constructs on
-this page, [Context-Generic Programming (CGP)](/docs/) sends the enum to the implementation for the
-variant that it holds, and nobody writes the `match`.
+this page, [Context-Generic Programming (CGP)](/docs/) sends the enum to the implementation for its
+current variant, without a `match` in your code.
 
 ## Example
 
@@ -51,8 +51,8 @@ delegate_components! {
 ```
 
 `CircleArea` and `RectangleArea` are ordinary providers, written with
-[`#[cgp_impl]`](../components/cgp_impl.md). A call with an `AnyShape` that holds a rectangle now
-returns what the call with the rectangle itself returns:
+[`#[cgp_impl]`](../components/cgp_impl.md). A call with an `AnyShape` now gives the area of the
+shape inside it:
 
 ```rust
 let shape = AnyShape::Rectangle(Rectangle { width: 2.0, height: 3.0 });
@@ -69,7 +69,7 @@ second choice. It looks at the value, takes out the `Circle` or the `Rectangle`,
 application again with it. The entry for that type then decides.
 
 So the entries for the shapes serve both kinds of call. An application that counts the sheet metal
-for each shape changes one of them, and its enum follows:
+for each shape changes only the entry of the circle:
 
 ```rust
 delegate_components! {
@@ -122,10 +122,9 @@ Choose by who decides what happens to a variant:
 | A provider needs the name of the variant, or two variants with one payload type need different code | A [dispatch combinator](../handlers/dispatch/index.md) |
 | A configuration file chooses, and not the value | A [runtime choice](../runtime-choice/index.md) |
 
-A `match` also refuses to compile when a variant is missing, so that check is no reason to change.
-These constructs help when several enums share their payload types, or when new variants should not
-mean an edit of every function. [Dispatching](/docs/concepts/dispatching) explains the idea behind
-them.
+A `match` checks for missing variants as well, so that check is no reason to change. These
+constructs help when several enums share their payload types, or when a new variant should not need
+an edit of every function. [Dispatching](/docs/concepts/dispatching) explains the idea behind them.
 
 ## Rules for the group
 

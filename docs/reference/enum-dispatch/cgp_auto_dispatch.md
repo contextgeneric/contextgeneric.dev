@@ -115,9 +115,9 @@ enum that needs code of its own is a case for a component with
 error[E0119]: conflicting implementations of trait `HasLength` for type `String`
 ```
 
-The other crate could one day make its type one whose variants can be read, and the generated impl
-would then cover it. The same holds for `Nil`, the payload of a variant without fields. Give these
-variants a struct of your own:
+A later version of the other crate could implement `HasFields` for its type. The generated impl
+would then cover that type as well. The same holds for `Nil`, the payload of a variant without
+fields. Give these variants a struct of your own:
 
 ```rust
 #[derive(CgpData)]

@@ -1,5 +1,5 @@
 ---
-title: 'DisplayImplKind — does a type have Display?'
+title: 'DisplayImplKind — mark types with Display'
 description: 'The CGP trait that says whether a type implements Display, so that one provider can wrap errors with text and with messages.'
 sidebar_label: 'DisplayImplKind'
 sidebar_position: 18

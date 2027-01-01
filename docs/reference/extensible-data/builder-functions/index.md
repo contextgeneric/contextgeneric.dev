@@ -7,7 +7,7 @@ sidebar_position: 0
 
 # Builder functions
 
-A constructor that sets up a whole application grows with every part that it gets. With the
+A constructor that sets up a whole application grows with every new part. With the
 constructs on this page, [Context-Generic Programming (CGP)](/docs/) builds the application from one
 function for each field, and the compiler still checks that no field is missing.
 

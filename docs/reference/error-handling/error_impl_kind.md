@@ -1,5 +1,5 @@
 ---
-title: 'ErrorImplKind — is a type a standard error?'
+title: 'ErrorImplKind — mark the standard errors'
 description: 'The CGP trait that says whether a type implements the standard Error trait, so that one error provider can serve errors and messages alike.'
 sidebar_label: 'ErrorImplKind'
 sidebar_position: 17

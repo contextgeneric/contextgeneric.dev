@@ -32,7 +32,7 @@ Each entry is the trait of a step, in the order of the calls. Such a trait comes
 `BuildLabel<T> => Labeled`.
 
 - **`=> Name` is optional,** and only the last step needs one, for the return type. With
-  [`#[finalize]`](./finalize.md), not even that one does.
+  [`#[finalize]`](./finalize.md), the last step needs none either.
 - **Choose a name of its own for each step.** It hides a type of the same name in the function, so
   do not call it `Config` when the body uses the type `Config`.
 
