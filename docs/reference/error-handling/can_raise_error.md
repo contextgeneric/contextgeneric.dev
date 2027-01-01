@@ -26,7 +26,8 @@ pub fn parse_port(&self, raw: &str) -> Result<u16, Error> {
 ```
 
 [`#[handle_error]`](./handle_error.md) writes such calls and bounds for you. Use the trait directly
-where the attribute does not fit, and in the wiring.
+where the attribute does not fit, such as under [a receiver that it does not
+support](./handle_error.md#functions-without-a-receiver).
 
 ## Forms
 
