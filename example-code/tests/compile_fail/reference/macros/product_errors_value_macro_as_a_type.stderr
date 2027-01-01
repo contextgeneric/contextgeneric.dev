@@ -1,0 +1,11 @@
+error[E0214]: parenthesized type parameters may only be used with a `Fn` trait
+ --> tests/compile_fail/reference/macros/product_errors_value_macro_as_a_type.rs:5:16
+  |
+5 | pub type Row = product![u32, bool];
+  |                ^^^^^^^^^^^^^^^^^^^ only `Fn` traits may use parentheses
+  |
+  = note: this error originates in the macro `product` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use angle brackets instead
+  |
+5 | pub type Row = <product![u32, bool]>;
+  |                +                   +

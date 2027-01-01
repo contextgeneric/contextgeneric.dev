@@ -1,0 +1,18 @@
+warning: unused import: `cgp::prelude::*`
+ --> tests/compile_fail/reference/types/field_errors_no_tag.rs:3:5
+  |
+3 | use cgp::prelude::*;
+  |     ^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0282]: type annotations needed for `cgp::macro_prelude::Field<_, u8>`
+ --> tests/compile_fail/reference/types/field_errors_no_tag.rs:8:9
+  |
+8 |     let field = Field::from(1u8);
+  |         ^^^^^   ---------------- type must be known at this point
+  |
+help: consider giving `field` an explicit type, where the type for type parameter `Tag` is specified
+  |
+8 |     let field: cgp::macro_prelude::Field<Tag, _> = Field::from(1u8);
+  |              +++++++++++++++++++++++++++++++++++

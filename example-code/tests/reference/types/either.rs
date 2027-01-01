@@ -1,55 +1,45 @@
-//! Code from `docs/reference/types/either.md` — *`Either`*.
+//! Code from `docs/reference/type-level/either.md` — *`Either`*.
 //!
-//! `Either`/`Void` are what `Sum!` expands to. The Examples program reads an enum's shape as an
-//! `Either` chain of `Field` entries, matches it by nesting depth with a `Void` arm that closes the
-//! match, and builds a standalone `Sum!` value.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/types/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::traits::ToFields;
-    use cgp::core::field::types::Cons;
-    use cgp::core::field::types::Either;
-    use cgp::core::field::types::{Nil, Void};
+/// The example at the top of the page.
+pub mod example {
+    use core::fmt::Display;
+
+    use cgp::core::field::types::{Either, Void};
     use cgp::prelude::*;
 
-    #[derive(HasFields)]
-    pub enum Shape {
-        Circle(f64),
-        Rectangle { width: f64, height: f64 },
+    pub trait Describe {
+        fn describe(&self) -> String;
     }
 
-    pub fn area(shape: Shape) -> f64 {
-        match shape.to_fields() {
-            Either::Left(circle) => core::f64::consts::PI * circle.value * circle.value,
-            Either::Right(Either::Left(rectangle)) => {
-                let Cons(width, Cons(height, Nil)) = rectangle.value;
-                width.value * height.value
+    impl<Head, Tail> Describe for Either<Head, Tail>
+    where
+        Head: Display,
+        Tail: Describe,
+    {
+        fn describe(&self) -> String {
+            match self {
+                Either::Left(head) => head.to_string(),
+                Either::Right(tail) => tail.describe(),
             }
-            Either::Right(Either::Right(void)) => match void {},
         }
     }
 
-    pub type Token = Sum![u32, String, bool];
+    impl Describe for Void {
+        fn describe(&self) -> String {
+            match *self {}
+        }
+    }
 
-    pub fn demo() {
-        assert_eq!(
-            area(Shape::Rectangle {
-                width: 2.0,
-                height: 3.0
-            }),
-            6.0
-        );
+    pub fn describe_flag(flag: bool) -> String {
+        let token: Sum![u32, bool] = Either::Right(Either::Left(flag));
 
-        // The `String` branch sits one `Right` deep.
-        let token: Token = Either::Right(Either::Left("hi".to_owned()));
-        assert_eq!(token, Either::Right(Either::Left("hi".to_owned())));
-
-        // `Sum!` is the right-nested `Either` chain ending in `Void`.
-        let _: PhantomData<Either<u32, Either<String, Either<bool, Void>>>> = PhantomData::<Token>;
+        token.describe()
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_walk_finds_the_value() {
+        assert_eq!(describe_flag(true), "true");
     }
 }

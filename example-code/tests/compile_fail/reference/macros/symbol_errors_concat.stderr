@@ -1,0 +1,5 @@
+error: expected string literal
+ --> tests/compile_fail/reference/macros/symbol_errors_concat.rs:5:24
+  |
+5 | pub type Tag = Symbol!(concat!("first", "_name"));
+  |                        ^^^^^^

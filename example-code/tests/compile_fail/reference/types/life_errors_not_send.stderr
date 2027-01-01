@@ -1,0 +1,23 @@
+error[E0277]: `*mut &'static ()` cannot be sent between threads safely
+  --> tests/compile_fail/reference/types/life_errors_not_send.rs:20:19
+   |
+20 |     assert_send::<ReturnEmpty<'static>>();
+   |                   ^^^^^^^^^^^^^^^^^^^^ `*mut &'static ()` cannot be sent between threads safely
+   |
+   = help: within `ReturnEmpty<'static>`, the trait `Send` is not implemented for `*mut &'static ()`
+note: required because it appears within the type `PhantomData<*mut &'static ()>`
+  --> $RUST/core/src/marker.rs
+note: required because it appears within the type `Life<'static>`
+  --> $CARGO/cgp-field-$VERSION/src/types/life.rs
+note: required because it appears within the type `PhantomData<Life<'static>>`
+  --> $RUST/core/src/marker.rs
+note: required because it appears within the type `ReturnEmpty<'static>`
+  --> tests/compile_fail/reference/types/life_errors_not_send.rs:10:16
+   |
+10 | #[cgp_impl(new ReturnEmpty<'a>)]
+   |                ^^^^^^^^^^^ required by this field
+note: required by a bound in `assert_send`
+  --> tests/compile_fail/reference/types/life_errors_not_send.rs:17:30
+   |
+17 | pub fn assert_send<Provider: Send>() {}
+   |                              ^^^^ required by this bound in `assert_send`

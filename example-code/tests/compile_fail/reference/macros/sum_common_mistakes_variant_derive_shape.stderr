@@ -1,5 +1,0 @@
-error: the variant `Rectangle` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rectangle(Rectangle)`
- --> tests/compile_fail/reference/macros/sum_common_mistakes_variant_derive_shape.rs:7:5
-  |
-7 |     Rectangle { width: f64, height: f64 },
-  |     ^^^^^^^^^

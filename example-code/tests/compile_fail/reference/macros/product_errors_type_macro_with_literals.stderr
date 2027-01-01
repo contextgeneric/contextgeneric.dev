@@ -1,0 +1,5 @@
+error: expected one of: `for`, parentheses, `fn`, `unsafe`, `extern`, identifier, `::`, `<`, `dyn`, square brackets, `*`, `&`, `!`, `impl`, `_`, lifetime
+ --> tests/compile_fail/reference/macros/product_errors_type_macro_with_literals.rs:6:24
+  |
+6 |     let row = Product![1, 2];
+  |                        ^

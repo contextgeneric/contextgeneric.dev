@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/compile_fail/reference/macros/product_errors_another_entry.rs:10:10
+   |
+10 |     last(row)
+   |     ---- ^^^ expected `Cons<u32, Cons<bool, Cons<u8, Nil>>>`, found `Cons<u32, Cons<u8, Cons<u8, Nil>>>`
+   |     |
+   |     arguments to this function are incorrect
+   |
+   = note: expected struct `Cons<u32, Cons<bool, Cons<u8, Nil>>>`
+              found struct `Cons<u32, Cons<u8, Cons<u8, Nil>>>`
+note: function defined here
+  --> tests/compile_fail/reference/macros/product_errors_another_entry.rs:5:8
+   |
+ 5 | pub fn last(row: Product![u32, bool, u8]) -> u8 {
+   |        ^^^^ ----------------------------
