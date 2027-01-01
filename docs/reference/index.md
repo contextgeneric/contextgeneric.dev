@@ -147,8 +147,8 @@ Providers in this family are written from plain functions with
 composed with the [handler combinators](./handlers/combinators/index.md), the [dispatch
 combinators](./handlers/dispatch/index.md), and the [monad providers](./handlers/monads/index.md)
 built on the monad traits: [`MonadicBind`](./handlers/monads/monadic_bind.md),
-[`ContainsValue`](./handlers/monads/contains_value.md), [`LiftValue`](./handlers/monads/lift_value.md),
-and [`MonadicTrans`](./handlers/monads/monadic_trans.md).
+[`MonadLayer`](./handlers/monads/monad_layer.md), and
+[`MonadicTrans`](./handlers/monads/monadic_trans.md).
 [Enum dispatch](./enum-dispatch/index.md) sends an enum to the implementation for its current
 variant.
 
@@ -253,7 +253,7 @@ If you arrived knowing one of these names, this is where it lives.
 |---|---|
 | `#[cgp_new_provider]` | [`#[cgp_provider]`](./components/cgp_provider.md) |
 | `Symbol` (the type, not the `Symbol!` macro) | [`Symbol!`](./type-level/symbol.md) and [`Chars`](./type-level/chars.md) |
-| `IdentMonadic`, `OkMonadic`, `ErrMonadic`, `OkMonadicTrans`, `ErrMonadicTrans` | [Monad providers](./handlers/monads/index.md) |
+| `IdentMonadic`, `AndThenMonadic`, `OrElseMonadic`, `AndThenMonadicTrans`, `OrElseMonadicTrans` | [Monads](./handlers/monads/index.md) |
 | `MatchWithHandlersRef`, `MatchWithHandlersMut` | [`MatchWithHandlers`](./handlers/dispatch/match_with_handlers.md) |
 | `MatchFirstWithHandlersRef`, `MatchFirstWithHandlersMut`, and the `MatchFirstWithValueHandlers` and `MatchFirstWithFieldHandlers` forms | [`MatchFirstWithHandlers`](./handlers/dispatch/match_first_with_handlers.md) |
 | `MatchWithValueHandlersRef`, `MatchWithValueHandlersMut` | [`MatchWithValueHandlers`](./handlers/dispatch/match_with_value_handlers.md) |

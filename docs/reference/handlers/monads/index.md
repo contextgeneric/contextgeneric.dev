@@ -1,85 +1,127 @@
 ---
-description: 'PipeMonadic and its bind providers, which chain handlers under a monad marker so the pipeline stops on an Err, on the first Ok, or never.'
+title: 'Attempts, and other chains that stop early'
 sidebar_label: 'Overview'
 sidebar_position: 0
 slug: /reference/providers/monad
+description: 'Run a list of attempts until one succeeds, or stop a chain at the first Err: PipeMonadic, its markers, and the case where PipeHandlers is enough.'
 ---
 
-# Monad providers
+# Monads
 
-Turn a list of handlers and a choice of monad into a single handler that short-circuits on the
-appropriate branch.
+With a monad, a chain of [handlers](../index.md) in [Context-Generic Programming (CGP)](/docs/)
+decides after each step whether the next one runs. The most common use is a list of attempts, which
+ends at the first one that succeeds.
 
-## Overview
+## Example
 
-[Context-Generic Programming (CGP)](/docs/) enables pluggable trait implementations in Rust, and the
-monad providers build [monadic handler composition](/docs/concepts/monadic-handlers) on top of the
-[`Computer`](../components/computer.md) family. They let a sequence of handlers whose
-outputs carry a "continue" case and a "stop" case be chained without pattern-matching each step by
-hand: the monad decides which case threads forward and which short-circuits. A built pipeline is
-itself a provider for `Computer`, `AsyncComputer`, `TryComputer`, and `Handler`, so it wires into a
-[**context**](/docs/reference/glossary#context), the type the implementation runs against, exactly
-like any other handler. None of the names on these pages is in the prelude: `PipeMonadic` is
-imported from `cgp::extra::monad::providers`, and the markers and bind providers from
-`cgp::extra::monad::monadic::{ident, ok, err}`.
+A weather station gets its temperature in Celsius, or in Fahrenheit with an `F` behind it. Each
+parser returns the text in an `Err` when it cannot read it, and the next one tries:
 
-The providers divide into three groups:
+```rust
+use cgp::extra::handler::{CanCompute, ComputerComponent};
+use cgp::extra::monad::monadic::or_else::OrElseMonadic;
+use cgp::extra::monad::providers::PipeMonadic;
+use cgp::prelude::*;
 
-- [`PipeMonadic`](./pipe_monadic.md) is the pipeline builder, the provider a user wires or invokes.
-- The **monad markers** below are the zero-sized types that select the short-circuiting behavior.
-- [`BindOk`](./bind_ok.md) and [`BindErr`](./bind_err.md) are the per-step bind providers that `PipeMonadic`
-  composes internally, and that can also be used directly.
+#[cgp_computer]
+pub fn parse_celsius(text: String) -> Result<f64, String> {
+    text.parse().map_err(|_| text)
+}
+
+#[cgp_computer]
+pub fn parse_fahrenheit(text: String) -> Result<f64, String> {
+    let degrees = text.strip_suffix('F').and_then(|number| number.parse::<f64>().ok());
+
+    match degrees {
+        Some(degrees) => Ok((degrees - 32.0) / 1.8),
+        None => Err(text),
+    }
+}
+
+pub struct App;
+
+delegate_components! {
+    App {
+        namespace DefaultNamespace;
+
+        @cgp.extra.handler.ComputerComponent:
+            PipeMonadic<OrElseMonadic, Product![ParseCelsius, ParseFahrenheit]>,
+    }
+}
+
+pub fn parse(text: &str) -> Result<f64, String> {
+    App.compute(PhantomData::<()>, text.to_owned())
+}
+```
+
+`parse("21.5")` and `parse("70.7F")` both return about `21.5`. `parse("warm")` returns
+`Err("warm")`, since no parser can read it. An application with a third unit adds a parser to its
+list.
 
 ## The monad markers
 
-A monad marker selects which branch of a step's output continues the pipeline and which stops it. CGP
-defines three base markers and a transformer form for the two that branch on `Result`. They are not
-providers, so they have no page of their own; they are the `M` argument the providers above take.
+The first parameter of [`PipeMonadic`](./pipe_monadic.md) is a marker. It says which outputs go on
+to the next step, and which end the chain:
 
-**`IdentMonadic`** is the identity monad. It threads every value forward and never short-circuits, so a
-`PipeMonadic<IdentMonadic, …>` is equivalent to plain composition with
-[`PipeHandlers`](../combinators/pipe_handlers.md).
+| Marker | Goes on with | Stops at | As in plain Rust |
+| --- | --- | --- | --- |
+| `OrElseMonadic` | The value in an `Err` | The first `Ok` | `a.or_else(b).or_else(c)` |
+| `AndThenMonadic` | The value in an `Ok` | The first `Err` | `a.and_then(b).and_then(c)` |
+| `IdentMonadic` | The whole output | Nothing | `c(b(a))` |
 
-**`OkMonadic`** short-circuits on `Ok` and continues on `Err`. It is the mirror behavior, running until
-something succeeds, which suits a fallback chain.
+Every step under the first two returns a `Result`, also the last one. Under `AndThenMonadic`, all
+steps have the same error type, because no step converts an error, as a `?` would. Under
+`OrElseMonadic`, they have the same type in `Ok`.
 
-**`ErrMonadic`** short-circuits on `Err` and continues on `Ok`. This is the ordinary early-return-on-error
-behavior, the same as Rust's `?` operator.
+`AndThenMonadicTrans<M>` and `OrElseMonadicTrans<M>` look into [a `Result` inside another
+one](./pipe_monadic.md#a-result-inside-a-result).
 
-The naming reads the opposite of the behavior, and getting it wrong produces a pipeline that runs
-exactly when you expected it to stop: **`OkMonadic` continues on `Err`, and `ErrMonadic` continues on
-`Ok`**. `ErrMonadic` is the one that behaves like `?`.
+[Monadic handlers](/docs/concepts/monadic-handlers) explains the idea, and says what a monad is.
 
-**`OkMonadicTrans<M>`** and **`ErrMonadicTrans<M>`** are transformer forms that apply the same behavior
-on top of a base monad `M`, so monads can stack over nested result types. In
-`OkMonadicTrans<ErrMonadic>`, the err monad handles the outer `Result` of each output and the ok layer
-the inner one, so over `Result<Result<T, E1>, E2>` it stops on an outer `Err` or an inner `Ok` and
-continues with the `E1` of an `Ok(Err(e1))`. A single layer of branching needs no explicit
-transformer: used on its own, each bare marker binds as its transformer over `IdentMonadic`. The trait layer that gives a marker its meaning is documented under
-[`MonadicBind`](./monadic_bind.md) and [`MonadicTrans`](./monadic_trans.md).
+## When to use it
 
-## Related constructs
+A chain that should only stop at the first error needs no monad. Wire
+[`PipeHandlers`](../combinators/pipe_handlers.md) to a component that can fail:
 
-- [`PipeMonadic`](./pipe_monadic.md) — the pipeline builder that consumes a marker and a handler list.
-- [`BindOk`](./bind_ok.md), [`BindErr`](./bind_err.md) — the per-step bind providers.
-- [`PipeHandlers`](../combinators/pipe_handlers.md) — non-monadic composition, which `PipeMonadic<IdentMonadic, …>`
-  reduces to.
-- [`MonadicBind`](./monadic_bind.md), [`MonadicTrans`](./monadic_trans.md),
-  [`ContainsValue`](./contains_value.md), [`LiftValue`](./lift_value.md) — the
-  four traits a marker implements.
-- [`Product!`](../../type-level/product.md) — the type-level list a pipeline's steps are given in.
+| You want to | Use |
+| --- | --- |
+| Stop at the first error, for a [`TryComputer`](../components/try_computer.md) or a [`Handler`](../components/handler.md) | [`PipeHandlers`](../combinators/pipe_handlers.md) |
+| Try several steps until one succeeds | `PipeMonadic` with `OrElseMonadic` |
+| The same, where the attempts fail with the error of the context | [A promoted `PipeMonadic`](./pipe_monadic.md#attempts-with-the-error-of-the-context) |
+| Stop a [`Computer`](../components/computer.md) at an `Err` that the context does not know as its error | `PipeMonadic` with `AndThenMonadic` |
+| Stop for another type, such as at a `None` | [A monad of your own](./monadic_bind.md) |
+| Try each variant of an enum | [`UseDispatch`](../../enum-dispatch/index.md) |
 
-The ideas behind it:
+Inside a single function, `or_else`, `and_then`, and `?` are shorter than all of these.
 
-- [Monadic handlers](/docs/concepts/monadic-handlers) — why a pipeline short-circuits and how the monads
-  compose.
+## Rules for the group
 
-## Source
+- **Imports:** `PipeMonadic` comes from `cgp::extra::monad::providers`. The markers and the steps
+  are in `cgp::extra::monad::monadic`, in the modules `and_then`, `or_else`, and `ident`. The traits
+  are in `cgp::extra::monad::traits`.
+- **The components:** a chain serves [`Computer`](../components/computer.md),
+  [`TryComputer`](../components/try_computer.md),
+  [`AsyncComputer`](../components/async_computer.md), and [`Handler`](../components/handler.md).
+- **A marker has another meaning for a component that can fail,** because the error of the context
+  is already [a `Result` around the output](./pipe_monadic.md#for-a-component-that-can-fail).
 
-- The pipeline provider is in
-  [`providers/pipe_monadic.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-monad/src/providers/pipe_monadic.rs),
-  and the markers and bind providers in
-  [`monadic/`](https://github.com/contextgeneric/cgp/tree/main/crates/extra/cgp-monad/src/monadic).
+## The constructs
+
+You write these in a wiring table:
+
+| Construct | What it does |
+| --- | --- |
+| [`PipeMonadic`](./pipe_monadic.md) | Runs a list of steps, as its marker says |
+| [`AndThen`](./and_then.md) | Runs one step on an `Ok`, in an ordinary chain |
+| [`OrElse`](./or_else.md) | Runs one step on an `Err`, in an ordinary chain |
+
+These are for a monad of your own:
+
+| Construct | What it says |
+| --- | --- |
+| [`MonadicBind`](./monadic_bind.md) | Which step a marker puts between two others |
+| [`MonadLayer`](./monad_layer.md) | Which value of an output goes on |
+| [`MonadicTrans`](./monadic_trans.md) | What the marker becomes inside another one |
 
 ---
 

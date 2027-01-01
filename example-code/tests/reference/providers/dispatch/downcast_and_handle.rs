@@ -1,85 +1,94 @@
-//! Code from `docs/reference/providers/dispatch/downcast_and_handle.md` — `DowncastAndHandle`.
+//! Code from `docs/reference/handlers/dispatch/downcast_and_handle.md` — *`DowncastAndHandle`*.
 //!
-//! Pins the Examples program: `DowncastAndHandle` narrows a `Shape` to the smaller `Quadrilateral`
-//! enum and hands both of its variants to one handler, beside a single-variant arm for `Circle`.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::extra::dispatch::{
         DowncastAndHandle, ExtractFieldAndHandle, HandleFieldValue, MatchWithHandlers,
     };
-    use cgp::extra::handler::CanCompute;
-    use cgp::extra::handler::ComputerComponent;
+    use cgp::extra::handler::{CanCompute, ComputerComponent};
     use cgp::prelude::*;
 
-    pub struct Circle {
-        pub radius: f64,
-    }
-
-    pub struct Square {
-        pub side: f64,
-    }
-
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
+    #[derive(CgpData)]
+    pub enum Message {
+        Temperature(f64),
+        Storm(String),
+        Frost,
     }
 
     #[derive(CgpData)]
-    pub enum Shape {
-        Circle(Circle),
-        Square(Square),
-        Rectangle(Rectangle),
-    }
-
-    #[derive(CgpData)]
-    pub enum Quadrilateral {
-        Square(Square),
-        Rectangle(Rectangle),
+    pub enum Alarm {
+        Storm(String),
+        Frost,
     }
 
     #[cgp_computer]
-    pub fn count_circle_corners(_circle: Circle) -> u32 {
-        0
+    pub fn show_temperature(celsius: f64) -> String {
+        format!("{celsius:.1}°")
     }
 
     #[cgp_computer]
-    pub fn count_quadrilateral_corners(_shape: Quadrilateral) -> u32 {
-        4
+    pub fn show_alarm(alarm: Alarm) -> String {
+        match alarm {
+            Alarm::Storm(name) => format!("storm {name}"),
+            Alarm::Frost => "frost".to_owned(),
+        }
     }
 
     pub struct App;
 
     delegate_components! {
         App {
-            ComputerComponent:
-                MatchWithHandlers<Product![
-                    ExtractFieldAndHandle<Symbol!("Circle"), HandleFieldValue<CountCircleCorners>>,
-                    DowncastAndHandle<Quadrilateral, CountQuadrilateralCorners>,
-                ]>,
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent: MatchWithHandlers<Product![
+                ExtractFieldAndHandle<Symbol!("Temperature"), HandleFieldValue<ShowTemperature>>,
+                DowncastAndHandle<Alarm, ShowAlarm>,
+            ]>,
         }
-    }
-
-    check_components! {
-        App {
-            ComputerComponent: ((), Shape),
-        }
-    }
-
-    pub fn demo() {
-        let code = PhantomData::<()>;
-
-        assert_eq!(App.compute(code, Shape::Circle(Circle { radius: 1.0 })), 0);
-        assert_eq!(App.compute(code, Shape::Square(Square { side: 2.0 })), 4);
-        let rectangle = Shape::Rectangle(Rectangle {
-            width: 3.0,
-            height: 4.0,
-        });
-        assert_eq!(App.compute(code, rectangle), 4);
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_arm_takes_both_alarms() {
+        assert_eq!(App.compute(PhantomData::<()>, Message::Frost), "frost");
+        assert_eq!(
+            App.compute(PhantomData::<()>, Message::Storm("Ada".to_owned())),
+            "storm Ada"
+        );
+        assert_eq!(
+            App.compute(PhantomData::<()>, Message::Temperature(21.5)),
+            "21.5°"
+        );
+    }
+}
+
+/// ## Forms: without a provider, the smaller enum goes back to the context.
+pub mod forms {
+    use cgp::extra::dispatch::{
+        DowncastAndHandle, ExtractFieldAndHandle, HandleFieldValue, MatchWithHandlers,
+    };
+    use cgp::extra::handler::{CanCompute, ComputerComponent};
+    use cgp::prelude::*;
+
+    use super::example::{Alarm, Message, ShowAlarm, ShowTemperature};
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent.<Code> Code.Alarm: ShowAlarm,
+            @cgp.extra.handler.ComputerComponent.<Code> Code.Message: MatchWithHandlers<Product![
+                DowncastAndHandle<Alarm>,
+                ExtractFieldAndHandle<Symbol!("Temperature"), HandleFieldValue<ShowTemperature>>,
+            ]>,
+        }
+    }
+
+    #[test]
+    fn the_table_chooses() {
+        assert_eq!(App.compute(PhantomData::<()>, Message::Frost), "frost");
     }
 }

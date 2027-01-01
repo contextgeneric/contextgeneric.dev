@@ -1,0 +1,54 @@
+error[E0277]: the trait bound `UseInputDelegate<MatchWithFieldHandlersInputs<HandleFieldValue<Show>>>: Computer<App, (), Never>` is not satisfied
+  --> tests/compile_fail/reference/providers/dispatch_combinators_rules_empty_enum.rs:29:9
+   |
+29 |         ComputerComponent: ((), Never),
+   |         ^^^^^^^^^^^^^^^^^ the trait `Computer<App, (), Never>` is not implemented for `UseInputDelegate<MatchWithFieldHandlersInputs<HandleFieldValue<Show>>>`
+   |
+help: the trait `Computer<__Context__, Code, Input>` is conditionally implemented for `UseInputDelegate<__Components__>`
+  --> $CARGO/cgp-handler-$VERSION/src/components/computer.rs
+  ::: $CARGO/cgp-handler-$VERSION/src/components/computer.rs
+   |
+   = note: unsatisfied requirement introduced here: `MatchWithHandlers<Nil>: Computer<App, (), Never>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), Never)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), Never)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/dispatch_combinators_rules_empty_enum.rs:27:1
+   |
+27 | / check_components! {
+28 | |     App {
+29 | |         ComputerComponent: ((), Never),
+30 | |     }
+31 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Nil: providers::pipe_monadic::BindProviders<OrElseMonadic>` is not satisfied
+  --> tests/compile_fail/reference/providers/dispatch_combinators_rules_empty_enum.rs:29:9
+   |
+29 |         ComputerComponent: ((), Never),
+   |         ^^^^^^^^^^^^^^^^^ the trait `providers::pipe_monadic::BindProviders<OrElseMonadic>` is not implemented for `Nil`
+   |
+help: the following other types implement trait `providers::pipe_monadic::BindProviders<M>`
+  --> $CARGO/cgp-monad-$VERSION/src/providers/pipe_monadic.rs
+  ::: $CARGO/cgp-monad-$VERSION/src/providers/pipe_monadic.rs
+   |
+   = note: `Cons<ProviderA, Cons<ProviderB, RestProviders>>`
+  ::: $CARGO/cgp-monad-$VERSION/src/providers/pipe_monadic.rs
+   |
+   = note: `Cons<Provider, Nil>`
+   = note: required for `PipeMonadic<OrElseMonadic, Nil>` to implement `DelegateComponent<ComputerComponent>`
+   = note: required for `PipeMonadic<OrElseMonadic, Nil>` to implement `Computer<App, (), __PartialNever>`
+   = note: required for `MatchWithHandlers<Nil>` to implement `IsProviderFor<ComputerComponent, App, ((), Never)>`
+   = note: 2 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), Never)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), Never)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/dispatch_combinators_rules_empty_enum.rs:27:1
+   |
+27 | / check_components! {
+28 | |     App {
+29 | |         ComputerComponent: ((), Never),
+30 | |     }
+31 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

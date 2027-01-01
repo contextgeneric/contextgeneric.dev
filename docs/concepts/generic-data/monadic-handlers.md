@@ -131,8 +131,7 @@ These pages cover the computations, applications, and traits behind the pipeline
 - [Monad providers](/docs/reference/providers/monad): `PipeMonadic`, marker and transformer types,
   and the per-step `BindOk` and `BindErr` providers.
 - [`MonadicBind`](/docs/reference/traits/monad/monadic_bind),
-  [`ContainsValue`](/docs/reference/traits/monad/contains_value),
-  [`LiftValue`](/docs/reference/traits/monad/lift_value), and
+  [`MonadLayer`](/docs/reference/traits/monad/monad_layer), and
   [`MonadicTrans`](/docs/reference/traits/monad/monadic_trans): The composition and lifting interfaces.
 
 ---

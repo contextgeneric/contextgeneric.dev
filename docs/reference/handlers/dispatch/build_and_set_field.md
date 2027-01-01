@@ -1,6 +1,6 @@
 ---
-title: 'BuildAndSetField — set one built field'
-description: 'The builder step that computes one field''s value from a provider, which can read the fields already set, and sets it on the partial record.'
+title: 'BuildAndSetField — one field of a struct'
+description: 'The CGP provider that computes one field for the list of BuildWithHandlers, also from the fields that earlier steps have set.'
 sidebar_label: 'BuildAndSetField'
 sidebar_position: 9
 slug: /reference/providers/dispatch/build_and_set_field
@@ -8,178 +8,88 @@ slug: /reference/providers/dispatch/build_and_set_field
 
 # `BuildAndSetField`
 
-Compute one field's value and set it on a
-[partial record](/docs/reference/glossary#partial-record).
-
-## Overview
-
-`BuildAndSetField<Tag, Provider>` is the builder step for a single field.
-[Context-Generic Programming (CGP)](/docs/) lets a context choose the provider that computes each
-field's value, and this step applies one of those choices: it takes the builder, a partial record
-with some fields set, runs `Provider` over a reference to it to compute the value of the field
-named `Tag`, and returns the builder with that field set, on a
-[**context**](/docs/reference/glossary#context), the type the implementation runs against. Because
-`Provider` receives the builder, it can read the fields earlier steps have set as well as anything
-on the context. `Provider` defaults to [`UseContext`](../../wiring/use_context.md). Like every CGP provider,
-it carries no runtime value.
-
-## Usage
-
-Import it from `cgp::extra::dispatch`. It takes the field's tag, a
-[`Symbol!`](../../type-level/symbol.md) naming it, and the provider that computes its value, and is
-written as a step in a [`BuildWithHandlers`](./build_with_handlers.md) list:
+`BuildAndSetField` is the step that computes one field in the list of a
+[`BuildWithHandlers`](./build_with_handlers.md). It belongs to the [dispatch
+combinators](./index.md) of [Context-Generic Programming (CGP)](/docs/).
 
 ```rust
 use cgp::extra::dispatch::{BuildAndSetField, BuildWithHandlers};
-
-delegate_components! {
-    PoolBuilder {
-        ComputerComponent:
-            BuildWithHandlers<PoolConfig, Product![
-                BuildAndSetField<Symbol!("max_connections"), BuildMaxConnections>,
-                BuildAndSetField<Symbol!("max_idle"), BuildMaxIdle>,
-            ]>,
-    }
-}
-```
-
-The provider's output type must equal the field's type. It implements `Computer`, `TryComputer`, and
-`Handler`, running the provider as the same member; the fallible forms need the context to have an
-error type and return the provider's error.
-
-## Examples
-
-The second step reads the field the first one set:
-
-```rust
-use cgp::core::field::traits::HasField;
-use cgp::extra::dispatch::{BuildAndSetField, BuildWithHandlers};
-use cgp::extra::handler::{CanCompute, Computer, ComputerComponent};
+use cgp::extra::handler::{CanCompute, ComputerComponent};
 use cgp::prelude::*;
 
-#[derive(Debug, PartialEq, CgpData)]
-pub struct PoolConfig {
-    pub max_connections: u32,
-    pub max_idle: u32,
+#[derive(CgpData)]
+pub struct Settings {
+    pub sensor: String,
+    pub width: usize,
 }
 
-#[derive(HasField)]
-pub struct PoolBuilder {
-    pub connections: u32,
+#[cgp_producer]
+pub fn roof() -> String {
+    "/dev/roof".to_owned()
 }
 
-#[cgp_impl(new BuildMaxConnections)]
-impl<Code, Input> Computer<Code, Input> {
-    type Output = u32;
-
-    fn compute(
-        &self,
-        _code: PhantomData<Code>,
-        _input: Input,
-        #[implicit] connections: u32,
-    ) -> u32 {
-        connections
-    }
+#[cgp_producer]
+pub fn narrow() -> usize {
+    20
 }
 
-// Reads `max_connections` from the partial record, which the step before it has set.
-#[cgp_new_provider]
-impl<'a, Context, Code, Builder> Computer<Context, Code, &'a Builder> for BuildMaxIdle
-where
-    Builder: HasField<Symbol!("max_connections"), Value = u32>,
-{
-    type Output = u32;
-
-    fn compute(_context: &Context, _code: PhantomData<Code>, builder: &'a Builder) -> u32 {
-        builder.get_field(PhantomData) / 2
-    }
-}
+pub struct RoofStation;
 
 delegate_components! {
-    PoolBuilder {
-        ComputerComponent:
-            BuildWithHandlers<PoolConfig, Product![
-                BuildAndSetField<Symbol!("max_connections"), BuildMaxConnections>,
-                BuildAndSetField<Symbol!("max_idle"), BuildMaxIdle>,
-            ]>,
+    RoofStation {
+        namespace DefaultNamespace;
+
+        @cgp.extra.handler.ComputerComponent: BuildWithHandlers<Settings, Product![
+            BuildAndSetField<Symbol!("sensor"), Roof>,
+            BuildAndSetField<Symbol!("width"), Narrow>,
+        ]>,
     }
 }
 
-check_components! {
-    PoolBuilder {
-        ComputerComponent: ((), ()),
-    }
-}
-
-pub fn demo() {
-    let builder = PoolBuilder { connections: 8 };
-
-    assert_eq!(
-        builder.compute(PhantomData::<()>, ()),
-        PoolConfig {
-            max_connections: 8,
-            max_idle: 4,
-        },
-    );
+pub fn settings() -> Settings {
+    RoofStation.compute(PhantomData::<()>, ())
 }
 ```
 
-A partial record implements [`HasField`](../../fields/has_field.md) for the fields it
-has set, so `BuildMaxIdle` bounds on the one it needs, and listing it before the
-`max_connections` step would fail that bound. `BuildMaxConnections` reads the context's
-`connections` field instead. `PoolBuilder` is an
-[environmental context](/docs/reference/glossary#environmental-context) holding the configuration.
-
-## When to use it
-
-**Reach for `BuildAndSetField` when a step computes one named field**, in a list for
-[`BuildWithHandlers`](./build_with_handlers.md). When a provider already builds a record holding
-several of the fields, [`BuildAndMerge`](./build_and_merge.md) copies them in one step.
-
-## Under the hood
-
-`BuildAndSetField<Tag, Provider>` carries the tag and provider in `PhantomData`. Its `Computer` impl
-runs `Provider` on a reference to the builder, then sets the field with
-[`BuildField<Tag>`](../../extensible-data/builder-traits/build_field.md), which returns a builder of a new type with
-that field marked present:
+## Forms
 
 ```rust
 pub struct BuildAndSetField<Tag, Provider = UseContext>(pub PhantomData<(Tag, Provider)>);
+```
 
-#[cgp_provider]
-impl<Context, Code, Tag, Value, Provider, Output, Builder> Computer<Context, Code, Builder>
-    for BuildAndSetField<Tag, Provider>
+- **`Tag`** is the [`Symbol!`](../../type-level/symbol.md) with the name of the field.
+- **`Provider`** returns the value, in exactly the type of the field. Its input is a reference to
+  the unfinished struct. A producer ignores it, as above. For one that you wrote yourself, such as
+  to read a field of the context, use [`PromoteProducer<P>`](../combinators/promote_producer.md).
+
+The step is a [`Computer`](../components/computer.md), a
+[`TryComputer`](../components/try_computer.md), or a [`Handler`](../components/handler.md), as its
+provider is.
+
+### A field from another
+
+A provider can read what the steps before it have set. It asks for the field with
+[`HasField`](../../fields/has_field.md):
+
+```rust
+use cgp::core::field::traits::HasField;
+
+#[cgp_computer]
+pub fn width_of_name<Partial>(partial: &Partial) -> usize
 where
-    Provider: for<'a> Computer<Context, Code, &'a Builder, Output = Value>,
-    Builder: BuildField<Tag, Value = Value, Output = Output>,
+    Partial: HasField<Symbol!("sensor"), Value = String>,
 {
-    type Output = Output;
-
-    fn compute(context: &Context, code: PhantomData<Code>, builder: Builder) -> Self::Output {
-        let value = Provider::compute(context, code, &builder);
-        builder.build_field(PhantomData::<Tag>, value)
-    }
+    partial.get_field(PhantomData).len()
 }
 ```
 
-The `for<'a>` bound is why the provider must accept a borrow of the builder at any lifetime. The
-`TryComputer` and `Handler` impls run the provider with `try_compute` or `handle` and return its
-error through `?`.
+`BuildAndSetField<Symbol!("width"), WidthOfName>` works after the step for `sensor`. Before it,
+[`cargo cgp check`](/docs/tooling/cargo-cgp/check) reports ``field `sensor` of `Settings` is not
+set``. With many such steps, [builder
+functions](../../extensible-data/builder-functions/index.md) are easier to read.
 
-## Related constructs
-
-- [`BuildAndMerge`](./build_and_merge.md) — the step that copies a sub-record's fields at once.
-- [`BuildWithHandlers`](./build_with_handlers.md) — runs a list of steps and finalizes.
-- [`BuildField`](../../extensible-data/builder-traits/build_field.md) — the trait it drives to set the field.
-- [`UseContext`](../../wiring/use_context.md) — the default provider.
-
-The ideas behind it:
-
-- [Extensible records](/docs/concepts/extensible-records) — building a record field by field.
-
-## Source
-
-- [`providers/field_builders/build_and_set_field.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-dispatch/src/providers/field_builders/build_and_set_field.rs)
+Source:
+[`build_and_set_field.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-dispatch/src/providers/field_builders/build_and_set_field.rs)
 
 ---
 

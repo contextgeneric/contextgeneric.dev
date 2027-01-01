@@ -1,0 +1,63 @@
+error[E0277]: the trait bound `BuildWithHandlers<Settings, Cons<BuildAndMerge<RoofSensor>, Cons<BuildAndMerge<SmallDisplay>, Cons<BuildAndMerge<SmallDisplay>, Nil>>>>: Computer<App, (), ()>` is not satisfied
+  --> tests/compile_fail/reference/providers/dispatch_combinators_rules_second_part.rs:52:9
+   |
+52 |         ComputerComponent: ((), ()),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `Computer<App, (), ()>` is not implemented for `BuildWithHandlers<Settings, Cons<BuildAndMerge<RoofSensor>, Cons<BuildAndMerge<SmallDisplay>, Cons<BuildAndMerge<SmallDisplay>, Nil>>>>`
+help: the trait `Computer<Context, Code, Input>` is conditionally implemented for `BuildWithHandlers<Output, Handlers>`
+  --> $CARGO/cgp-dispatch-$VERSION/src/providers/with_handlers/build_with_handlers.rs
+  ::: $CARGO/cgp-dispatch-$VERSION/src/providers/with_handlers/build_with_handlers.rs
+   |
+   = note: unsatisfied requirement introduced here: `<PipeHandlers<Cons<BuildAndMerge<RoofSensor>, Cons<BuildAndMerge<SmallDisplay>, Cons<BuildAndMerge<SmallDisplay>, Nil>>>> as Computer<App, (), __PartialSettings<IsNothing, IsNothing, IsNothing>>>::Output == _`
+   |
+   = note: unsatisfied requirement introduced here: `<PipeHandlers<Cons<BuildAndMerge<RoofSensor>, Cons<BuildAndMerge<SmallDisplay>, Cons<BuildAndMerge<SmallDisplay>, Nil>>>> as Computer<App, (), __PartialSettings<IsNothing, IsNothing, IsNothing>>>::Output == _`
+   |
+   = note: unsatisfied requirement introduced here: `<PipeHandlers<Cons<BuildAndMerge<RoofSensor>, Cons<BuildAndMerge<SmallDisplay>, Cons<BuildAndMerge<SmallDisplay>, Nil>>>> as Computer<App, (), __PartialSettings<IsNothing, IsNothing, IsNothing>>>::Output == _`
+   |
+   = note: unsatisfied requirement introduced here: `<PipeHandlers<Cons<BuildAndMerge<RoofSensor>, Cons<BuildAndMerge<SmallDisplay>, Cons<BuildAndMerge<SmallDisplay>, Nil>>>> as Computer<App, (), __PartialSettings<IsNothing, IsNothing, IsNothing>>>::Output == _`
+   = note: required for `BuildAndMergeOutputs<Settings, Cons<RoofSensor, Cons<SmallDisplay, Cons<SmallDisplay, Nil>>>>` to implement `Computer<App, (), ()>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), ())>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), ())>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/dispatch_combinators_rules_second_part.rs:50:1
+   |
+50 | / check_components! {
+51 | |     App {
+52 | |         ComputerComponent: ((), ()),
+53 | |     }
+54 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0271]: type mismatch resolving `<__PartialSettings<IsPresent, IsPresent, IsPresent> as UpdateField<Symbol<5, Chars<'w', Chars<'i', Chars<'d', Chars<'t', Chars<'h', Nil>>>>>>, IsPresent>>::Mapper == IsNothing`
+  --> tests/compile_fail/reference/providers/dispatch_combinators_rules_second_part.rs:52:9
+   |
+52 |         ComputerComponent: ((), ()),
+   |         ^^^^^^^^^^^^^^^^^ type mismatch resolving `<__PartialSettings<IsPresent, IsPresent, IsPresent> as UpdateField<Symbol<5, Chars<'w', Chars<'i', Chars<'d', Chars<'t', Chars<'h', Nil>>>>>>, IsPresent>>::Mapper == IsNothing`
+   |
+note: expected this to be `IsNothing`
+  --> tests/compile_fail/reference/providers/dispatch_combinators_rules_second_part.rs:9:10
+   |
+ 9 | #[derive(CgpData)]
+   |          ^^^^^^^
+   = note: required for `__PartialSettings<IsPresent, IsPresent, IsPresent>` to implement `BuildField<Symbol<5, cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', Nil>>>>>>>`
+   = note: required for `Cons<cgp::macro_prelude::Field<Symbol<5, cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', Nil>>>>>>, usize>, Nil>` to implement `cgp::cgp_core::cgp_field::impls::build_from::FieldsBuilder<__PartialDisplayPart<IsPresent>, __PartialSettings<IsPresent, IsPresent, IsPresent>>`
+   = note: required for `__PartialSettings<IsPresent, IsPresent, IsPresent>` to implement `CanBuildFrom<DisplayPart>`
+   = note: required for `BuildAndMerge<SmallDisplay>` to implement `Computer<App, (), __PartialSettings<IsPresent, IsPresent, IsPresent>>`
+   = note: 3 redundant requirements hidden
+   = note: required for `PipeHandlers<Cons<BuildAndMerge<RoofSensor>, Cons<BuildAndMerge<SmallDisplay>, Cons<BuildAndMerge<SmallDisplay>, Nil>>>>` to implement `Computer<App, (), __PartialSettings<IsNothing, IsNothing, IsNothing>>`
+   = note: required for `BuildWithHandlers<Settings, Cons<BuildAndMerge<RoofSensor>, Cons<BuildAndMerge<SmallDisplay>, Cons<BuildAndMerge<SmallDisplay>, Nil>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), ())>`
+   = note: 2 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), ())>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), ())>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/dispatch_combinators_rules_second_part.rs:50:1
+   |
+50 | / check_components! {
+51 | |     App {
+52 | |         ComputerComponent: ((), ()),
+53 | |     }
+54 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the derive macro `CgpData` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

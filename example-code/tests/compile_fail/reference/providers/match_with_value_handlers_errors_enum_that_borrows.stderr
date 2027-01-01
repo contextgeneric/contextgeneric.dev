@@ -1,0 +1,12 @@
+error[E0521]: borrowed data escapes outside of function
+  --> tests/compile_fail/reference/providers/match_with_value_handlers_errors_enum_that_borrows.rs:30:5
+   |
+29 | pub fn show_word(text: &str) -> String {
+   |                  ----  - let's call the lifetime of this reference `'1`
+   |                  |
+   |                  `text` is only valid in the function body
+30 |     App.compute_ref(PhantomData::<()>, &Token::Word(text))
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |     |
+   |     `text` escapes the function body here
+   |     argument requires that `'1` must outlive `'static`

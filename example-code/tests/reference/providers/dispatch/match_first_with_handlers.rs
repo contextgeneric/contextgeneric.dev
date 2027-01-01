@@ -1,166 +1,150 @@
-//! Code from `docs/reference/providers/dispatch/match_first_with_handlers.md` — `MatchFirstWithHandlers`.
-//!
-//! Pins the multi-argument calling convention: the input is `(Input, Args)`, and each per-variant
-//! handler receives the matched payload together with the shared `Args`, both through the explicit
-//! list and through the `MatchFirstWithValueHandlers` convenience alias.
+//! Code from `docs/reference/handlers/dispatch/match_first_with_handlers.md` — *`MatchFirstWithHandlers`*.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::extra::dispatch::{
         ExtractFirstFieldAndHandle, HandleFirstFieldValue, MatchFirstWithHandlers,
     };
-    use cgp::extra::handler::CanCompute;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
+    use cgp::extra::handler::{CanCompute, ComputerComponent};
     use cgp::prelude::*;
 
-    pub struct Circle {
-        pub radius: f64,
-    }
-
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-    }
-
     #[derive(CgpData)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
+    pub enum Reading {
+        Temperature(f64),
+        Humidity(u8),
     }
 
-    #[cgp_new_provider]
-    impl<Context, Code> Computer<Context, Code, (Circle, f64)> for ScaledArea {
-        type Output = f64;
-
-        fn compute(
-            _context: &Context,
-            _code: PhantomData<Code>,
-            (circle, scale): (Circle, f64),
-        ) -> f64 {
-            core::f64::consts::PI * circle.radius * circle.radius * scale * scale
-        }
+    #[cgp_computer]
+    pub fn show_temperature(celsius: f64, digits: usize) -> String {
+        format!("{celsius:.digits$}°")
     }
 
-    #[cgp_provider]
-    impl<Context, Code> Computer<Context, Code, (Rectangle, f64)> for ScaledArea {
-        type Output = f64;
-
-        fn compute(
-            _context: &Context,
-            _code: PhantomData<Code>,
-            (rectangle, scale): (Rectangle, f64),
-        ) -> f64 {
-            rectangle.width * rectangle.height * scale * scale
-        }
+    #[cgp_computer]
+    pub fn show_humidity(percent: u8, _digits: usize) -> String {
+        format!("{percent} %")
     }
+
+    pub type On<Name, Handler> = ExtractFirstFieldAndHandle<Name, HandleFirstFieldValue<Handler>>;
 
     pub struct App;
 
     delegate_components! {
         App {
-            ComputerComponent:
-                MatchFirstWithHandlers<Product![
-                    ExtractFirstFieldAndHandle<Symbol!("Circle"), HandleFirstFieldValue<ScaledArea>>,
-                    ExtractFirstFieldAndHandle<Symbol!("Rectangle"), HandleFirstFieldValue<ScaledArea>>,
-                ]>,
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent: MatchFirstWithHandlers<Product![
+                On<Symbol!("Temperature"), ShowTemperature>,
+                On<Symbol!("Humidity"), ShowHumidity>,
+            ]>,
         }
     }
 
-    check_components! {
-        App {
-            ComputerComponent: ((), (Shape, f64)),
-        }
-    }
-
-    pub fn demo() {
-        let code = PhantomData::<()>;
-        let rectangle = Shape::Rectangle(Rectangle {
-            width: 3.0,
-            height: 4.0,
-        });
-
-        assert_eq!(App.compute(code, (rectangle, 2.0)), 48.0); // 12 * 2 * 2
+    pub fn show(reading: Reading, digits: usize) -> String {
+        App.compute(PhantomData::<()>, (reading, digits))
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn each_handler_gets_the_digits() {
+        assert_eq!(show(Reading::Temperature(21.25), 2), "21.25°");
+        assert_eq!(show(Reading::Humidity(40), 2), "40 %");
     }
 }
 
-/// ## When to use it
-///
-/// `MatchFirstWithValueHandlers` builds the same list from the enum's variants.
-pub mod when_to_use_it {
+/// ### One handler for every variant: the pair goes back to the context.
+pub mod one_handler_for_every_variant {
+    use cgp::extra::handler::{CanCompute, ComputerComponent};
+    use cgp::prelude::*;
+
+    use super::example::{Reading, ShowHumidity, ShowTemperature};
+
     use cgp::extra::dispatch::MatchFirstWithValueHandlers;
-    use cgp::extra::handler::CanCompute;
-    use cgp::extra::handler::Computer;
+
+    pub struct ByInput;
+
+    delegate_components! {
+        ByInput {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent.<Code> Code.(f64, usize): ShowTemperature,
+            @cgp.extra.handler.ComputerComponent.<Code> Code.(u8, usize): ShowHumidity,
+            @cgp.extra.handler.ComputerComponent.<Code> Code.(Reading, usize):
+                MatchFirstWithValueHandlers,
+        }
+    }
+
+    #[test]
+    fn the_table_chooses() {
+        assert_eq!(
+            ByInput.compute(PhantomData::<()>, (Reading::Temperature(21.25), 1)),
+            "21.2°"
+        );
+    }
+}
+
+/// ### One handler for every variant: each form of the table.
+pub mod each_form {
+    use core::fmt::Display;
+
+    use cgp::core::field::traits::StaticString;
+    use cgp::core::field::types::Field;
+    use cgp::extra::dispatch::{
+        MatchFirstWithFieldHandlers, MatchFirstWithFieldHandlersMut,
+        MatchFirstWithFieldHandlersRef, MatchFirstWithHandlersMut, MatchFirstWithHandlersRef,
+        MatchFirstWithValueHandlers, MatchFirstWithValueHandlersMut,
+        MatchFirstWithValueHandlersRef,
+    };
     use cgp::extra::handler::ComputerComponent;
     use cgp::prelude::*;
 
-    pub struct Circle {
-        pub radius: f64,
+    use super::example::{On, Reading};
+
+    #[cgp_computer]
+    pub fn pad<Value: Display>(value: Value, width: usize) -> String {
+        format!("{value:>width$}")
     }
 
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
+    #[cgp_computer]
+    pub fn name<Tag: StaticString, Value>(
+        _field: Field<Tag, Value>,
+        _width: usize,
+    ) -> &'static str {
+        Tag::VALUE
     }
 
-    #[derive(CgpData)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
-    }
+    pub type Pads = Product![On<Symbol!("Temperature"), Pad>, On<Symbol!("Humidity"), Pad>];
 
-    #[cgp_new_provider]
-    impl<Context, Code> Computer<Context, Code, (Circle, f64)> for ScaledArea {
-        type Output = f64;
-
-        fn compute(
-            _context: &Context,
-            _code: PhantomData<Code>,
-            (circle, scale): (Circle, f64),
-        ) -> f64 {
-            core::f64::consts::PI * circle.radius * circle.radius * scale * scale
-        }
-    }
-
-    #[cgp_provider]
-    impl<Context, Code> Computer<Context, Code, (Rectangle, f64)> for ScaledArea {
-        type Output = f64;
-
-        fn compute(
-            _context: &Context,
-            _code: PhantomData<Code>,
-            (rectangle, scale): (Rectangle, f64),
-        ) -> f64 {
-            rectangle.width * rectangle.height * scale * scale
-        }
-    }
+    pub struct ByValue;
+    pub struct ByName;
+    pub struct ByHand;
 
     pub struct App;
 
     delegate_components! {
         App {
-            ComputerComponent: MatchFirstWithValueHandlers<ScaledArea>,
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent.ByValue.(Reading, usize): MatchFirstWithValueHandlers<Pad>,
+            @cgp.extra.handler.ComputerComponent.ByName.(Reading, usize): MatchFirstWithFieldHandlers<Name>,
+            @cgp.extra.handler.ComputerComponent.ByValue.<'a> (&'a Reading, usize): MatchFirstWithValueHandlersRef<Pad>,
+            @cgp.extra.handler.ComputerComponent.ByName.<'a> (&'a Reading, usize): MatchFirstWithFieldHandlersRef<Name>,
+            @cgp.extra.handler.ComputerComponent.ByHand.<'a> (&'a Reading, usize): MatchFirstWithHandlersRef<Pads>,
+            @cgp.extra.handler.ComputerComponent.ByValue.<'a> (&'a mut Reading, usize): MatchFirstWithValueHandlersMut<Pad>,
+            @cgp.extra.handler.ComputerComponent.ByName.<'a> (&'a mut Reading, usize): MatchFirstWithFieldHandlersMut<Name>,
+            @cgp.extra.handler.ComputerComponent.ByHand.<'a> (&'a mut Reading, usize): MatchFirstWithHandlersMut<Pads>,
         }
     }
 
     check_components! {
         App {
-            ComputerComponent: ((), (Shape, f64)),
+            ComputerComponent: [(ByValue, (Reading, usize)), (ByName, (Reading, usize))],
+            ComputerComponent: [
+                <'a> (ByValue, (&'a Reading, usize)),
+                <'a> (ByName, (&'a Reading, usize)),
+                <'a> (ByHand, (&'a Reading, usize)),
+                <'a> (ByValue, (&'a mut Reading, usize)),
+                <'a> (ByName, (&'a mut Reading, usize)),
+                <'a> (ByHand, (&'a mut Reading, usize)),
+            ],
         }
-    }
-
-    #[test]
-    fn the_alias_builds_the_same_list() {
-        let rectangle = Shape::Rectangle(Rectangle {
-            width: 3.0,
-            height: 4.0,
-        });
-
-        assert_eq!(App.compute(PhantomData::<()>, (rectangle, 2.0)), 48.0);
     }
 }

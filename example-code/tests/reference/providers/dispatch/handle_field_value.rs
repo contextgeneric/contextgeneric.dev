@@ -1,74 +1,53 @@
-//! Code from `docs/reference/providers/dispatch/handle_field_value.md` — `HandleFieldValue`.
+//! Code from `docs/reference/handlers/dispatch/handle_field_value.md` — *`HandleFieldValue`*.
 //!
-//! Pins the Examples program: `ComputeArea` is a plain computer over each payload type, reached from
-//! the tagged `Field` an extract adapter delivers through `HandleFieldValue`.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
+    use cgp::core::field::traits::StaticString;
+    use cgp::core::field::types::Field;
     use cgp::extra::dispatch::{ExtractFieldAndHandle, HandleFieldValue, MatchWithHandlers};
-    use cgp::extra::handler::CanCompute;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
+    use cgp::extra::handler::{CanCompute, ComputerComponent};
     use cgp::prelude::*;
 
-    pub struct Circle {
-        pub radius: f64,
-    }
-
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-    }
-
     #[derive(CgpData)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
+    pub enum Reading {
+        Temperature(f64),
+        Humidity(u8),
     }
 
-    #[cgp_new_provider]
-    impl<Context, Code> Computer<Context, Code, Circle> for ComputeArea {
-        type Output = f64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, circle: Circle) -> f64 {
-            core::f64::consts::PI * circle.radius * circle.radius
-        }
+    #[cgp_computer]
+    pub fn show_temperature(celsius: f64) -> String {
+        format!("{celsius:.1}°")
     }
 
-    #[cgp_provider]
-    impl<Context, Code> Computer<Context, Code, Rectangle> for ComputeArea {
-        type Output = f64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, rectangle: Rectangle) -> f64 {
-            rectangle.width * rectangle.height
-        }
+    #[cgp_computer]
+    pub fn show_with_name<Name: StaticString>(reading: Field<Name, u8>) -> String {
+        format!("{} {} %", Name::VALUE, reading.value)
     }
 
     pub struct App;
 
     delegate_components! {
         App {
-            ComputerComponent:
-                MatchWithHandlers<Product![
-                    ExtractFieldAndHandle<Symbol!("Circle"), HandleFieldValue<ComputeArea>>,
-                    ExtractFieldAndHandle<Symbol!("Rectangle"), HandleFieldValue<ComputeArea>>,
-                ]>,
-        }
-    }
+            namespace DefaultNamespace;
 
-    check_components! {
-        App {
-            ComputerComponent: ((), Shape),
+            @cgp.extra.handler.ComputerComponent: MatchWithHandlers<Product![
+                ExtractFieldAndHandle<Symbol!("Temperature"), HandleFieldValue<ShowTemperature>>,
+                ExtractFieldAndHandle<Symbol!("Humidity"), ShowWithName>,
+            ]>,
         }
-    }
-
-    pub fn demo() {
-        let circle = App.compute(PhantomData::<()>, Shape::Circle(Circle { radius: 2.0 }));
-        assert!((circle - 4.0 * core::f64::consts::PI).abs() < 1e-9);
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn one_handler_gets_the_name() {
+        assert_eq!(
+            App.compute(PhantomData::<()>, Reading::Temperature(21.5)),
+            "21.5°"
+        );
+        assert_eq!(
+            App.compute(PhantomData::<()>, Reading::Humidity(40)),
+            "Humidity 40 %"
+        );
     }
 }
