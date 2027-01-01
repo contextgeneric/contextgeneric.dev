@@ -1,0 +1,7 @@
+error: unexpected end of input, expected one of: `for`, parentheses, `fn`, `unsafe`, `extern`, identifier, `::`, `<`, `dyn`, square brackets, `*`, `&`, `!`, `impl`, `_`, lifetime
+ --> tests/compile_fail/reference/macros/path_errors_dot_at_the_end.rs:5:18
+  |
+5 | pub type Route = Path!(@app.);
+  |                  ^^^^^^^^^^^^
+  |
+  = note: this error originates in the macro `Path` (in Nightly builds, run with -Z macro-backtrace for more info)

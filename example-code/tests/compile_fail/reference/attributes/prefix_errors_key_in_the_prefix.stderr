@@ -1,0 +1,5 @@
+error: a prefix must not end in `GreeterComponent`: the macro adds the component's marker to the path
+ --> tests/compile_fail/reference/attributes/prefix_errors_key_in_the_prefix.rs:6:15
+  |
+6 | #[prefix(@app.GreeterComponent in DefaultNamespace)]
+  |               ^^^^^^^^^^^^^^^^

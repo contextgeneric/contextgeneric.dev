@@ -1,157 +1,9 @@
-//! Code from `docs/reference/attributes/prefix.md` — *`#[prefix(...)]`*.
+//! Code from `docs/reference/namespaces/prefix.md` — *`#[prefix]`*.
+//!
+//! The snippets that the page rejects are in `tests/compile_fail/reference/attributes/`.
 
-/// ## Overview
-///
-/// The opening registration. The page names `AppNamespace` without defining it, so it is defined
-/// here, and a context joins it and binds the path so the route resolves.
-pub mod overview {
-    use cgp::prelude::*;
-
-    cgp_namespace! {
-        new AppNamespace {}
-    }
-
-    #[cgp_component(Greeter)]
-    #[prefix(@app in AppNamespace)]
-    pub trait CanGreet {
-        fn greet(&self) -> String;
-    }
-
-    #[cgp_impl(new GreetHello)]
-    impl Greeter {
-        fn greet(&self) -> String {
-            "Hello!".to_owned()
-        }
-    }
-
-    pub struct App;
-
-    delegate_components! {
-        App {
-            namespace AppNamespace;
-
-            @app.GreeterComponent: GreetHello,
-        }
-    }
-
-    check_components! {
-        App {
-            GreeterComponent,
-        }
-    }
-
-    #[test]
-    fn resolves_through_the_prefix() {
-        assert_eq!(App.greet(), "Hello!");
-    }
-}
-
-/// ## Usage
-///
-/// The two-namespace registration, and a generic component addressed with its parameter after
-/// the marker.
-pub mod usage {
-    use core::fmt::Display;
-
-    use cgp::prelude::*;
-
-    cgp_namespace! {
-        new MyNamespace {}
-    }
-
-    cgp_namespace! {
-        new OtherNamespace {}
-    }
-
-    pub struct MyApp;
-
-    pub struct MyBarComponent;
-
-    #[cgp_component(BarProvider)]
-    #[prefix(@MyApp.MyBarComponent in MyNamespace)]
-    #[prefix(@my_app.MyBarComponent in OtherNamespace)]
-    pub trait Bar {
-        fn bar(&self);
-    }
-
-    #[cgp_impl(new DummyBar)]
-    impl BarProvider {
-        fn bar(&self) {}
-    }
-
-    pub struct AppA;
-
-    delegate_components! {
-        AppA {
-            namespace MyNamespace;
-
-            @MyApp.MyBarComponent.BarProviderComponent: DummyBar,
-        }
-    }
-
-    pub struct AppB;
-
-    delegate_components! {
-        AppB {
-            namespace OtherNamespace;
-
-            @my_app.MyBarComponent.BarProviderComponent: DummyBar,
-        }
-    }
-
-    check_components! {
-        AppA {
-            BarProviderComponent,
-        }
-    }
-
-    check_components! {
-        AppB {
-            BarProviderComponent,
-        }
-    }
-
-    #[cgp_component(ShowImpl)]
-    #[prefix(@app in MyNamespace)]
-    pub trait CanShow<T> {
-        fn show(&self, value: &T) -> String;
-    }
-
-    #[cgp_impl(new ShowWithDisplay)]
-    impl<T: Display> ShowImpl<T> {
-        fn show(&self, value: &T) -> String {
-            format!("{value}")
-        }
-    }
-
-    pub struct AppC;
-
-    delegate_components! {
-        AppC {
-            namespace MyNamespace;
-
-            @app.ShowImplComponent.String: ShowWithDisplay,
-        }
-    }
-
-    check_components! {
-        AppC {
-            ShowImplComponent: String,
-        }
-    }
-
-    #[test]
-    fn shows_by_prefixed_path() {
-        AppA.bar();
-        AppB.bar();
-        assert_eq!(AppC.show(&"hi".to_owned()), "hi");
-    }
-}
-
-/// ## Examples
-pub mod examples {
-    use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
-    use cgp::extra::error::ReturnError;
+/// The example at the top of the page.
+pub mod example {
     use cgp::prelude::*;
 
     #[cgp_component(Greeter)]
@@ -162,110 +14,6 @@ pub mod examples {
 
     #[cgp_impl(new GreetHello)]
     impl Greeter {
-        fn greet(&self, #[implicit] name: &str) -> String {
-            format!("Hello, {name}!")
-        }
-    }
-
-    #[derive(HasField)]
-    pub struct App {
-        pub name: String,
-    }
-
-    delegate_components! {
-        App {
-            namespace DefaultNamespace;
-
-            @app.GreeterComponent: GreetHello,
-        }
-    }
-
-    check_components! {
-        App {
-            GreeterComponent,
-        }
-    }
-
-    #[cgp_impl(new GreetFormally)]
-    impl Greeter {
-        fn greet(&self, #[implicit] name: &str) -> String {
-            format!("Good day, {name}.")
-        }
-    }
-
-    #[derive(HasField)]
-    pub struct FormalApp {
-        pub name: String,
-    }
-
-    delegate_components! {
-        FormalApp {
-            namespace DefaultNamespace;
-
-            @app.GreeterComponent: GreetFormally,
-        }
-    }
-
-    check_components! {
-        FormalApp {
-            GreeterComponent,
-        }
-    }
-
-    pub struct Service;
-
-    delegate_components! {
-        Service {
-            namespace DefaultNamespace;
-
-            @cgp.core.error.ErrorTypeProviderComponent: UseType<String>,
-            @cgp.core.error.ErrorRaiserComponent.String: ReturnError,
-        }
-    }
-
-    check_components! {
-        Service {
-            ErrorTypeProviderComponent,
-            ErrorRaiserComponent: String,
-        }
-    }
-
-    #[test]
-    fn two_contexts_bind_the_same_path_differently() {
-        let app = App {
-            name: "Alice".to_owned(),
-        };
-        let formal = FormalApp {
-            name: "Alice".to_owned(),
-        };
-        assert_eq!(app.greet(), "Hello, Alice!");
-        assert_eq!(formal.greet(), "Good day, Alice.");
-    }
-}
-
-/// ## Under the hood
-///
-/// The impl the attribute emits, written by hand for an unprefixed component, resolves the same
-/// way as the attribute's own output.
-pub mod under_the_hood {
-    use cgp::core::component::RedirectLookup;
-    use cgp::prelude::*;
-
-    cgp_namespace! {
-        new AppNamespace {}
-    }
-
-    #[cgp_component(Greeter)]
-    pub trait CanGreet {
-        fn greet(&self) -> String;
-    }
-
-    impl<__Components__> AppNamespace<__Components__> for GreeterComponent {
-        type Delegate = RedirectLookup<__Components__, Path!(@app.GreeterComponent)>;
-    }
-
-    #[cgp_impl(new GreetHello)]
-    impl Greeter {
         fn greet(&self) -> String {
             "Hello!".to_owned()
         }
@@ -275,7 +23,7 @@ pub mod under_the_hood {
 
     delegate_components! {
         App {
-            namespace AppNamespace;
+            namespace DefaultNamespace;
 
             @app.GreeterComponent: GreetHello,
         }
@@ -288,20 +36,45 @@ pub mod under_the_hood {
     }
 
     #[test]
-    fn hand_written_registration_resolves() {
+    fn the_app_greets() {
         assert_eq!(App.greet(), "Hello!");
     }
 }
 
-/// ## Common mistakes
-///
-/// Two mistakes that compile: a doubled marker on a component without type parameters, which the
-/// shorter path key still catches, and a prefix on `#[cgp_auto_getter]`, which is dropped.
-pub mod common_mistakes {
+/// ## Forms: a type as a segment, a namespace with an argument, type parameters, and two
+/// namespaces.
+pub mod forms {
     use cgp::prelude::*;
 
+    #[cgp_component(Shower)]
+    #[prefix(@app in DefaultNamespace)]
+    pub trait CanShow<Value: ?Sized> {
+        fn show(&self, value: &Value) -> String;
+    }
+
+    #[cgp_impl(new ShowWithDisplay)]
+    impl<Value: ?Sized> Shower<Value>
+    where
+        Value: core::fmt::Display,
+    {
+        fn show(&self, value: &Value) -> String {
+            value.to_string()
+        }
+    }
+
+    pub struct Shop;
+
+    cgp_namespace! {
+        <T> new ListNamespace<T>
+    }
+
+    cgp_namespace! {
+        new ByteNamespace: ListNamespace<u8>
+    }
+
     #[cgp_component(Greeter)]
-    #[prefix(@app.GreeterComponent in DefaultNamespace)]
+    #[prefix(@Shop in DefaultNamespace)]
+    #[prefix(@app.auth in ListNamespace<u8>)]
     pub trait CanGreet {
         fn greet(&self) -> String;
     }
@@ -319,7 +92,57 @@ pub mod common_mistakes {
         App {
             namespace DefaultNamespace;
 
-            @app.GreeterComponent: GreetHello,
+            @Shop.GreeterComponent: GreetHello,
+            @app.ShowerComponent.String: ShowWithDisplay,
+        }
+    }
+
+    check_components! {
+        App {
+            GreeterComponent,
+            ShowerComponent: String,
+        }
+    }
+
+    pub struct Other;
+
+    delegate_components! {
+        Other {
+            namespace ByteNamespace;
+
+            @app.auth.GreeterComponent: GreetHello,
+        }
+    }
+
+    check_components! {
+        Other {
+            GreeterComponent,
+        }
+    }
+}
+
+/// ## Forms: without the namespace, a table names the key alone.
+pub mod without_the_namespace {
+    use cgp::prelude::*;
+
+    #[cgp_component(Greeter)]
+    #[prefix(@app in DefaultNamespace)]
+    pub trait CanGreet {
+        fn greet(&self) -> String;
+    }
+
+    #[cgp_impl(new GreetHello)]
+    impl Greeter {
+        fn greet(&self) -> String {
+            "Hello!".to_owned()
+        }
+    }
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            GreeterComponent: GreetHello,
         }
     }
 
@@ -328,6 +151,52 @@ pub mod common_mistakes {
             GreeterComponent,
         }
     }
+}
+
+/// ## Paths of CGP's own components. Each entry is for one path of the table.
+pub mod paths_of_cgps_own_components {
+    use cgp::core::error::error_type_provider::Error;
+    use cgp::core::error::{ErrorRaiserComponent, ErrorWrapperComponent};
+    use cgp::core::log::{
+        CommonLogFieldsGetterComponent, EnableLog, IgnoreLog, LevelInfo, LogFilterComponent,
+        LoggerComponent, NoCommonLogFields,
+    };
+    use cgp::extra::error::{DiscardDetail, ReturnError};
+    use cgp::extra::handler::{ComputerComponent, ReturnInput};
+    use cgp::prelude::*;
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            namespace DefaultNamespace;
+            type @cgp.core.error.Error = String;
+
+            @cgp.core.error.raiser.ErrorRaiserComponent: ReturnError,
+            @cgp.core.error.wrapper.ErrorWrapperComponent: DiscardDetail,
+            @cgp.core.log.logger: IgnoreLog,
+            @cgp.core.log.filter: EnableLog,
+            @cgp.core.log.fields: NoCommonLogFields,
+            @cgp.extra.handler.ComputerComponent: ReturnInput,
+        }
+    }
+
+    check_components! {
+        App {
+            cgp::core::error::ErrorTypeProviderComponent,
+            ErrorRaiserComponent: String,
+            ErrorWrapperComponent: u8,
+            LoggerComponent: (LevelInfo, u8),
+            LogFilterComponent: LevelInfo,
+            CommonLogFieldsGetterComponent,
+            ComputerComponent: ((), u8),
+        }
+    }
+}
+
+/// ## Errors: the attribute on `#[cgp_auto_getter]` does nothing.
+pub mod on_an_auto_getter {
+    use cgp::prelude::*;
 
     #[cgp_auto_getter]
     #[prefix(@app in DefaultNamespace)]
@@ -341,8 +210,7 @@ pub mod common_mistakes {
     }
 
     #[test]
-    fn both_compile() {
-        assert_eq!(App.greet(), "Hello!");
+    fn the_getter_still_works() {
         assert_eq!(
             Person {
                 name: "Ada".to_owned()

@@ -1,0 +1,5 @@
+error: the namespace `AppNamespace` cannot inherit from itself; name another namespace as its parent, or omit the parent
+ --> tests/compile_fail/reference/macros/cgp_namespace_errors_itself_as_the_parent.rs:6:36
+  |
+6 | cgp_namespace! { new AppNamespace: AppNamespace }
+  |                                    ^^^^^^^^^^^^

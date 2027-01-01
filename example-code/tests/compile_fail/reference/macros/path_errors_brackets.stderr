@@ -1,0 +1,5 @@
+error: unexpected token, expected `]`
+ --> tests/compile_fail/reference/macros/path_errors_brackets.rs:5:34
+  |
+5 | pub type Route = Path!(@app.[auth, api]);
+  |                                  ^

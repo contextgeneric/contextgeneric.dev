@@ -1,0 +1,5 @@
+error: expected one of: `for`, parentheses, `fn`, `unsafe`, `extern`, identifier, `::`, `<`, `dyn`, square brackets, `*`, `&`, `!`, `impl`, `_`, lifetime
+ --> tests/compile_fail/reference/macros/path_errors_keyword.rs:5:29
+  |
+5 | pub type Route = Path!(@app.type);
+  |                             ^^^^

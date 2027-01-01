@@ -1,0 +1,8 @@
+error[E0119]: conflicting implementations of trait `DefaultImpls1<ShowerComponent, _>` for type `String`
+  --> tests/compile_fail/reference/attributes/default_impl_errors_two_providers.rs:22:16
+   |
+14 | #[default_impl(String in DefaultImpls1<ShowerComponent>)]
+   |                ------ first implementation here
+...
+22 | #[default_impl(String in DefaultImpls1<ShowerComponent>)]
+   |                ^^^^^^ conflicting implementation for `String`

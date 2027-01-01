@@ -14,7 +14,7 @@ pub mod handle_error;
 pub mod handle_log;
 pub mod impl_generics;
 pub mod implicit;
-// waits for its page: pub mod prefix;
+pub mod prefix;
 pub mod use_builder;
 pub mod use_provider;
 pub mod use_type;

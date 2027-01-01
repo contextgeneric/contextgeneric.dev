@@ -11,7 +11,7 @@ pub mod cgp_fn;
 pub mod cgp_module;
 pub mod cgp_getter;
 pub mod cgp_impl;
-// waits for its page: pub mod cgp_namespace;
+pub mod cgp_namespace;
 // waits for its page: pub mod cgp_producer;
 pub mod cgp_provider;
 pub mod cgp_type;

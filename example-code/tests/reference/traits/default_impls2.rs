@@ -1,24 +1,22 @@
-//! Code from `docs/reference/traits/namespace/default_impls2.md` — `DefaultImpls2`.
+//! Code from `docs/reference/namespaces/default_impls2.md` — *`DefaultImpls2`*.
 //!
-//! Pins the Examples program: a two-parameter component, a provider registered under a pair with
-//! `#[default_impl]`, and a context pulling every default for one fixed target in with a loop.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::component::DefaultImpls2;
     use cgp::prelude::*;
 
     #[cgp_component(Converter)]
-    #[prefix(@test in DefaultNamespace)]
     pub trait CanConvert<Source, Target> {
         fn convert(&self, value: &Source) -> Target;
     }
 
-    #[cgp_impl(new ParseU64)]
-    #[default_impl(String in DefaultImpls2<ConverterComponent, u64>)]
-    impl Converter<String, u64> {
-        fn convert(&self, value: &String) -> u64 {
-            value.parse().unwrap_or_default()
+    #[cgp_impl(new ConvertLength)]
+    #[default_impl(String in DefaultImpls2<ConverterComponent, usize>)]
+    impl Converter<String, usize> {
+        fn convert(&self, value: &String) -> usize {
+            value.len()
         }
     }
 
@@ -26,28 +24,24 @@ pub mod examples {
 
     delegate_components! {
         App {
-            namespace DefaultNamespace;
+            open ConverterComponent;
 
-            // Every source type with a registered default into `u64`.
-            for <T, Provider> in DefaultImpls2<ConverterComponent, u64> {
-                @test.ConverterComponent.T.u64: Provider,
+            for <Source, Provider> in DefaultImpls2<ConverterComponent, usize> {
+                @ConverterComponent.Source.usize: Provider,
             }
         }
     }
 
     check_components! {
         App {
-            ConverterComponent: (String, u64),
+            ConverterComponent: (String, usize),
         }
     }
 
-    pub fn demo() {
-        let parsed: u64 = App.convert(&"42".to_owned());
-        assert_eq!(parsed, 42);
-    }
-
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_default_converts() {
+        let length: usize = App.convert(&"four".to_owned());
+
+        assert_eq!(length, 4);
     }
 }

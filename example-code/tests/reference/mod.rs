@@ -18,6 +18,7 @@ pub mod fields;
 pub mod functions;
 pub mod logging;
 pub mod macros;
+pub mod namespaces;
 pub mod providers;
 pub mod runtime_choice;
 pub mod traits;

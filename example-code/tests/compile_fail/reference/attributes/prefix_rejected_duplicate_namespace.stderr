@@ -1,7 +1,0 @@
-error[E0119]: conflicting implementations of trait `AppNamespace<_>` for type `GreeterComponent`
-  --> tests/compile_fail/reference/attributes/prefix_rejected_duplicate_namespace.rs:10:11
-   |
- 9 | #[prefix(@app in AppNamespace)]
-   |           --- first implementation here
-10 | #[prefix(@greeting in AppNamespace)]
-   |           ^^^^^^^^ conflicting implementation for `GreeterComponent`

@@ -1,5 +1,0 @@
-error: a prefix must not end in `ShowImplComponent`: the macro adds the component's marker to the path
- --> tests/compile_fail/reference/attributes/prefix_common_mistakes_doubled_marker.rs:8:15
-  |
-8 | #[prefix(@app.ShowImplComponent in DefaultNamespace)]
-  |               ^^^^^^^^^^^^^^^^^

@@ -1,0 +1,17 @@
+error[E0119]: conflicting implementations of trait `IsProviderFor<PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<ShowerComponent, PathCons<_, _>>>, _, _>` for type `App`
+  --> tests/compile_fail/reference/macros/cgp_namespace_errors_two_loops.rs:57:34
+   |
+53 |             @app.ShowerComponent.Value: Provider,
+   |                                  ----- first implementation here
+...
+57 |             @app.ShowerComponent.Value: Provider,
+   |                                  ^^^^^ conflicting implementation for `App`
+
+error[E0119]: conflicting implementations of trait `DelegateComponent<PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<ShowerComponent, PathCons<_, _>>>>` for type `App`
+  --> tests/compile_fail/reference/macros/cgp_namespace_errors_two_loops.rs:57:34
+   |
+53 |             @app.ShowerComponent.Value: Provider,
+   |                                  ----- first implementation here
+...
+57 |             @app.ShowerComponent.Value: Provider,
+   |                                  ^^^^^ conflicting implementation for `App`

@@ -1,0 +1,19 @@
+error[E0119]: conflicting implementations of trait `IsProviderFor<PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<GreeterComponent, _>>, _, _>` for type `App`
+  --> tests/compile_fail/reference/macros/cgp_namespace_errors_entry_of_the_namespace.rs:31:14
+   |
+29 |         namespace AppNamespace;
+   |                   ------------ first implementation here
+30 |
+31 |         @app.GreeterComponent: GreetHello,
+   |              ^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+   |
+   = note: downstream crates may implement trait `cgp::macro_prelude::IsProviderFor<cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Nil>>>>, cgp::macro_prelude::PathCons<GreeterComponent, _>>, _, _>` for type `GreetHello`
+
+error[E0119]: conflicting implementations of trait `DelegateComponent<PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<GreeterComponent, _>>>` for type `App`
+  --> tests/compile_fail/reference/macros/cgp_namespace_errors_entry_of_the_namespace.rs:31:14
+   |
+29 |         namespace AppNamespace;
+   |                   ------------ first implementation here
+30 |
+31 |         @app.GreeterComponent: GreetHello,
+   |              ^^^^^^^^^^^^^^^^ conflicting implementation for `App`

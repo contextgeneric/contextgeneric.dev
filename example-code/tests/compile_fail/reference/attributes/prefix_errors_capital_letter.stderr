@@ -1,0 +1,43 @@
+error[E0277]: the trait bound `PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<GreeterComponent, Nil>>: cgp::prelude::DefaultNamespace<App>` is not satisfied
+  --> tests/compile_fail/reference/attributes/prefix_errors_capital_letter.rs:31:9
+   |
+31 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `cgp::prelude::DefaultNamespace<App>` is not implemented for `PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<GreeterComponent, Nil>>`
+   = help: the following other types implement trait `cgp::prelude::DefaultNamespace<Components>`:
+             AsyncComputerComponent
+             AsyncComputerRefComponent
+             CommonLogFieldsGetterComponent
+             ComputerComponent
+             ComputerRefComponent
+             ErrorRaiserComponent
+             ErrorRaiserWithContextComponent
+             ErrorTypeProviderComponent
+           and $N others
+note: required for `App` to implement `DelegateComponent<PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<GreeterComponent, Nil>>>`
+  --> tests/compile_fail/reference/attributes/prefix_errors_capital_letter.rs:21:1
+   |
+21 | / delegate_components! {
+22 | |     App {
+   | |     ^^^
+23 | |         namespace DefaultNamespace;
+...  |
+27 | | }
+   | |_^
+note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<GreeterComponent, Nil>>>` to implement `IsProviderFor<GreeterComponent, App>`
+  --> tests/compile_fail/reference/attributes/prefix_errors_capital_letter.rs:6:1
+   |
+ 6 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/attributes/prefix_errors_capital_letter.rs:29:1
+   |
+29 | / check_components! {
+30 | |     App {
+31 | |         GreeterComponent,
+32 | |     }
+33 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

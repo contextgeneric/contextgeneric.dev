@@ -1,6 +1,6 @@
 ---
-title: 'RedirectLookup — look up a component by path'
-description: 'The generated provider that answers a component by looking a type-level path up in a table, the mechanism behind namespaces and the open statement.'
+title: 'RedirectLookup — a component at a path'
+description: 'The provider behind CGP namespaces and the open statement. It looks a component up at a path in a table, and appears in expansions and errors.'
 sidebar_label: 'RedirectLookup'
 sidebar_position: 7
 slug: /reference/providers/redirect_lookup
@@ -8,88 +8,28 @@ slug: /reference/providers/redirect_lookup
 
 # `RedirectLookup`
 
-Route a component's lookup along a type-level path in a separate table. The mechanism behind namespaces
-and `open`.
+`RedirectLookup<Components, Path>` is the [provider](/docs/reference/glossary#provider) behind the
+routes of a [namespace](./index.md) and the `open` statement, in [Context-Generic Programming
+(CGP)](/docs/). The macros write it, and you meet it in expansions and errors.
 
-:::info
-
-### Generated machinery
-
-**You are not expected to write `RedirectLookup` entries.**
-[`#[cgp_component]`](../components/cgp_component.md) generates a `RedirectLookup` impl for every component,
-and the [`#[prefix]`](./prefix.md) attribute and the `open` and `namespace` statements of
-[`delegate_components!`](../wiring/delegate_components.md) generate the delegation entries that target
-it. This page explains what those generated entries *are*, so that an expansion or a wiring error naming
-this provider is legible.
-
-:::
-
-## Overview
-
-Under [Context-Generic Programming (CGP)](/docs/), wiring can be organized by paths and namespaces,
-and `RedirectLookup<Components, Path>` separates *which key* a component is looked up under from
-*which table* answers it. The ordinary provider blanket impl looks a component up in the
-[**context**](/docs/reference/glossary#context)'s own delegation table, keyed by the
-[component marker](/docs/reference/glossary#component-marker), where the context is the type the
-implementation runs against. `RedirectLookup` does the lookup differently: it consults the table
-`Components` keyed by a type-level `Path`, then delegates to whatever provider that entry holds.
-This indirection lets one component's resolution be redirected to a different key in a different
-table, which is the basis for organizing wiring into namespaces.
-
-The redirection makes namespaces work. A namespace groups a context's components under a path
-prefix so several related components can be wired in one place and addressed by a shared path.
-`RedirectLookup` turns a prefixed path back into a concrete provider: the namespace machinery sets a
-component's delegate to a `RedirectLookup` carrying the path under which the real provider was
-registered, so a lookup of the component follows that path into the table and lands on the intended
-provider. The `open` statement of [`delegate_components!`](../wiring/delegate_components.md) is a
-lightweight special case of the same redirection.
-
-`RedirectLookup` is not written by hand. Every `#[cgp_component]` generates its impl, and the namespace
-attributes generate the delegation entries whose delegate is a `RedirectLookup`. Reading those
-generated entries is where this provider appears. Like every CGP provider, it carries no runtime value.
-
-## Usage
-
-You do not name `RedirectLookup` directly, so it is not in the prelude; import it from
-`cgp::core::component` if you need it. It appears where the namespace and `open` machinery generate
-it. A component registers under a path with the
-[`#[prefix(@path in Namespace)]`](./prefix.md) attribute, and a context that joins the
-namespace binds the component's provider at that path, in its own table:
-
-```rust
-delegate_components! {
-    App {
-        namespace DefaultNamespace;
-
-        @app.GreeterComponent: GreetHello,
-    }
-}
-```
-
-The path is a [`PathCons`](./path_cons.md) chain of [`Symbol!`](../type-level/symbol.md) segments
-and a component marker, written with the `@`-path syntax [`Path!`](./path.md) also uses. The
-declared struct is `RedirectLookup<Key, Components>`, but every generated impl and entry passes the
-table first and the path second, as `RedirectLookup<Components, Path>`, so read the parameter names
-as swapped.
-
-## Examples
-
-A component registers itself under `@app` in `DefaultNamespace`, and a context binds its provider at
-that path:
+This table opens a component, and has an entry for one type:
 
 ```rust
 use cgp::prelude::*;
 
-#[cgp_component(Greeter)]
-#[prefix(@app in DefaultNamespace)]
-pub trait CanGreet {
-    fn greet(&self) -> String;
+pub struct Circle {
+    pub radius: f64,
 }
 
-#[cgp_impl(new GreetHello)]
-impl Greeter {
-    fn greet(&self) -> String {
-        "hello".into()
+#[cgp_component(AreaCalculator)]
+pub trait CanCalculateArea<Shape> {
+    fn area(&self, shape: &Shape) -> f64;
+}
+
+#[cgp_impl(new CircleArea)]
+impl AreaCalculator<Circle> {
+    fn area(&self, shape: &Circle) -> f64 {
+        core::f64::consts::PI * shape.radius * shape.radius
     }
 }
 
@@ -97,81 +37,40 @@ pub struct App;
 
 delegate_components! {
     App {
-        namespace DefaultNamespace;
+        open AreaCalculatorComponent;
 
-        @app.GreeterComponent: GreetHello,
+        @AreaCalculatorComponent.Circle: CircleArea,
     }
-}
-
-check_components! {
-    App {
-        GreeterComponent,
-    }
-}
-
-pub fn demo() {
-    assert_eq!(App.greet(), "hello");
 }
 ```
 
-`#[prefix]` makes `DefaultNamespace` route `GreeterComponent` to a `RedirectLookup` over the path
-`@app.GreeterComponent`. The `namespace` statement makes `App` resolve its components through that
-namespace, so `App.greet()` looks the path `@app.GreeterComponent` up in `App`'s own table and finds
-`GreetHello`. The component marker is the last segment of the path rather than a key of its own. `App`
-is an [environmental context](/docs/reference/glossary#environmental-context) with no fields.
+The `open` statement stands for the entry `AreaCalculatorComponent: RedirectLookup<App,
+Path!(@AreaCalculatorComponent)>`. For a `Circle`, `RedirectLookup` adds the type to this path. It
+then looks up `@AreaCalculatorComponent.Circle` in the table of `App`, and calls `CircleArea`.
 
-## When to use it
-
-**You do not reach for `RedirectLookup` directly.** Use the [`open` statement](../wiring/delegate_components.md)
-for per-type dispatch on one context, and a [namespace](./cgp_namespace.md) for reusable,
-inheritable wiring. Both generate the `RedirectLookup` entries for you. The
-[namespaces](/docs/concepts/namespaces) concept explains when to reach for each.
-
-Recognizing `RedirectLookup` in an expansion or a wiring error is the reason this page exists: a message
-naming it means a lookup is being routed through a path, and the fix is usually a missing or misspelled
-path entry rather than anything about the provider itself.
-
-## Under the hood
-
-[`#[cgp_component]`](../components/cgp_component.md) generates a `RedirectLookup` impl of the provider trait
-alongside the consumer blanket impl, the provider blanket impl, the component marker, and the
-[`UseContext`](../wiring/use_context.md) impl. The generated impl looks the path up in the table and forwards to
-the resulting delegate. For a component such as
+## Forms
 
 ```rust
-#[cgp_component(Greeter)]
-pub trait CanGreet {
-    fn greet(&self) -> String;
-}
+pub struct RedirectLookup<Components, Path>(pub PhantomData<(Components, Path)>);
 ```
 
-the macro generates this impl (shown with the macro's real placeholder identifiers):
+`Components` is the type whose table has the entry, and `Path` is a [path](./path.md). The struct
+comes from `cgp::core::component`.
 
-```rust
-impl<__Context__, __Components__, __Path__> Greeter<__Context__>
-    for RedirectLookup<__Components__, __Path__>
-where
-    __Components__: DelegateComponent<__Path__>,
-    <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
-{
-    fn greet(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
-    }
-}
-```
+- **Every type parameter of the trait** goes to the end of the path, in the order of the trait.
+  Lifetimes are left out.
+- **The whole path is one key.** The compiler looks it up once, and does not go from segment to
+  segment. An entry for a shorter path can still answer, because [it covers every longer
+  one](./cgp_namespace.md#expansion).
 
-The mechanism is one [`DelegateComponent`](../wiring/delegate_component.md) lookup keyed on
-`__Path__` rather than on the component marker. `RedirectLookup<Components, Path>` implements
-`Greeter` whenever `Components` maps `Path` to a delegate that itself implements `Greeter`, and the
-method forwards to that delegate. When the consumer trait carries generic type parameters, the impl
-first appends every one of them to the path with
-[`ConcatPath`](./concat_path.md), in declaration order, skipping lifetime and
-const parameters. For `CanCalculateArea<Shape>`, `cargo cgp expand` shows, with the path resugared
-as `Path!(@Shape)`:
+## Expansion
+
+[`#[cgp_component]`](../components/cgp_component.md) writes an impl for each component.
+[`ConcatPath`](./concat_path.md) adds the parameters to the path:
 
 ```rust
 impl<__Context__, Shape, __Components__, __Path__> AreaCalculator<__Context__, Shape>
-for RedirectLookup<__Components__, __Path__>
+    for RedirectLookup<__Components__, __Path__>
 where
     __Path__: ConcatPath<Path!(@Shape)>,
     __Components__: DelegateComponent<<__Path__ as ConcatPath<Path!(@Shape)>>::Output>,
@@ -180,75 +79,29 @@ where
     >>::Delegate: AreaCalculator<__Context__, Shape>,
 {
     fn area(__context__: &__Context__, shape: &Shape) -> f64 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Shape)>>::Output,
-        >>::Delegate::area(__context__, shape)
+        >>::Delegate as AreaCalculator<__Context__, Shape>>::area(__context__, shape)
     }
 }
 ```
 
-The lookup is still a single `DelegateComponent` query on the whole extended path, not a walk
-segment by segment. A table answers a shorter prefix of the path because
-[`delegate_components!`](../wiring/delegate_components.md) generates entries generic over the
-remaining segments, which is how the `open` statement's key forms work. As always, the impl is
-paired with a matching [`IsProviderFor`](../checking/is_provider_for.md) impl.
+Without type parameters, the impl looks up `__Path__` itself. An impl of
+[`IsProviderFor`](../checking/is_provider_for.md) does the same lookup, so that a check can name
+what the provider lacks.
 
-The [`#[prefix(@path in Namespace)]`](./prefix.md) attribute populates the path side: it
-generates a namespace impl whose delegate is `RedirectLookup<Components, Path>`, with the prefix path
-joined onto the component marker, so resolving the component under that namespace follows the
-prefixed path into the table.
+## Errors
 
-## Common mistakes
-
-**A context that joins a namespace cannot also bind a registered component at its bare key.** Joining
-`DefaultNamespace` already gives `App` an entry for `GreeterComponent`, the one that redirects to
-`@app.GreeterComponent`, so adding `GreeterComponent: GreetHello` to the same table is a second impl
-for the same key:
+An error that names `RedirectLookup` is about the path. Most often, the table has no entry for it.
+rustc prints the path as a list, and [`cargo cgp check`](/docs/tooling/cargo-cgp/check) as you would
+write it. With a `Square` that has no entry, a check reports:
 
 ```text
-error[E0119]: conflicting implementations of trait `IsProviderFor<GreeterComponent, _, _>` for type `App`
-  --> src/main.rs:22:9
-   |
-20 |         namespace DefaultNamespace;
-   |                   ---------------- first implementation here
-21 |
-22 |         GreeterComponent: GreetHello,
-   |         ^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+error[E0277]: [CGP-E001] missing wiring for `@AreaCalculatorComponent.Square` on `App`
 ```
 
-Bind the provider at the registered path, `@app.GreeterComponent: GreetHello`, as the example does.
-
-## Related constructs
-
-- [`#[cgp_component]`](../components/cgp_component.md) — generates a `RedirectLookup` impl for every
-  component.
-- [`cgp_namespace!`](./cgp_namespace.md) — defines the namespaces whose entries target
-  `RedirectLookup`.
-- [`#[prefix]`](./prefix.md) — registers a component under a path that resolves through
-  it.
-- [`delegate_components!`](../wiring/delegate_components.md) — the `open` and `namespace` statements that
-  generate the redirect entries.
-- [`DelegateComponent`](../wiring/delegate_component.md) — the table the lookup reads.
-- [`Path!`](./path.md) and [`PathCons`](./path_cons.md) — the type-level path it
-  looks up.
-- [`UseContext`](../wiring/use_context.md) — the other `#[cgp_component]`-generated provider, routing back to the
-  context.
-
-The ideas behind it:
-
-- [Type-level tables](/docs/concepts/type-level-tables) — a lookup on a composite key, the plain-Rust form of this
-  provider.
-- [Namespaces](/docs/concepts/namespaces) — reusable, inheritable wiring tables, which this provider
-  implements.
-
-## Source
-
-- Struct:
-  [`redirect_lookup.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/providers/redirect_lookup.rs)
-- The generated impl:
-  [`cgp_component/evaluated/to_redirect_lookup_impl.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/cgp_component/evaluated/to_redirect_lookup_impl.rs)
-- The `#[prefix]` attribute that targets it:
-  [`types/attributes/prefix.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/macros/cgp-macro-core/src/types/attributes/prefix.rs)
+Source:
+[`redirect_lookup.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/core/cgp-component/src/providers/redirect_lookup.rs)
 
 ---
 

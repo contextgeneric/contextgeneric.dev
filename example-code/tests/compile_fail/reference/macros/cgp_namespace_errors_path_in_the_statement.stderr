@@ -1,0 +1,5 @@
+error: expected `;`
+  --> tests/compile_fail/reference/macros/cgp_namespace_errors_path_in_the_statement.rs:15:24
+   |
+15 |         namespace names::AppNamespace;
+   |                        ^

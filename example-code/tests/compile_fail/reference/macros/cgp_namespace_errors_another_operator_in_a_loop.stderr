@@ -1,0 +1,5 @@
+error: expected `:`
+  --> tests/compile_fail/reference/macros/cgp_namespace_errors_another_operator_in_a_loop.rs:47:40
+   |
+47 |             @app.ShowerComponent.Value -> Provider,
+   |                                        ^

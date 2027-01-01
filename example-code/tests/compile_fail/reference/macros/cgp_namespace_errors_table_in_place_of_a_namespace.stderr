@@ -1,0 +1,11 @@
+error[E0404]: expected trait, found struct `DefaultShowers`
+  --> tests/compile_fail/reference/macros/cgp_namespace_errors_table_in_place_of_a_namespace.rs:42:1
+   |
+42 | / delegate_components! {
+43 | |     App {
+44 | |         namespace DefaultNamespace;
+...  |
+50 | | }
+   | |_^ not a trait
+   |
+   = note: this error originates in the macro `delegate_components` (in Nightly builds, run with -Z macro-backtrace for more info)

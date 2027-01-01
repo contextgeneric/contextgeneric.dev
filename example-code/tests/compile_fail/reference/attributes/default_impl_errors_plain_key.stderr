@@ -1,0 +1,8 @@
+error[E0119]: conflicting implementations of trait `AppNamespace<_>` for type `GreeterComponent`
+  --> tests/compile_fail/reference/attributes/default_impl_errors_plain_key.rs:17:16
+   |
+13 |     new AppNamespace: DefaultNamespace
+   |                       ---------------- first implementation here
+...
+17 | #[default_impl(GreeterComponent in AppNamespace)]
+   |                ^^^^^^^^^^^^^^^^ conflicting implementation for `GreeterComponent`
