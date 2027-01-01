@@ -294,8 +294,9 @@ let app = App::init_config(name, cache_size)?
     .finalize_build();
 ```
 
-The chain compiles only if it sets every field, each one after the fields that it reads.
-[Application builders](/docs/concepts/application-builders) has the other steps.
+`init_config` starts the chain, which compiles only if it sets every field, each one after the
+fields that it reads. [Application builders](/docs/concepts/application-builders) has the other
+steps.
 
 ### A struct with types from the application
 

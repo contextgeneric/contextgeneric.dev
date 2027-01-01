@@ -353,7 +353,7 @@ impl CanCalculateArea for IsThisRectangleOrCircle {
 }
 ```
 
-Its `area` is now always that of a circle. Coherence holds again, because each type has one
+Its `area` is now always that of a circle. Rust accepts this, because each type has one
 implementation of `CanCalculateArea`. Whoever wants the other area can still name the provider:
 
 ```rust
@@ -485,7 +485,8 @@ impl AreaCalculator {
 call, and which provider trait this one implements. What `RectangleAreaCalculator` needs for its own
 work stays its own matter.
 
-The scaled shapes choose the new providers, and the plain ones keep theirs:
+In the tables, two scaled shapes choose the new providers, and the plain ones keep theirs. A table
+for `ScaledRectangleIn2dSpace` would change in the same way as that of `ScaledRectangle`:
 
 ```rust
 delegate_components! {
@@ -517,7 +518,8 @@ delegate_components! {
 }
 ```
 
-Every shape now gives its full area through the same method:
+These four shapes now give their full area through the same method. The function `scaled_area` can
+go, since it would apply the scale factor a second time:
 
 ```rust
 let rectangle = PlainRectangle {
@@ -566,7 +568,8 @@ impl<InnerCalculator> AreaCalculator {
 
 The body is the same as before. `InnerCalculator` can be any provider of the area, and a provider
 that takes another one in this way is a [higher-order
-provider](/docs/reference/glossary#higher-order-provider). One such provider serves every shape:
+provider](/docs/reference/glossary#higher-order-provider). One such provider serves rectangles and
+circles alike:
 
 ```rust
 delegate_components! {

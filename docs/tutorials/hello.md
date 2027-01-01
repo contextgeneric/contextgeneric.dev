@@ -7,8 +7,9 @@ description: 'Write your first Context-Generic Programming code in Rust: a greet
 
 # Hello World Tutorial
 
-A method in Rust is written for one type. With [Context-Generic Programming](/docs/) (CGP), a
-function can name the field that it reads instead, and every struct with this field gets the method.
+A method in Rust is usually written for one type. With [Context-Generic Programming](/docs/) (CGP),
+a function can name the field that it reads instead, and every struct with this field gets the
+method.
 
 In this tutorial, we will write such a function, one step at a time. It greets a person by name, and
 works on two different structs. You need basic Rust, and no knowledge of CGP. An optional part at

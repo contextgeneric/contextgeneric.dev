@@ -14,8 +14,8 @@ each type that uses it, which one applies.
 
 None of this needs a new language or a new compiler. CGP is a library on stable Rust whose macros
 expand to ordinary traits and implementations. The compiler resolves each choice into a direct call,
-unless you ask for one that the running program makes. You can bring CGP into an existing project
-one trait at a time.
+unless you leave that choice to the running program. You can bring CGP into an existing project one
+trait at a time.
 
 Four terms name the parts of that choice, and the rest of the documentation uses them throughout:
 

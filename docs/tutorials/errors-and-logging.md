@@ -294,8 +294,9 @@ host: localhost, port: 80
 ```
 
 Look through the two functions once more. They raise, wrap, and log, and neither names `anyhow` or
-`tracing`. Only the table of `App` does, in one line for each. New functions need the two attributes
-and no further wiring.
+`tracing`. Only the table of `App` does, in one line for each. New functions need the two
+attributes. They need no further wiring, as long as they raise messages and errors with the standard
+`Error` trait.
 
 ## Where to go next
 

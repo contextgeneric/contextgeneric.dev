@@ -950,12 +950,6 @@ mod a_provider_that_uses_another {
         pub radius: f64,
     }
 
-    #[cgp_fn]
-    #[uses(CanCalculateArea)]
-    pub fn scaled_area(&self, #[implicit] scale_factor: f64) -> f64 {
-        self.area() * scale_factor * scale_factor
-    }
-
     delegate_components! {
         PlainRectangle {
             AreaCalculatorComponent:
@@ -1113,12 +1107,6 @@ mod higher_order_providers {
         pub width: f64,
         pub height: f64,
         pub radius: f64,
-    }
-
-    #[cgp_fn]
-    #[uses(CanCalculateArea)]
-    pub fn scaled_area(&self, #[implicit] scale_factor: f64) -> f64 {
-        self.area() * scale_factor * scale_factor
     }
 
     delegate_components! {
@@ -1282,12 +1270,6 @@ mod aliases {
         pub width: f64,
         pub height: f64,
         pub radius: f64,
-    }
-
-    #[cgp_fn]
-    #[uses(CanCalculateArea)]
-    pub fn scaled_area(&self, #[implicit] scale_factor: f64) -> f64 {
-        self.area() * scale_factor * scale_factor
     }
 
     delegate_components! {
