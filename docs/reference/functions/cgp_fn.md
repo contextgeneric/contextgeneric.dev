@@ -108,7 +108,7 @@ These attributes stand below `#[cgp_fn]`, in any order:
 | [`#[use_provider(..)]`](../dependencies/use_provider.md) | An inner provider that the body calls |
 | [`#[handle_error]`](../error-handling/handle_error.md) | The error type of the context, and short calls to raise errors |
 | [`#[handle_log]`](../logging/handle_log.md) | The macros such as `log_info!` |
-| `#[builder(..)]` | A step that puts the result into a field of a context under construction |
+| [`#[builder(..)]`](../extensible-data/builder-functions/builder.md) | A step that puts the result into a field of a context under construction |
 
 The last three can stand once. The others take a list, and can be repeated.
 

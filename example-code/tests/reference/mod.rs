@@ -4,8 +4,10 @@
 //! or reviewed rather than the section's full inventory.
 
 pub mod attributes;
+pub mod builder_functions;
 pub mod components;
 pub mod derives;
+pub mod enum_dispatch;
 pub mod error_handling;
 pub mod errors;
 pub mod functions;

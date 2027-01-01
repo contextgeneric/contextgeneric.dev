@@ -1,0 +1,31 @@
+error[E0119]: conflicting implementations of trait `AreaCalculator<_, String>` for type `UseDispatch`
+  --> tests/compile_fail/reference/attributes/derive_dispatch_errors_impl_for_use_dispatch.rs:33:1
+   |
+ 4 |   #[cgp_component(AreaCalculator)]
+   |   -------------------------------- first implementation here
+...
+33 | / impl AreaCalculator<String> {
+34 | |     fn calculate_area(&self, _shape: &String) -> f64 {
+35 | |         0.0
+36 | |     }
+37 | | }
+   | |_^ conflicting implementation for `UseDispatch`
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::string::String` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `std::string::String` in future versions
+
+error[E0119]: conflicting implementations of trait `IsProviderFor<AreaCalculatorComponent, _, String>` for type `UseDispatch`
+  --> tests/compile_fail/reference/attributes/derive_dispatch_errors_impl_for_use_dispatch.rs:33:1
+   |
+ 4 |   #[cgp_component(AreaCalculator)]
+   |   -------------------------------- first implementation here
+...
+33 | / impl AreaCalculator<String> {
+34 | |     fn calculate_area(&self, _shape: &String) -> f64 {
+35 | |         0.0
+36 | |     }
+37 | | }
+   | |_^ conflicting implementation for `UseDispatch`
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::string::String` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `std::string::String` in future versions

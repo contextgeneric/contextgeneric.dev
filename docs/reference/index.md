@@ -150,8 +150,8 @@ combinators](./handlers/dispatch/index.md), and the [monad providers](./handlers
 built on the monad traits: [`MonadicBind`](./handlers/monads/monadic_bind.md),
 [`ContainsValue`](./handlers/monads/contains_value.md), [`LiftValue`](./handlers/monads/lift_value.md),
 and [`MonadicTrans`](./handlers/monads/monadic_trans.md).
-[`#[cgp_auto_dispatch]`](./enum-dispatch/cgp_auto_dispatch.md) generates a dispatching handler from a
-per-type trait.
+[Enum dispatch](./enum-dispatch/index.md) sends an enum to the implementation for its current
+variant.
 
 ### Work with a type's structure
 
@@ -270,6 +270,8 @@ If you arrived knowing one of these names, this is where it lives.
 | `CanCompute`, `CanComputeRef`, `CanComputeAsync`, `CanComputeAsyncRef` | [`Computer`](./handlers/components/computer.md), [`ComputerRef`](./handlers/components/computer_ref.md), [`AsyncComputer`](./handlers/components/async_computer.md), [`AsyncComputerRef`](./handlers/components/async_computer_ref.md) |
 | `CanTryCompute`, `CanTryComputeRef`, `CanHandle`, `CanHandleRef`, `CanProduce` | [`TryComputer`](./handlers/components/try_computer.md), [`TryComputerRef`](./handlers/components/try_computer_ref.md), [`Handler`](./handlers/components/handler.md), [`HandlerRef`](./handlers/components/handler_ref.md), [`Producer`](./handlers/components/producer.md) |
 | `ErrorOf`, `ErrorOnly` | [`HasErrorType`](./error-handling/has_error_type.md) |
+| `IsFieldBuilderStep`, `IsRecordBuilderStep` | [`#[builder]`](./extensible-data/builder-functions/builder.md) |
+| `IsCompositeBuilderStep` | [`#[cgp_builder]`](./extensible-data/builder-functions/cgp_builder.md) |
 | `TypeOf` | [`HasType`](./abstract-types/has_type.md) |
 | `RuntimeOf` | [`HasRuntimeType`](./handlers/components/has_runtime_type.md) |
 | `FieldsBuilder`, `FieldsExtractor` | [`CanBuildFrom`](./extensible-data/casts/can_build_from.md), [`CanUpcast`](./extensible-data/casts/can_upcast.md) |

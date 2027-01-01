@@ -349,7 +349,8 @@ short-circuits.
 - [`#[cgp_impl]`](../../components/cgp_impl.md) — for a handler provider that needs its context.
 - [`#[cgp_fn]`](../../functions/cgp_fn.md) — for a method on the context rather than a pipeline step.
 - [`#[cgp_new_provider]`](../../components/cgp_provider.md) — what the generated impl is emitted through.
-- [`#[cgp_auto_dispatch]`](../../enum-dispatch/cgp_auto_dispatch.md) — generates per-variant computers from a trait.
+- [`#[cgp_auto_dispatch]`](../../enum-dispatch/cgp_auto_dispatch.md) — implements a trait for every
+  enum whose payloads have it.
 
 The ideas behind it:
 

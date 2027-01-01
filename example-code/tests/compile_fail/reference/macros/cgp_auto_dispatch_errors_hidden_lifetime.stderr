@@ -1,0 +1,11 @@
+error[E0106]: missing lifetime specifier
+ --> tests/compile_fail/reference/macros/cgp_auto_dispatch_errors_hidden_lifetime.rs:7:26
+  |
+7 |     fn name(&self) -> Cow<str>;
+  |                          ^ expected named lifetime parameter
+  |
+  = help: this function's return type contains a borrowed value, but there is no value for it to be borrowed from
+help: consider using the `'__a__` lifetime
+  |
+7 |     fn name(&self) -> Cow<'__a__, str>;
+  |                           +++++++

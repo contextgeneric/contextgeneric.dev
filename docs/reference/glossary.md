@@ -52,6 +52,14 @@ than a component with interchangeable providers. `#[cgp_fn]`, `#[cgp_module]`, a
 [`#[cgp_fn]`](./functions/cgp_fn.md) · [`#[cgp_module]`](./functions/cgp_module.md) ·
 [`#[blanket_trait]`](./functions/blanket_trait.md)
 
+### builder step
+
+A method that `#[builder]` generates from a function. It runs the function on an application that is
+still being built, and puts the result into one field.
+
+[Builder functions](./extensible-data/builder-functions/index.md) ·
+[`#[builder]`](./extensible-data/builder-functions/builder.md)
+
 ### CGP module
 
 A module marked with `#[cgp_module]`, whose functions become the methods of one blanket trait. Its
@@ -120,11 +128,11 @@ component does not by itself check that the provider's dependencies hold; a chec
 
 ### dispatch
 
-Routing an input to the handler that matches it, chosen by the wiring rather than by a runtime test
-of the value. Variant dispatch is checked for exhaustiveness at compile time, without a wildcard arm.
+Sending a value to the implementation that matches it. Dispatch on a type is decided by the wiring,
+at compile time. Dispatch on an enum looks at the variant while the program runs, and the compiler
+checks that every variant has an implementation.
 
-[Dispatching](/docs/concepts/dispatching) ·
-[Dispatch combinators](./handlers/dispatch/index.md)
+[Dispatching](/docs/concepts/dispatching) · [Enum dispatch](./enum-dispatch/index.md)
 
 ### dyn provider
 

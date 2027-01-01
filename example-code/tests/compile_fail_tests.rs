@@ -15,10 +15,6 @@ const ACCEPTED_NOW: &[&str] = &[
     "reference/attributes/use_provider_common_mistakes_comma_list.rs", // waits for its page
     "reference/components/handler_common_mistakes_bundle_on_a_plain_computer.rs", // waits for its page
     "reference/components/producer_common_mistakes_bundle_on_a_plain_producer.rs", // waits for its page
-    "reference/macros/cgp_auto_dispatch_common_mistakes_associated_type.rs", // waits for its page
-    "reference/macros/cgp_auto_dispatch_common_mistakes_generic_method.rs", // waits for its page
-    "reference/macros/cgp_auto_dispatch_common_mistakes_hand_impl_on_extensible_enum.rs", // waits for its page
-    "reference/macros/cgp_auto_dispatch_common_mistakes_shared_method_name.rs", // waits for its page
     "reference/macros/cgp_type_common_mistakes_type_shadows_bound.rs", // waits for its page
     "reference/providers/promote_try_computer_common_mistakes_hand_written_base.rs", // waits for its page
     "reference/types/mref_common_mistakes_qualified_path.rs", // waits for its page

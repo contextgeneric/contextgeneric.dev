@@ -91,7 +91,8 @@ here `Transfers`. `#[cgp_module(CanTransfer)]` names it otherwise, by the same r
 - **Ordinary attributes** stay on their item, such as `#[derive(..)]`, `#[inline]`, and doc
   comments.
 - **Attributes of CGP on an item** are [`#[implicit]`](../fields/implicit.md) on an argument,
-  [`#[bounds]`](./bounds.md) on a `pub` type, and `#[builder]` on a `pub` function.
+  [`#[bounds]`](./bounds.md) on a `pub` type, and
+  [`#[builder]`](../extensible-data/builder-functions/builder.md) on a `pub` function.
 
 The module cannot hold other items, such as a constant, a trait, or an impl. It also rejects
 `pub(crate)`, and a lifetime parameter on a `pub` type. An implicit argument cannot have a type that

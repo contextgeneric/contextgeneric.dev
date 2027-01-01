@@ -1,0 +1,30 @@
+error[E0599]: the method `build_outcome` exists for struct `__PartialReport<IsNothing>`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/attributes/builder_errors_result_field.rs:16:31
+   |
+11 | pub struct Report {
+   | ----------------- method `build_outcome` not found for this struct because it doesn't satisfy `<_ as BuildField<Symbol<7, Chars<'o', Chars<'u', Chars<'t', Chars<'c', Chars<'o', Chars<'m', Chars<'e', Nil>>>>>>>>>>::Value = u8` or `__PartialReport<IsNothing>: BuildOutcome`
+...
+16 |     let _ = Report::builder().build_outcome().unwrap().finalize_build();
+   |                               ^^^^^^^^^^^^^
+   |
+note: the following trait bounds were not satisfied:
+      `&__PartialReport<IsNothing>: BuildField<Symbol<7, cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>`
+      `&mut __PartialReport<IsNothing>: BuildField<Symbol<7, cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>`
+      `<&__PartialReport<IsNothing> as BuildField<Symbol<7, cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>::Output = _`
+      `<&__PartialReport<IsNothing> as BuildField<Symbol<7, cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>::Value = u8`
+      `<&mut __PartialReport<IsNothing> as BuildField<Symbol<7, cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>::Output = _`
+      `<&mut __PartialReport<IsNothing> as BuildField<Symbol<7, cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>::Value = u8`
+      `<__PartialReport<IsNothing> as BuildField<Symbol<7, cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>::Value = u8`
+  --> tests/compile_fail/reference/attributes/builder_errors_result_field.rs:4:1
+   |
+ 4 | #[cgp_fn]
+   | ^^^^^^^^^
+ 5 | #[builder(outcome => build_outcome)]
+   |                      ^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildOutcome` defines an item `build_outcome`, perhaps you need to implement it
+  --> tests/compile_fail/reference/attributes/builder_errors_result_field.rs:4:1
+   |
+ 4 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)

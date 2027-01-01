@@ -1,0 +1,28 @@
+error[E0599]: the method `build_some` exists for struct `__PartialApp<IsNothing, IsNothing>`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/attributes/use_builder_errors_different_fields.rs:38:28
+   |
+13 | pub struct App {
+   | -------------- method `build_some` not found for this struct
+...
+38 |     let _ = App::builder().build_some("main");
+   |                            ^^^^^^^^^^
+   |
+note: the following trait bounds were not satisfied:
+      `&__PartialApp<IsNothing, IsNothing>: BuildConfig`
+      `&mut __PartialApp<IsNothing, IsNothing>: BuildConfig`
+      `<&__PartialApp<IsNothing, IsNothing> as BuildConfig>::Output = _`
+      `<&mut __PartialApp<IsNothing, IsNothing> as BuildConfig>::Output = _`
+  --> tests/compile_fail/reference/attributes/use_builder_errors_different_fields.rs:30:1
+   |
+30 | #[cgp_builder]
+   | ^^^^^^^^^^^^^^
+...
+33 | pub fn build_some(self, name: &str) -> Built {
+   |        ^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildSome` defines an item `build_some`, perhaps you need to implement it
+  --> tests/compile_fail/reference/attributes/use_builder_errors_different_fields.rs:30:1
+   |
+30 | #[cgp_builder]
+   | ^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_builder` (in Nightly builds, run with -Z macro-backtrace for more info)

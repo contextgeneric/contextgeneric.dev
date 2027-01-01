@@ -15,6 +15,7 @@ pub mod use_context;
 pub mod use_default;
 pub mod use_delegate;
 pub mod use_delegated_type;
+pub mod use_dispatch;
 pub mod use_dyn;
 pub mod use_field;
 pub mod use_fields;
