@@ -74,9 +74,10 @@ pub trait HasWidthType: HasTypeAt<Width, Type = Self::WidthType> {
 }
 ```
 
-Every type whose `HasTypeAt<Width>` has a `Clone` type then has a `WidthType`. Name the type as
-`Self::WidthType` in the trait. The form `<Self as HasWidthType>::WidthType` is not supported, and
-neither is an associated type with parameters. Both fail with `E0207`.
+Every type whose `HasTypeAt<Width>` has a `Clone` type then has a `WidthType`. The new name can be
+that of the trait in its bound, as `type Error: Error`. Name the type as `Self::WidthType` in the
+trait. The form `<Self as HasWidthType>::WidthType` is not supported, and neither is an associated
+type with parameters. Both fail with `E0207`.
 
 ## Expansion
 

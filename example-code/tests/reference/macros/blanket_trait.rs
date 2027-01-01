@@ -82,6 +82,19 @@ pub mod an_associated_type {
     }
 }
 
+pub mod a_type_with_the_name_of_its_bound {
+    use core::error::Error;
+
+    use cgp::core::macros::blanket_trait;
+
+    use super::an_associated_type::{HasTypeAt, Width};
+
+    #[blanket_trait]
+    pub trait HasWidthError: HasTypeAt<Width, Type = Self::Error> {
+        type Error: Error;
+    }
+}
+
 pub mod expansion {
     use core::fmt::Debug;
 
