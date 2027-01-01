@@ -1,0 +1,43 @@
+error[E0599]: the method `greet` exists for reference `&Person`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/checking_missing_field_at_a_call.rs:30:12
+   |
+19 | pub struct Person {
+   | ----------------- doesn't satisfy `Person: CanGreet` or `Person: Greeter<Person>`
+...
+30 |     person.greet();
+   |            ^^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Greeter`
+  --> tests/compile_fail/reference/checking_missing_field_at_a_call.rs:8:5
+   |
+ 8 |     fn greet(&self);
+   |     ^^^^^^^^^^^^^^^^
+note: the following trait bounds were not satisfied:
+      `&Person: Greeter<&Person>`
+      `Person: Greeter<Person>`
+  --> tests/compile_fail/reference/checking_missing_field_at_a_call.rs:6:1
+   |
+ 6 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 7 | pub trait CanGreet {
+   |           ^^^^^^^^
+note: the trait `Greeter` must be implemented
+  --> tests/compile_fail/reference/checking_missing_field_at_a_call.rs:7:1
+   |
+ 7 | / pub trait CanGreet {
+ 8 | |     fn greet(&self);
+ 9 | | }
+   | |_^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanGreet` defines an item `greet`, perhaps you need to implement it
+  --> tests/compile_fail/reference/checking_missing_field_at_a_call.rs:7:1
+   |
+ 7 | pub trait CanGreet {
+   | ^^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+30 -     person.greet();
+30 +     Person::greet();
+   |

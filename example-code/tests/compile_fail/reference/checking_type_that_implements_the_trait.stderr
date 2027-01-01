@@ -1,0 +1,32 @@
+error[E0277]: the trait bound `Person: CanUseComponent<GreeterComponent>` is not satisfied
+  --> tests/compile_fail/reference/checking_type_that_implements_the_trait.rs:24:9
+   |
+24 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<GreeterComponent>` is not implemented for `Person`
+  --> tests/compile_fail/reference/checking_type_that_implements_the_trait.rs:16:1
+   |
+16 | pub struct Person;
+   | ^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `DelegateComponent<Key>`:
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerComponent>`
+             `DebugError` implements `DelegateComponent<ErrorRaiserWithContextComponent>`
+             `DebugError` implements `DelegateComponent<ErrorWrapperWithContextComponent>`
+             `DiscardDetail` implements `DelegateComponent<ErrorWrapperWithContextComponent>`
+             `DisplayError` implements `DelegateComponent<ErrorRaiserWithContextComponent>`
+             `DisplayError` implements `DelegateComponent<ErrorWrapperWithContextComponent>`
+           and $N others
+   = note: required for `Person` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckPerson`
+  --> tests/compile_fail/reference/checking_type_that_implements_the_trait.rs:22:1
+   |
+22 | / check_components! {
+23 | |     Person {
+24 | |         GreeterComponent,
+25 | |     }
+26 | | }
+   | |_^ required by this bound in `__CheckPerson`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

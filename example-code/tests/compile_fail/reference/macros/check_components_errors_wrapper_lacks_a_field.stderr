@@ -1,0 +1,36 @@
+error[E0277]: the trait bound `Room: cgp::macro_prelude::HasField<Symbol<5, cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', Nil>>>>>>>` is not satisfied
+  --> tests/compile_fail/reference/macros/check_components_errors_wrapper_lacks_a_field.rs:33:38
+   |
+33 |     #[check_providers(RectangleArea, ScaledArea<RectangleArea>)]
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `cgp::macro_prelude::HasField<Symbol<5, cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', Nil>>>>>>>` is not implemented for `Room`
+  --> tests/compile_fail/reference/macros/check_components_errors_wrapper_lacks_a_field.rs:27:1
+   |
+27 | pub struct Room {
+   | ^^^^^^^^^^^^^^^
+help: `Room` implements trait `cgp::macro_prelude::HasField<Tag>`
+  --> tests/compile_fail/reference/macros/check_components_errors_wrapper_lacks_a_field.rs:28:9
+   |
+28 |     pub width: f64,
+   |         ^^^^^ `cgp::macro_prelude::HasField<Symbol<5, cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', Nil>>>>>>>`
+29 |     pub height: f64,
+   |         ^^^^^^ `cgp::macro_prelude::HasField<Symbol<6, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>`
+   = note: required for `UseContext` to implement `FieldGetter<Room, Symbol<5, cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', Nil>>>>>>>`
+   = note: required for `CopyField` to implement `ValueGetter<Room, Symbol<5, cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', Nil>>>>>>>`
+note: required for `ScaledArea<RectangleArea>` to implement `IsProviderFor<AreaCalculatorComponent, Room>`
+  --> tests/compile_fail/reference/macros/check_components_errors_wrapper_lacks_a_field.rs:18:1
+   |
+18 | #[cgp_impl(new ScaledArea<Inner>)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `__CheckRoom`
+  --> tests/compile_fail/reference/macros/check_components_errors_wrapper_lacks_a_field.rs:32:1
+   |
+32 | / check_components! {
+33 | |     #[check_providers(RectangleArea, ScaledArea<RectangleArea>)]
+34 | |     Room {
+35 | |         AreaCalculatorComponent,
+36 | |     }
+37 | | }
+   | |_^ required by this bound in `__CheckRoom`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

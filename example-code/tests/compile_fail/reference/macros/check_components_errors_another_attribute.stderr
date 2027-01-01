@@ -1,0 +1,5 @@
+error: Invalid attribute #[allow(unused)]
+  --> tests/compile_fail/reference/macros/check_components_errors_another_attribute.rs:22:5
+   |
+22 |     #[allow(unused)]
+   |     ^

@@ -304,6 +304,7 @@ The macro refuses these forms, with a message that does not always name the caus
 `new` has an open bug with the parameters of the struct. It takes no unsized one, so
 `<T: ?Sized> new BoxComponents<T>` fails with `E0277`. It also takes each argument for a new
 parameter. `new ByteComponents<u8>` compiles, and declares a struct with a parameter called `u8`.
+Only a warning about the name `u8` shows it.
 Declare such a struct by hand, and leave out `new`.
 
 ## Expansion {#under-the-hood}

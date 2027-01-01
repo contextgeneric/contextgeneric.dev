@@ -1,0 +1,16 @@
+error[E0425]: cannot find type `Ap` in this scope
+  --> tests/compile_fail/reference/macros/check_components_errors_misspelled_type.rs:26:9
+   |
+26 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `App` defined here
+  --> tests/compile_fail/reference/macros/check_components_errors_misspelled_type.rs:16:1
+   |
+16 | pub struct App;
+   | ^^^^^^^^^^^^^^^
+help: a struct with a similar name exists
+   |
+26 -         GreeterComponent,
+26 +         App,
+   |

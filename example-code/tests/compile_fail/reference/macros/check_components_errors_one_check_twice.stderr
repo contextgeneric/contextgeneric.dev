@@ -1,0 +1,11 @@
+error[E0119]: conflicting implementations of trait `__CheckRectangle<AreaCalculatorComponent, ()>` for type `Rectangle`
+  --> tests/compile_fail/reference/macros/check_components_errors_one_check_twice.rs:30:1
+   |
+30 | // check_components! {
+31 | ||     Rectangle {
+32 | ||         [AreaCalculatorComponent, AreaCalculatorComponent],
+   | ||________________________________-________________________^ conflicting implementation for `Rectangle`
+   | |_________________________________|
+   |                                   first implementation here
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

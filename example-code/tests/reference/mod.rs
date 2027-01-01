@@ -6,6 +6,7 @@
 pub mod abstract_types;
 pub mod attributes;
 pub mod builder_functions;
+pub mod checking;
 pub mod components;
 pub mod components_and_providers;
 pub mod dependencies;

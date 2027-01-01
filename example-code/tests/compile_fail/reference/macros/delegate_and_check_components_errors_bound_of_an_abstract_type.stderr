@@ -1,0 +1,25 @@
+error[E0277]: the trait bound `String: Copy` is not satisfied
+  --> tests/compile_fail/reference/macros/delegate_and_check_components_errors_bound_of_an_abstract_type.rs:15:14
+   |
+15 |         type width_type_provider::Width = String;
+   |              ^^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
+   |
+note: required for `UseType<String>` to implement `IsProviderFor<WidthTypeProviderComponent, App>`
+  --> tests/compile_fail/reference/macros/delegate_and_check_components_errors_bound_of_an_abstract_type.rs:6:1
+   |
+ 6 | #[cgp_type]
+   | ^^^^^^^^^^^
+ 7 | pub trait HasWidthType {
+ 8 |     type Width: Copy;
+   |                 ---- unsatisfied trait bound introduced here
+   = note: required for `App` to implement `CanUseComponent<WidthTypeProviderComponent>`
+note: required by a bound in `__CanUseApp`
+  --> tests/compile_fail/reference/macros/delegate_and_check_components_errors_bound_of_an_abstract_type.rs:13:1
+   |
+13 | / delegate_and_check_components! {
+14 | |     App {
+15 | |         type width_type_provider::Width = String;
+16 | |     }
+17 | | }
+   | |_^ required by this bound in `__CanUseApp`
+   = note: this error originates in the attribute macro `cgp_type` which comes from the expansion of the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

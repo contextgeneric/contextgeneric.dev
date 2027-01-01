@@ -47,7 +47,7 @@ Two borrowed forms take the same list and match without moving the value:
 `MatchWithHandlersRef<Handlers>` over `&Input` and `MatchWithHandlersMut<Handlers>` over
 `&mut Input`. Their adapters extract a borrowed payload, so each payload handler computes over
 `&Circle` or `&mut Circle`, and the check names the borrowed input with a [generic parameter
-list](../../checking/check_components.md#components-with-generic-parameters) of its own:
+list](../../checking/check_components.md#parameters) of its own:
 
 ```rust
 use cgp::extra::dispatch::{ExtractFieldAndHandle, HandleFieldValue, MatchWithHandlersRef};

@@ -906,6 +906,7 @@ pub mod instead_of_refused_forms {
 }
 
 /// ## Refused forms: the open bug by which `new` declares a parameter called `u8`.
+#[allow(non_camel_case_types)]
 pub mod new_with_an_argument {
     use cgp::prelude::*;
 

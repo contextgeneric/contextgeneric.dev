@@ -1,0 +1,55 @@
+error[E0277]: the trait bound `AnyScale: IsProviderFor<ScalerComponent, App, Rectangle>` is not satisfied
+  --> tests/compile_fail/reference/macros/delegate_and_check_components_errors_parameters_without_parentheses.rs:23:9
+   |
+23 |         ScalerComponent: AnyScale,
+   |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ScalerComponent, App, Rectangle>` is not implemented for `AnyScale`
+      but trait `IsProviderFor<ScalerComponent, App, (_, _)>` is implemented for it
+  --> tests/compile_fail/reference/macros/delegate_and_check_components_errors_parameters_without_parentheses.rs:14:1
+   |
+14 | / impl<Shape, Factor> Scaler<Shape, Factor> {
+15 | |     fn scale(&self, _shape: &Shape, _factor: Factor) {}
+16 | | }
+   | |_^
+   = help: for that trait implementation, expected `(_, _)`, found `Rectangle`
+   = note: required for `App` to implement `CanUseComponent<ScalerComponent, Rectangle>`
+note: required by a bound in `__CanUseApp`
+  --> tests/compile_fail/reference/macros/delegate_and_check_components_errors_parameters_without_parentheses.rs:20:1
+   |
+20 | / delegate_and_check_components! {
+21 | |     App {
+22 | |         #[check_params(Rectangle, f64)]
+23 | |         ScalerComponent: AnyScale,
+24 | |     }
+25 | | }
+   | |_^ required by this bound in `__CanUseApp`
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `AnyScale: IsProviderFor<ScalerComponent, App, f64>` is not satisfied
+  --> tests/compile_fail/reference/macros/delegate_and_check_components_errors_parameters_without_parentheses.rs:23:9
+   |
+23 |         ScalerComponent: AnyScale,
+   |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ScalerComponent, App, f64>` is not implemented for `AnyScale`
+      but trait `IsProviderFor<ScalerComponent, App, (_, _)>` is implemented for it
+  --> tests/compile_fail/reference/macros/delegate_and_check_components_errors_parameters_without_parentheses.rs:14:1
+   |
+14 | / impl<Shape, Factor> Scaler<Shape, Factor> {
+15 | |     fn scale(&self, _shape: &Shape, _factor: Factor) {}
+16 | | }
+   | |_^
+   = help: for that trait implementation, expected `(_, _)`, found `f64`
+   = note: required for `App` to implement `CanUseComponent<ScalerComponent, f64>`
+note: required by a bound in `__CanUseApp`
+  --> tests/compile_fail/reference/macros/delegate_and_check_components_errors_parameters_without_parentheses.rs:20:1
+   |
+20 | / delegate_and_check_components! {
+21 | |     App {
+22 | |         #[check_params(Rectangle, f64)]
+23 | |         ScalerComponent: AnyScale,
+24 | |     }
+25 | | }
+   | |_^ required by this bound in `__CanUseApp`
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

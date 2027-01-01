@@ -1,0 +1,42 @@
+error[E0277]: the trait bound `RectangleArea: IsProviderFor<AreaCalculatorComponent, App, (Rectangle,)>` is not satisfied
+  --> tests/compile_fail/reference/traits/is_provider_for_errors_tuple_of_one.rs:28:5
+   |
+28 |     RectangleArea: IsProviderFor<AreaCalculatorComponent, App, (Rectangle,)>,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<AreaCalculatorComponent, App, (Rectangle,)>` is not implemented for `RectangleArea`
+      but trait `IsProviderFor<AreaCalculatorComponent, App, Rectangle>` is implemented for it
+  --> tests/compile_fail/reference/traits/is_provider_for_errors_tuple_of_one.rs:17:1
+   |
+17 | / impl AreaCalculator<Rectangle> {
+18 | |     fn area(&self, rectangle: &Rectangle) -> f64 {
+19 | |         rectangle.width * rectangle.height
+20 | |     }
+21 | | }
+   | |_^
+   = help: for that trait implementation, expected `Rectangle`, found `(Rectangle,)`
+
+error[E0277]: the trait bound `RectangleArea: IsProviderFor<AreaCalculatorComponent, App, (Rectangle,)>` is not satisfied
+  --> tests/compile_fail/reference/traits/is_provider_for_errors_tuple_of_one.rs:33:5
+   |
+33 |     assert_provider();
+   |     ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<AreaCalculatorComponent, App, (Rectangle,)>` is not implemented for `RectangleArea`
+      but trait `IsProviderFor<AreaCalculatorComponent, App, Rectangle>` is implemented for it
+  --> tests/compile_fail/reference/traits/is_provider_for_errors_tuple_of_one.rs:17:1
+   |
+17 | / impl AreaCalculator<Rectangle> {
+18 | |     fn area(&self, rectangle: &Rectangle) -> f64 {
+19 | |         rectangle.width * rectangle.height
+20 | |     }
+21 | | }
+   | |_^
+   = help: for that trait implementation, expected `Rectangle`, found `(Rectangle,)`
+note: required by a bound in `assert_provider`
+  --> tests/compile_fail/reference/traits/is_provider_for_errors_tuple_of_one.rs:28:20
+   |
+26 | fn assert_provider()
+27 | where
+28 |     RectangleArea: IsProviderFor<AreaCalculatorComponent, App, (Rectangle,)>,
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `assert_provider`

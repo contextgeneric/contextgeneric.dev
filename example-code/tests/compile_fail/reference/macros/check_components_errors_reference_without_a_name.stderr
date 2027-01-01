@@ -1,0 +1,5 @@
+error: expected identifier
+  --> tests/compile_fail/reference/macros/check_components_errors_reference_without_a_name.rs:22:10
+   |
+22 |     <'a> &'a Person {
+   |          ^

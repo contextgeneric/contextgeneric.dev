@@ -1,156 +1,9 @@
-//! Code from `docs/reference/macros/check_components.md` — *`check_components!`*.
+//! Code from `docs/reference/checking/check_components.md` — *`check_components!`*.
 //!
-//! The snippets the page rejects, and the errors it quotes, live under
-//! `tests/compile_fail/reference/macros/`. The *Examples* section's first program is one of them,
-//! since the page shows it failing.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/macros/`.
 
-/// ## Overview and Usage
-///
-/// The one-entry table both sections open with, against a `Person` that does carry the `name`
-/// field. The greeter is the one *Examples* shows.
-pub mod overview {
-    use cgp::prelude::*;
-
-    #[cgp_component(Greeter)]
-    pub trait CanGreet {
-        fn greet(&self) -> String;
-    }
-
-    #[cgp_impl(new GreetHello)]
-    impl Greeter {
-        fn greet(&self, #[implicit] name: &str) -> String {
-            format!("Hello, {name}!")
-        }
-    }
-
-    #[derive(HasField)]
-    pub struct Person {
-        pub name: String,
-    }
-
-    delegate_components! {
-        Person {
-            GreeterComponent: GreetHello,
-        }
-    }
-
-    check_components! {
-        Person {
-            GreeterComponent,
-        }
-    }
-
-    // An invocation with no table, which the page says is accepted.
-    check_components! {}
-}
-
-/// ### Components with generic parameters
-///
-/// A bare parameter, a tuple of two, the bracketed product, and a parameter carrying its own
-/// generics. The page names the components and shapes without declaring them.
-pub mod components_with_generic_parameters {
-    use cgp::prelude::*;
-
-    #[cgp_component(AreaCalculator)]
-    pub trait CanCalculateArea<Shape> {
-        fn area(&self, shape: &Shape) -> f64;
-    }
-
-    #[cgp_component(Rotator)]
-    pub trait CanRotate<Shape> {
-        fn rotate(&self, shape: &Shape, degrees: f64) -> f64;
-    }
-
-    #[cgp_component(TransformCalculator)]
-    pub trait CanTransform<Shape, Factor> {
-        fn transform(&self, shape: &Shape, factor: Factor) -> f64;
-    }
-
-    pub struct Rectangle;
-    pub struct Circle;
-
-    #[cgp_impl(new AnyShape)]
-    impl<Shape> AreaCalculator<Shape> {
-        fn area(&self, _shape: &Shape) -> f64 {
-            1.0
-        }
-    }
-
-    #[cgp_impl(AnyShape)]
-    impl<Shape> Rotator<Shape> {
-        fn rotate(&self, _shape: &Shape, degrees: f64) -> f64 {
-            degrees
-        }
-    }
-
-    #[cgp_impl(AnyShape)]
-    impl<Shape> TransformCalculator<Shape, f64> {
-        fn transform(&self, _shape: &Shape, factor: f64) -> f64 {
-            factor
-        }
-    }
-
-    pub struct MyApp;
-
-    delegate_components! {
-        MyApp {
-            [
-                AreaCalculatorComponent,
-                RotatorComponent,
-                TransformCalculatorComponent,
-            ]: AnyShape,
-        }
-    }
-
-    check_components! {
-        MyApp {
-            AreaCalculatorComponent: Rectangle,                 // one parameter
-            TransformCalculatorComponent: (Rectangle, f64),     // two, as a tuple
-        }
-    }
-
-    check_components! {
-        #[check_trait(CheckMyAppProduct)]
-        MyApp {
-            [AreaCalculatorComponent, RotatorComponent]: [Rectangle, Circle],
-        }
-    }
-
-    check_components! {
-        #[check_trait(CheckMyAppReference)]
-        MyApp {
-            AreaCalculatorComponent: <'a> &'a Rectangle,
-        }
-    }
-}
-
-/// ### Naming the check trait
-///
-/// The override, and the reference context that needs one because it has no name to derive.
-pub mod naming_the_check_trait {
-    use cgp::prelude::*;
-
-    pub use super::overview::{GreeterComponent, Person};
-
-    check_components! {
-        #[check_trait(CheckPersonGreeting)]
-        Person {
-            GreeterComponent,
-        }
-    }
-
-    check_components! {
-        #[check_trait(CheckPersonReference)]
-        <'a> &'a Person {
-        }
-    }
-}
-
-/// ### Checking each provider instead of the context
-///
-/// The per-layer check of a scaled-area stack. The page names `ScaledRectangle`, `RectangleArea`,
-/// and `ScaledArea` without declaring them.
-pub mod checking_each_provider_instead_of_the_context {
+/// The example at the top of the page. ### The name of the check: a table for a reference.
+pub mod example {
     use cgp::prelude::*;
 
     #[cgp_component(AreaCalculator)]
@@ -165,173 +18,329 @@ pub mod checking_each_provider_instead_of_the_context {
         }
     }
 
-    #[cgp_impl(new ScaledArea<InnerCalculator>)]
-    #[use_provider(InnerCalculator: AreaCalculator)]
-    impl<InnerCalculator> AreaCalculator {
-        fn area(&self, #[implicit] scale_factor: f64) -> f64 {
-            InnerCalculator::area(self) * scale_factor * scale_factor
-        }
-    }
-
     #[derive(HasField)]
-    pub struct ScaledRectangle {
+    pub struct Rectangle {
         pub width: f64,
         pub height: f64,
-        pub scale_factor: f64,
     }
 
     delegate_components! {
-        ScaledRectangle {
-            AreaCalculatorComponent: ScaledArea<RectangleArea>,
-        }
-    }
-
-    check_components! {
-        #[check_trait(CheckScaledProviders)]
-        #[check_providers(
-            RectangleArea,
-            ScaledArea<RectangleArea>,
-        )]
-        ScaledRectangle {
-            AreaCalculatorComponent,
-        }
-    }
-
-    /// The page's generic table: the providers are checked at every instantiation of `Gen<T>`.
-    #[derive(HasField)]
-    pub struct Gen<T> {
-        pub width: f64,
-        pub height: f64,
-        pub marker: core::marker::PhantomData<T>,
-    }
-
-    delegate_components! {
-        <T> Gen<T> {
+        Rectangle {
             AreaCalculatorComponent: RectangleArea,
         }
     }
 
     check_components! {
-        #[check_trait(CheckGenProviders)]
-        #[check_providers(RectangleArea)]
-        <T> Gen<T> {
+        Rectangle {
             AreaCalculatorComponent,
         }
     }
+
+    delegate_components! {
+        <'a> &'a Rectangle {
+            AreaCalculatorComponent: FixedArea,
+        }
+    }
+
+    #[cgp_impl(new FixedArea)]
+    impl AreaCalculator {
+        fn area(&self) -> f64 {
+            1.0
+        }
+    }
+
+    check_components! {
+        #[check_trait(CheckBorrowedRectangle)]
+        <'a> &'a Rectangle {
+            AreaCalculatorComponent,
+        }
+    }
+
+    #[test]
+    fn the_rectangle_has_an_area() {
+        assert_eq!(
+            Rectangle {
+                width: 2.0,
+                height: 3.0
+            }
+            .area(),
+            6.0
+        );
+    }
 }
 
-/// ## Examples
-///
-/// The second example: a generic component checked at two shapes. The page shows only the
-/// component and the check; the context's wiring and the providers are declared here. The first
-/// example fails by design and is a trybuild fixture.
-pub mod examples {
+/// ### Parameters: lists, several parameters, and the other forms.
+pub mod parameters {
+    use cgp::core::field::types::Life;
     use cgp::prelude::*;
+
+    pub struct Rectangle;
+
+    pub struct Circle;
+
+    pub struct Triangle;
 
     #[cgp_component(AreaCalculator)]
     pub trait CanCalculateArea<Shape> {
         fn area(&self, shape: &Shape) -> f64;
     }
 
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
+    #[cgp_component(PerimeterCalculator)]
+    pub trait CanCalculatePerimeter<Shape> {
+        fn perimeter(&self, shape: &Shape) -> f64;
     }
 
-    pub struct Circle {
-        pub radius: f64,
-    }
+    pub struct AnyShape;
 
-    #[cgp_impl(new RectangleArea)]
-    impl AreaCalculator<Rectangle> {
-        fn area(&self, shape: &Rectangle) -> f64 {
-            shape.width * shape.height
+    #[cgp_impl(AnyShape)]
+    impl<Shape> AreaCalculator<Shape> {
+        fn area(&self, _shape: &Shape) -> f64 {
+            1.0
         }
     }
 
-    #[cgp_impl(new CircleArea)]
-    impl AreaCalculator<Circle> {
-        fn area(&self, shape: &Circle) -> f64 {
-            core::f64::consts::PI * shape.radius * shape.radius
+    #[cgp_impl(AnyShape)]
+    impl<Shape> PerimeterCalculator<Shape> {
+        fn perimeter(&self, _shape: &Shape) -> f64 {
+            1.0
         }
     }
 
-    pub struct MyApp;
+    #[cgp_component(Scaler)]
+    pub trait CanScale<Shape, Factor> {
+        fn scale(&self, shape: &Shape, factor: Factor) -> f64;
+    }
+
+    #[cgp_impl(new ScaleShape)]
+    impl<Shape, Factor> Scaler<Shape, Factor> {
+        fn scale(&self, _shape: &Shape, _factor: Factor) -> f64 {
+            1.0
+        }
+    }
+
+    pub struct App;
 
     delegate_components! {
-        MyApp {
-            open AreaCalculatorComponent;
-
-            @AreaCalculatorComponent.Rectangle: RectangleArea,
-            @AreaCalculatorComponent.Circle: CircleArea,
+        App {
+            [AreaCalculatorComponent, PerimeterCalculatorComponent]: AnyShape,
+            ScalerComponent: ScaleShape,
         }
     }
 
     check_components! {
-        MyApp {
+        App {
             AreaCalculatorComponent: [Rectangle, Circle],
+            ScalerComponent: (Rectangle, f64),
+            [AreaCalculatorComponent, PerimeterCalculatorComponent]: Triangle,
+        }
+    }
+
+    pub trait HasShape {
+        type Shape;
+    }
+
+    impl HasShape for App {
+        type Shape = Circle;
+    }
+
+    #[cgp_component(ReferenceGetter)]
+    pub trait HasReference<'a, T: ?Sized> {
+        fn reference(&self, value: &'a T) -> &'a T;
+    }
+
+    #[cgp_impl(new ReturnReference)]
+    impl<'a, T: ?Sized> ReferenceGetter<'a, T> {
+        fn reference(&self, value: &'a T) -> &'a T {
+            value
+        }
+    }
+
+    pub struct Other;
+
+    delegate_components! {
+        Other {
+            AreaCalculatorComponent: AnyShape,
+            ReferenceGetterComponent: ReturnReference,
+        }
+    }
+
+    impl HasShape for Other {
+        type Shape = Circle;
+    }
+
+    type OtherShape = <Other as HasShape>::Shape;
+
+    check_components! {
+        Other {
+            AreaCalculatorComponent: [<T> Vec<T>, Self, OtherShape],
+            ReferenceGetterComponent: <'a> (Life<'a>, str),
         }
     }
 }
 
-/// ## Under the hood
-///
-/// The table generics and `where` clause merged onto an impl, and the unsized parameter the
-/// `?Sized` bound admits. The page names `FooComponent` and `ReferenceGetterComponent` without
-/// declaring them.
-pub mod under_the_hood {
-    use cgp::core::field::types::Life;
+/// ### Generic types, with a provider that needs the bound of the `where` clause.
+pub mod generic_types {
     use cgp::prelude::*;
 
-    #[cgp_component(FooProvider)]
-    pub trait CanFoo<T> {
-        fn foo(&self, value: T) -> u8;
+    pub struct Stack<T>(pub Vec<T>);
+
+    #[cgp_component(Shower)]
+    pub trait CanShow<Value> {
+        fn show(&self, value: &Value) -> Value;
     }
 
-    #[cgp_impl(new AnyFoo)]
-    impl<T> FooProvider<T> {
-        fn foo(&self, _value: T) -> u8 {
+    #[cgp_impl(new ShowClone)]
+    impl<Value: Clone> Shower<Value> {
+        fn show(&self, value: &Value) -> Value {
+            value.clone()
+        }
+    }
+
+    delegate_components! {
+        <T> Stack<T> {
+            ShowerComponent: ShowClone,
+        }
+    }
+
+    check_components! {
+        <T> Stack<T>
+        where
+            T: Clone,
+        {
+            ShowerComponent: T,
+        }
+    }
+}
+
+/// ### Single providers. The page leaves out the definitions.
+pub mod single_providers {
+    use cgp::prelude::*;
+
+    #[cgp_component(AreaCalculator)]
+    pub trait CanCalculateArea {
+        fn area(&self) -> f64;
+    }
+
+    #[cgp_impl(new RectangleArea)]
+    impl AreaCalculator {
+        fn area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
+            width * height
+        }
+    }
+
+    #[cgp_impl(new ScaledArea<Inner>)]
+    #[use_provider(Inner: AreaCalculator)]
+    impl<Inner> AreaCalculator {
+        fn area(&self, #[implicit] scale: f64) -> f64 {
+            Inner::area(self) * scale * scale
+        }
+    }
+
+    #[derive(HasField)]
+    pub struct Room {
+        pub width: f64,
+        pub height: f64,
+        pub scale: f64,
+    }
+
+    check_components! {
+        #[check_trait(CheckAreaProviders)]
+        #[check_providers(RectangleArea, ScaledArea<RectangleArea>)]
+        Room {
+            AreaCalculatorComponent,
+        }
+    }
+}
+
+/// ### Entries that check nothing: each of them compiles on a context that lacks what the entry
+/// seems to check.
+pub mod entries_that_check_nothing {
+    use cgp::prelude::*;
+
+    #[cgp_component(Encoder)]
+    pub trait CanEncode<Value: ?Sized> {
+        fn encode(&self, value: &Value) -> u8;
+    }
+
+    #[cgp_impl(new EncodeSized)]
+    impl<Value> Encoder<Value> {
+        fn encode(&self, _value: &Value) -> u8 {
             0
         }
     }
 
-    #[cgp_component(ReferenceGetter)]
-    pub trait CanGetReference<'a, T: ?Sized + 'a> {
-        fn get_reference(&self) -> Option<&'a T>;
-    }
+    pub struct Rectangle;
 
-    #[cgp_impl(new NoReference)]
-    impl<'a, T: ?Sized + 'a> ReferenceGetter<'a, T> {
-        fn get_reference(&self) -> Option<&'a T> {
-            None
-        }
-    }
-
-    pub struct Context;
+    pub struct App;
 
     delegate_components! {
-        Context {
-            FooProviderComponent: AnyFoo,
-            ReferenceGetterComponent: NoReference,
+        App {
+            EncoderComponent: EncodeSized,
+        }
+    }
+
+    pub struct Empty;
+
+    /// None of them asks for the slice `[u8]`, which `EncodeSized` does not take.
+    pub mod checks {
+        use super::*;
+
+        check_components! {
+            App {
+                EncoderComponent,
+                []: Rectangle,
+            }
+        }
+
+        check_components! {
+            #[check_trait(CheckBytes)]
+            App {
+                EncoderComponent: [u8],
+            }
+        }
+
+        check_components! {
+            #[check_trait(CheckEmptyList)]
+            App {
+                EncoderComponent: [],
+            }
+        }
+
+        check_components! {
+            Empty {
+                []: Rectangle,
+            }
+        }
+    }
+}
+
+/// ## Errors: an array in a list of its own.
+pub mod an_array {
+    use cgp::prelude::*;
+
+    #[cgp_component(Encoder)]
+    pub trait CanEncode<Value> {
+        fn encode(&self, value: &Value) -> u8;
+    }
+
+    #[cgp_impl(new EncodeAny)]
+    impl<Value> Encoder<Value> {
+        fn encode(&self, _value: &Value) -> u8 {
+            0
+        }
+    }
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            EncoderComponent: EncodeAny,
         }
     }
 
     check_components! {
-        <'a, I> Context where I: Clone {
-            FooProviderComponent: &'a I,
+        App {
+            EncoderComponent: [[u8; 4]],
         }
-    }
-
-    check_components! {
-        #[check_trait(CheckUnsized)]
-        Context {
-            ReferenceGetterComponent: <'a> (Life<'a>, str),
-        }
-    }
-
-    #[test]
-    fn the_unsized_component_is_callable() {
-        let reference: Option<&'static str> = Context.get_reference();
-        assert!(reference.is_none());
     }
 }
