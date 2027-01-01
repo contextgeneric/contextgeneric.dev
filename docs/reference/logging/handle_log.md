@@ -31,9 +31,10 @@ The [overview](./index.md#example) sends the lines to `tracing` with one wiring 
 ## Forms
 
 Write `#[handle_log]` without arguments, once, below [`#[cgp_fn]`](../functions/cgp_fn.md),
-[`#[cgp_impl]`](../components/cgp_impl.md), or `#[cgp_module]`. It can stand beside
-[`#[handle_error]`](../error-handling/handle_error.md), in either order. The macros that define a
-trait, such as `#[cgp_component]`, reject the attribute, because their methods have no body.
+[`#[cgp_impl]`](../components/cgp_impl.md), or [`#[cgp_module]`](../functions/cgp_module.md). It can
+stand beside [`#[handle_error]`](../error-handling/handle_error.md), in either order. The macros
+that define a trait, such as `#[cgp_component]`, reject the attribute, because their methods have no
+body.
 
 ### The macros
 

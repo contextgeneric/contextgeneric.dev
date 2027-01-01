@@ -1,5 +1,5 @@
 error[E0119]: conflicting implementations of trait `FooExt` for type `Ctx`
-  --> tests/compile_fail/reference/macros/blanket_trait_common_mistakes_hand_written_impl.rs:9:1
+  --> tests/compile_fail/reference/macros/blanket_trait_errors_hand_written_impl.rs:9:1
    |
  9 | #[blanket_trait]
    | ^^^^^^^^^^^^^^^^ conflicting implementation for `Ctx`

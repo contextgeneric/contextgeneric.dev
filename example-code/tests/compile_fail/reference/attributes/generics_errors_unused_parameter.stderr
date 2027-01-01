@@ -1,0 +1,8 @@
+error[E0392]: type parameter `Label` is never used
+  --> tests/compile_fail/reference/attributes/generics_errors_unused_parameter.rs:10:12
+   |
+10 | #[generics(Label)]
+   |            ^^^^^ unused type parameter
+   |
+   = help: consider removing `Label`, referring to it in a field, or using a marker such as `PhantomData`
+   = help: if you intended `Label` to be a const parameter, use `const Label: /* Type */` instead

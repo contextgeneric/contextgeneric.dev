@@ -1,11 +1,11 @@
 error: cannot find attribute `blanket_trait` in this scope
- --> tests/compile_fail/reference/macros/blanket_trait_common_mistakes_not_in_prelude.rs:9:3
+ --> tests/compile_fail/reference/macros/blanket_trait_errors_not_in_prelude.rs:9:3
   |
 9 | #[blanket_trait]
   |   ^^^^^^^^^^^^^
 
 warning: unused import: `cgp::prelude::*`
- --> tests/compile_fail/reference/macros/blanket_trait_common_mistakes_not_in_prelude.rs:3:5
+ --> tests/compile_fail/reference/macros/blanket_trait_errors_not_in_prelude.rs:3:5
   |
 3 | use cgp::prelude::*;
   |     ^^^^^^^^^^^^^^^

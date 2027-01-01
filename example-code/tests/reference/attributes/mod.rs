@@ -1,10 +1,12 @@
 //! Code from the pages under `docs/reference/attributes/`.
 
+pub mod bounds;
 pub mod default_impl;
 pub mod derive_delegate;
 pub mod derive_dyn;
 pub mod extend;
 pub mod extend_where;
+pub mod generics;
 pub mod handle_error;
 pub mod handle_log;
 pub mod impl_generics;

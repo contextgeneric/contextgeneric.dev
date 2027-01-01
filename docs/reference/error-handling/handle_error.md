@@ -39,7 +39,7 @@ The context needs a provider for each error that the function raises. The
 ## Forms
 
 Write the attribute once, below [`#[cgp_fn]`](../functions/cgp_fn.md),
-[`#[cgp_impl]`](../components/cgp_impl.md), or `#[cgp_module]`:
+[`#[cgp_impl]`](../components/cgp_impl.md), or [`#[cgp_module]`](../functions/cgp_module.md):
 
 - **`#[handle_error]`** is enough when each call names its source type, as above.
 - **`#[handle_error(io::Error, ParseIntError)]`** lists source types, for [calls that leave them

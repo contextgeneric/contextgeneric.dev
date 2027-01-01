@@ -7,6 +7,7 @@ pub mod cgp_auto_getter;
 pub mod cgp_component;
 pub mod cgp_computer;
 pub mod cgp_fn;
+pub mod cgp_module;
 pub mod cgp_getter;
 pub mod cgp_impl;
 // waits for its page: pub mod cgp_namespace;

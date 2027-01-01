@@ -1,0 +1,7 @@
+error[E0284]: type annotations needed
+  --> tests/compile_fail/reference/macros/cgp_module_errors_literal_without_context.rs:26:31
+   |
+26 |     let _price: Price<Shop> = Price { currency: "EUR".to_owned(), cents: 5 };
+   |                               ^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Price`
+   |
+   = note: cannot satisfy `<_ as HasCurrencyType>::Currency == String`

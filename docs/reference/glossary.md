@@ -46,9 +46,19 @@ is to be a name the wiring hangs off.
 ### blanket trait
 
 A trait with a single blanket implementation covering every type that satisfies its bounds, rather
-than a component with interchangeable providers. `#[cgp_fn]` and `#[blanket_trait]` generate these.
+than a component with interchangeable providers. `#[cgp_fn]`, `#[cgp_module]`, and
+`#[blanket_trait]` generate these.
 
-[`#[cgp_fn]`](./functions/cgp_fn.md) · [`#[blanket_trait]`](./functions/blanket_trait.md)
+[`#[cgp_fn]`](./functions/cgp_fn.md) · [`#[cgp_module]`](./functions/cgp_module.md) ·
+[`#[blanket_trait]`](./functions/blanket_trait.md)
+
+### CGP module
+
+A module marked with `#[cgp_module]`, whose functions become the methods of one blanket trait. Its
+structs can have fields of types that the context chooses, and nobody who names such a struct
+repeats those types.
+
+[Functions and modules](./functions/index.md) · [`#[cgp_module]`](./functions/cgp_module.md)
 
 ### check trait
 
