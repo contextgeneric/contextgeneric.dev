@@ -67,7 +67,7 @@ pub fn merge(database: DatabaseConfig, http: HttpConfig) -> App {
 `builder()` starts an `App` without any field. Each `build_from` moves all fields of its argument
 into the fields with the same name and type. `finalize_build` returns the finished `App`.
 
-A mistake does not compile. If `http` was left out, `finalize_build()` would not exist, and
+A mistake does not compile. Without the line for `http`, there is no `finalize_build()` to call, and
 [`cargo cgp check`](/docs/tooling/cargo-cgp/check) names the missing fields:
 
 ```text

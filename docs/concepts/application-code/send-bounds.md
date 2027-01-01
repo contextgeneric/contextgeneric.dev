@@ -23,7 +23,7 @@ pub trait CanHandleApi<Api> {
 ```
 
 This is a component of [Context-Generic Programming (CGP)](/docs/), and the gap is the same for
-every trait in Rust. This page shows how to close it on stable Rust.
+every Rust trait with an `async fn`. This page shows how to close it on stable Rust.
 
 ## What an async method promises
 
@@ -125,7 +125,7 @@ companion method's promise. If the provider holds a non-sendable value across an
 implementation can still fail. The forwarding body exposes a verified `Send` property rather than
 changing the future's ability to move between threads.
 
-## Other ways
+## Other designs
 
 The companion trait keeps the futures unboxed, and costs an implementation for each pair of a
 context and an API. Two other designs avoid this:

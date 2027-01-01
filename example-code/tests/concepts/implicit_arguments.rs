@@ -182,10 +182,10 @@ pub mod what_the_macro_writes {
     #[cgp_impl(new GreetByName)]
     impl Greeter
     where
-        Self: HasField<Symbol!("name"), Value = String>,
+        Self: HasField<Symbol!("name"), Value: AsRef<str>>,
     {
         fn greet(&self) -> String {
-            let name = self.get_field(PhantomData::<Symbol!("name")>);
+            let name: &str = self.get_field(PhantomData::<Symbol!("name")>).as_ref();
 
             format!("Hello, {name}!")
         }

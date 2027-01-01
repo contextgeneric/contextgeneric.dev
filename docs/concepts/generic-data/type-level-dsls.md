@@ -29,9 +29,9 @@ compiler puts the providers together, and the finished program contains no inter
 
 ## Programs as types
 
-The nesting of the types describes the order of the calculation. The structs
-form the language's **abstract syntax**, leaving providers to decide what the expression means. One
-interpreter can calculate its value while another formats the same expression as text.
+The nesting of the types describes the order of the calculation. The structs form the language's
+**abstract syntax**, leaving providers to decide what the expression means. One interpreter can
+calculate its value while another formats the same expression as text.
 
 As the language grows, its syntax can include type-level collections and strings too.
 [`Product!`](/docs/reference/macros/product) can describe a sequence of pipeline stages, while

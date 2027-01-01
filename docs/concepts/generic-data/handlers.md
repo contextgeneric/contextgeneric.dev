@@ -168,8 +168,9 @@ fail, or has to wait for a file. There are four kinds of handlers, and a compone
 | Synchronous | [`Computer`](/docs/reference/components/handler/computer) | [`TryComputer`](/docs/reference/components/handler/try_computer) |
 | Async | [`AsyncComputer`](/docs/reference/components/handler/async_computer) | [`Handler`](/docs/reference/components/handler/handler) |
 
-A single kind would be simpler, but it would have to be the last one. Then an addition would need an
-async caller, and a context with an error type.
+A single kind would be simpler, but it would have to be `Handler`, the only one that allows both an
+error and an `await`. Then even an addition would need an async caller, and a context with an error
+type.
 
 With four kinds, each step is written as the simplest one that fits it. A step can always stand
 where more is allowed. One that never fails can serve as one that may fail, since its result is

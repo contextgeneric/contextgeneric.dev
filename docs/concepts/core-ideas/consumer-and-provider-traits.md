@@ -118,7 +118,8 @@ pub trait StorageObjectFetcher<Context> {
 }
 ```
 
-The listing leaves out one bound of the provider trait, which the end of the next section names.
+The listing leaves out one bound of the provider trait, which stands under [How a call finds its
+provider](#how-a-call-finds-its-provider).
 
 ![Diagram: one trait splits into a consumer trait that callers use and a provider trait that implementations target. Two provider structs implement the provider trait, and a call through the consumer trait goes through the context's wiring, which selects one of them.](/img/consumer-provider-split.svg)
 
@@ -221,22 +222,20 @@ gives `App` its own `StorageObjectFetcher<App>` implementation, which in turn su
 throughout, so the final provider receives the same application value on which the caller invoked
 the method.
 
-The other bound, [`IsProviderFor`](/docs/reference/traits/wiring/is_provider_for), is the bound that
-the listing of the provider trait leaves out. Provider macros generate it with
-each provider's bounds, and
-[Checking your wiring](./check-traits.md#the-isproviderfor-marker) explains how a check uses it to
-name a missing requirement.
+The other bound, [`IsProviderFor`](/docs/reference/traits/wiring/is_provider_for), is the one that
+the listing of the provider trait leaves out. The macros implement it for each provider, with
+the bounds of this provider. [Checking your wiring](./check-traits.md#the-isproviderfor-marker)
+explains how a check uses it to name a missing requirement.
 
 The listings use shorter names to keep this connection readable. In an actual expansion, the
 parameters are `__Context__` and `__Provider__`, and the delegate is spelled as
 `<__Provider__ as DelegateComponent<StorageObjectFetcherComponent>>::Delegate`. You can inspect the
 full expansion of a concrete component with [`cargo cgp expand`](/docs/tooling/cargo-cgp/expand).
 
-The table these implementations read is an ordinary use of Rust's trait system: a trait whose
-associated type names a value for each key. [Type-level tables](../sharing-wiring/type-level-tables.md) shows that
-mechanism in plain Rust, beside the value-level map it mirrors. The second implementation has the shape of a
-[prototype chain](/docs/reference/glossary#prototype-chain): a type without a provider of its own asks the one its entry names, and that one may delegate in
-turn, as [Prototype chains](../sharing-wiring/type-level-tables.md#prototype-chains) shows.
+The entry of a table can also name another type with a table. The second implementation then applies
+again, and the call goes on to the provider that this table names. Such a route is a [prototype
+chain](/docs/reference/glossary#prototype-chain), which [Type-level
+tables](../sharing-wiring/type-level-tables.md#prototype-chains) builds in plain Rust.
 
 ## What a call costs
 

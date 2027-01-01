@@ -139,19 +139,20 @@ use cgp::core::field::traits::HasField;
 #[cgp_impl(new GreetByName)]
 impl Greeter
 where
-    Self: HasField<Symbol!("name"), Value = String>,
+    Self: HasField<Symbol!("name"), Value: AsRef<str>>,
 {
     fn greet(&self) -> String {
-        let name = self.get_field(PhantomData::<Symbol!("name")>);
+        let name: &str = self.get_field(PhantomData::<Symbol!("name")>).as_ref();
 
         format!("Hello, {name}!")
     }
 }
 ```
 
-`Symbol!("name")` is the name as a type. The bound says that the context has a field `name` with a
-`String`, and `#[derive(HasField)]` writes the matching impl for each field of a struct.
-`PhantomData` carries the name to the call, so that Rust chooses the right one of these impls.
+`Symbol!("name")` is the name as a type. The bound says that the context has a field `name`, and
+that the field can be read as a `str`. `#[derive(HasField)]` writes the matching impl for each field
+of a struct. `PhantomData` carries the name to the call, so that Rust chooses the right one of these
+impls.
 
 The macro writes the bound and the read for each implicit argument, and removes the argument from
 the method. Because the field is chosen by its type-level name, the compiler finds it at compile

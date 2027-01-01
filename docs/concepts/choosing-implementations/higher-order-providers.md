@@ -76,6 +76,11 @@ same requirement more briefly. Given `Inner: AreaCalculator`, the attribute inse
 argument and adds the completed bound to the implementation's `where` clause. This is the preferred
 form for declaring an inner-provider dependency.
 
+With the bound in place, the method still calls `Inner::area(self)` explicitly. The attribute
+supplies the requirement for that call without rewriting the call itself. Using `self.area()`
+would ask the context's consumer trait for an implementation, which may lead back to the wrapper
+rather than to `Inner`.
+
 A provider can take several others, and the attribute then has a list. This one is for a shape that
 consists of two parts:
 
@@ -88,11 +93,6 @@ impl<First, Second> AreaCalculator {
     }
 }
 ```
-
-With the bound in place, the method still calls `Inner::area(self)` explicitly. The attribute
-supplies the requirement for that call without rewriting the call itself. Using `self.area()`
-would ask the context's consumer trait for an implementation, which may lead back to the wrapper
-rather than to `Inner`.
 
 ## Composition without a context to name
 

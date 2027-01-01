@@ -112,8 +112,8 @@ The table of `StrictApp` shows that `UseAnyhowError` in fact makes three choices
 
 ## What the function asks for
 
-The magic calls in `parse_port` stand for ordinary trait methods. A smaller function shows this. It
-raises one kind of error:
+`#[handle_error]` turns the calls in `parse_port`, such as `raise_error!`, into ordinary trait
+methods. A smaller function shows this. It raises one kind of error:
 
 ```rust
 #[cgp_fn]

@@ -334,7 +334,7 @@ where
 //   note: downstream crates may implement trait `HasEntry<_>` for type `Lookup<_>`
 ```
 
-That overlap is also why `Lookup`, `Forward`, and `Redirect` are reader types rather than tables.
+That overlap is also why `Lookup` and `Forward` are reader types rather than tables.
 
 A JavaScript object can also define a property of its own that hides the one its prototype supplies.
 A table cannot do that. An implementation of its own beside an entry for the same key is a second
