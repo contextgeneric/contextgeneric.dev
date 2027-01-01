@@ -101,6 +101,10 @@ Import the key only where you write a table. In a signature, a bare `Scalar` sho
 `#[use_type]` provides it. Editors propose the import of the key for an unknown `Scalar`, and the
 word `type_provider` in its path shows you which one it is.
 
+Your own struct can have the same name as the key, such as `Label`. Then name the key by its path,
+as `type label_type_provider::Label = Label;`. With the imported key, `type Label = Label;` also
+compiles, and sets the type to the key itself.
+
 ## Types that several contexts share
 
 Two applications often share most of their types. Give these types a common

@@ -151,7 +151,7 @@ These attributes stand below `#[cgp_impl]`, in any order:
 | --- | --- |
 | [`#[implicit]`](../fields/implicit.md), on an argument | Reads the argument from a field of the context |
 | [`#[uses(..)]`](../dependencies/uses.md) | Asks for a trait that the body calls on `self` |
-| [`#[use_type(..)]`](../abstract-types/use_type.md) | Brings in an abstract type under a short name |
+| [`#[use_type(..)]`](../abstract-types/use_type.md) | Brings in an abstract type by its bare name |
 | [`#[use_provider(..)]`](../dependencies/use_provider.md) | Asks for a provider trait of an inner provider |
 | [`#[handle_error]`](../error-handling/handle_error.md) | Brings in the error type, and short calls to raise errors |
 | [`#[handle_log]`](../logging/handle_log.md) | Brings in the macros such as `log_info!` |

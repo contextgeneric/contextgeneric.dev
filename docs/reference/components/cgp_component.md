@@ -117,7 +117,7 @@ These attributes stand below `#[cgp_component]`, in any order:
 
 | Attribute | What it adds |
 | --- | --- |
-| [`#[use_type(..)]`](../abstract-types/use_type.md) | An abstract type under a short name, with its trait as a supertrait |
+| [`#[use_type(..)]`](../abstract-types/use_type.md) | An abstract type by its bare name, with its trait as a supertrait |
 | [`#[extend(..)]`](../dependencies/extend.md) | A supertrait |
 | [`#[prefix(..)]`](../namespaces/prefix.md) | A place for the component in a namespace |
 | [`#[derive_dyn]`](../runtime-choice/derive_dyn.md) | The choice of a provider while the program runs |
@@ -236,6 +236,7 @@ The macro also implements the provider trait for these types, which you can name
 Every other attribute on the trait, such as `#[allow(..)]`, is copied to both traits and to their
 generated impls. An attribute on a method goes to the method in both traits. For `#[track_caller]`,
 this is enough: `Location::caller()` in a provider gives the line that called the consumer trait.
+Rust gives it no effect on an `async fn`, and warns about it.
 
 ## Formal grammar
 

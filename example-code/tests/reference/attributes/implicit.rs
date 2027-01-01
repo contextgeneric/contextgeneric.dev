@@ -251,6 +251,52 @@ pub mod a_field_of_another_argument {
     }
 }
 
+/// ### Rules: two fields of one name, and an argument that hides an earlier one.
+pub mod two_fields_of_one_name {
+    use cgp::core::field::impls::UseField;
+    use cgp::prelude::*;
+
+    #[cgp_fn]
+    pub fn both_names<User>(
+        &self,
+        user: &User,
+        #[implicit] name: &str,
+        #[implicit(UseField<Symbol!("name")> in user)] user_name: &String,
+    ) -> String {
+        format!("{name} {user_name}")
+    }
+
+    #[cgp_fn]
+    #[allow(unused_variables)]
+    pub fn later_name<User>(
+        &self,
+        user: &User,
+        #[implicit] name: &str,
+        #[implicit(in user)] name: &str,
+    ) -> String {
+        name.to_owned()
+    }
+
+    #[derive(HasField)]
+    pub struct User {
+        pub name: String,
+    }
+
+    #[derive(HasField)]
+    pub struct App {
+        pub name: String,
+    }
+
+    #[test]
+    fn the_later_argument_hides_the_earlier_one() {
+        let app = App { name: "shop".to_owned() };
+        let user = User { name: "Ada".to_owned() };
+
+        assert_eq!(app.both_names(&user), "shop Ada");
+        assert_eq!(app.later_name(&user), "Ada");
+    }
+}
+
 /// ## Expansion, whose listing was compared with `cargo cgp expand`.
 pub mod expansion {
     use cgp::prelude::*;

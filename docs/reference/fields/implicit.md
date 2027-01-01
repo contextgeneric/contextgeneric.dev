@@ -140,6 +140,10 @@ where
 
 - **The argument is a plain name,** and not a pattern or a `mut count`. Bind the value again in the
   body.
+- **Each argument needs a name of its own.** Of two arguments called `name`, the body sees only the
+  later one, with at most a warning about an unused variable. To read the field `name` of both
+  `self` and `user`, rename one of them:
+  `#[implicit(UseField<Symbol!("name")> in user)] user_name: &String`.
 - **The function takes `&self` or `&mut self`.** A `self` by value is an [open bug](#errors).
 - **A `&mut` argument needs `&mut self`,** and no other argument can be read from `self` beside it.
   Under `&mut self`, any number of shared reads is fine.

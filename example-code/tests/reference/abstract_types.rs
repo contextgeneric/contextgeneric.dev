@@ -93,6 +93,31 @@ pub mod the_type_and_its_key {
     }
 }
 
+/// ## The type and its key: a struct with the name of the key.
+pub mod a_struct_with_the_name_of_the_key {
+    use cgp::prelude::*;
+
+    #[cgp_type]
+    pub trait HasLabelType {
+        type Label;
+    }
+
+    pub struct Label;
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            type label_type_provider::Label = Label;
+        }
+    }
+
+    #[test]
+    fn the_type_is_the_struct() {
+        let Label = <<App as HasLabelType>::Label as Into<Label>>::into(Label);
+    }
+}
+
 /// ## Types that several contexts share, with a second application that forwards the same prefix.
 /// ## Rules for the group: a context that binds one of the types by its path.
 pub mod types_that_several_contexts_share {

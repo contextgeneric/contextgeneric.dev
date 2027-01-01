@@ -139,6 +139,53 @@ pub mod forms {
     }
 }
 
+/// ## Forms: a module with a lifetime, whose type borrows an abstract type.
+pub mod a_module_with_a_lifetime {
+    use cgp::prelude::*;
+
+    #[cgp_type]
+    pub trait HasCurrencyType {
+        type Currency;
+    }
+
+    #[cgp_module]
+    #[generics('a, T)]
+    #[use_type(HasCurrencyType.Currency)]
+    #[uses(HasCurrencyType<Currency: 'a>)]
+    pub mod tags {
+        use core::marker::PhantomData;
+
+        use super::HasCurrencyType;
+
+        pub struct Tag {
+            pub currency: &'a Currency,
+            pub tag: T,
+            pub context: PhantomData<Self>,
+        }
+    }
+
+    #[cgp_fn]
+    #[use_type(HasCurrencyType.Currency, Tags<'a, u8>.{open Tag})]
+    #[uses(HasCurrencyType<Currency: 'a>)]
+    pub fn read_tag<'a>(&self, currency: &'a Currency) -> u8 {
+        let Tag { tag, .. } = Tag { currency, tag: 7, context: PhantomData };
+        tag
+    }
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            type currency_type_provider::Currency = String;
+        }
+    }
+
+    #[test]
+    fn the_tag_is_read() {
+        assert_eq!(App.read_tag(&"EUR".to_owned()), 7);
+    }
+}
+
 /// ## Forms: a module with parameters, and a default.
 pub mod a_module_with_parameters {
     use cgp::prelude::*;

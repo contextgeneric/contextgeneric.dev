@@ -39,8 +39,8 @@ it holds for all functions of the module. It takes a list:
   `for<'a> PartialEq<&'a str>`. Rust refuses `?Sized` here.
 - **The type of a trait** can be fixed, as in `Iterator<Item = u8>`. For an [abstract
   type](/docs/reference/glossary#abstract-type), prefer
-  `#[use_type(HasErrorType.{Error = AppError})]`, which also gives the type a [short
-  name](../abstract-types/use_type.md).
+  `#[use_type(HasErrorType.{Error = AppError})]`, which also [brings in the bare name
+  `Error`](../abstract-types/use_type.md).
 
 `#[uses]` does not bring in the types of a trait. To name the `Foo` of a trait in a signature, add
 `#[use_type(HasFooType.Foo)]`.

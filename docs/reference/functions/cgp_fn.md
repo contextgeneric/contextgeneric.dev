@@ -103,7 +103,7 @@ These attributes stand below `#[cgp_fn]`, in any order:
 | Attribute | What it adds |
 | --- | --- |
 | [`#[uses(..)]`](../dependencies/uses.md) | A trait that the body calls on `self` |
-| [`#[use_type(..)]`](../abstract-types/use_type.md) | An abstract type under a short name |
+| [`#[use_type(..)]`](../abstract-types/use_type.md) | An abstract type by its bare name |
 | [`#[extend(..)]`](../dependencies/extend.md) | A supertrait, which callers can use too |
 | [`#[use_provider(..)]`](../dependencies/use_provider.md) | An inner provider that the body calls |
 | [`#[handle_error]`](../error-handling/handle_error.md) | The error type of the context, and short calls to raise errors |

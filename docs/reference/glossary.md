@@ -25,7 +25,8 @@ A type that generic code names without fixing, leaving each context to choose it
 runtime, or a scalar can be abstract, so intermediate code refers to it without taking it as a
 separate type parameter.
 
-[Abstract types](/docs/concepts/abstract-types) · [`#[cgp_type]`](./abstract-types/cgp_type.md)
+[Abstract types](/docs/concepts/abstract-types) ·
+[the constructs for them](./abstract-types/index.md) · [`#[cgp_type]`](./abstract-types/cgp_type.md)
 
 ### aggregate provider
 

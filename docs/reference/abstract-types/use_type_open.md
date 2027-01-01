@@ -74,6 +74,10 @@ The attribute works beside [`#[cgp_fn]`](../functions/cgp_fn.md),
   a parameter of the function, or another import. If the module has a default, as
   `#[generics(T = u8)]`, write `Tags<u8>` nevertheless for such a type. For `Tag`, the plain `Tags`
   is enough.
+- **A module with a lifetime** takes it in the path, as `Tags<'a, u8>.{open Tag}`. The lifetime is
+  `'static` or one of the function. If the type borrows an abstract type, repeat the bound of the
+  module, as `#[uses(HasCurrencyType<Currency: 'a>)]`. Without it, the function
+  fails with `E0309`.
 - **No `=`,** since `open` fixes the type already.
 - **Not for a type without an abstract type in it.** The attribute fails with `E0107`, `struct takes
   0 generic arguments`. Import the struct with `use` instead.
