@@ -1,146 +1,95 @@
 ---
-title: 'PromoteHandler — Handler from an async Result'
-description: 'The promotion bundle that fills in Handler and the async by-reference members from an AsyncComputer whose output is a Result, via TryPromote.'
+title: 'PromoteHandler — from an async Result'
+description: 'The CGP bundle that offers an async step which returns a Result as a Handler, with an Err as its failure. A Handler of your own does not need it.'
 sidebar_label: 'PromoteHandler'
-sidebar_position: 12
+sidebar_position: 13
 slug: /reference/providers/handler/promote_handler
 ---
 
 # `PromoteHandler`
 
-Fill in the async fallible members of the handler family from an `AsyncComputer` whose output is a
-`Result`.
-
-:::info
-
-### Generated machinery
-
-**You are not expected to name `PromoteHandler` directly.**
-[`#[cgp_computer]`](../components/cgp_computer.md) wires the provider it generates for an `async fn`
-returning `Result` to `PromoteHandler<Self>`. A context names the bundle to route its own components
-through such a provider, or through its `HandlerComponent` entry, which serves any `AsyncComputer`
-returning `Result`. This page explains what the bundle emits.
-
-:::
-
-## Overview
-
-[Context-Generic Programming (CGP)](/docs/) lets one provider answer several related trait calls
-through wiring, and `PromoteHandler<Provider>` starts from an `AsyncComputer` whose output is a
-`Result` over the context's error type, the base `#[cgp_computer]` builds for an `async fn`
-returning `Result`. It fills in the fallible async members on a
-[**context**](/docs/reference/glossary#context), the type the implementation runs against. Despite
-its name, its base is not a `Handler`: it produces the `Handler` by reading the base's `Result` as
-the failure path. Like every CGP provider, it carries no runtime value.
-
-## Usage
-
-It is not in the prelude; import it from `cgp::extra::handler`. It takes one type parameter, the
-base provider:
+`PromoteHandler` makes a [`Handler`](../components/handler.md) of an
+[`AsyncComputer`](../components/async_computer.md) that returns a `Result`. It is a bundle among the
+[combinators](./index.md) of [Context-Generic Programming (CGP)](/docs/).
 
 ```rust
-delegate_components! {
-    App {
-        HandlerComponent: PromoteHandler<CheckedDouble>,
-    }
-}
-```
+use core::time::Duration;
 
-It also answers `AsyncComputerRefComponent`, for a base whose input is a borrow, and
-`HandlerRefComponent`, which needs that base wired to the bundle as `#[cgp_computer]` wires it. A
-base over an owned `u64` answers only `HandlerComponent`.
-
-## Examples
-
-An async `#[cgp_computer]` function returning `Result` answers `handle` through the bundle:
-
-```rust
-use cgp::extra::handler::{CanHandle, PromoteHandler};
-use cgp::extra::handler::{Handler, HandlerComponent};
+use cgp::extra::handler::{
+    AsyncComputer, AsyncComputerComponent, CanHandle, HandlerComponent, PromoteHandler,
+};
 use cgp::prelude::*;
-use cgp::core::error::ErrorTypeProviderComponent;
+use cgp_error_anyhow::UseAnyhowError;
 
-#[cgp_computer]
-pub async fn checked_double(value: u64) -> Result<u64, String> {
-    value.checked_mul(2).ok_or_else(|| "overflow".to_owned())
+#[cgp_impl(new ReadInTime)]
+#[handle_error]
+impl<Code> AsyncComputer<Code, String> {
+    type Output = Result<String, Error>;
+
+    async fn compute_async(
+        &self,
+        _code: PhantomData<Code>,
+        path: String,
+        #[implicit] limit: Duration,
+    ) -> Result<String, Error> {
+        match tokio::time::timeout(limit, tokio::fs::read_to_string(&path)).await {
+            Ok(Ok(text)) => Ok(text),
+            _ => Err(raise_error!("no reading from {path}")),
+        }
+    }
 }
 
-pub struct App;
+#[derive(HasField)]
+pub struct Station {
+    pub limit: Duration,
+}
 
 delegate_components! {
-    App {
-        ErrorTypeProviderComponent: UseType<String>,
-        HandlerComponent: PromoteHandler<CheckedDouble>,
+    Station {
+        namespace DefaultNamespace;
+
+        @cgp.core.error: UseAnyhowError,
+        @cgp.extra.handler.AsyncComputerComponent: ReadInTime,
+        @cgp.extra.handler.HandlerComponent: PromoteHandler<ReadInTime>,
     }
 }
 
-check_components! {
-    App {
-        HandlerComponent: ((), u64),
-    }
-}
-
-pub async fn demo() {
-    let code = PhantomData::<()>;
-
-    assert_eq!(App.handle(code, 21).await, Ok(42));
-    assert_eq!(App.handle(code, u64::MAX).await, Err("overflow".to_owned()));
+pub async fn read(station: &Station, path: String) -> Result<String, anyhow::Error> {
+    station.handle(PhantomData::<()>, path).await
 }
 ```
 
-The function's error type is `String`, which must equal `App`'s, since `TryPromote` passes the `Err`
-through unconverted. `App` is an
-[environmental context](/docs/reference/glossary#environmental-context).
+The name says what the bundle makes, and not what it starts from. A `Handler` that you write
+yourself needs no promotion, and is the shorter form for a step like this one. The bundle is mostly
+for an `async fn` with [`#[cgp_computer]`](../components/cgp_computer.md#async-functions) that
+returns a `Result`, and is built in there.
 
-## When to use it
+## Forms
 
-**Reach for `PromoteHandler` when the base is an `AsyncComputer` returning `Result`**, generated
-from an `async fn` or written by hand. For an infallible async base use
-[`PromoteAsyncComputer`](./promote_async_computer.md), and for a synchronous base the bundle that
-matches it: [`PromoteComputer`](./promote_computer.md),
-[`PromoteTryComputer`](./promote_try_computer.md), or [`PromoteProducer`](./promote_producer.md).
-
-## Under the hood
-
-`PromoteHandler` is a [`delegate_components!`](../../wiring/delegate_components.md) table over a
-generic inner `Provider`:
+The bundle is a table with the three other async components:
 
 ```rust
 delegate_components! {
     <Provider>
     new PromoteHandler<Provider> {
+        AsyncComputerRefComponent: PromoteRef<Provider>,
         HandlerComponent: TryPromote<Provider>,
-        [
-            AsyncComputerRefComponent,
-            HandlerRefComponent,
-        ] ->
-            PromoteAsyncComputer<Provider>,
+        HandlerRefComponent: PromoteRef<TryPromote<Provider>>,
     }
 }
 ```
 
-It routes `HandlerComponent` to [`TryPromote`](./try_promote.md), whose `Handler` impl reads an
-`AsyncComputer` returning `Result` as a fallible handler, one step from the base, so it serves a
-hand-written base too. The by-reference members forward to
-[`PromoteAsyncComputer`](./promote_async_computer.md)'s entries, which route through
-[`PromoteRef`](./promote_ref.md).
+- **The error of the `Result`** has to be the
+  [error type of the context](../../error-handling/has_error_type.md).
+- **The entry for `AsyncComputerComponent`** takes the step itself, and gives the whole `Result` as
+  the output.
+- **With [`PromoteAsyncComputer`](./promote_async_computer.md) in its place,** the table compiles
+  too, and `handle` returns `Ok(Err(..))` when the step fails.
+- **The two entries for a borrowed input** need a step whose input is a reference, as for a
+  [`ComputerRef`](../components/computer_ref.md#from-a-computer).
 
-## Related constructs
-
-- [`PromoteAsyncComputer`](./promote_async_computer.md) — the bundle this forwards its by-reference
-  members to.
-- [`TryPromote`](./try_promote.md) — the lift it routes the handler slot through.
-- [`PromoteComputer`](./promote_computer.md), [`PromoteTryComputer`](./promote_try_computer.md),
-  [`PromoteProducer`](./promote_producer.md) — the bundles for the synchronous bases.
-- [`Handler`](../components/handler.md) — the family member it produces.
-
-The ideas behind it:
-
-- [Handlers](/docs/concepts/handlers) — the family and its most general member.
-
-## Source
-
-- [`providers/promote_all.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/promote_all.rs)
+Source:
+[`promote_all.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/promote_all.rs)
 
 ---
 

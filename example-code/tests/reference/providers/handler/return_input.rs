@@ -1,59 +1,72 @@
-//! Code from `docs/reference/providers/handler/return_input.md` — `ReturnInput`.
+//! Code from `docs/reference/handlers/combinators/return_input.md` — *`ReturnInput`*.
 //!
-//! Pins the Usage wiring and the Examples program, in which `ReturnInput` is the middle stage of a
-//! pipeline and changes nothing.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Usage
-pub mod usage {
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::{CanCompute, ReturnInput};
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::handler::{CanTryCompute, PipeHandlers, ReturnInput, TryComputerComponent};
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
+
+    #[cgp_computer]
+    pub fn parse_celsius(text: String) -> Result<f64, anyhow::Error> {
+        Ok(text.trim().parse()?)
+    }
+
+    #[cgp_computer]
+    pub fn show_degrees(degrees: f64) -> String {
+        format!("{degrees:.1}°")
+    }
+
+    pub type Display<Convert> = PipeHandlers<Product![ParseCelsius, Convert, ShowDegrees]>;
 
     pub struct App;
 
     delegate_components! {
         App {
-            ComputerComponent: ReturnInput,
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.TryComputerComponent: Display<ReturnInput>,
         }
     }
 
+    pub fn display(text: String) -> Result<String, anyhow::Error> {
+        App.try_compute(PhantomData::<()>, text)
+    }
+
     #[test]
-    fn any_input_comes_back() {
-        assert_eq!(App.compute(PhantomData::<()>, "hello"), "hello");
+    fn the_step_changes_nothing() {
+        assert_eq!(display("21.5".to_owned()).unwrap(), "21.5°");
     }
 }
 
-/// ## Examples
-pub mod examples {
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::{CanCompute, PipeHandlers, ReturnInput};
+/// ## Forms: each kind, for any input.
+pub mod forms {
+    use cgp::extra::handler::{
+        AsyncComputerComponent, ComputerComponent, HandlerComponent, ReturnInput,
+        TryComputerComponent,
+    };
     use cgp::prelude::*;
-
-    #[cgp_computer]
-    pub fn add_one(value: u64) -> u64 {
-        value + 1
-    }
+    use cgp_error_anyhow::UseAnyhowError;
 
     pub struct App;
 
     delegate_components! {
         App {
-            ComputerComponent: PipeHandlers<Product![AddOne, ReturnInput, AddOne]>,
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.ComputerComponent: ReturnInput,
+            @cgp.extra.handler.TryComputerComponent: ReturnInput,
+            @cgp.extra.handler.AsyncComputerComponent: ReturnInput,
+            @cgp.extra.handler.HandlerComponent: ReturnInput,
         }
     }
 
     check_components! {
         App {
-            ComputerComponent: ((), u64),
+            [ComputerComponent, TryComputerComponent, AsyncComputerComponent, HandlerComponent]: [((), f64), ((), String)],
         }
-    }
-
-    pub fn demo() {
-        assert_eq!(App.compute(PhantomData::<()>, 5), 7); // 5 -> 6 -> 6 -> 7
-    }
-
-    #[test]
-    fn test_demo() {
-        demo();
     }
 }

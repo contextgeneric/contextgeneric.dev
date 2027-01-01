@@ -1,33 +1,27 @@
-//! Code from `docs/reference/providers/handler/promote_ref.md` — `PromoteRef`.
+//! Code from `docs/reference/handlers/combinators/promote_ref.md` — *`PromoteRef`*.
 //!
-//! Pins both directions the page shows: a by-value computer over `&u64` serves `ComputerRefComponent`,
-//! and a `ComputerRef` over `String` serves `ComputerComponent` for a `Box<String>` input.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::ComputerRefComponent;
-    use cgp::extra::handler::{CanCompute, CanComputeRef, ComputerRef, PromoteRef};
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::handler::{
+        CanCompute, ComputerComponent, ComputerRef, ComputerRefComponent, PipeHandlers, PromoteRef,
+    };
     use cgp::prelude::*;
 
-    /// A by-value computer whose input is a reference.
-    #[cgp_new_provider]
-    impl<Context, Code> Computer<Context, Code, &u64> for DoubleRef {
-        type Output = u64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, input: &u64) -> u64 {
-            input * 2
-        }
+    #[cgp_computer]
+    pub fn split_readings(text: String) -> Vec<f64> {
+        text.split_whitespace()
+            .filter_map(|word| word.parse().ok())
+            .collect()
     }
 
-    /// A by-reference computer over a `String`.
-    #[cgp_new_provider]
-    impl<Context, Code> ComputerRef<Context, Code, String> for StringLength {
-        type Output = usize;
+    #[cgp_impl(new Average)]
+    impl<Code> ComputerRef<Code, [f64]> {
+        type Output = f64;
 
-        fn compute_ref(_context: &Context, _code: PhantomData<Code>, input: &String) -> usize {
-            input.len()
+        fn compute_ref(&self, _code: PhantomData<Code>, readings: &[f64]) -> f64 {
+            readings.iter().sum::<f64>() / readings.len() as f64
         }
     }
 
@@ -35,27 +29,129 @@ pub mod examples {
 
     delegate_components! {
         App {
-            ComputerRefComponent: PromoteRef<DoubleRef>,
-            ComputerComponent: PromoteRef<StringLength>,
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent:
+                PipeHandlers<Product![SplitReadings, PromoteRef<Average>]>,
+        }
+    }
+
+    pub fn average(text: String) -> f64 {
+        App.compute(PhantomData::<()>, text)
+    }
+
+    #[test]
+    fn the_readings_are_split_and_averaged() {
+        assert_eq!(average("1.0 2.0".to_owned()), 1.5);
+    }
+}
+
+/// ### To an owned input: each row of the table, and the inputs.
+pub mod to_an_owned_input {
+    use std::sync::Arc;
+
+    use cgp::extra::handler::*;
+    use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
+
+    #[cgp_impl(new Length)]
+    impl<Code> ComputerRef<Code, str> {
+        type Output = usize;
+
+        fn compute_ref(&self, _code: PhantomData<Code>, text: &str) -> usize {
+            text.len()
+        }
+    }
+
+    #[cgp_impl(new TryLength)]
+    #[use_type(HasErrorType.Error)]
+    impl<Code> TryComputerRef<Code, str> {
+        type Output = usize;
+
+        fn try_compute_ref(&self, _code: PhantomData<Code>, text: &str) -> Result<usize, Error> {
+            Ok(text.len())
+        }
+    }
+
+    #[cgp_impl(new AsyncLength)]
+    impl<Code> AsyncComputerRef<Code, str> {
+        type Output = usize;
+
+        async fn compute_async_ref(&self, _code: PhantomData<Code>, text: &str) -> usize {
+            text.len()
+        }
+    }
+
+    #[cgp_impl(new HandleLength)]
+    #[use_type(HasErrorType.Error)]
+    impl<Code> HandlerRef<Code, str> {
+        type Output = usize;
+
+        async fn handle_ref(&self, _code: PhantomData<Code>, text: &str) -> Result<usize, Error> {
+            Ok(text.len())
+        }
+    }
+
+    pub struct Bundled;
+
+    pub struct Waited;
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.ComputerComponent: PromoteRef<Length>,
+            @cgp.extra.handler.TryComputerComponent: PromoteRef<TryLength>,
+            @cgp.extra.handler.AsyncComputerComponent: PromoteRef<AsyncLength>,
+            @cgp.extra.handler.HandlerComponent.Bundled: PromoteComputer<PromoteRef<Length>>,
+            @cgp.extra.handler.HandlerComponent.Waited: PromoteRef<HandleLength>,
         }
     }
 
     check_components! {
         App {
-            ComputerRefComponent: ((), u64),
-            ComputerComponent: ((), Box<String>),
+            ComputerComponent: [((), String), ((), Box<str>), ((), Arc<str>)],
+            ComputerComponent: <'a> ((), &'a str),
+            [TryComputerComponent, AsyncComputerComponent]: ((), String),
+            HandlerComponent: [(Bundled, String), (Waited, String)],
+        }
+    }
+}
+
+/// ### To a borrowed input.
+pub mod to_a_borrowed_input {
+    use cgp::extra::handler::{
+        CanComputeRef, Computer, ComputerComponent, ComputerRefComponent, PromoteRef,
+    };
+    use cgp::prelude::*;
+
+    #[cgp_impl(new Highest)]
+    impl<'a, Code> Computer<Code, &'a [f64]> {
+        type Output = f64;
+
+        fn compute(&self, _code: PhantomData<Code>, readings: &'a [f64]) -> f64 {
+            readings.iter().copied().fold(f64::MIN, f64::max)
         }
     }
 
-    pub fn demo() {
-        let code = PhantomData::<()>;
+    pub struct App;
 
-        assert_eq!(App.compute_ref(code, &21), 42);
-        assert_eq!(App.compute(code, Box::new("hello".to_owned())), 5);
+    delegate_components! {
+        App {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerRefComponent: PromoteRef<Highest>,
+        }
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_borrow_is_the_input() {
+        assert_eq!(
+            App.compute_ref(PhantomData::<()>, [1.0, 2.0].as_slice()),
+            2.0
+        );
     }
 }

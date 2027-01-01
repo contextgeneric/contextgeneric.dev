@@ -1,0 +1,94 @@
+error[E0277]: the trait bound `ComposeHandlers<ToFahrenheit, ShowDegrees>: Computer<App, (), Result<f64, anyhow::Error>>` is not satisfied
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_result.rs:35:9
+   |
+35 |         ComputerComponent: ((), String),
+   |         ^^^^^^^^^^^^^^^^^ the trait `Computer<App, (), Result<f64, anyhow::Error>>` is not implemented for `ComposeHandlers<ToFahrenheit, ShowDegrees>`
+   |
+help: the trait `Computer<App, (), Result<f64, anyhow::Error>>` is not implemented for `ComposeHandlers<ToFahrenheit, ShowDegrees>`
+      but trait `Computer<App, (), f64>` is implemented for it
+  --> $CARGO/cgp-handler-$VERSION/src/providers/compose.rs
+   = help: for that trait implementation, expected `f64`, found `Result<f64, anyhow::Error>`
+   = note: required for `ComposeHandlers<ParseCelsius, ComposeHandlers<ToFahrenheit, ShowDegrees>>` to implement `IsProviderFor<ComputerComponent, App, ((), String)>`
+   = note: 2 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), String)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), String)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_result.rs:33:1
+   |
+33 | / check_components! {
+34 | |     App {
+35 | |         ComputerComponent: ((), String),
+36 | |     }
+37 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ToFahrenheit: IsProviderFor<ComputerComponent, App, ((), Result<f64, anyhow::Error>)>` is not satisfied
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_result.rs:35:9
+   |
+35 |         ComputerComponent: ((), String),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ComputerComponent, App, ((), Result<f64, anyhow::Error>)>` is not implemented for `ToFahrenheit`
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_result.rs:14:8
+   |
+14 | pub fn to_fahrenheit(celsius: f64) -> f64 {
+   |        ^^^^^^^^^^^^^
+   = help: `ToFahrenheit` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, __Params__>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__>
+             IsProviderFor<ComputerComponent, __Context__, (__Code__, f64)>
+             IsProviderFor<ComputerRefComponent, __Context__, __Params__>
+             IsProviderFor<HandlerComponent, __Context__, __Params__>
+             IsProviderFor<HandlerRefComponent, __Context__, __Params__>
+             IsProviderFor<TryComputerComponent, __Context__, __Params__>
+             IsProviderFor<TryComputerRefComponent, __Context__, __Params__>
+   = note: required for `ComposeHandlers<ToFahrenheit, ShowDegrees>` to implement `IsProviderFor<ComputerComponent, App, ((), Result<f64, anyhow::Error>)>`
+   = note: 3 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), String)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), String)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_result.rs:33:1
+   |
+33 | / check_components! {
+34 | |     App {
+35 | |         ComputerComponent: ((), String),
+36 | |     }
+37 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ToFahrenheit: DelegateComponent<ComputerComponent>` is not satisfied
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_result.rs:35:9
+   |
+35 |         ComputerComponent: ((), String),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<ComputerComponent>` is not implemented for `ToFahrenheit`
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_result.rs:14:8
+   |
+14 | pub fn to_fahrenheit(celsius: f64) -> f64 {
+   |        ^^^^^^^^^^^^^
+   = help: `ToFahrenheit` implements trait `DelegateComponent<Key>`:
+             DelegateComponent<AsyncComputerComponent>
+             DelegateComponent<AsyncComputerRefComponent>
+             DelegateComponent<ComputerRefComponent>
+             DelegateComponent<HandlerComponent>
+             DelegateComponent<HandlerRefComponent>
+             DelegateComponent<TryComputerComponent>
+             DelegateComponent<TryComputerRefComponent>
+   = note: required for `ToFahrenheit` to implement `Computer<App, (), Result<f64, anyhow::Error>>`
+   = note: required for `ComposeHandlers<ToFahrenheit, ShowDegrees>` to implement `IsProviderFor<ComputerComponent, App, ((), Result<f64, anyhow::Error>)>`
+   = note: 3 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), String)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), String)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_result.rs:33:1
+   |
+33 | / check_components! {
+34 | |     App {
+35 | |         ComputerComponent: ((), String),
+36 | |     }
+37 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

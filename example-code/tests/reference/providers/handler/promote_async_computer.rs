@@ -1,73 +1,85 @@
-//! Code from `docs/reference/providers/handler/promote_async_computer.md` — `PromoteAsyncComputer`.
+//! Code from `docs/reference/handlers/combinators/promote_async_computer.md` — *`PromoteAsyncComputer`*.
 //!
-//! Pins the Examples program: an async `#[cgp_computer]` function is the `AsyncComputer` base, and
-//! the bundle answers `HandlerComponent` from it, one step away, as it would for a hand-written base.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::extra::handler::AsyncComputerComponent;
-    use cgp::extra::handler::HandlerComponent;
-    use cgp::extra::handler::PromoteAsyncComputer;
-    use cgp::extra::handler::{CanComputeAsync, CanHandle};
+/// The example at the top of the page.
+pub mod example {
+    use core::time::Duration;
+
+    use cgp::extra::handler::{
+        AsyncComputer, AsyncComputerComponent, CanHandle, HandlerComponent, PipeHandlers,
+        PromoteAsyncComputer,
+    };
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
     #[cgp_computer]
-    pub async fn double_later(value: u64) -> u64 {
-        value * 2
+    pub fn parse_celsius(text: String) -> Result<f64, anyhow::Error> {
+        Ok(text.trim().parse()?)
     }
 
-    pub struct App;
+    #[cgp_impl(new Throttle)]
+    impl<Code, Input> AsyncComputer<Code, Input> {
+        type Output = Input;
+
+        async fn compute_async(
+            &self,
+            _code: PhantomData<Code>,
+            input: Input,
+            #[implicit] pause: Duration,
+        ) -> Input {
+            tokio::time::sleep(pause).await;
+            input
+        }
+    }
+
+    #[derive(HasField)]
+    pub struct Station {
+        pub pause: Duration,
+    }
 
     delegate_components! {
-        App {
-            ErrorTypeProviderComponent: UseType<String>,
-            AsyncComputerComponent: DoubleLater,
-            HandlerComponent: PromoteAsyncComputer<DoubleLater>,
+        Station {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.HandlerComponent:
+                PipeHandlers<Product![ParseCelsius, PromoteAsyncComputer<Throttle>]>,
         }
     }
 
-    check_components! {
-        App {
-            [AsyncComputerComponent, HandlerComponent]: ((), u64),
-        }
+    pub async fn read(station: &Station, text: String) -> Result<f64, anyhow::Error> {
+        station.handle(PhantomData::<()>, text).await
     }
 
-    pub async fn demo() {
-        let code = PhantomData::<()>;
+    #[tokio::test]
+    async fn the_chain_waits() {
+        let station = Station {
+            pause: Duration::from_millis(20),
+        };
+        let start = std::time::Instant::now();
 
-        assert_eq!(App.compute_async(code, 5).await, 10);
-        assert_eq!(App.handle(code, 5).await, Ok(10));
-    }
-
-    #[test]
-    fn test_demo() {
-        futures::executor::block_on(demo());
+        assert_eq!(read(&station, "21.5".to_owned()).await.unwrap(), 21.5);
+        assert!(start.elapsed() >= Duration::from_millis(20));
+        assert!(read(&station, "warm".to_owned()).await.is_err());
     }
 }
 
-/// ## Under the hood
-///
-/// `AsyncComputerRefComponent` is `PromoteRef<P>`, one step from the base, so a hand-written
-/// `AsyncComputer` whose input is a borrow answers it.
-pub mod under_the_hood {
-    use cgp::extra::handler::AsyncComputer;
-    use cgp::extra::handler::AsyncComputerComponent;
-    use cgp::extra::handler::AsyncComputerRefComponent;
-    use cgp::extra::handler::CanComputeAsyncRef;
-    use cgp::extra::handler::PromoteAsyncComputer;
+/// ## Forms: the entries for a borrowed input.
+pub mod forms {
+    use cgp::extra::handler::{
+        AsyncComputer, AsyncComputerComponent, AsyncComputerRefComponent, HandlerRefComponent,
+        PromoteAsyncComputer,
+    };
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
-    #[cgp_new_provider]
-    impl<'a, Context, Code> AsyncComputer<Context, Code, &'a u64> for DoubleRefLater {
-        type Output = u64;
+    #[cgp_impl(new Length)]
+    impl<'a, Code> AsyncComputer<Code, &'a str> {
+        type Output = usize;
 
-        async fn compute_async(
-            _context: &Context,
-            _code: PhantomData<Code>,
-            input: &'a u64,
-        ) -> u64 {
-            input * 2
+        async fn compute_async(&self, _code: PhantomData<Code>, text: &'a str) -> usize {
+            text.len()
         }
     }
 
@@ -75,19 +87,17 @@ pub mod under_the_hood {
 
     delegate_components! {
         App {
-            AsyncComputerRefComponent: PromoteAsyncComputer<DoubleRefLater>,
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.AsyncComputerRefComponent: PromoteAsyncComputer<Length>,
+            @cgp.extra.handler.HandlerRefComponent: PromoteAsyncComputer<Length>,
         }
     }
 
     check_components! {
         App {
-            AsyncComputerRefComponent: ((), u64),
+            [AsyncComputerRefComponent, HandlerRefComponent]: ((), str),
         }
-    }
-
-    #[test]
-    fn test_compute_async_ref() {
-        let output = futures::executor::block_on(App.compute_async_ref(PhantomData::<()>, &21));
-        assert_eq!(output, 42);
     }
 }

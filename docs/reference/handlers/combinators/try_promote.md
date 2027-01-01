@@ -1,6 +1,6 @@
 ---
-title: 'TryPromote — Result outputs and failure'
-description: 'The single-step lift, in both directions, between a computer whose output is a Result and a genuinely fallible TryComputer or Handler.'
+title: 'TryPromote — a failure as a value'
+description: 'The CGP provider that turns the error of a step into an ordinary Result, so that the next step can handle it, and a returned Result into a failure.'
 sidebar_label: 'TryPromote'
 sidebar_position: 7
 slug: /reference/providers/handler/try_promote
@@ -8,72 +8,36 @@ slug: /reference/providers/handler/try_promote
 
 # `TryPromote`
 
-Bridge in both directions between a `Result`-valued output and a fallible handler trait.
-
-## Overview
-
-[Context-Generic Programming (CGP)](/docs/) enables pluggable trait implementations in Rust, and
-`TryPromote<Provider>` unifies the two ways of expressing fallibility: a handler that *returns* a
-`Result`, and a genuinely fallible handler trait. It converts between them in both directions on a
-[**context**](/docs/reference/glossary#context), the type the implementation runs against, and every
-impl requires the context to have an error type, which the `Result`'s error must equal. The
-[`PromoteTryComputer`](./promote_try_computer.md) and [`PromoteHandler`](./promote_handler.md) bundles
-route through it, [`PipeMonadic`](../monads/pipe_monadic.md) uses it internally, and it is written by
-hand when a context wires one slot at a time. Like every CGP provider, it carries no runtime value;
-the inner provider rides in `PhantomData`.
-
-## Usage
-
-Import it from `cgp::extra::handler`; it is not in the prelude. It takes one type parameter, the
-inner provider, and the direction depends on the slot it fills:
+`TryPromote` turns the failure of a step into an ordinary value, and the reverse. It is a single
+promotion among the [combinators](./index.md) of [Context-Generic Programming (CGP)](/docs/). With
+it, the next step of a chain can handle an error:
 
 ```rust
-use cgp::extra::handler::TryPromote;
+use core::num::ParseFloatError;
 
-delegate_components! {
-    App {
-        // A Computer returning Result<u64, Error> serves the fallible slot.
-        TryComputerComponent: TryPromote<CheckedDouble>,
-        // A TryComputer serves the infallible slot, returning its Result as a value.
-        ComputerComponent: TryPromote<ParseU64>,
-    }
-}
-```
-
-## Examples
-
-Both directions on one context, each from a hand-written provider:
-
-```rust
-use core::num::ParseIntError;
-use cgp::extra::handler::{Computer, ComputerComponent, TryComputer, TryComputerComponent};
+use cgp::extra::handler::{
+    CanCompute, ComputerComponent, PipeHandlers, TryComputer, TryComputerComponent, TryPromote,
+};
 use cgp::prelude::*;
-use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
-use cgp::extra::error::{DebugError, RaiseFrom};
-use cgp::extra::handler::{CanCompute, CanTryCompute, TryPromote};
+use cgp_error_anyhow::UseAnyhowError;
 
-/// A computer whose output is a `Result` in the context's error type.
-#[cgp_new_provider]
-impl<Context, Code> Computer<Context, Code, u64> for CheckedDouble
-where
-    Context: HasErrorType<Error = String>,
-{
-    type Output = Result<u64, String>;
+#[cgp_impl(new ParseCelsius)]
+#[handle_error]
+impl<Code> TryComputer<Code, String> {
+    type Output = f64;
 
-    fn compute(_context: &Context, _code: PhantomData<Code>, input: u64) -> Result<u64, String> {
-        input.checked_mul(2).ok_or_else(|| "overflow".to_owned())
+    fn try_compute(&self, _code: PhantomData<Code>, text: String) -> Result<f64, Error> {
+        text.trim()
+            .parse::<f64>()
+            .raise_and_wrap_error::<ParseFloatError>("invalid reading {text:?}")
     }
 }
 
-/// A genuinely fallible computer.
-#[cgp_impl(new ParseU64)]
-#[uses(CanRaiseError<ParseIntError>)]
-#[use_type(HasErrorType.Error)]
-impl<Code> TryComputer<Code, String> {
-    type Output = u64;
-
-    fn try_compute(&self, _code: PhantomData<Code>, input: String) -> Result<u64, Error> {
-        input.parse().map_err(Self::raise_error)
+#[cgp_computer]
+pub fn show_reading(reading: Result<f64, anyhow::Error>) -> String {
+    match reading {
+        Ok(celsius) => format!("{celsius:.1}°"),
+        Err(error) => format!("no reading ({error})"),
     }
 }
 
@@ -81,85 +45,47 @@ pub struct App;
 
 delegate_components! {
     App {
-        open ErrorRaiserComponent;
+        namespace DefaultNamespace;
 
-        ErrorTypeProviderComponent: UseType<String>,
-        @ErrorRaiserComponent.String: RaiseFrom,
-        @ErrorRaiserComponent.ParseIntError: DebugError,
-
-        TryComputerComponent: TryPromote<CheckedDouble>,
-        ComputerComponent: TryPromote<ParseU64>,
+        @cgp.core.error: UseAnyhowError,
+        @cgp.extra.handler.ComputerComponent:
+            PipeHandlers<Product![TryPromote<ParseCelsius>, ShowReading]>,
     }
 }
 
-check_components! {
-    App {
-        TryComputerComponent: ((), u64),
-        ComputerComponent: ((), String),
-    }
-}
-
-pub fn demo() {
-    let code = PhantomData::<()>;
-
-    // The `Result` output becomes the fallible interface.
-    assert_eq!(App.try_compute(code, 21), Ok(42));
-    assert_eq!(App.try_compute(code, u64::MAX), Err("overflow".to_owned()));
-
-    // The fallible computer surfaces its `Result` as a plain value.
-    assert_eq!(App.compute(code, "12".to_owned()), Ok(12));
+pub fn display(text: String) -> String {
+    App.compute(PhantomData::<()>, text)
 }
 ```
 
-`CheckedDouble`'s output is `Result<u64, String>`, and `App`'s error type is `String`, so
-`TryPromote<CheckedDouble>` reads that `Result` as the failure path. `TryPromote<ParseU64>` goes the
-other way: `compute` returns `ParseU64`'s whole `Result`. `App` is an
-[environmental context](/docs/reference/glossary#environmental-context).
+`display("warm".to_owned())` returns `no reading (invalid reading "warm")`. The chain is a
+[`Computer`](../components/computer.md), since no step can end it early.
 
-## When to use it
+A parser that is a function with [`#[cgp_computer]`](../components/cgp_computer.md) needs no
+`TryPromote` here. In the chain of a `Computer`, it returns its whole `Result`.
 
-**Reach for `TryPromote` to convert between a `Result`-valued output and a fallible trait when
-wiring a slot by hand.** A `#[cgp_computer]` function returning `Result` is already wired to
-[`PromoteTryComputer`](./promote_try_computer.md), which routes its fallible slot here. For the other
-lifts use [`Promote`](./promote.md), [`PromoteAsync`](./promote_async.md), or
-[`PromoteRef`](./promote_ref.md).
-
-## Under the hood
-
-`TryPromote<Provider>` carries the inner provider in `PhantomData`:
+## Forms
 
 ```rust
 pub struct TryPromote<Provider>(pub PhantomData<Provider>);
 ```
 
-- As a `TryComputer`, it requires the inner `Provider: Computer` whose `Output` is
-  `Result<Output, Context::Error>`, and returns that result. This turns a computer that *returns* a
-  `Result` into a genuine fallible computer.
-- As a `Computer`, it goes the other way: given `Provider: TryComputer`, its output type is
-  `Result<Output, Context::Error>`, surfacing the fallible result as an ordinary value.
+The component that the table asks for decides the direction:
 
-The analogous pair lifts between `Handler`, from an `AsyncComputer` returning a `Result`, and
-`AsyncComputer`, from a `Handler`. All four impls require the context to have an error type. Neither
-direction removes a failure path; the second only moves it into the output.
+| It serves | `P` has to be | The `Result` of `P` |
+| --- | --- | --- |
+| `Computer` | A [`TryComputer`](../components/try_computer.md) | Becomes the output |
+| [`AsyncComputer`](../components/async_computer.md) | A [`Handler`](../components/handler.md) | Becomes the output |
+| `TryComputer` | A `Computer` that returns a `Result` | Becomes success or failure |
+| `Handler` | An `AsyncComputer` that returns a `Result` | Becomes success or failure |
 
-## Related constructs
+All four need the [error type of the context](../../error-handling/has_error_type.md). In the last
+two rows, the `Result` of `P` has to have this error type. Another one fails at the check with
+`E0271`. For these two rows there are also the bundles
+[`PromoteTryComputer`](./promote_try_computer.md) and [`PromoteHandler`](./promote_handler.md).
 
-- [`Promote`](./promote.md), [`PromoteAsync`](./promote_async.md), [`PromoteRef`](./promote_ref.md) — the
-  other single-step lifts.
-- [`PromoteTryComputer`](./promote_try_computer.md), [`PromoteHandler`](./promote_handler.md) — the
-  bundles that route through `TryPromote`.
-- [`PipeMonadic`](../monads/pipe_monadic.md) — uses `TryPromote` to bridge fallible handlers when
-  composing a fallible monadic pipeline.
-- [`TryComputer`](../components/try_computer.md),
-  [`Handler`](../components/handler.md) — the fallible family members it bridges.
-
-The ideas behind it:
-
-- [Handlers](/docs/concepts/handlers) — the family and its fallibility axis.
-
-## Source
-
-- [`providers/try_promote.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/try_promote.rs)
+Source:
+[`try_promote.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/try_promote.rs)
 
 ---
 

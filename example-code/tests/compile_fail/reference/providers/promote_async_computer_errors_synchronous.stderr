@@ -1,0 +1,58 @@
+error[E0277]: the trait bound `PromoteAsyncComputer<PassOn>: IsProviderFor<ComputerComponent, App, ((), f64)>` is not satisfied
+  --> tests/compile_fail/reference/providers/promote_async_computer_errors_synchronous.rs:31:9
+   |
+31 |         ComputerComponent: ((), f64),
+   |         ^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ComputerComponent, App, ((), f64)>` is not implemented for `PromoteAsyncComputer<PassOn>`
+   |
+help: `PromoteAsyncComputer<Provider>` implements trait `IsProviderFor<Component, Context, Params>`
+  --> $CARGO/cgp-handler-$VERSION/src/providers/promote_all.rs
+   |
+   = note: `IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__>`
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/promote_all.rs
+   |
+   = note: `IsProviderFor<HandlerComponent, __Context__, __Params__>`
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/promote_all.rs
+   |
+   = note: `IsProviderFor<HandlerRefComponent, __Context__, __Params__>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), f64)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), f64)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/promote_async_computer_errors_synchronous.rs:29:1
+   |
+29 | / check_components! {
+30 | |     App {
+31 | |         ComputerComponent: ((), f64),
+32 | |     }
+33 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `PromoteAsyncComputer<PassOn>: DelegateComponent<ComputerComponent>` is not satisfied
+  --> tests/compile_fail/reference/providers/promote_async_computer_errors_synchronous.rs:31:9
+   |
+31 |         ComputerComponent: ((), f64),
+   |         ^^^^^^^^^^^^^^^^^ the trait `DelegateComponent<ComputerComponent>` is not implemented for `PromoteAsyncComputer<PassOn>`
+   |
+help: `PromoteAsyncComputer<Provider>` implements trait `DelegateComponent<Key>`
+  --> $CARGO/cgp-handler-$VERSION/src/providers/promote_all.rs
+   |
+   = note: `DelegateComponent<AsyncComputerRefComponent>`
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/promote_all.rs
+   |
+   = note: `DelegateComponent<HandlerComponent>`
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/promote_all.rs
+   |
+   = note: `DelegateComponent<HandlerRefComponent>`
+   = note: required for `PromoteAsyncComputer<PassOn>` to implement `Computer<App, (), f64>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), f64)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), f64)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/promote_async_computer_errors_synchronous.rs:29:1
+   |
+29 | / check_components! {
+30 | |     App {
+31 | |         ComputerComponent: ((), f64),
+32 | |     }
+33 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

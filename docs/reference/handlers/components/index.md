@@ -81,8 +81,10 @@ name the promotion in the table:
 | A `Computer` | [`PromoteComputer<P>`](../combinators/promote_computer.md) | Every component with an input |
 | A `Computer` whose `Output` is a `Result` | [`PromoteTryComputer<P>`](../combinators/promote_try_computer.md) | The same, and an `Err` is a failure |
 | An `AsyncComputer` | [`PromoteAsyncComputer<P>`](../combinators/promote_async_computer.md) | `Handler` and the async borrowed ones |
+| An `AsyncComputer` whose `Output` is a `Result` | [`PromoteHandler<P>`](../combinators/promote_handler.md) | The same, and an `Err` is a failure |
 | A `TryComputer` | [`PromoteAsync<P>`](../combinators/promote_async.md) | `Handler` |
 | A `Producer` | [`PromoteProducer<P>`](../combinators/promote_producer.md) | Every component with an input, which it ignores |
+| A `Producer` whose `Output` is a `Result` | [`PromoteTryProducer<P>`](../combinators/promote_try_producer.md) | The same, and an `Err` is a failure |
 | One with a borrowed input | [`PromoteRef<P>`](../combinators/promote_ref.md) | The same component with an owned input |
 
 The component that you wrote takes the provider itself. The components for a borrowed input need a

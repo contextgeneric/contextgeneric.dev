@@ -1,0 +1,57 @@
+error[E0277]: the trait bound `ReturnInput: IsProviderFor<ComputerRefComponent, App, ((), str)>` is not satisfied
+  --> tests/compile_fail/reference/providers/return_input_errors_borrowed_input.rs:20:9
+   |
+20 |         ComputerRefComponent: ((), str),
+   |         ^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ComputerRefComponent, App, ((), str)>` is not implemented for `ReturnInput`
+   |
+help: `ReturnInput` implements trait `IsProviderFor<Component, Context, Params>`
+  --> $CARGO/cgp-handler-$VERSION/src/providers/return_input.rs
+   |
+   = note: `IsProviderFor<ComputerComponent, Context, (Code, Input)>`
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/return_input.rs
+   |
+   = note: `IsProviderFor<TryComputerComponent, Context, (Code, Input)>`
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/return_input.rs
+   |
+   = note: `IsProviderFor<AsyncComputerComponent, Context, (Code, Input)>`
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/return_input.rs
+   |
+   = note: `IsProviderFor<HandlerComponent, Context, (Code, Input)>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerRefComponent, Nil>>>>>` to implement `IsProviderFor<ComputerRefComponent, App, ((), str)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerRefComponent, ((), str)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/return_input_errors_borrowed_input.rs:18:1
+   |
+18 | / check_components! {
+19 | |     App {
+20 | |         ComputerRefComponent: ((), str),
+21 | |     }
+22 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ReturnInput: DelegateComponent<ComputerRefComponent>` is not satisfied
+  --> tests/compile_fail/reference/providers/return_input_errors_borrowed_input.rs:20:9
+   |
+20 |         ComputerRefComponent: ((), str),
+   |         ^^^^^^^^^^^^^^^^^^^^ the trait `DelegateComponent<ComputerRefComponent>` is not implemented for `ReturnInput`
+   |
+   = help: the following other types implement trait `DelegateComponent<Key>`:
+             MatchWithValueHandlersRef<Provider>
+             PromoteComputer<Provider>
+             PromoteProducer<Provider>
+             PromoteTryComputer<Provider>
+             PromoteTryProducer<Provider>
+   = note: required for `ReturnInput` to implement `ComputerRef<App, (), str>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerRefComponent, Nil>>>>>` to implement `IsProviderFor<ComputerRefComponent, App, ((), str)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerRefComponent, ((), str)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/return_input_errors_borrowed_input.rs:18:1
+   |
+18 | / check_components! {
+19 | |     App {
+20 | |         ComputerRefComponent: ((), str),
+21 | |     }
+22 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

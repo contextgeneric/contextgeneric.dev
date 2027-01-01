@@ -11,9 +11,7 @@
 /// The snippets that `cgp` 0.9.0 accepts, whose pages still call them rejected. A path named here
 /// takes precedence over the pattern in the test. Remove the line, and the fixture, with the page's
 /// revision.
-const ACCEPTED_NOW: &[&str] = &[
-    "reference/providers/promote_try_computer_common_mistakes_hand_written_base.rs", // waits for its page
-];
+const ACCEPTED_NOW: &[&str] = &[];
 
 #[test]
 fn rejected_snippets_do_not_compile() {

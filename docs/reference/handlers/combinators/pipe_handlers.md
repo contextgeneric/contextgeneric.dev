@@ -1,6 +1,6 @@
 ---
-title: 'PipeHandlers — a pipeline of handlers'
-description: 'The combinator that folds a Product! list of handlers into nested ComposeHandlers, so the input flows through each stage in turn.'
+title: 'PipeHandlers — a chain of steps'
+description: 'The CGP provider that runs a list of steps one after another: what the steps need, how to start with a value or a borrowed input, and how to share a chain.'
 sidebar_label: 'PipeHandlers'
 sidebar_position: 1
 slug: /reference/providers/handler/pipe_handlers
@@ -8,136 +8,109 @@ slug: /reference/providers/handler/pipe_handlers
 
 # `PipeHandlers`
 
-Compose a type-level list of handlers into a single pipeline, threading each stage's output into the
-next.
-
-## Overview
-
-[Context-Generic Programming (CGP)](/docs/) enables pluggable trait implementations in Rust, and
-`PipeHandlers<Providers>` generalizes [`ComposeHandlers`](./compose_handlers.md) from two handlers to
-a list of them. It takes a [`Product!`](../../type-level/product.md) list of providers and folds the
-whole pipeline into one nested `ComposeHandlers`, so the input flows through each stage in turn, on
-one [**context**](/docs/reference/glossary#context), the type the implementation runs against. It is
-the combinator to reach for when wiring a multi-stage transformation: list the stages in order and
-let `PipeHandlers` build the composition. Like every CGP provider, it carries no runtime value; the
-list rides in `PhantomData`.
-
-## Usage
-
-Import it from `cgp::extra::handler`; it is not in the prelude. It takes one type parameter, a
-`Product!` list of handler providers:
+`PipeHandlers` runs a list of steps, and gives the output of each to the next. It is the
+[combinator](./index.md) of [Context-Generic Programming (CGP)](/docs/) that makes one
+[handler](../index.md) of several.
 
 ```rust
-use cgp::extra::handler::PipeHandlers;
+use cgp::extra::handler::{CanCompute, ComputerComponent, PipeHandlers};
+use cgp::prelude::*;
+
+#[cgp_computer]
+pub fn to_fahrenheit(celsius: f64) -> f64 {
+    celsius * 1.8 + 32.0
+}
+
+#[cgp_computer]
+pub fn show_degrees(degrees: f64) -> String {
+    format!("{degrees:.1}°")
+}
+
+pub struct App;
 
 delegate_components! {
     App {
-        ComputerComponent: PipeHandlers<Product![Double, AddOne, Double]>,
+        namespace DefaultNamespace;
+
+        @cgp.extra.handler.ComputerComponent: PipeHandlers<Product![ToFahrenheit, ShowDegrees]>,
     }
+}
+
+pub fn display(celsius: f64) -> String {
+    App.compute(PhantomData::<()>, celsius)
 }
 ```
 
-The list runs left to right: `Double`, then `AddOne` on its output, then `Double` again. Each
-stage's output type must match the next stage's input type. Because the fold is generic over the
-component key, one list of two or more stages serves as a `Computer`, `TryComputer`,
-`AsyncComputer`, or `Handler`, whichever the wiring asks for, as long as every stage supports that
-shape; the fold's `ComposeHandlers` has no `…Ref` impl. A one-element list is that element, and an
-empty list provides nothing.
+`display(21.5)` returns `70.7°`.
 
-## Examples
-
-A pipeline of field-reading computers over a context, where `Multiply<Field>` and `Add<Field>` read
-a factor or an addend from a context field:
-
-```rust
-use cgp::core::field::traits::HasField;
-use cgp::core::field::types::Field;
-use cgp::extra::handler::{CanCompute, Computer, ComputerComponent, PipeHandlers};
-use cgp::prelude::*;
-
-#[cgp_new_provider]
-impl<Context, Code, Field> Computer<Context, Code, u64> for Multiply<Field>
-where
-    Context: HasField<Field, Value = u64>,
-{
-    type Output = u64;
-
-    fn compute(context: &Context, _code: PhantomData<Code>, input: u64) -> u64 {
-        input * context.get_field(PhantomData)
-    }
-}
-
-#[cgp_new_provider]
-impl<Context, Code, Field> Computer<Context, Code, u64> for Add<Field>
-where
-    Context: HasField<Field, Value = u64>,
-{
-    type Output = u64;
-
-    fn compute(context: &Context, _code: PhantomData<Code>, input: u64) -> u64 {
-        input + context.get_field(PhantomData)
-    }
-}
-
-#[derive(HasField)]
-pub struct MyContext {
-    pub foo: u64,
-    pub bar: u64,
-    pub baz: u64,
-}
-
-delegate_components! {
-    MyContext {
-        ComputerComponent:
-            PipeHandlers<Product![
-                Multiply<Symbol!("foo")>,
-                Add<Symbol!("bar")>,
-                Multiply<Symbol!("baz")>,
-            ]>,
-    }
-}
-
-check_components! {
-    MyContext {
-        ComputerComponent: ((), u64),
-    }
-}
-
-pub fn demo() {
-    let context = MyContext { foo: 2, bar: 3, baz: 4 };
-    assert_eq!(context.compute(PhantomData::<()>, 5), 52); // ((5 * 2) + 3) * 4
-}
-```
-
-The list folds to `ComposeHandlers<Multiply<…>, ComposeHandlers<Add<…>, Multiply<…>>>`. `MyContext`
-is a [value context](/docs/reference/glossary#value-context): each stage reads one of its fields.
-Stages of mismatched shapes can be reconciled inline, as in
-`PromoteAsync<Promote<Add<Symbol!("bar")>>>`, which lifts a plain `Computer` stage to the async
-`Handler` shape a `Handler` pipeline asks for; the context then also needs an error type.
-
-## When to use it
-
-**Reach for `PipeHandlers` to compose three or more handlers**, or any time a list reads better than
-nesting [`ComposeHandlers`](./compose_handlers.md) by hand. For exactly two, `ComposeHandlers` is the
-plainer choice.
-
-For a pipeline whose stages should stop on a branch of their output, such as an `Err` value or the
-first success, rather than feed every output to the next stage, use
-[`PipeMonadic`](../monads/pipe_monadic.md), the monadic generalization;
-`PipeMonadic<IdentMonadic, …>` reduces to `PipeHandlers`.
-
-## Under the hood
-
-`PipeHandlers` carries the list in `PhantomData` and holds no handler impls of its own:
+## Forms
 
 ```rust
 pub struct PipeHandlers<Providers>(pub PhantomData<Providers>);
 ```
 
-Instead it delegates every component key to whatever single provider the list folds down to,
-computed by an internal `ComposeProviders` trait that walks the `Cons`/`Nil` list. A one-element
-list folds to that provider unchanged, and a list `Cons<ProviderA, rest>` folds to
-`ComposeHandlers<ProviderA, fold(rest)>`:
+`Providers` is a [`Product!`](../../type-level/product.md) list. The steps run from left to right,
+and all of them get the same context and the same code. The input of each step has to be the output
+of the one before it. A list of one step is that step.
+
+A chain can be a [`Computer`](../components/computer.md), a
+[`TryComputer`](../components/try_computer.md), an
+[`AsyncComputer`](../components/async_computer.md), or a [`Handler`](../components/handler.md). The
+table decides which, and each step has to be [of the same
+kind](./index.md#one-kind-for-the-whole-chain). A chain that can fail ends at the first error, and
+the later steps do not run.
+
+### A chain with a name
+
+A type alias names a chain, so that several tables can use it. It can have a parameter for a step,
+and can itself be a step of another chain:
+
+```rust
+pub type Display<Convert> = PipeHandlers<Product![ParseCelsius, Convert, ShowDegrees]>;
+```
+
+One application wires `Display<ToFahrenheit>`. Another leaves the conversion out, as
+[`Display<ReturnInput>`](./return_input.md).
+
+### A value at the start
+
+A chain can begin with a value of its own. A function with
+[`#[cgp_producer]`](../components/cgp_producer.md) can stand first in the list as it is, and a
+[`Producer`](../components/producer.md) that you wrote yourself inside
+[`PromoteProducer`](./promote_producer.md). The chain then accepts any input, such as `()`. In a
+later place, a producer replaces the value that the steps before it have computed.
+
+### A borrowed input
+
+A chain of two or more steps cannot serve a component for a borrowed input by itself. Put
+[`PromoteRef`](./promote_ref.md) around the whole chain. Its first step then gets the reference:
+
+```rust
+use cgp::extra::handler::{CanComputeRef, ComputerRefComponent, PipeHandlers, PromoteRef};
+
+#[cgp_computer]
+pub fn mean(readings: &[f64]) -> f64 {
+    readings.iter().sum::<f64>() / readings.len() as f64
+}
+
+pub struct Archive;
+
+delegate_components! {
+    Archive {
+        namespace DefaultNamespace;
+
+        @cgp.extra.handler.ComputerRefComponent:
+            PromoteRef<PipeHandlers<Product![Mean, ShowDegrees]>>,
+    }
+}
+```
+
+`Archive.compute_ref(PhantomData::<()>, readings.as_slice())` leaves the readings with the caller.
+
+## Expansion
+
+`PipeHandlers` has no code for running a step. It forwards every component to a nest of
+[`ComposeHandlers`](./compose_handlers.md), which each run two:
 
 ```rust
 delegate_components! {
@@ -148,25 +121,31 @@ delegate_components! {
 }
 ```
 
-Because the delegation is generic over the `Component` key, the same pipeline answers whichever
-handler shape the wiring asks for.
+The private trait `ComposeProviders` builds the nest. For `Product![A, B, C]`, it is
+`ComposeHandlers<A, ComposeHandlers<B, C>>`, which you may see in an error.
 
-## Related constructs
+## Errors
 
-- [`ComposeHandlers`](./compose_handlers.md) — the two-handler combinator this folds a list into.
-- [`ReturnInput`](./return_input.md) — the identity stage, which leaves a pipeline unchanged.
-- [`Product!`](../../type-level/product.md) — the type-level list of stages.
-- [`PipeMonadic`](../monads/pipe_monadic.md) — the monadic pipeline that adds short-circuiting.
-- [`Computer`](../components/computer.md),
-  [`Handler`](../components/handler.md) — the family a pipeline implements.
+**Two steps that do not fit** are named in the message, as the
+[page of the group](../index.md#rules-for-the-group) shows. A frequent cause is a fallible function
+in a chain that cannot fail. The next step then gets the whole `Result`:
 
-The ideas behind it:
+```text
+`ToFahrenheit` implements `Computer` only with `Input = f64`, not `Input = Result<f64, anyhow::Error>`
+```
 
-- [Handlers](/docs/concepts/handlers) — the computation family and its composition.
+Wire the chain as a `TryComputer` instead.
 
-## Source
+**An empty list.** `PipeHandlers<Product![]>` is no handler, and the message does not say so:
 
-- [`providers/pipe.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/pipe.rs)
+```text
+the trait bound `Product![]: handler::providers::pipe::ComposeProviders` is not satisfied
+```
+
+For a chain that does nothing, write [`ReturnInput`](./return_input.md).
+
+Source:
+[`pipe.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/pipe.rs)
 
 ---
 

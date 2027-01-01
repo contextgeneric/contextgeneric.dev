@@ -1,94 +1,133 @@
-//! Code from `docs/reference/providers/handler/use_input_delegate.md` — `UseInputDelegate`.
+//! Code from `docs/reference/handlers/combinators/use_input_delegate.md` — *`UseInputDelegate`*.
 //!
-//! Pins the Usage and Examples programs, the legacy table and its `open` equivalent, and the
-//! component whose generated `UseInputDelegate` impl Under the hood lists, for `cargo cgp expand`.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::{CanCompute, UseInputDelegate};
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::handler::{CanCompute, ComputerComponent, UseInputDelegate};
     use cgp::prelude::*;
 
-    pub struct Circle {
-        pub radius: f64,
-    }
-
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
+    #[cgp_computer]
+    pub fn show_degrees(degrees: f64) -> String {
+        format!("{degrees:.1}°")
     }
 
     #[cgp_computer]
-    pub fn circle_area(circle: Circle) -> f64 {
-        core::f64::consts::PI * circle.radius * circle.radius
-    }
-
-    #[cgp_computer]
-    pub fn rectangle_area(rectangle: Rectangle) -> f64 {
-        rectangle.width * rectangle.height
+    pub fn show_rain(rain: bool) -> String {
+        if rain { "rain" } else { "dry" }.to_owned()
     }
 
     pub struct App;
 
     delegate_components! {
         App {
-            ComputerComponent: UseInputDelegate<new AppComputers {
-                Circle: CircleArea,
-                Rectangle: RectangleArea,
+            ComputerComponent: UseInputDelegate<new DisplayTable {
+                f64: ShowDegrees,
+                bool: ShowRain,
             }>,
+        }
+    }
+
+    #[test]
+    fn the_input_chooses() {
+        assert_eq!(App.compute(PhantomData::<()>, 21.5), "21.5°");
+        assert_eq!(App.compute(PhantomData::<()>, true), "rain");
+    }
+}
+
+/// ## Forms: nested with `UseDelegate`, and every component.
+pub mod forms {
+    use cgp::extra::handler::{
+        AsyncComputerComponent, AsyncComputerRefComponent, CanCompute, ComputerComponent,
+        ComputerRefComponent, HandlerComponent, HandlerRefComponent, TryComputerComponent,
+        TryComputerRefComponent, UseInputDelegate,
+    };
+    use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
+
+    use super::example::ShowDegrees;
+
+    #[cgp_computer]
+    pub fn length(text: &str) -> usize {
+        text.len()
+    }
+
+    pub struct Show;
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.ComputerComponent: UseInputDelegate<new ComputerTable { f64: ShowDegrees }>,
+            @cgp.extra.handler.TryComputerComponent: UseInputDelegate<new TryComputerTable { f64: ShowDegrees }>,
+            @cgp.extra.handler.AsyncComputerComponent: UseInputDelegate<new AsyncComputerTable { f64: ShowDegrees }>,
+            @cgp.extra.handler.HandlerComponent: UseInputDelegate<new HandlerTable { f64: ShowDegrees }>,
+            @cgp.extra.handler.ComputerRefComponent: UseInputDelegate<new ComputerRefTable { str: Length }>,
+            @cgp.extra.handler.TryComputerRefComponent: UseInputDelegate<new TryComputerRefTable { str: Length }>,
+            @cgp.extra.handler.AsyncComputerRefComponent: UseInputDelegate<new AsyncComputerRefTable { str: Length }>,
+            @cgp.extra.handler.HandlerRefComponent: UseInputDelegate<new HandlerRefTable { str: Length }>,
         }
     }
 
     check_components! {
         App {
-            ComputerComponent: [((), Circle), ((), Rectangle)],
+            [ComputerComponent, TryComputerComponent, AsyncComputerComponent, HandlerComponent]: ((), f64),
+            [ComputerRefComponent, TryComputerRefComponent, AsyncComputerRefComponent, HandlerRefComponent]: ((), str),
         }
     }
 
-    pub struct OpenApp;
+    pub struct Nested;
 
     delegate_components! {
-        OpenApp {
-            open ComputerComponent;
-
-            @ComputerComponent.<Code> Code.Circle: CircleArea,
-            @ComputerComponent.<Code> Code.Rectangle: RectangleArea,
+        Nested {
+            ComputerComponent: UseDelegate<new Codes {
+                Show: UseInputDelegate<new ShowTable { f64: ShowDegrees }>,
+            }>,
         }
-    }
-
-    check_components! {
-        OpenApp {
-            ComputerComponent: [((), Circle), ((), Rectangle)],
-        }
-    }
-
-    pub fn demo() {
-        let code = PhantomData::<()>;
-
-        assert_eq!(App.compute(code, Rectangle { width: 3.0, height: 4.0 }), 12.0);
-        assert_eq!(OpenApp.compute(code, Rectangle { width: 3.0, height: 4.0 }), 12.0);
-        assert!((App.compute(code, Circle { radius: 1.0 }) - core::f64::consts::PI).abs() < 1e-9);
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_code_and_then_the_input_choose() {
+        assert_eq!(Nested.compute(PhantomData::<Show>, 21.5), "21.5°");
     }
 }
 
-/// ## Under the hood
-///
-/// A component declared with the same `#[derive_delegate(UseInputDelegate<Input>)]` directive as the
-/// handler components, whose generated impl the page lists.
-pub mod under_the_hood {
-    use cgp::extra::handler::UseInputDelegate;
+/// ## Replacing it: with `open`, and in `DefaultNamespace`.
+pub mod replacing_it {
+    use cgp::extra::handler::{CanCompute, ComputerComponent};
     use cgp::prelude::*;
 
-    #[cgp_component(Measurer)]
-    #[derive_delegate(UseInputDelegate<Input>)]
-    pub trait CanMeasure<Code, Input> {
-        type Output;
+    use super::example::{ShowDegrees, ShowRain};
 
-        fn measure(&self, _code: PhantomData<Code>, input: Input) -> Self::Output;
+    pub struct App;
+
+    delegate_components! {
+        App {
+            open ComputerComponent;
+
+            @ComputerComponent.<Code> Code.f64: ShowDegrees,
+            @ComputerComponent.<Code> Code.bool: ShowRain,
+        }
+    }
+
+    pub struct Joined;
+
+    delegate_components! {
+        Joined {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent.<Code> Code.f64: ShowDegrees,
+            @cgp.extra.handler.ComputerComponent.<Code> Code.bool: ShowRain,
+        }
+    }
+
+    #[test]
+    fn the_same_steps_answer() {
+        assert_eq!(App.compute(PhantomData::<()>, 21.5), "21.5°");
+        assert_eq!(App.compute(PhantomData::<()>, false), "dry");
+        assert_eq!(Joined.compute(PhantomData::<()>, true), "rain");
     }
 }

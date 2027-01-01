@@ -1,6 +1,6 @@
 ---
-title: 'PromoteComputer — the family from a Computer'
-description: 'The promotion bundle that fills in the rest of the handler family from a Computer base; #[cgp_computer] wires its generated provider to it.'
+title: 'PromoteComputer — a Computer as every kind'
+description: 'The CGP bundle that offers a step which always succeeds as a fallible, an async, or a borrowing one, for a Computer that you wrote by hand.'
 sidebar_label: 'PromoteComputer'
 sidebar_position: 8
 slug: /reference/providers/handler/promote_computer
@@ -8,126 +8,50 @@ slug: /reference/providers/handler/promote_computer
 
 # `PromoteComputer`
 
-Fill in every member of the handler family from a provider that implements `Computer`.
-
-:::info
-
-### Generated machinery
-
-**You are not expected to name `PromoteComputer` directly.**
-[`#[cgp_computer]`](../components/cgp_computer.md) wires the provider it generates to
-`PromoteComputer<Self>`, so one written function answers the whole handler surface. A context names
-the bundle only to route its own components through such a provider, or through the entries that
-serve any `Computer`, as [Common mistakes](#common-mistakes) sets out. This page explains what the
-bundle emits.
-
-:::
-
-## Overview
-
-[Context-Generic Programming (CGP)](/docs/) lets one provider answer several related trait calls
-through wiring, and `PromoteComputer<Provider>` starts from a provider that implements `Computer`,
-the synchronous, infallible, owned-input base, and fills in every other member of the handler family
-by promotion, on a [**context**](/docs/reference/glossary#context), the type the implementation runs
-against. It is a delegation table that routes each remaining handler component to the right
-single-step promotion. Like every CGP provider, it carries no runtime value.
-
-## Usage
-
-It is not in the prelude; import it from `cgp::extra::handler`. It takes one type parameter, the
-base `Computer` provider. `PromoteComputer` answers every family member *except*
-`ComputerComponent`, so the base is wired to `ComputerComponent` directly and the bundle fills in
-the rest:
+`PromoteComputer` offers a [`Computer`](../components/computer.md) as the other kinds of
+[handler](../index.md). It is a bundle among the [combinators](./index.md) of [Context-Generic
+Programming (CGP)](/docs/).
 
 ```rust
-delegate_components! {
-    App {
-        ComputerComponent: Double,
-        [
-            TryComputerComponent,
-            AsyncComputerComponent,
-            HandlerComponent,
-        ]: PromoteComputer<Double>,
-    }
-}
-```
-
-Here `Double` comes from [`#[cgp_computer]`](../components/cgp_computer.md), which is what lets the
-`HandlerComponent` entry resolve.
-
-## Examples
-
-One `#[cgp_computer]` function answers four members of the family through the bundle:
-
-```rust
-use cgp::extra::handler::{CanCompute, CanComputeAsync, CanHandle, CanTryCompute, PromoteComputer};
 use cgp::extra::handler::{
-    AsyncComputer, AsyncComputerComponent, Computer, ComputerComponent, Handler, HandlerComponent,
-    TryComputer, TryComputerComponent,
+    Computer, ComputerComponent, HandlerComponent, PromoteComputer, TryComputerComponent,
 };
 use cgp::prelude::*;
-use cgp::core::error::ErrorTypeProviderComponent;
+use cgp_error_anyhow::UseAnyhowError;
 
-#[cgp_computer]
-pub fn double(value: u64) -> u64 {
-    value * 2
+#[cgp_impl(new Calibrate)]
+impl<Code> Computer<Code, f64> {
+    type Output = f64;
+
+    fn compute(&self, _code: PhantomData<Code>, celsius: f64, #[implicit] offset: f64) -> f64 {
+        celsius + offset
+    }
 }
 
-pub struct App;
+#[derive(HasField)]
+pub struct Station {
+    pub offset: f64,
+}
 
 delegate_components! {
-    App {
-        ErrorTypeProviderComponent: UseType<String>,
-        ComputerComponent: Double,
-        [
-            TryComputerComponent,
-            AsyncComputerComponent,
-            HandlerComponent,
-        ]: PromoteComputer<Double>,
+    Station {
+        namespace DefaultNamespace;
+
+        @cgp.core.error: UseAnyhowError,
+        @cgp.extra.handler.ComputerComponent: Calibrate,
+        @cgp.extra.handler.[TryComputerComponent, HandlerComponent]: PromoteComputer<Calibrate>,
     }
-}
-
-check_components! {
-    App {
-        [
-            ComputerComponent,
-            TryComputerComponent,
-            AsyncComputerComponent,
-            HandlerComponent,
-        ]: ((), u64),
-    }
-}
-
-pub async fn demo() {
-    let code = PhantomData::<()>;
-
-    assert_eq!(App.compute(code, 5), 10);
-    assert_eq!(App.try_compute(code, 5), Ok(10));
-    assert_eq!(App.compute_async(code, 5).await, 10);
-    assert_eq!(App.handle(code, 5).await, Ok(10));
 }
 ```
 
-The fallible members wrap `10` in `Ok`, and need the error type `App` wires. `App` is an
-[environmental context](/docs/reference/glossary#environmental-context).
+A `Station` now has `compute`, `try_compute`, and `handle`, and all three run `Calibrate`. In a
+chain, [`PromoteComputer<Calibrate>`](./index.md#example) is a step.
 
-## When to use it
+A function with [`#[cgp_computer]`](../components/cgp_computer.md) has the bundle built in.
 
-**Reach for `PromoteComputer` when a context routes its handler components through a `Computer`
-provider generated by [`#[cgp_computer]`](../components/cgp_computer.md).** For a hand-written base,
-use the one-step entries the bundle offers, or spell the lift out with the single-step combinators.
-Use a different bundle when the base is a different trait:
-[`PromoteTryComputer`](./promote_try_computer.md) from a `Computer` returning `Result`,
-[`PromoteProducer`](./promote_producer.md) from a `Producer`,
-[`PromoteAsyncComputer`](./promote_async_computer.md) from an `AsyncComputer`, and
-[`PromoteHandler`](./promote_handler.md) from an `AsyncComputer` returning `Result`.
+## Forms
 
-## Under the hood
-
-`PromoteComputer` is defined with [`delegate_components!`](../../wiring/delegate_components.md) over
-a generic inner `Provider`. It routes the fallible slot to [`Promote`](./promote.md) (wrap in `Ok`),
-the async slots to [`PromoteAsync`](./promote_async.md) (run synchronously in an async method), and
-every `…Ref` slot to [`PromoteRef`](./promote_ref.md) (pass the borrow to the base as its input):
+The bundle is a table, with an entry for each component with an input but its own:
 
 ```rust
 delegate_components! {
@@ -135,59 +59,36 @@ delegate_components! {
     new PromoteComputer<Provider> {
         ComputerRefComponent: PromoteRef<Provider>,
         TryComputerComponent: Promote<Provider>,
-        TryComputerRefComponent: PromoteRef<Provider>,
+        TryComputerRefComponent: PromoteRef<Promote<Provider>>,
         AsyncComputerComponent: PromoteAsync<Provider>,
-        AsyncComputerRefComponent: PromoteRef<Provider>,
-        HandlerComponent: PromoteAsync<Provider>,
-        HandlerRefComponent: PromoteRef<Provider>,
+        AsyncComputerRefComponent: PromoteRef<PromoteAsync<Provider>>,
+        HandlerComponent: PromoteAsync<Promote<Provider>>,
+        HandlerRefComponent: PromoteRef<PromoteAsync<Promote<Provider>>>,
     }
 }
 ```
 
-The base `ComputerComponent` is the inner provider itself; the table fills in the other seven. Four
-of the entries take their step from a sibling rather than from the base: `HandlerComponent` is
-`PromoteAsync<Provider>`, whose `Handler` impl needs `Provider` to be a `TryComputer`, and the
-`TryComputerRef`, `AsyncComputerRef`, and `HandlerRef` entries need `Provider` to answer the
-matching owned member over a borrowed input. `ComputerRefComponent` takes its step from the base,
-which must accept the borrow as its input.
+- **The entry for `ComputerComponent`** takes the step itself. With the bundle there, a check
+  reports ``missing entry for `ComputerComponent` in provider `PromoteComputer<Calibrate>` ``.
+- **The four entries for a borrowed input** need a step
+  [that accepts a reference](../components/computer_ref.md#from-a-computer).
+- **The entries for a fallible component** need an
+  [error type](../../error-handling/has_error_type.md) on the context, and always return `Ok`. For
+  a step that returns a `Result`, use [`PromoteTryComputer`](./promote_try_computer.md).
 
-## Common mistakes
+To use your provider without naming the bundle each time, give the provider a table of its own, as
+`#[cgp_computer]` does:
 
-**Only the one-step entries serve a hand-written `Computer`.** `TryComputerComponent` and
-`AsyncComputerComponent` need only the base, so `PromoteComputer<Double>` answers them for any
-`Computer`, and `ComputerRefComponent` for any `Computer` whose input is a borrow.
-`HandlerComponent` looks for a `TryComputer` on `Double` itself, which a hand-written provider not
-wired to the bundle lacks, so the check fails:
-
-```text
-error[E0277]: the trait bound `Double: DelegateComponent<TryComputerComponent>` is not satisfied
-...
-   = note: required for `Double` to implement `TryComputer<App, (), u64>`
-   = note: required for `PromoteAsync<Double>` to implement `IsProviderFor<HandlerComponent, App, ((), u64)>`
+```rust
+delegate_components! {
+    Calibrate {
+        [TryComputerComponent, HandlerComponent]: PromoteComputer<Calibrate>,
+    }
+}
 ```
 
-Spell the two steps out as `PromoteAsync<Promote<Double>>`, or write the base with
-[`#[cgp_computer]`](../components/cgp_computer.md), which wires it to `PromoteComputer<Self>`.
-
-## Related constructs
-
-- [`#[cgp_computer]`](../components/cgp_computer.md) — generates a `Computer` provider and wires it to
-  `PromoteComputer`.
-- [`PromoteTryComputer`](./promote_try_computer.md), [`PromoteProducer`](./promote_producer.md),
-  [`PromoteAsyncComputer`](./promote_async_computer.md), [`PromoteHandler`](./promote_handler.md) — the
-  bundles for the other bases.
-- [`Promote`](./promote.md), [`PromoteAsync`](./promote_async.md), [`PromoteRef`](./promote_ref.md) — the
-  single-step lifts this table wires.
-- [`Computer`](../components/computer.md),
-  [`Handler`](../components/handler.md) — the family it fills in.
-
-The ideas behind it:
-
-- [Handlers](/docs/concepts/handlers) — the family and why one written trait can answer all of it.
-
-## Source
-
-- [`providers/promote_all.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/promote_all.rs)
+Source:
+[`promote_all.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/providers/promote_all.rs)
 
 ---
 

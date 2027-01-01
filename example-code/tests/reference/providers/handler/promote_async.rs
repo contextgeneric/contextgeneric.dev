@@ -1,40 +1,29 @@
-//! Code from `docs/reference/providers/handler/promote_async.md` — `PromoteAsync`.
-//!
-//! Pins the Examples program: a hand-written `Computer` serves an `AsyncComputer` slot, and a
-//! hand-written `TryComputer` serves a `Handler` slot.
+//! Code from `docs/reference/handlers/combinators/promote_async.md` — *`PromoteAsync`*.
 
-/// ## Examples
-pub mod examples {
-    use core::num::ParseIntError;
+/// The example at the top of the page.
+pub mod example {
+    use core::num::ParseFloatError;
 
-    use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
-    use cgp::extra::error::{DebugError, RaiseFrom};
-    use cgp::extra::handler::AsyncComputerComponent;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::HandlerComponent;
-    use cgp::extra::handler::TryComputer;
-    use cgp::extra::handler::TryComputerComponent;
-    use cgp::extra::handler::{CanComputeAsync, CanHandle, PromoteAsync};
+    use cgp::extra::handler::{
+        CanHandle, HandlerComponent, PipeHandlers, PromoteAsync, TryComputer, TryComputerComponent,
+    };
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
-    #[cgp_new_provider]
-    impl<Context, Code> Computer<Context, Code, u64> for Double {
-        type Output = u64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, input: u64) -> u64 {
-            input * 2
-        }
+    #[cgp_computer]
+    pub async fn read_sensor(path: String) -> Result<String, anyhow::Error> {
+        Ok(tokio::fs::read_to_string(path).await?)
     }
 
-    #[cgp_impl(new ParseU64)]
-    #[uses(CanRaiseError<ParseIntError>)]
-    #[use_type(HasErrorType.Error)]
+    #[cgp_impl(new ParseCelsius)]
+    #[handle_error]
     impl<Code> TryComputer<Code, String> {
-        type Output = u64;
+        type Output = f64;
 
-        fn try_compute(&self, _code: PhantomData<Code>, input: String) -> Result<u64, Error> {
-            input.parse().map_err(Self::raise_error)
+        fn try_compute(&self, _code: PhantomData<Code>, text: String) -> Result<f64, Error> {
+            text.trim()
+                .parse::<f64>()
+                .raise_and_wrap_error::<ParseFloatError>("invalid reading {text:?}")
         }
     }
 
@@ -42,33 +31,54 @@ pub mod examples {
 
     delegate_components! {
         App {
-            open ErrorRaiserComponent;
+            namespace DefaultNamespace;
 
-            ErrorTypeProviderComponent: UseType<String>,
-            @ErrorRaiserComponent.String: RaiseFrom,
-            @ErrorRaiserComponent.ParseIntError: DebugError,
-
-            AsyncComputerComponent: PromoteAsync<Double>,
-            HandlerComponent: PromoteAsync<ParseU64>,
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.HandlerComponent:
+                PipeHandlers<Product![ReadSensor, PromoteAsync<ParseCelsius>]>,
         }
     }
 
-    check_components! {
+    pub async fn read(path: String) -> Result<f64, anyhow::Error> {
+        App.handle(PhantomData::<()>, path).await
+    }
+
+    #[tokio::test]
+    async fn the_reading_is_parsed() {
+        let path = std::env::temp_dir().join("cgp-website-combinators-async");
+        std::fs::write(&path, "21.5\n").unwrap();
+        let path = path.to_str().unwrap().to_owned();
+
+        assert_eq!(read(path.clone()).await.unwrap(), 21.5);
+
+        std::fs::write(&path, "warm").unwrap();
+
+        assert_eq!(
+            read(path).await.unwrap_err().to_string(),
+            "invalid reading \"warm\""
+        );
+    }
+}
+
+/// ## Forms: a `Computer`.
+pub mod forms {
+    use cgp::extra::handler::{AsyncComputerComponent, CanComputeAsync, PromoteAsync};
+    use cgp::prelude::*;
+
+    use crate::reference::components::handler::computer::example::ToFahrenheit;
+
+    pub struct App;
+
+    delegate_components! {
         App {
-            AsyncComputerComponent: ((), u64),
-            HandlerComponent: ((), String),
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.AsyncComputerComponent: PromoteAsync<ToFahrenheit>,
         }
     }
 
-    pub async fn demo() {
-        let code = PhantomData::<()>;
-
-        assert_eq!(App.compute_async(code, 21).await, 42);
-        assert_eq!(App.handle(code, "12".to_owned()).await, Ok(12));
-    }
-
-    #[test]
-    fn test_demo() {
-        futures::executor::block_on(demo());
+    #[tokio::test]
+    async fn the_step_serves() {
+        assert_eq!(App.compute_async(PhantomData::<()>, 0.0).await, 32.0);
     }
 }

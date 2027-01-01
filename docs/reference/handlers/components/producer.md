@@ -74,9 +74,9 @@ pub trait CanProduce<Code> {
 Import `CanProduce`, `Producer`, and the key `ProducerComponent` from `cgp::extra::handler`.
 
 The component has no fallible and no async form. For a value that can fail, return a `Result` and
-use [`PromoteTryProducer`](../combinators/index.md) in the chain, whose later steps then run only
-after an `Ok`. For a value that has to be awaited, write a [`Handler`](./handler.md) with the input
-`()`.
+use [`PromoteTryProducer`](../combinators/promote_try_producer.md) in the chain, whose later steps
+then run only after an `Ok`. For a value that has to be awaited, write a [`Handler`](./handler.md)
+with the input `()`.
 
 Source:
 [`produce.rs`](https://github.com/contextgeneric/cgp/blob/main/crates/extra/cgp-handler/src/components/produce.rs)

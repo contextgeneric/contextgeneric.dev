@@ -1,0 +1,65 @@
+error[E0277]: the trait bound `ComposeHandlers<Mean, ShowDegrees>: IsProviderFor<ComputerRefComponent, App, ((), [f64])>` is not satisfied
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_borrowed_input.rs:35:9
+   |
+35 |         ComputerRefComponent: ((), [f64]),
+   |         ^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ComputerRefComponent, App, ((), [f64])>` is not implemented for `ComposeHandlers<Mean, ShowDegrees>`
+   |
+help: `ComposeHandlers<ProviderA, ProviderB>` implements trait `IsProviderFor<Component, Context, Params>`
+  --> $CARGO/cgp-handler-$VERSION/src/providers/compose.rs
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/compose.rs
+   |
+   = note: `IsProviderFor<ComputerComponent, Context, (Code, Input)>`
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/compose.rs
+   |
+   = note: `IsProviderFor<TryComputerComponent, Context, (Code, Input)>`
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/compose.rs
+   |
+   = note: `IsProviderFor<AsyncComputerComponent, Context, (Code, Input)>`
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/compose.rs
+   |
+   = note: `IsProviderFor<HandlerComponent, Context, (Code, Input)>`
+   = note: required for `PipeHandlers<Cons<Mean, Cons<ShowDegrees, Nil>>>` to implement `IsProviderFor<ComputerRefComponent, App, ((), [f64])>`
+   = note: 1 redundant requirement hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerRefComponent, Nil>>>>>` to implement `IsProviderFor<ComputerRefComponent, App, ((), [f64])>`
+   = note: required for `App` to implement `CanUseComponent<ComputerRefComponent, ((), [f64])>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_borrowed_input.rs:33:1
+   |
+33 | / check_components! {
+34 | |     App {
+35 | |         ComputerRefComponent: ((), [f64]),
+36 | |     }
+37 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ComposeHandlers<Mean, ShowDegrees>: DelegateComponent<ComputerRefComponent>` is not satisfied
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_borrowed_input.rs:35:9
+   |
+35 |         ComputerRefComponent: ((), [f64]),
+   |         ^^^^^^^^^^^^^^^^^^^^ the trait `DelegateComponent<ComputerRefComponent>` is not implemented for `ComposeHandlers<Mean, ShowDegrees>`
+   |
+   = help: the following other types implement trait `DelegateComponent<Key>`:
+             MatchWithValueHandlersRef<Provider>
+             Mean
+             PromoteComputer<Provider>
+             PromoteProducer<Provider>
+             PromoteTryComputer<Provider>
+             PromoteTryProducer<Provider>
+             ShowDegrees
+             ToFahrenheit
+   = note: required for `ComposeHandlers<Mean, ShowDegrees>` to implement `ComputerRef<App, (), [f64]>`
+   = note: 1 redundant requirement hidden
+   = note: required for `PipeHandlers<Cons<Mean, Cons<ShowDegrees, Nil>>>` to implement `ComputerRef<App, (), [f64]>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerRefComponent, Nil>>>>>` to implement `IsProviderFor<ComputerRefComponent, App, ((), [f64])>`
+   = note: required for `App` to implement `CanUseComponent<ComputerRefComponent, ((), [f64])>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_borrowed_input.rs:33:1
+   |
+33 | / check_components! {
+34 | |     App {
+35 | |         ComputerRefComponent: ((), [f64]),
+36 | |     }
+37 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -20,6 +20,7 @@ pub mod extensible_data;
 pub mod extraction;
 pub mod fields;
 pub mod functions;
+pub mod handler_combinators;
 pub mod handler_components;
 pub mod handlers;
 pub mod logging;
