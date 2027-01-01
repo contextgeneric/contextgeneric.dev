@@ -8,6 +8,7 @@ pub mod chain_getters;
 pub mod dispatch;
 pub mod error;
 pub mod handler;
+pub mod log;
 pub mod monad;
 pub mod redirect_lookup;
 pub mod use_context;

@@ -11,6 +11,8 @@ pub mod either;
 pub mod formatted_arguments;
 pub mod index_type;
 pub mod life;
+pub mod log_event;
+pub mod log_levels;
 pub mod mref;
 pub mod nil;
 pub mod path_cons;

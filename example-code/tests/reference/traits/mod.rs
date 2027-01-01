@@ -45,6 +45,7 @@ pub mod has_fields_ref;
 pub mod into_builder;
 pub mod is_provider_for;
 // waits for its page: pub mod lift_value;
+pub mod log_value;
 // waits for its page: pub mod map_field;
 pub mod map_fields;
 pub mod map_type;

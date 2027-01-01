@@ -200,11 +200,12 @@ on the context. It is the default way to read a context field.
 
 ### magic method
 
-A call that looks like a method or a macro, such as `.wrap_error(..)` or `raise_error!`, and that an
+A call that looks like a method or a macro, such as `.wrap_error(..)` or `log_info!`, and that an
 attribute on the function turns into a call of the context. The name exists only inside a function
-with that attribute.
+with that attribute. A call in the form of a macro is also called a magic macro.
 
-[`#[handle_error]`](./error-handling/handle_error.md#the-magic-methods)
+[`#[handle_error]`](./error-handling/handle_error.md#the-magic-methods) ·
+[`#[handle_log]`](./logging/handle_log.md#the-macros)
 
 ### marker type
 

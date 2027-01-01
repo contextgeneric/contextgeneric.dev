@@ -8,6 +8,7 @@ pub mod components;
 pub mod derives;
 pub mod error_handling;
 pub mod errors;
+pub mod logging;
 pub mod macros;
 pub mod providers;
 pub mod runtime_choice;

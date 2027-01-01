@@ -1,0 +1,13 @@
+error[E0424]: cannot find value `self` in this scope
+  --> tests/compile_fail/reference/attributes/handle_log_errors_macro_fragment.rs:13:17
+   |
+ 7 |           pub fn start(&self) {
+   |  _____________-
+ 8 | |             $body
+ 9 | |         }
+   | |_________- this function has a `self` parameter, but a macro invocation can only access identifiers it receives from parameters
+...
+13 |   logged!(log_info!("starting"));
+   |                   ^ `self` value is a keyword only available in methods with a `self` parameter
+   |
+   = note: a module named `self` exists in another namespace
