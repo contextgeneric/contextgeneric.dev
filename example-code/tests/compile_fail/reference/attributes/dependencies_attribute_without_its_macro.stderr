@@ -1,0 +1,11 @@
+error: cannot find attribute `uses` in this scope
+  --> tests/compile_fail/reference/attributes/dependencies_attribute_without_its_macro.rs:11:3
+   |
+11 | #[uses(CanCalculateArea)]
+   |   ^^^^
+   |
+help: a built-in attribute with a similar name exists
+   |
+11 - #[uses(CanCalculateArea)]
+11 + #[used(CanCalculateArea)]
+   |

@@ -1,0 +1,7 @@
+error: this relaxed bound is not permitted here
+ --> tests/compile_fail/reference/attributes/uses_errors_relaxed_bound.rs:7:8
+  |
+7 | #[uses(?Sized)]
+  |        ^^^^^^
+  |
+  = note: in this context, relaxed bounds are only allowed on type parameters defined on the closest item

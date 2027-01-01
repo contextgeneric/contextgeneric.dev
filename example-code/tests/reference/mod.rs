@@ -7,6 +7,7 @@ pub mod attributes;
 pub mod builder_functions;
 pub mod components;
 pub mod components_and_providers;
+pub mod dependencies;
 pub mod derives;
 pub mod enum_dispatch;
 pub mod error_handling;

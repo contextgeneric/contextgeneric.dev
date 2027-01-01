@@ -1,0 +1,15 @@
+error[E0107]: missing generics for trait `AreaCalculator`
+  --> tests/compile_fail/reference/attributes/uses_errors_provider_trait.rs:13:8
+   |
+13 | #[uses(AreaCalculator)]
+   |        ^^^^^^^^^^^^^^ expected 1 generic argument
+   |
+note: trait defined here, with 1 generic parameter: `__Context__`
+  --> tests/compile_fail/reference/attributes/uses_errors_provider_trait.rs:6:17
+   |
+ 6 | #[cgp_component(AreaCalculator)]
+   | ----------------^^^^^^^^^^^^^^--
+help: add missing generic argument
+   |
+13 | #[uses(AreaCalculator<__Context__>)]
+   |                      +++++++++++++

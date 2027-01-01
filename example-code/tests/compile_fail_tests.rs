@@ -12,7 +12,6 @@
 /// takes precedence over the pattern in the test. Remove the line, and the fixture, with the page's
 /// revision.
 const ACCEPTED_NOW: &[&str] = &[
-    "reference/attributes/use_provider_common_mistakes_comma_list.rs", // waits for its page
     "reference/components/handler_common_mistakes_bundle_on_a_plain_computer.rs", // waits for its page
     "reference/components/producer_common_mistakes_bundle_on_a_plain_producer.rs", // waits for its page
     "reference/macros/cgp_type_common_mistakes_type_shadows_bound.rs", // waits for its page

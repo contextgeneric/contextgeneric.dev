@@ -1,5 +1,0 @@
-error[E0220]: associated type `Output` not found for `AreaCalculator`
-  --> tests/compile_fail/reference/attributes/use_provider_formal_grammar_associated_binding.rs:22:38
-   |
-22 | #[use_provider(Inner: AreaCalculator<Output = f64>)]
-   |                                      ^^^^^^ associated type `Output` not found
