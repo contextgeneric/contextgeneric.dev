@@ -16,9 +16,10 @@ derives nothing from Serde, and its bytes come out as hex because one wiring lin
 
 ### New to CGP?
 
-The [Hello World tutorial](/docs/tutorials/hello) introduces contexts, providers, and wiring with a
-smaller program. [Coherence](/docs/concepts/coherence) explains why Rust gives a type only one
-`Serialize` impl, which is the limit this library removes. This page can be read without either.
+The [tutorial on storage backends](/docs/tutorials/storage-backend) introduces contexts, providers,
+and wiring with an everyday program. [Coherence](/docs/concepts/coherence) explains why Rust gives a
+type only one `Serialize` impl, which is the limit this library removes. This page can be read
+without either.
 
 :::
 

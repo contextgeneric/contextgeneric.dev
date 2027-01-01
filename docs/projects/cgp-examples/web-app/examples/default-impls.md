@@ -17,8 +17,8 @@ every provider body is `todo!()`, and the compiler's check of the wiring is what
 
 ### New to CGP?
 
-[`namespace`](./namespaces.md) introduces the paths this stage builds on. For CGP itself, the [Hello
-World tutorial](/docs/tutorials/hello) introduces wiring, and
+[`namespace`](./namespaces.md) introduces the paths this stage builds on. For CGP itself, the
+[tutorial on storage backends](/docs/tutorials/storage-backend) introduces wiring, and
 [Namespaces](/docs/concepts/namespaces) explains inheriting a namespace and binding its paths.
 
 :::

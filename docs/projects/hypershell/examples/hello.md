@@ -17,8 +17,8 @@ line of wiring.
 
 ### New to CGP?
 
-This page can be read without knowing CGP. For background, the [Hello World
-tutorial](/docs/tutorials/hello) introduces CGP's contexts and wiring, and [Type-level
+This page can be read without knowing CGP. For background, the [tutorial on storage
+backends](/docs/tutorials/storage-backend) introduces CGP's contexts and wiring, and [Type-level
 DSLs](/docs/concepts/type-level-dsls) explains how a program can be a type, using a smaller language
 than this one.
 

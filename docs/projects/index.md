@@ -28,9 +28,9 @@ evidence for what it is.
 - **[cgp-serde](./cgp-serde/index.md)** — Serde's `Serialize` and `Deserialize` rebuilt as CGP
   components, so each application chooses how a type is encoded. A proof of concept on stable Rust,
   and the clearest example of CGP letting two applications choose differently for the same types.
-- **[cgp-examples](./cgp-examples/index.md)** — five small demonstration crates, each showing one
-  area of CGP: an extensible interpreter, a wiring study at four scales, and more. Not libraries,
-  but programs to clone, run, and read.
+- **[cgp-examples](./cgp-examples/index.md)** — nine small demonstration crates, each showing one
+  area of CGP: a notifier that a configuration file chooses, an extensible interpreter, and more.
+  Not libraries, but programs to clone, run, and read.
 
 ## Find a pattern
 
@@ -59,6 +59,10 @@ the Concepts page that explains the idea:
 | A language extended with new variants, with no existing provider edited | [`add_mult_neg`](./cgp-examples/expression/examples/add-mult-neg.md) | [Extensible variants](/docs/concepts/extensible-variants) |
 | One component per domain, and the requirements it makes every method share | [`coarse_grained`](./cgp-examples/web-app/examples/coarse-grained.md) | [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits) |
 | A check moved into a provider that wraps another provider | [`fine_grained`](./cgp-examples/web-app/examples/fine-grained.md) | [Higher-order providers](/docs/concepts/higher-order-providers) |
+| A provider chosen by a configuration file while the program runs | [`notifier`](./cgp-examples/notifier.md) | [Choosing a provider at runtime](/docs/concepts/runtime-choice) |
+| Errors and log lines that name a value of the application, without passing it along | [`payment-import`](./cgp-examples/payment-import.md) | [Modular error handling](/docs/concepts/modular-error-handling) |
+| Functions that share a struct whose field types the application chooses | [`payment-import`](./cgp-examples/payment-import.md) | [CGP modules](/docs/concepts/cgp-modules) |
+| An application of the tests whose log is a list | [`payment-import`](./cgp-examples/payment-import.md) | [Modular logging](/docs/concepts/modular-logging) |
 | Components grouped under paths, so a context wires an application in two lines | [`namespace`](./cgp-examples/web-app/examples/namespaces.md) | [Namespaces](/docs/concepts/namespaces) |
 | Defaults supplied by a namespace, leaving the context only its differences | [`default_impls`](./cgp-examples/web-app/examples/default-impls.md) | [Namespaces](/docs/concepts/namespaces) |
 

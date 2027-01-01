@@ -17,10 +17,11 @@ stream, even though they produce different kinds of stream, and where the HTTP c
 
 ### New to CGP?
 
-This page builds on [`http_checksum_cli`](./http-checksum-cli.md). For CGP itself, the [Hello World
-tutorial](/docs/tutorials/hello) introduces contexts and wiring. The dispatch this page describes is
-the `open` statement of [`delegate_components!`](/docs/reference/macros/delegate_components), and
-the page explains what it does here without assuming that reference.
+This page builds on [`http_checksum_cli`](./http-checksum-cli.md). For CGP itself, the [tutorial on
+storage backends](/docs/tutorials/storage-backend) introduces contexts and wiring. The dispatch this
+page describes is the `open` statement of
+[`delegate_components!`](/docs/reference/macros/delegate_components), and the page explains what it
+does here without assuming that reference.
 
 :::
 

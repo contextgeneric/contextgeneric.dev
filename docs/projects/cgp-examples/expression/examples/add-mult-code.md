@@ -19,9 +19,9 @@ in its wiring, by keying each entry on two things at once.
 ### New to CGP?
 
 [`add_mult`](./add-mult.md) introduces the interpreter and its wiring, which this page reuses. For
-CGP itself, the [Hello World tutorial](/docs/tutorials/hello) introduces contexts and wiring, and
-[Handlers](/docs/concepts/handlers) explains the `Code` marker that CGP's computation interfaces
-carry.
+CGP itself, the [tutorial on storage backends](/docs/tutorials/storage-backend) introduces contexts
+and wiring, and [Handlers](/docs/concepts/handlers) explains the `Code` marker that CGP's
+computation interfaces carry.
 
 :::
 

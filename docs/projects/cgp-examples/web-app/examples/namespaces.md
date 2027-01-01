@@ -19,8 +19,9 @@ page runs.
 ### New to CGP?
 
 [`fine_grained`](./fine-grained.md) introduces the nine components and the bundles this stage
-reuses. For CGP itself, the [Hello World tutorial](/docs/tutorials/hello) introduces wiring, and
-[Namespaces](/docs/concepts/namespaces) explains the paths and lookups this stage relies on.
+reuses. For CGP itself, the [tutorial on storage backends](/docs/tutorials/storage-backend)
+introduces wiring, and [Namespaces](/docs/concepts/namespaces) explains the paths and lookups this
+stage relies on.
 
 :::
 

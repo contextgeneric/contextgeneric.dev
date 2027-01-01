@@ -17,8 +17,8 @@ provider body is `todo!()`, and the compiler's check of the wiring is what this 
 
 ### New to CGP?
 
-[`coarse_grained`](./coarse-grained.md) is the stage this one splits. For CGP itself, the [Hello
-World tutorial](/docs/tutorials/hello) introduces providers and wiring, [Higher-order
+[`coarse_grained`](./coarse-grained.md) is the stage this one splits. For CGP itself, the [tutorial
+on storage backends](/docs/tutorials/storage-backend) introduces providers and wiring, [Higher-order
 providers](/docs/concepts/higher-order-providers) explains the wrappers, and [Aggregate
 providers](/docs/concepts/aggregate-providers) explains the bundles.
 

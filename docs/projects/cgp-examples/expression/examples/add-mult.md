@@ -17,10 +17,10 @@ about this one, so every piece it introduces comes back.
 
 ### New to CGP?
 
-The [Hello World tutorial](/docs/tutorials/hello) introduces contexts, providers, and wiring with a
-smaller program. [Extensible variants](/docs/concepts/extensible-variants) explains how CGP takes an
-enum apart for a provider, which is the idea this page puts to work. This page can be read without
-either.
+The [tutorial on storage backends](/docs/tutorials/storage-backend) introduces contexts, providers,
+and wiring with an everyday program. [Extensible variants](/docs/concepts/extensible-variants)
+explains how CGP takes an enum apart for a provider, which is the idea this page puts to work. This
+page can be read without either.
 
 :::
 

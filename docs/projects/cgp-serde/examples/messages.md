@@ -17,8 +17,8 @@ documents they produce.
 
 ### New to CGP?
 
-[`basic`](./basic.md) introduces the wiring table this page builds on. For CGP itself, the [Hello
-World tutorial](/docs/tutorials/hello) shows contexts and wiring with a smaller program, and
+[`basic`](./basic.md) introduces the wiring table this page builds on. For CGP itself, the [tutorial
+on storage backends](/docs/tutorials/storage-backend) introduces contexts and wiring, and
 [Coherence](/docs/concepts/coherence) explains why plain Rust allows only one encoding per type,
 which is what two applications here get around. This page can be read without them.
 
