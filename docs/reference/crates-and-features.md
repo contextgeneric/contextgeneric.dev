@@ -97,11 +97,12 @@ Import any other name from its module. The page of a construct gives the module 
 | --- | --- |
 | `cgp::core::component` | Providers for any component, such as `UseContext`, `UseDyn`, `AsDyn`, and `UseDispatch`; the traits behind the wiring, such as `DelegateComponent` and `IsProviderFor`; `DefaultImpls1` and `DefaultImpls2` |
 | `cgp::core::types` | `HasType`, `TypeProvider`, `UseDelegatedType` |
-| `cgp::core::error` | The keys and provider traits for errors, such as `ErrorRaiserComponent` |
-| `cgp::extra::error` | The providers for errors, such as `RaiseFrom` and `DebugError` |
+| `cgp::core::error` | The keys and provider traits for errors, such as `ErrorRaiserComponent`; `RaiseErrorWithoutContext` and `WrapErrorWithoutContext` |
+| `cgp::extra::error` | The other providers for errors, such as `RaiseFrom` and `DebugError` |
 | `cgp::core::log` | The keys, provider traits, levels, and providers for logs |
 | `cgp::core::field::traits` | The traits on fields, shapes, builders, and extractors, such as `HasField`, `HasFields`, and `BuildField` |
 | `cgp::core::field::impls` | The getters, such as `UseField` and `CloneField`; the casts, such as `CanUpcast`; the markers, such as `IsPresent` |
+| `cgp::core::field::functions` | `copy_value`, which you meet in the expansion of a getter |
 | `cgp::core::field::types` | `Cons`, `Nil`, `Either`, `Void`, `Field`, `Index`, `Symbol`, `Chars`, `Life`, `MRef` |
 | `cgp::core::base::traits` | `StaticFormat`, `ConcatPath`, `ErrorImplKind`, `DisplayImplKind` |
 | `cgp::core::base::types` | `PathCons`, `IsImplemented`, `IsUnimplemented` |

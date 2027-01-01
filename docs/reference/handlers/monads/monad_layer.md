@@ -55,7 +55,8 @@ pub fn leading_number(text: &str) -> Option<Result<f64, String>> {
 ```
 
 The chain stops at a `None`, and at a `Some(Err(_))`. In the second case, the [step](./and_then.md)
-holds an `Err`, and the chain returns an `Option`. `lift` makes the one from the other.
+holds only the `Err(_)`, and the chain has to return an `Option`. `lift` puts the `Some` back around
+it.
 
 ## Forms
 
