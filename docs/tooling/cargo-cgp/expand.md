@@ -139,17 +139,21 @@ and forwarded its requirements. At the end,
 
 ## Narrowing with `--item`
 
-Even this small crate expands to 156 lines, while the `Rectangle` selection above takes 49.
-To keep the relevant code together, `--item` accepts a `::`-separated path to a module or item
-inside the crate:
+Even this small crate expands to 155 lines, while the `Rectangle` selection above takes 49. To keep
+the relevant code together, `--item` accepts a `::`-separated path to a module or item inside the
+crate:
 
 ```sh
 cargo cgp expand --lib --item shapes             # a module: its contents
-cargo cgp expand --lib --item shapes::Rectangle  # a type: its declaration and every impl for it
+cargo cgp expand --lib --item Rectangle          # a type: its declaration and every impl for it
 cargo cgp expand --lib --item AreaCalculator     # a trait: its definition and every impl of it
 ```
 
-A leading `crate::` is accepted, so `--item crate::shapes` and `--item shapes` are the same request.
+A name alone matches in every module. A path such as `shapes::Rectangle` looks in one module, which
+tells two types of one name apart. It also leaves out what other modules write for the type, such as
+the wiring of a context in a module of its own, so use the bare name when an impl seems to be
+missing. A leading `crate::` is accepted: `--item crate::shapes` and `--item shapes` are the same
+request.
 
 For a component, selecting the provider trait usually reveals most of the useful generated code.
 Here `--item AreaCalculator` includes the trait, its wiring blanket impl, the generated `UseContext`
@@ -197,8 +201,9 @@ cargo cgp expand --lib > expanded.rs
 cargo cgp expand --lib | grep 'Symbol!'
 ```
 
-`cargo cgp expand --help` prints the tool's own help for `expand`, which documents `--item`. That is the
-one argument `expand` reads itself, so for cargo's target-selection options, run `cargo rustc --help`.
+`cargo cgp expand --help` prints the tool's own help for `expand`, which documents `--item`. That is
+the one argument `expand` reads itself, so for cargo's target-selection options, run
+`cargo rustc --help`. Anything after a `--` goes to the compiler, so put `--item` before it.
 
 ## Why not `cargo-expand`
 
@@ -236,6 +241,11 @@ when a question about wiring spans several generated implementations.
 The command expands the crate's other macros along with CGP's. That means the listing includes
 the generated code for `#[derive(Debug)]` and `println!` too; only the formatting of CGP's
 type-level constructs is specific to CGP.
+
+Two parts of a listing keep the compiler's form. A wiring key that is a path, such as
+`@ShowerComponent.u8`, prints as `PathCons<ShowerComponent, PathCons<u8, __Wildcard__>>`, because
+its open end has no shorthand. And the innermost braces that the standard macros `pin!` and
+`offset_of!` expand to are printed as the compiler wrote them.
 
 To keep the listing readable, the tool removes the `cgp::macro_prelude::` qualifiers inserted
 by the macros. Those names may then lack the paths needed to resolve in your crate, so the output

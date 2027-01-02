@@ -2,15 +2,14 @@
 title: 'Install cargo-cgp with cargo or Nix'
 sidebar_label: 'Installation'
 sidebar_position: 2
-description: 'Install cargo-cgp v0.1.0 with cargo and rustup or with Nix, check that it runs, update it, use it in CI, and remove it again.'
+description: 'Install cargo-cgp v0.2.0 with cargo and rustup or with Nix, check that it runs, update it, use it in CI, and remove it again.'
 ---
 
 # Installation
 
-To install [`cargo-cgp`](./index.md), the error toolchain for
-[Context-Generic Programming (CGP)](/docs/) code, choose the path that fits your existing Rust
-environment: cargo with rustup, or the Nix flake. This page covers version 0.1.0, built for
-CGP v0.8.
+To install [`cargo-cgp`](./index.md), the error toolchain for [Context-Generic Programming
+(CGP)](/docs/) code, choose the path that fits your existing Rust environment: cargo with rustup, or
+the Nix flake. This page covers version 0.2.0, built for CGP v0.9.
 
 The cargo path installs the command first, then prepares the compiler it needs. `cargo-cgp` runs
 a separate `cargo-cgp-driver`, which embeds the Rust compiler and must match one exact nightly.
@@ -46,10 +45,10 @@ builds the matching version of `cargo-cgp-driver` under that nightly and puts it
 end in `~/.cargo/bin`. Allow time for both the toolchain download, which is more than a gigabyte,
 and local driver compilation. This step needs rustup and a network connection.
 
-Once setup finishes, ordinary checks only test that the toolchain and driver are present and
-match. They do not download or install anything. If that read-only test fails, the message tells
-you to run `cargo cgp setup` again; [Troubleshooting](./troubleshooting.md#preflight-failures)
-explains the possible failures.
+Once setup finishes, ordinary checks only test that the toolchain and driver are present and match.
+They do not download or install anything. If that read-only test fails, the message tells you to run
+`cargo cgp setup` again, which keeps a driver that fits and replaces one that does not;
+[Troubleshooting](./troubleshooting.md#preflight-failures) explains the possible failures.
 
 To read what `setup` or `update` will do, pass `--help`. Neither command accepts other options:
 an unrecognized argument produces an error before installation begins.
@@ -60,17 +59,16 @@ With Nix, the flake builds both binaries against the pinned nightly and wraps th
 library paths they need. This supplies the complete setup without rustup:
 
 ```sh
-nix profile install github:contextgeneric/cargo-cgp/v0.1.0
+nix profile install github:contextgeneric/cargo-cgp/v0.2.0
 ```
 
-Including `/v0.1.0` keeps this installation on the documented release. Omitting it selects the
-repository's default branch instead, which is appropriate when following development rather
-than a release.
+The suffix `/v0.2.0` keeps this installation on the documented release. Without it, you get the
+repository's default branch, which can hold unreleased work.
 
 To pin the tool inside another project's flake, add it as an input and take its default package:
 
 ```nix
-inputs.cargo-cgp.url = "github:contextgeneric/cargo-cgp/v0.1.0";
+inputs.cargo-cgp.url = "github:contextgeneric/cargo-cgp/v0.2.0";
 # then, in a devShell or CI derivation:
 #   packages = [ cargo-cgp.packages.${system}.default ];
 ```
@@ -82,7 +80,7 @@ project's directory. Everything after `--` is passed to the tool, so this runs `
 
 ```sh
 cd /path/to/your/project
-nix run github:contextgeneric/cargo-cgp/v0.1.0 -- check
+nix run github:contextgeneric/cargo-cgp/v0.2.0 -- check
 ```
 
 ## Neither rustup nor Nix
@@ -101,7 +99,7 @@ cargo cgp --version
 ```
 
 ```text
-cargo-cgp 0.1.0
+cargo-cgp 0.2.0
 ```
 
 `cargo cgp --help` prints the same line first, followed by the list of commands.
@@ -126,9 +124,9 @@ Here `nightly-YYYY-MM-DD` is the pinned nightly, the one `cargo cgp setup` insta
 success, the driver prints three lines:
 
 ```text
-cargo-cgp-driver 0.1.0
-pinned-toolchain: nightly-2026-11-16
-built-against-rustc: rustc 1.102.0-nightly (5f4effd57 2026-11-13)
+cargo-cgp-driver 0.2.0
+pinned-toolchain: nightly-2026-12-18
+built-against-rustc: rustc 1.102.0-nightly (781473635 2026-12-17)
 ```
 
 Read the nightly from `pinned-toolchain:` and the compiler identity from `built-against-rustc:`
@@ -136,11 +134,13 @@ in your own output. The dates in this example may differ from those in your inst
 
 ## Supported platforms and CGP versions
 
-The tool is tested on Linux, and it has not yet been tested on macOS or Windows.
+The whole tool is tested on Linux only. The front end has code of its own for macOS and Windows, and
+the project runs its tests there as well. Nobody has yet tested the driver on either system, so a
+check there may or may not work.
 
-The supported CGP target is v0.8. Recognition depends on CGP's trait and crate names, so older
-CGP code is still compiled as it would be under `cargo check`, but rewriting its errors has
-not been tested.
+The tool is built for CGP v0.9. It recognizes CGP by the names of its crates and of the items in
+them. Code on an older CGP still compiles as it would under `cargo check`, but the rewriting of its
+errors is not tested.
 
 ## Updating
 
@@ -151,18 +151,25 @@ cargo cgp update
 ```
 
 The update command checks the published versions on crates.io and leaves an up-to-date install
-alone. If it finds a newer version, it reinstalls the front end and runs that version's `setup`,
-bringing the driver and pinned nightly into agreement with it.
+alone. If it finds a newer version, it reinstalls the front end in the directory where it is, and
+runs that version's `setup`, which brings the driver and the pinned nightly into agreement with it.
+The front end is built with your own toolchain, so run the command outside a project that pins a
+Rust older than 1.96.
 
-The Nix path has no `cargo cgp update`. Instead, change the version in the flake reference and reinstall
-the profile, or run `nix flake update cargo-cgp` in a flake that pins the tool as an input.
+On Windows, a running program cannot be replaced. There the command stops and prints the two
+commands to run by hand.
+
+The command serves only an install by cargo. For a front end from Nix, or from a source build's
+`target/debug`, it reports that a newer version exists and installs nothing. On the Nix path, remove
+the tool from the profile and install it again with the new version in the flake reference. In a
+flake that has the tool as an input, change the version in the input's URL.
 
 ## Using it in CI
 
 In CI, keep your own toolchain's `cargo check` as the build gate and add the tool for readable
 diagnostics. Pin its installation so later runs use the same version: either
-`cargo install cargo-cgp --version 0.1.0 --locked` followed by `cargo cgp setup`, or the tagged
-Nix reference.
+`cargo install cargo-cgp --version 0.2.0 --locked` followed by `cargo cgp setup`, or the tagged Nix
+reference.
 
 A fresh CI machine repeats the nightly download and driver compilation. If the service supports
 caching, retaining `~/.cargo/bin` and the pinned nightly in `~/.rustup/toolchains/` avoids that

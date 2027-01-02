@@ -8,9 +8,9 @@ description: 'Every cargo-cgp command and option, the environment variables it r
 # Command reference
 
 This page collects the commands, options, environment variables, files, and exit statuses of
-[`cargo-cgp`](./index.md) version 0.1.0, the error toolchain for
-[Context-Generic Programming (CGP)](/docs/). Use it to look up an exact flag or setting; the other
-pages in this section develop working examples.
+[`cargo-cgp`](./index.md) version 0.2.0, the error toolchain for [Context-Generic Programming
+(CGP)](/docs/). Use it to look up an exact flag or setting; the other pages in this section develop
+working examples.
 
 ## Running it
 
@@ -26,7 +26,7 @@ Two options stand in for a command:
 | Option | Effect |
 |---|---|
 | `-h`, `--help` | Prints the version, the list of commands, and a line on each. Running `cargo cgp` with no command does the same. |
-| `-V`, `--version` | Prints the version of the tool, as `cargo-cgp 0.1.0`. |
+| `-V`, `--version` | Prints the version of the tool, as `cargo-cgp 0.2.0`. |
 
 ## Commands
 
@@ -50,9 +50,10 @@ cargo cgp check [CARGO CHECK ARGS]...
 cargo's check flags without adding flags of its own, and `cargo cgp check --help` displays cargo's
 help instead of checking a project. Two options are especially useful when configuring a check:
 
-- **`--target-dir <DIR>`:** sets exactly where the build goes. Without it, the tool builds into the `cgp`
-  subdirectory of your project's own target directory, which it reads from `cargo metadata`, so the location
-  is the same wherever in the project you run it.
+- **`--target-dir <DIR>`:** sets exactly where the build goes. Without it, the tool builds into the
+  `cgp` subdirectory of your project's own target directory, which it reads from `cargo metadata`,
+  so the location is the same wherever in the project you run it. A configured `build.build-dir`
+  gets a `cgp` subdirectory too.
 - **`--message-format=json`:** prints the errors as JSON, rewritten the same way as the text output. An editor
   needs this form, as [Editor integration](./editor-integration.md) explains.
 
@@ -64,7 +65,7 @@ cargo cgp expand [--item <PATH>] [CARGO RUSTC ARGS]...
 
 | Option | Effect |
 |---|---|
-| `--item <PATH>` | Prints only one module or item instead of the whole target. The path is `::`-separated, names something inside the crate, and may start with `crate::`. A module gives its contents, a type its declaration and every impl written for it, and a trait its definition and every impl of it. |
+| `--item <PATH>` | Prints only one module or item instead of the whole target. The path is `::`-separated, names something inside the crate, and may start with `crate::`. A module gives its contents, a type its declaration and every impl written for it, and a trait its definition and every impl of it. A name alone matches in every module, and a path only in the module it names. |
 | `-h`, `--help` | Prints the help for `expand`, including `--item`. |
 
 After handling `--item`, `expand` passes the remaining arguments to `cargo rustc`. Select the
@@ -79,9 +80,9 @@ to standard output, leaving other messages on standard error.
 cargo cgp setup
 ```
 
-Setup uses rustup to install the pinned nightly with `rustc-dev` and `llvm-tools`, then builds
-the matching `cargo-cgp-driver` and installs it beside the front end. It needs a network connection
-and can be run again when the binaries and toolchain are already present.
+Setup uses rustup to install the pinned nightly with `rustc-dev` and `llvm-tools`, then builds the
+matching `cargo-cgp-driver` and installs it beside the front end. It needs a network connection. A
+second run keeps a driver that fits the front end and the nightly, and replaces one that does not.
 
 ### `update`
 
@@ -90,8 +91,9 @@ cargo cgp update
 ```
 
 Update checks crates.io for a newer version in your release channel. If one is available, it
-reinstalls the front end and invokes that version's `setup`, keeping the driver in agreement.
-The command needs a network connection.
+reinstalls the front end where it is and runs that version's `setup`, which brings the driver into
+agreement. It replaces only a front end that cargo installed. For one from Nix, or in a directory
+not named `bin`, it installs nothing and returns an error. The command needs a network connection.
 
 `setup` and `update` take no options. Each answers `-h` or `--help` with a description of what it does instead
 of running, and refuses any other argument with an error naming it.
@@ -104,7 +106,7 @@ ordinary project artifacts go:
 
 | Variable | Effect |
 |---|---|
-| `CARGO_CGP_NO_MANAGE` | When set, skips the preflight test of the toolchain and driver, and does not switch to the pinned nightly. The check then runs under whatever toolchain is active, which must be the driver's nightly. |
+| `CARGO_CGP_NO_MANAGE` | When set to any value, even an empty one, skips the preflight test of the toolchain and driver, and does not switch to the pinned nightly. The check then runs under whatever toolchain is active, which must be the driver's nightly. |
 | `CARGO_CGP_DRIVER` | The path of the driver to run, instead of looking beside the front end. |
 | `CARGO_CGP_TOOLCHAIN` | A nightly to use in place of the pinned one, for `setup`, `check`, and `expand`. The driver must be built against it. It has no effect when `CARGO_CGP_NO_MANAGE` is set. |
 | `CARGO_TARGET_DIR` | cargo's own variable. It moves the project's target directory, and the tool builds in that directory's `cgp` subdirectory. |
@@ -114,7 +116,7 @@ driver and matching compiler libraries:
 
 | Variable | Set to |
 |---|---|
-| `RUSTC_WORKSPACE_WRAPPER` | The driver. This replaces any value you set, so a wrapper of your own given through this variable does not run under the tool, which prints a warning saying so. |
+| `RUSTC_WORKSPACE_WRAPPER` | The driver. This replaces any value you set, so a wrapper of your own given through this variable does not run under the tool, which prints a warning saying so. A workspace wrapper from cargo's configuration, or from `CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER`, is replaced without a warning. |
 | `RUSTUP_TOOLCHAIN` | The pinned nightly, unless `CARGO_CGP_NO_MANAGE` is set. |
 | `LD_LIBRARY_PATH` | The `lib` directory of the toolchain the check runs under, added in front of any existing value, so the driver can load the compiler. On macOS the tool sets `DYLD_FALLBACK_LIBRARY_PATH` instead, and on Windows it prepends to `PATH`. |
 

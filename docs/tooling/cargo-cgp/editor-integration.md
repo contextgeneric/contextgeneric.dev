@@ -75,8 +75,10 @@ root cause: [CGP-E110] missing field `height` on `Rectangle`
 this is required through the dependency chain:
   [CGP-E101] consumer trait impl `CanCalculateArea` for context `Rectangle`
   └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Rectangle` for provider `RectangleArea`
-    └─ [CGP-E110] missing field `height` on `Rectangle`
-add the field `height: f64` to `Rectangle`
+    └─ [CGP-E104] trait impl `ValueGetter<Rectangle, Symbol!("height")>` for `CopyField`
+      └─ [CGP-E104] trait impl `FieldGetter<Rectangle, Symbol!("height")>` for `UseContext`
+        └─ [CGP-E110] missing field `height` on `Rectangle`
+add the field `height` to `Rectangle`
 ```
 
 The compiler's own code, `E0599` here, stays attached to the error, as it does in a terminal.
@@ -87,13 +89,14 @@ The compiler's own code, `E0599` here, stays attached to the error, as it does i
 A provider written in another module than its component imports the component's key beside its
 provider trait, as [`#[cgp_impl]`](/docs/reference/macros/cgp_impl#importing-the-component-key)
 explains. The header names that key without writing it, so rust-analyzer's own import assist has
-nothing to offer on the header. With the override in place, `cargo cgp check` reports the missing key
-as [`[CGP-E041]`](./error-codes.md#cgp-e041) on the provider trait's name and attaches the import as
-a fix. The quick-fix menu on that name, and on a wiring key that names a component the module does
-not import, offers it under the title *import the component*, followed by the `use` line it inserts.
-rust-analyzer marks it as the preferred fix when only one path imports the key.
-[`[CGP-E070]`](./error-codes.md#cgp-e070)'s fix, which names in the attribute a key the header cannot
-derive, appears on the trait's name the same way.
+nothing to offer on the header. With the override in place, `cargo cgp check` reports the missing
+key as [`[CGP-E041]`](./error-codes.md#cgp-e041) on the provider trait's name and attaches the
+import as a fix. The quick-fix menu on that name, and on a wiring key that names a component the
+module does not import, offers it under the title *import the component*, followed by the `use` line
+it inserts. rust-analyzer marks it as the preferred fix when only one path imports the key. When the
+header cannot derive the key, because the component was given a name of its own, the error is
+[`[CGP-E070]`](./error-codes.md#cgp-e070). Its text says what to write in the attribute, and the
+menu has no fix for it.
 
 The plain check behaves differently. The compiler's own import suggestion, when it makes one, appears
 as a quick fix only on the module's first `use` line, not on the header, and stable Rust suggests no
@@ -141,10 +144,10 @@ the command's output. For a missing setup, that includes the tool's own diagnost
 
 ```text
 cargo check failed to start: Cargo watcher failed, the command produced no valid metadata (exit code: ExitStatus(unix_wait_status(256))):
-error: toolchain `nightly-2026-11-16` is not available:
+error: toolchain `nightly-2026-12-18` is not available:
 
-  error: toolchain 'nightly-2026-11-16-x86_64-unknown-linux-gnu' is not installed
-  help: run `rustup toolchain install nightly-2026-11-16-x86_64-unknown-linux-gnu` to install it
+  error: toolchain 'nightly-2026-12-18-x86_64-unknown-linux-gnu' is not installed
+  help: run `rustup toolchain install nightly-2026-12-18-x86_64-unknown-linux-gnu` to install it
 
 help: run `cargo cgp setup`
 ```

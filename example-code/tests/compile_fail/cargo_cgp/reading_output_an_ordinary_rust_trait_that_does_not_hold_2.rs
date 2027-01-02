@@ -28,7 +28,8 @@ pub struct App;
 
 delegate_components! {
     App {
-        ScalarTypeProviderComponent: UseType<f64>,
+        type scalar_type_provider::Scalar = f64;
+
         ScalarEqualityComponent: CompareScalars,
     }
 }

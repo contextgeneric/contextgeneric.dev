@@ -7,15 +7,13 @@ description: 'cargo-cgp runs in place of cargo check and reports a CGP compile e
 
 # cargo-cgp
 
-`cargo-cgp` helps you understand compile errors and macro expansions in
-[Context-Generic Programming (CGP)](/docs/) code. CGP extends Rust with pluggable trait
-implementations through macros that generate ordinary Rust traits, so a compiler error may name
-that generated machinery while leaving the failed requirement unclear. Running `cargo cgp check`
-brings the root cause forward for failures the tool recognizes.
+`cargo-cgp` helps you understand compile errors and macro expansions in [Context-Generic Programming
+(CGP)](/docs/) code. CGP's macros generate ordinary Rust traits, so a compiler error may name a
+trait that you never wrote, and leave out the field or the entry that is missing. For the failures
+it recognizes, `cargo cgp check` starts with what is missing.
 
 You can keep using ordinary cargo commands alongside it. CGP is a library on stable Rust, so
-`cargo check`, `cargo build`, and `cargo test` work without the tool. Reach for `cargo-cgp` when
-you need help understanding an error or a macro expansion.
+`cargo check`, `cargo build`, and `cargo test` work without the tool.
 
 ## The problem it solves
 
@@ -128,21 +126,24 @@ error[E0599]: [CGP-E001] missing field `height` on `Rectangle`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanCalculateArea` for context `Rectangle`
              └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Rectangle` for provider `RectangleArea`
-               └─ [CGP-E110] missing field `height` on `Rectangle`
-   = help: add the field `height: f64` to `Rectangle`
+               └─ [CGP-E104] trait impl `ValueGetter<Rectangle, Symbol!("height")>` for `CopyField`
+                 └─ [CGP-E104] trait impl `FieldGetter<Rectangle, Symbol!("height")>` for `UseContext`
+                   └─ [CGP-E110] missing field `height` on `Rectangle`
+   = help: add the field `height` to `Rectangle`
 
 For more information about this error, try `rustc --explain E0599`.
 ```
 
-The rewritten headline identifies `height` immediately. Below it, the tree connects the call
-to the provider and its field requirement, followed by a suggested fix. The compiler's code and
-source position stay in place, as [Reading the output](./reading-output.md) explains in more detail.
+The headline now names `height`. Below it, the tree leads from the call to the provider and on to
+the field that the provider reads, and the last line suggests a fix. The compiler's code and source
+position stay in place, as [Reading the output](./reading-output.md) explains in more detail.
 
 ## How it works
 
-To produce this message, the tool first checks the program with Rust's next-generation trait
-solver. Where the default solver stops at unsatisfied method bounds, this solver follows the
-requirement down to the missing `HasField` bound. That gives the tool a cause it can report.
+To produce this message, the tool checks the program with a nightly compiler of its own, which uses
+Rust's next-generation trait solver by default. Where stable Rust stops at unsatisfied method
+bounds, this solver follows the requirement down to the missing `HasField` bound. That gives the
+tool a cause it can report.
 
 The tool then rewrites the failures it recognizes, naming the cause, drawing the dependency chain,
 and adding a `[CGP-Exxx]` code for the class of mistake. It retains the compiler's code so
@@ -150,9 +151,8 @@ and adding a `[CGP-Exxx]` code for the class of mistake. It retains the compiler
 
 ## The two commands
 
-For a wiring error, [`cargo cgp check`](./check.md) is usually the command to reach for.
-It accepts the arguments you would pass to `cargo check`, so you can keep the same package,
-workspace, and feature selections.
+For a wiring error, run [`cargo cgp check`](./check.md). It accepts the arguments you would pass to
+`cargo check`, so you can keep the same package, workspace, and feature selections.
 
 If you need to inspect the generated implementation, use [`cargo cgp expand`](./expand.md).
 It prints the macro expansion with CGP's type-level constructs in their familiar forms.
@@ -188,7 +188,9 @@ recognizes, and the tool does not yet reshape every class.
 cases that pass through and points to their explanations. Rewriting also applies only to crates
 inside your workspace.
 
-Finally, the tool is tested on Linux. macOS and Windows have not been tested yet.
+Finally, the whole tool is tested on Linux only. On macOS and Windows, the project tests the
+`cargo cgp` command itself, and not the driver that runs inside the compiler. So a check there is
+untested.
 
 ## Where to go next
 

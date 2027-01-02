@@ -91,17 +91,21 @@ error[E0599]: [CGP-E001] missing field `height` on `Rectangle`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanCalculateArea` for context `Rectangle`
              └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Rectangle` for provider `RectangleArea`
-               └─ [CGP-E110] missing field `height` on `Rectangle`
-   = help: add the field `height: f64` to `Rectangle`
+               └─ [CGP-E104] trait impl `ValueGetter<Rectangle, Symbol!("height")>` for `CopyField`
+                 └─ [CGP-E104] trait impl `FieldGetter<Rectangle, Symbol!("height")>` for `UseContext`
+                   └─ [CGP-E110] missing field `height` on `Rectangle`
+   = help: add the field `height` to `Rectangle`
 
 For more information about this error, try `rustc --explain E0599`.
 error: could not compile `area-demo` (lib) due to 1 previous error
 ```
 
-Read the tree to connect the suggested fix to the failing call. `CanCalculateArea` is required,
-so the chosen `RectangleArea` provider must work for `Rectangle`, which in turn needs `height`.
-Adding the `f64` field satisfies that requirement. If the table selected the wrong provider,
-however, correcting the wiring may be the intended change.
+Read the tree to connect the suggested fix to the failing call. `CanCalculateArea` is required, so
+the chosen `RectangleArea` provider must work for `Rectangle`, which in turn needs `height`. The two
+steps before the last line show how an `#[implicit]` argument gets its value: `CopyField` copies the
+field that `UseContext` finds under the argument's name. Adding the field satisfies the requirement,
+with the type `f64` that the argument has. If the table selected the wrong provider, however,
+correcting the wiring may be the intended change.
 
 In this program, replace the comment with `pub height: f64,` and check again; it passes.
 For comparison, the [overview](./index.md#the-problem-it-solves) shows the original `cargo check`
@@ -136,8 +140,10 @@ error[E0277]: [CGP-E001] missing field `height` on `Rectangle`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanCalculateArea` for context `Rectangle`
              └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Rectangle` for provider `RectangleArea`
-               └─ [CGP-E110] missing field `height` on `Rectangle`
-   = help: add the field `height: f64` to `Rectangle`
+               └─ [CGP-E104] trait impl `ValueGetter<Rectangle, Symbol!("height")>` for `CopyField`
+                 └─ [CGP-E104] trait impl `FieldGetter<Rectangle, Symbol!("height")>` for `UseContext`
+                   └─ [CGP-E110] missing field `height` on `Rectangle`
+   = help: add the field `height` to `Rectangle`
 
 For more information about this error, try `rustc --explain E0277`.
 error: could not compile `area-demo` (lib) due to 1 previous error
@@ -161,35 +167,38 @@ the field error and dependency chain shown above.
 To recover and present these causes, the tool runs `cargo check` with its own compiler settings
 and build location. The changes work together:
 
-- **The pinned nightly:** a check compiles under the tool's own nightly, so the compiler inside the driver
-  matches the one that builds your code. Your project's toolchain is untouched.
-- **The next-generation trait solver:** this solver works out the missing requirement in the cases where
-  the default solver only says that a method's bounds were not satisfied.
+- **The pinned nightly:** a check compiles under the tool's own nightly, so the compiler inside the
+  driver matches the one that builds your code. Your project's toolchain is untouched.
+- **The next-generation trait solver:** the pinned nightly uses it by default, and stable Rust does
+  not. This solver works out the missing requirement where stable Rust only says that a method's
+  bounds were not satisfied.
 - **Its own build directory:** a check builds into `target/cgp` rather than `target`. Cargo locks a target
   directory while it builds there, so a shared one would make each check wait for your other cargo runs
   and your editor's, and the reverse.
 
-A check also orders its output differently. It prints errors in the order of the code they point
-at: by file, then by position, with an error on an expression ahead of one on the expression around
-it. The pinned nightly checks your code on several threads, through the
-[parallel front end](https://blog.rust-lang.org/2026/11/16/enabling-parallel-frontend-on-nightly/), so it
-can find the errors in a different order each time, but a check sorts them first and prints the same
-output on every run. `cargo check` prints them in the order the compiler finds them, so the same
-error can sit in another place in its output. When one mistake breaks several places, such as a
-`check_components!` entry and a call, `cargo cgp check` reports it once, at the
-`check_components!` entry if there is one. If a check's output does change between runs,
+A check also orders its output differently. It prints errors in the order of the code they point at:
+by file, then by position, with an error on an expression ahead of one on the expression around it.
+The pinned nightly checks your code on several threads, through the [parallel front
+end](https://blog.rust-lang.org/2026/11/16/enabling-parallel-frontend-on-nightly/), so it can find
+the errors in a different order each time, but a check sorts them first and prints the same output
+on every run. `cargo check` prints them in the order the compiler finds them, so the same error can
+sit in another place in its output. When one mistake breaks several places, such as a
+`check_components!` entry and a call, `cargo cgp check` reports it once, at the `check_components!`
+entry if there is one. A missing ordinary trait, such as `f64: Eq`, can still appear once for each
+component that needs it. If a check's output does change between runs,
 [Troubleshooting](./troubleshooting.md#a-check-hangs-or-prints-different-output-between-runs) shows
 how to run it on one thread.
 
-Using a separate compiler and solver makes this a diagnostic pass rather than a reproduction
-of your project's check. Like Clippy under its own settings, it can give a different result.
-Mutually inheriting namespaces, for example, pass this check but are rejected by stable Rust.
-Use your own toolchain's `cargo check` to decide whether the code compiles.
+Because its compiler and solver are not those of your project, a check can give a different result
+from your own build. Two namespaces that inherit from each other, for example, pass this check while
+no context uses them, and stable Rust rejects them. Use your own toolchain's `cargo check` to decide
+whether the code compiles.
 
-The build location follows the project's target directory rather than the directory you invoke
-the command from. A configured `build.target-dir` or `CARGO_TARGET_DIR` therefore moves the tool's
-artifacts too: with `CARGO_TARGET_DIR=/build`, they go in `/build/cgp`. Pass `--target-dir` if you
-want to choose the check's directory exactly.
+The build location follows the project's target directory rather than the directory you invoke the
+command from. A configured `build.target-dir` or `CARGO_TARGET_DIR` therefore moves the tool's
+artifacts too: with `CARGO_TARGET_DIR=/build`, they go in `/build/cgp`. A configured
+`build.build-dir`, where cargo keeps its intermediate files, gets a `cgp` subdirectory in the same
+way. Pass `--target-dir` if you want to choose the check's directory exactly.
 
 ## Forwarded flags
 
