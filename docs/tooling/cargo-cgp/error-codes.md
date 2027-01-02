@@ -62,6 +62,9 @@ is not met. You named it in `#[check_providers(...)]`, or in a call such as
 headline states that cause in place of this sentence. See [When the provider is a
 stack](/docs/reference/errors#when-the-provider-is-a-stack).
 
+A check of a context with a type parameter, as `<T> Shape<T>`, can give this message as well. The
+cause then stands only in the lines below the headline.
+
 ### CGP-E003: another trait not implemented {#cgp-e003}
 
 ```text
@@ -664,7 +667,9 @@ bundle of providers.
 [CGP-E104] trait impl `<Trait>` for `<Type>`
 ```
 
-The step is a trait that is no component, such as a getter.
+The step is a trait that is no component, such as a getter. A missing field that an `#[implicit]`
+argument copies has two such lines above it, on `ValueGetter` for `CopyField` and on `FieldGetter`
+for `UseContext`.
 
 ### CGP-E105: variant of an enum {#cgp-e105}
 

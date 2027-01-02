@@ -513,9 +513,11 @@ note: due to a current limitation of the type system, this implies a `'static` l
 ```
 
 Data that the function owns gives an `E0597` in its place, and a check of such an enum an `E0477`.
-The tool keeps the compiler's text for all three. At a call, the note points at the macro, which is
-the sign of this mistake. Take the value itself, as `self`, or declare a lifetime on the trait and
-borrow for it, as `trait HasLabel<'a> { fn label(&'a self) -> String; }`.
+The tool keeps the compiler's text for all three. A check also gives the `E0477` for any other type
+that borrows, such as `&'a str`, when its provider needs a `'static` type. At a call, the note
+points at the macro, which is the sign of this mistake. Take the value itself, as `self`, or declare
+a lifetime on the trait and borrow for it, as
+`trait HasLabel<'a> { fn label(&'a self) -> String; }`.
 
 ## Structural wiring errors
 
