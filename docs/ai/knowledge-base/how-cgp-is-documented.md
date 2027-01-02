@@ -70,7 +70,7 @@ The rules require the accounts of a construct to agree wherever it is described.
   expansion, at `cgp/reference/macros/cgp_component.md`. This site's
   [`#[cgp_component]` reference page](/docs/reference/macros/cgp_component) is written from it.
 - **The implementation document:** the knowledge base's account of how the macro produces that
-  expansion, its corner cases, and every test that covers it, at
+  expansion, its corner cases, and what its tests leave open, at
   `cgp/implementation/entrypoints/cgp_component.md`.
 - **The agent skill:** the condensed explanation an assistant loads, in the skill's
   [Components](/docs/ai/skills/cgp/references/components) reference.
@@ -84,20 +84,22 @@ source decides which one is wrong.
 These rules are public. The knowledge base's
 [AGENTS.md](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/AGENTS.md) holds the
 rules that apply to every document, while each section has a writing guide for its own kind of
-document. Those guides explain how to structure a reference document, index tests in an
-implementation document, or document an error class with an example that produces it.
+document. Those guides explain how to structure a reference document, record a gap in the tests in
+an implementation document, or document an error class with an example that produces it.
 
 Each code repository has an `AGENTS.md` of its own, which directs agents to the CGP skill and the
 knowledge base to learn CGP. Before a task, agents load the skill, the rules, and the guide for the
-kind of document they are working on. They also read
-[summary.md](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/summary.md), a one-line
-index of every document, to find the documents the task needs.
+kind of document they are working on. To find the other documents that a task needs, they search
+[summary.md](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/summary.md), which
+describes every document in one line.
 
 Public writing follows written rules too. The `communication-strategy/` section sets out how to
-present CGP, including the voice and tone of each kind of page, the vocabulary, where to state costs,
-and how to describe other projects. The `website/` section provides a writing guide for each kind of
-page on this site. It also records which documents each page draws on, how it was
-written, and what a revision must preserve.
+present CGP, including the voice and tone of each kind of page, the vocabulary, where to state
+costs, and how to describe other projects. The `website/` section has a writing guide for each kind
+of page that this site has several of, such as tutorials. It also has a record for each page or
+group of pages. The record says which documents the page draws on, how it was written, and what a
+revision must preserve. For a page that is the only one of its kind, the record also holds the
+specification.
 
 ## Who directs the work
 
@@ -109,8 +111,8 @@ unclear or it is uncertain where a document belongs, so it does not build furthe
 
 The work proceeds in separate passes. During review, every claim in a document is checked against
 the source before its prose is improved, so polished wording cannot hide a wrong claim. Before a new
-kind of page is written for this site, a writing guide defines its purpose and what must not appear
-on it. The draft is then checked against that guide.
+kind of page is written for this site, a writing guide or the page's record defines its purpose and
+what must not appear on it. The draft is then checked against that text.
 
 ## From the record to this site
 

@@ -65,6 +65,7 @@ git clone https://github.com/contextgeneric/cgp-knowledge-base.git
 git clone https://github.com/contextgeneric/cgp-skills.git
 # as needed:
 git clone https://github.com/contextgeneric/cargo-cgp.git
+git clone https://github.com/contextgeneric/cgp-crates.git
 git clone https://github.com/contextgeneric/contextgeneric.dev.git
 ```
 
@@ -72,6 +73,8 @@ Some repositories have specific requirements for this layout:
 
 - **The skill.** The CGP skill lives in `cgp-skills`. A change to a construct must update the skill
   in the same contribution, so clone it beside `cgp`.
+- **The error and logging backends.** The crates that connect CGP to libraries such as `anyhow` and
+  `tracing` live in `cgp-crates`. Clone it beside `cgp` when your change reaches them.
 - **The `cargo-cgp` tests.** Its UI test suite compiles fixtures against a `cgp` checkout at
   `../cgp`. Work on its compiler driver may also consult the Rust compiler's source, which its
   `AGENTS.md` expects at `../external/rust`.
@@ -91,6 +94,7 @@ You can find these rules in the following repositories:
 
 - [`cgp`](https://github.com/contextgeneric/cgp/blob/main/AGENTS.md)
 - [`cargo-cgp`](https://github.com/contextgeneric/cargo-cgp/blob/main/AGENTS.md)
+- [`cgp-crates`](https://github.com/contextgeneric/cgp-crates/blob/main/AGENTS.md)
 - [`cgp-skills`](https://github.com/contextgeneric/cgp-skills/blob/main/AGENTS.md)
 - [The knowledge base](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/AGENTS.md)
 - [The website](https://github.com/contextgeneric/contextgeneric.dev/blob/main/AGENTS.md)
