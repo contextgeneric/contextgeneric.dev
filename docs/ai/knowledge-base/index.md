@@ -75,8 +75,8 @@ Each top-level section of the knowledge base has a `README.md` that lists its do
   injection, and ML modules.
 - **`communication-strategy/`:** how CGP is presented in public, including the policy behind the
   [AI disclaimer](/docs/ai/disclaimer).
-- **`website/`:** records of the pages on this site, and a guide for each kind of page that the site
-  has several of.
+- **`website/`:** records of the pages on this site, and a guide for each kind of page that appears
+  more than once.
 - **`releases/`:** the version history, including when each construct was renamed or removed.
 - **`projects/`:** the projects around CGP, such as Hypershell, cgp-serde, and the crates that
   connect CGP to `anyhow` and `tracing`.

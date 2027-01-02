@@ -74,9 +74,9 @@ catches every error, and the project remains responsible for correcting the ones
 The author drafts the blog posts and some of the tutorials, supplying their argument, their
 examples, and the judgment about what to teach. An agent then revises the prose and checks the code
 and claims against the knowledge base. Agents write the other tutorials from the knowledge base, as
-they write the reference pages. The note at the bottom of each tutorial says which of the two it is.
-Although the revision of a draft improves the prose and checks the code, it does not make the
-argument correct.
+they write the reference pages. The note at the bottom of each tutorial says which of the two
+applies. Although the revision of a draft improves the prose and checks the code, it does not make
+the argument correct.
 
 Older text on this site went through broader LLM refinement, as [the post about this
 website](/blog/2026/02/21/new-website) describes. This section describes the current process.
@@ -100,8 +100,8 @@ for the classes it recognizes, and the tool does not yet reshape every class.
 ## The CGP library
 
 The author designs every CGP construct and interface, and AI agents assist with the implementation.
-This is the code your application imports and compiles, so the two roles are kept apart: the author
-decides what each construct means, and agents help to write the code that does it.
+This is the code your application imports and compiles. The author decides what each construct
+means, and agents help to write the code that does it.
 
 Besides the implementation, which includes the procedural macros, agents help with correctness
 checks and code-quality review. The author directs and reviews all of this work. The history of the

@@ -168,12 +168,12 @@ error[E0271]: [CGP-E002] missing wiring for `@ComputerRefComponent.ToLisp.Plus<�
    = help: wire `@ComputerRefComponent.ToLisp.Plus<…>` to a provider in the wiring of `…`
 ```
 
-Evaluating a `Plus` still has its entry, so only conversion is broken. The error stands at the
-`ToLisp` wrapper's call to the dispatcher, and marks the line for `Plus` in the check block as well.
-Its chain runs from `MatchWithValueHandlersRef` through the steps of the dispatcher to the operand,
-which asks the context for the missing entry. The block elides the module paths, the steps of the
-dispatcher, and the last hop, which ends at the same missing entry. `cargo cgp check` leads with the
-root cause for the classes it recognizes.
+Evaluating a `Plus` still has its entry, so only conversion is broken. The error points at the
+`ToLisp` wrapper's call to the dispatcher, and also marks the line for `Plus` in the check block.
+Its chain starts at `MatchWithValueHandlersRef` and follows the steps of the dispatcher to the
+operand. The operand asks the context for the missing entry. The block elides the module paths, the
+steps of the dispatcher, and the last line of the chain, which names that entry again.
+`cargo cgp check` leads with the root cause for the classes it recognizes.
 
 ## The pattern
 

@@ -96,10 +96,10 @@ describes every document in one line.
 Public writing follows written rules too. The `communication-strategy/` section sets out how to
 present CGP, including the voice and tone of each kind of page, the vocabulary, where to state
 costs, and how to describe other projects. The `website/` section has a writing guide for each kind
-of page that this site has several of, such as tutorials. It also has a record for each page or
-group of pages. The record says which documents the page draws on, how it was written, and what a
-revision must preserve. For a page that is the only one of its kind, the record also holds the
-specification.
+of page that appears more than once on this site, such as a tutorial. It also has a record for each
+page or group of pages. The record says which documents the page draws on, how it was written, and
+what a revision must preserve. For a page that is the only one of its kind, the record also holds
+the specification.
 
 ## Who directs the work
 

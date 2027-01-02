@@ -82,9 +82,9 @@ error[E0275]: [CGP-E020] the wiring for the consumer trait `CanCompute<Eval, con
 
 The same error follows for `Plus` and `Times`, and two raw overflow errors for the dispatcher
 itself. The project names a `MathExpr` and an `Interpreter` in several modules, so the output keeps
-their module paths. Where a help line names a provider, it is `EvalAdd`, whose requirement closes
-the loop where the tool's walk met it, rather than the `MathExpr` entry that needs the wrapper; the
-block elides the paths in that help line.
+their module paths. The `MathExpr` entry needs the wrapper, but the help lines that name a provider
+name `EvalAdd`. The tool met the loop at the requirement of `EvalAdd`. The block elides the paths in
+the help line that it shows.
 
 The wrapper breaks the loop, and the likeliest reason is the shape of its impl: it is written for
 one concrete context, with a concrete output type and no conditions. The compiler can then accept
