@@ -12,8 +12,8 @@ slug: /reference/traits/namespace/default_namespace
 (CGP)](/docs/). It has the routes of CGP's own components, and your crates can add theirs.
 
 ```rust
-use cgp::core::error::error_type_provider::Error;
 use cgp::prelude::*;
+use cgp_error_anyhow::UseAnyhowError;
 
 #[cgp_component(Greeter)]
 #[prefix(@app in DefaultNamespace)]
@@ -33,15 +33,15 @@ pub struct App;
 delegate_components! {
     App {
         namespace DefaultNamespace;
-        type @cgp.core.error.Error = String;
 
+        @cgp.core.error: UseAnyhowError,
         @app.GreeterComponent: GreetHello,
     }
 }
 ```
 
-The path of `GreeterComponent` comes from the attribute, and that of the [error
-type](../error-handling/has_error_type.md) from CGP.
+The path of `GreeterComponent` comes from the attribute, and those of the [error
+components](../error-handling/index.md) from CGP.
 [`#[prefix]`](./prefix.md#paths-of-cgps-own-components) lists CGP's paths.
 
 ## Forms

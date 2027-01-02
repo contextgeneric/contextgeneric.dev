@@ -158,18 +158,22 @@ Remove the conversion entry for `Plus`, the line
 its key:
 
 ```text
-error[E0277]: [CGP-E001] missing wiring for `@ComputerRefComponent.ToLisp.Plus<…>` on `…`
+error[E0271]: [CGP-E002] missing wiring for `@ComputerRefComponent.ToLisp.Plus<…>` on `…`
    = note: root cause: [CGP-E113] missing wiring for `@ComputerRefComponent.ToLisp.Plus<…>` on `…`
            this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanComputeRef<ToLisp, Plus<…>>` for context `…`
-             └─ [CGP-E103] redirect lookup to `@ComputerRefComponent` in `…`
+             [CGP-E102] provider trait impl `ComputerRef<ToLisp, …>` with context `…` for provider `MatchWithValueHandlersRef`
+             …
+             └─ [CGP-E101] consumer trait impl `CanComputeRef<ToLisp, Plus<…>>` for context `…`
+               └─ [CGP-E103] redirect lookup to `@ComputerRefComponent` in `…`
    = help: wire `@ComputerRefComponent.ToLisp.Plus<…>` to a provider in the wiring of `…`
 ```
 
-Evaluating a `Plus` still has its entry, so only conversion is broken. A second error, `E0271`,
-points at the `ToLisp` wrapper's call to the dispatcher, where the missing entry leaves the output
-types unresolved. The block elides the module paths and the last hop of the chain, which ends at the
-same missing entry. `cargo cgp check` leads with the root cause for the classes it recognizes.
+Evaluating a `Plus` still has its entry, so only conversion is broken. The error stands at the
+`ToLisp` wrapper's call to the dispatcher, and marks the line for `Plus` in the check block as well.
+Its chain runs from `MatchWithValueHandlersRef` through the steps of the dispatcher to the operand,
+which asks the context for the missing entry. The block elides the module paths, the steps of the
+dispatcher, and the last hop, which ends at the same missing entry. `cargo cgp check` leads with the
+root cause for the classes it recognizes.
 
 ## The pattern
 

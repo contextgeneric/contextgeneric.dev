@@ -85,6 +85,29 @@ pub mod return_types {
     }
 }
 
+/// ## Errors: the alias that reads a `&'static str` field as an owned value.
+pub mod a_written_lifetime {
+    use cgp::prelude::*;
+
+    pub type Label = &'static str;
+
+    #[cgp_auto_getter]
+    pub trait HasLabel {
+        fn label(&self) -> Label;
+    }
+
+    #[derive(HasField)]
+    pub struct App {
+        pub label: &'static str,
+    }
+
+    #[test]
+    fn the_label_outlives_the_app() {
+        let label: &'static str = App { label: "blue" }.label();
+        assert_eq!(label, "blue");
+    }
+}
+
 /// ### A field of another type.
 pub mod a_field_of_another_type {
     use cgp::prelude::*;

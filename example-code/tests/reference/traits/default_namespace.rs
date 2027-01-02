@@ -2,8 +2,8 @@
 
 /// The example at the top of the page.
 pub mod example {
-    use cgp::core::error::error_type_provider::Error;
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
     #[cgp_component(Greeter)]
     #[prefix(@app in DefaultNamespace)]
@@ -23,8 +23,8 @@ pub mod example {
     delegate_components! {
         App {
             namespace DefaultNamespace;
-            type @cgp.core.error.Error = String;
 
+            @cgp.core.error: UseAnyhowError,
             @app.GreeterComponent: GreetHello,
         }
     }

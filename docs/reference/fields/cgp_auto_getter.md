@@ -149,6 +149,10 @@ where
 **An owned return without `Copy`.** A getter never clones. `fn name(&self) -> String` fails with
 `E0277`. Return a borrow, and clone it at the call.
 
+**A written lifetime.** `fn label(&self) -> &'static str` is still a borrow of the field, and fails
+with `lifetime may not live long enough`. For a field that holds a `&'static str`, give the type a
+name, as `type Label = &'static str;`, and return `Label`. The getter then copies the value.
+
 **Forms that have no effect.** The macro accepts a default body and never uses it. A type without
 the field does not get the trait. The attributes of a component, such as `#[prefix]`, do nothing
 either, because the trait is no component. Use [`#[cgp_getter]`](./cgp_getter.md) for these.

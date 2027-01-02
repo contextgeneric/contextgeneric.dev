@@ -301,11 +301,12 @@ error[E0277]: [CGP-E001] missing wiring for `@ComputerComponent.Eval.Times<…>`
    = help: wire `@ComputerComponent.Eval.Times<…>` to a provider in the wiring of `…`
 ```
 
-A second, longer error, `[CGP-E002]`, points at the wrapper's call to `MatchWithValueHandlers`,
-because the dispatcher's chain cannot provide a `Times` operand either. The first error is the one
-to read, and the block elides the module paths, which name the context's module. Removing the entry
-leaves `EvalMultiply` unused, so the output carries a warning about that import. `cargo cgp check`
-leads with the root cause for the classes it recognizes. Put the line back, and the check passes.
+Two longer errors, both `[CGP-E002]`, come with it. They point at the wrapper's call to
+`MatchWithValueHandlers`, because the dispatcher's chain cannot provide a `Times` operand either.
+The error that names the missing entry is the one to read, and the block elides the module paths,
+which name the context's module. Removing the entry leaves `EvalMultiply` unused, so the output
+carries a warning about that import. `cargo cgp check` leads with the root cause for the classes it
+recognizes. Put the line back, and the check passes.
 
 ## The pattern
 

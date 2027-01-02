@@ -74,6 +74,32 @@ pub mod generics_and_bounds {
     }
 }
 
+/// ### Generics and bounds: a named lifetime is a parameter of the trait.
+pub mod a_named_lifetime {
+    use cgp::prelude::*;
+
+    #[cgp_fn]
+    pub fn pick<'a>(&self, #[implicit] first: bool, left: &'a str, right: &'a str) -> &'a str {
+        if first { left } else { right }
+    }
+
+    #[cgp_fn]
+    #[uses(for<'a> Pick<'a>)]
+    pub fn greet(&self) -> String {
+        self.pick("Hello", "Goodbye").to_owned()
+    }
+
+    #[derive(HasField)]
+    pub struct App {
+        pub first: bool,
+    }
+
+    #[test]
+    fn the_caller_asks_for_every_lifetime() {
+        assert_eq!(App { first: true }.greet(), "Hello");
+    }
+}
+
 /// The expansion in the page's simplified form, beside the real one.
 pub mod expansion {
     use cgp::core::field::impls::CopyField;

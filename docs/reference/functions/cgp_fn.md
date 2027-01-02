@@ -94,6 +94,9 @@ pub fn label(&self, #[implicit] name: &str, value: impl Display) -> String {
 }
 ```
 
+A named lifetime is a parameter of the trait as well. Code that calls `fn pick<'a>(..)` asks for it
+as `#[uses(for<'a> Pick<'a>)]`.
+
 A function of a [CGP module](./cgp_module.md) keeps its parameters on the method.
 
 ### Companion attributes
