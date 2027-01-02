@@ -1,38 +1,44 @@
-//! Code from `docs/reference/components/has_runtime_type.md` — `HasRuntimeType`.
-//!
-//! Pins a context that fixes its runtime type with `UseType`, and the generic function that names the
-//! runtime type without touching a runtime value.
+//! Code from `docs/reference/handlers/components/has_runtime_type.md` — *`HasRuntimeType`*.
 
-/// ## Examples
-pub mod examples {
-    use cgp::extra::runtime::{HasRuntimeType, RuntimeOf, RuntimeTypeProviderComponent};
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::runtime::runtime_type_provider;
     use cgp::prelude::*;
 
-    pub struct TokioRuntime;
+    pub struct SystemRuntime;
 
     pub struct App;
 
     delegate_components! {
         App {
-            RuntimeTypeProviderComponent: UseType<TokioRuntime>,
+            namespace DefaultNamespace;
+            type @cgp.extra.runtime.runtime_type_provider::Runtime = SystemRuntime;
+        }
+    }
+}
+
+/// ## Forms: each way to name the type.
+pub mod forms {
+    use cgp::extra::runtime::{HasRuntimeType, RuntimeOf, runtime_type_provider};
+    use cgp::prelude::*;
+
+    use super::example::{App, SystemRuntime};
+
+    pub struct Plain;
+
+    delegate_components! {
+        Plain {
+            type runtime_type_provider::Runtime = SystemRuntime;
         }
     }
 
-    mod check_app {
-        use super::*;
-
-        check_components! {
-            App {
-                RuntimeTypeProviderComponent,
-            }
-        }
+    #[cgp_fn]
+    #[use_type(HasRuntimeType.Runtime)]
+    pub fn same(runtime: Runtime) -> Runtime {
+        runtime
     }
 
-    pub fn describe<Context>() -> &'static str
-    where
-        Context: HasRuntimeType,
-        RuntimeOf<Context>: Default,
-    {
-        "the context has a default-constructible runtime type"
+    pub fn of_app(runtime: RuntimeOf<App>) -> SystemRuntime {
+        Plain::same(App::same(runtime))
     }
 }

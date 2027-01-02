@@ -1,0 +1,96 @@
+error[E0277]: the trait bound `Promote<ToFahrenheit>: TryComputer<FahrenheitApp, (), String>` is not satisfied
+  --> tests/compile_fail/concepts/handlers_a_chain_in_the_wiring.rs:37:9
+   |
+37 |         TryComputerComponent: ((), String),
+   |         ^^^^^^^^^^^^^^^^^^^^ the trait `TryComputer<FahrenheitApp, (), String>` is not implemented for `Promote<ToFahrenheit>`
+   |
+help: the trait `TryComputer<FahrenheitApp, (), String>` is not implemented for `Promote<ToFahrenheit>`
+      but trait `TryComputer<FahrenheitApp, (), f64>` is implemented for it
+  --> $CARGO/cgp-handler-$VERSION/src/providers/promote.rs
+   = help: for that trait implementation, expected `f64`, found `String`
+   = note: required for `ToFahrenheit` to implement `TryComputer<FahrenheitApp, (), String>`
+   = note: required for `ComposeHandlers<ShowDegrees, ToFahrenheit>` to implement `IsProviderFor<TryComputerComponent, FahrenheitApp, ((), f64)>`
+   = note: 3 redundant requirements hidden
+   = note: required for `RedirectLookup<FahrenheitApp, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<TryComputerComponent, Nil>>>>>` to implement `IsProviderFor<TryComputerComponent, FahrenheitApp, ((), String)>`
+   = note: required for `FahrenheitApp` to implement `CanUseComponent<TryComputerComponent, ((), String)>`
+note: required by a bound in `__CheckFahrenheitApp`
+  --> tests/compile_fail/concepts/handlers_a_chain_in_the_wiring.rs:35:1
+   |
+35 | / check_components! {
+36 | |     FahrenheitApp {
+37 | |         TryComputerComponent: ((), String),
+38 | |     }
+39 | | }
+   | |_^ required by this bound in `__CheckFahrenheitApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ToFahrenheit: DelegateComponent<ComputerComponent>` is not satisfied
+  --> tests/compile_fail/concepts/handlers_a_chain_in_the_wiring.rs:37:9
+   |
+37 |         TryComputerComponent: ((), String),
+   |         ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<ComputerComponent>` is not implemented for `ToFahrenheit`
+  --> tests/compile_fail/concepts/handlers_a_chain_in_the_wiring.rs:11:8
+   |
+11 | pub fn to_fahrenheit(celsius: f64) -> f64 {
+   |        ^^^^^^^^^^^^^
+   = help: `ToFahrenheit` implements trait `DelegateComponent<Key>`:
+             DelegateComponent<AsyncComputerComponent>
+             DelegateComponent<AsyncComputerRefComponent>
+             DelegateComponent<ComputerRefComponent>
+             DelegateComponent<HandlerComponent>
+             DelegateComponent<HandlerRefComponent>
+             DelegateComponent<TryComputerComponent>
+             DelegateComponent<TryComputerRefComponent>
+   = note: required for `ToFahrenheit` to implement `Computer<FahrenheitApp, (), String>`
+   = note: required for `Promote<ToFahrenheit>` to implement `IsProviderFor<TryComputerComponent, FahrenheitApp, ((), String)>`
+   = note: 5 redundant requirements hidden
+   = note: required for `RedirectLookup<FahrenheitApp, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<TryComputerComponent, Nil>>>>>` to implement `IsProviderFor<TryComputerComponent, FahrenheitApp, ((), String)>`
+   = note: required for `FahrenheitApp` to implement `CanUseComponent<TryComputerComponent, ((), String)>`
+note: required by a bound in `__CheckFahrenheitApp`
+  --> tests/compile_fail/concepts/handlers_a_chain_in_the_wiring.rs:35:1
+   |
+35 | / check_components! {
+36 | |     FahrenheitApp {
+37 | |         TryComputerComponent: ((), String),
+38 | |     }
+39 | | }
+   | |_^ required by this bound in `__CheckFahrenheitApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ToFahrenheit: IsProviderFor<ComputerComponent, FahrenheitApp, ((), String)>` is not satisfied
+  --> tests/compile_fail/concepts/handlers_a_chain_in_the_wiring.rs:37:9
+   |
+37 |         TryComputerComponent: ((), String),
+   |         ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ComputerComponent, FahrenheitApp, ((), String)>` is not implemented for `ToFahrenheit`
+  --> tests/compile_fail/concepts/handlers_a_chain_in_the_wiring.rs:11:8
+   |
+11 | pub fn to_fahrenheit(celsius: f64) -> f64 {
+   |        ^^^^^^^^^^^^^
+   = help: `ToFahrenheit` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, __Params__>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__>
+             IsProviderFor<ComputerComponent, __Context__, (__Code__, f64)>
+             IsProviderFor<ComputerRefComponent, __Context__, __Params__>
+             IsProviderFor<HandlerComponent, __Context__, __Params__>
+             IsProviderFor<HandlerRefComponent, __Context__, __Params__>
+             IsProviderFor<TryComputerComponent, __Context__, __Params__>
+             IsProviderFor<TryComputerRefComponent, __Context__, __Params__>
+   = note: required for `ToFahrenheit` to implement `Computer<FahrenheitApp, (), String>`
+   = note: required for `Promote<ToFahrenheit>` to implement `IsProviderFor<TryComputerComponent, FahrenheitApp, ((), String)>`
+   = note: 5 redundant requirements hidden
+   = note: required for `RedirectLookup<FahrenheitApp, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<TryComputerComponent, Nil>>>>>` to implement `IsProviderFor<TryComputerComponent, FahrenheitApp, ((), String)>`
+   = note: required for `FahrenheitApp` to implement `CanUseComponent<TryComputerComponent, ((), String)>`
+note: required by a bound in `__CheckFahrenheitApp`
+  --> tests/compile_fail/concepts/handlers_a_chain_in_the_wiring.rs:35:1
+   |
+35 | / check_components! {
+36 | |     FahrenheitApp {
+37 | |         TryComputerComponent: ((), String),
+38 | |     }
+39 | | }
+   | |_^ required by this bound in `__CheckFahrenheitApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

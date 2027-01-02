@@ -1,0 +1,16 @@
+warning: unused import: `cgp::prelude::*`
+ --> tests/compile_fail/reference/types/phantom_data_errors_unused_parameter.rs:3:5
+  |
+3 | use cgp::prelude::*;
+  |     ^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0392]: type parameter `Tag` is never used
+ --> tests/compile_fail/reference/types/phantom_data_errors_unused_parameter.rs:5:22
+  |
+5 | pub struct ReadField<Tag>;
+  |                      ^^^ unused type parameter
+  |
+  = help: consider removing `Tag`, referring to it in a field, or using a marker such as `PhantomData`
+  = help: if you intended `Tag` to be a const parameter, use `const Tag: /* Type */` instead

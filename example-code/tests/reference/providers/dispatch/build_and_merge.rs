@@ -1,107 +1,72 @@
-//! Code from `docs/reference/providers/dispatch/build_and_merge.md` — `BuildAndMerge`.
-//!
-//! Pins the Examples program: two `BuildAndMerge` steps copy the fields of two sub-records into one
-//! `App` builder, each sub-record built by a provider that reads its configuration from the context.
+//! Code from `docs/reference/handlers/dispatch/build_and_merge.md` — *`BuildAndMerge`*.
 
-/// ## Examples
-pub mod examples {
-    use cgp::extra::dispatch::{BuildAndMerge, BuildWithHandlers};
-    use cgp::extra::handler::CanCompute;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::dispatch::{BuildAndMerge, BuildAndSetField, BuildWithHandlers};
+    use cgp::extra::handler::{
+        CanCompute, ComputerComponent, Producer, ProducerComponent, PromoteProducer,
+    };
     use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq, CgpData)]
-    pub struct App {
-        pub db_url: String,
-        pub max_connections: u32,
-        pub user_agent: String,
+    #[derive(CgpData)]
+    pub struct Settings {
+        pub sensor: String,
+        pub offset: f64,
+        pub width: usize,
     }
 
     #[derive(CgpData)]
-    pub struct DatabaseConfig {
-        pub db_url: String,
-        pub max_connections: u32,
+    pub struct SensorPart {
+        pub sensor: String,
+        pub offset: f64,
+    }
+
+    #[cgp_impl(new ConfiguredSensor)]
+    impl<Code> Producer<Code> {
+        type Output = SensorPart;
+
+        fn produce(&self, _code: PhantomData<Code>, #[implicit] sensor_path: &str) -> SensorPart {
+            SensorPart {
+                sensor: sensor_path.to_owned(),
+                offset: 0.0,
+            }
+        }
+    }
+
+    #[cgp_producer]
+    pub fn narrow() -> usize {
+        20
     }
 
     #[derive(HasField)]
-    pub struct AppBuilder {
-        pub db_path: String,
-        pub agent_name: String,
-    }
-
-    #[cgp_impl(new BuildDatabaseConfig)]
-    impl<Code, Input> Computer<Code, Input> {
-        type Output = DatabaseConfig;
-
-        fn compute(
-            &self,
-            _code: PhantomData<Code>,
-            _input: Input,
-            #[implicit] db_path: &str,
-        ) -> DatabaseConfig {
-            DatabaseConfig {
-                db_url: format!("sqlite://{db_path}"),
-                max_connections: 4,
-            }
-        }
-    }
-
-    #[derive(CgpData)]
-    pub struct HttpConfig {
-        pub user_agent: String,
-    }
-
-    #[cgp_impl(new BuildHttpConfig)]
-    impl<Code, Input> Computer<Code, Input> {
-        type Output = HttpConfig;
-
-        fn compute(
-            &self,
-            _code: PhantomData<Code>,
-            _input: Input,
-            #[implicit] agent_name: &str,
-        ) -> HttpConfig {
-            HttpConfig {
-                user_agent: format!("{agent_name}/1.0"),
-            }
-        }
+    pub struct Station {
+        pub sensor_path: String,
     }
 
     delegate_components! {
-        AppBuilder {
-            ComputerComponent:
-                BuildWithHandlers<App, Product![
-                    BuildAndMerge<BuildDatabaseConfig>,
-                    BuildAndMerge<BuildHttpConfig>,
-                ]>,
+        Station {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent: BuildWithHandlers<Settings, Product![
+                BuildAndMerge<PromoteProducer<ConfiguredSensor>>,
+                BuildAndSetField<Symbol!("width"), Narrow>,
+            ]>,
         }
     }
 
-    check_components! {
-        AppBuilder {
-            ComputerComponent: ((), ()),
-        }
-    }
-
-    pub fn demo() {
-        let builder = AppBuilder {
-            db_path: "app.db".to_owned(),
-            agent_name: "reader".to_owned(),
-        };
-
-        assert_eq!(
-            builder.compute(PhantomData::<()>, ()),
-            App {
-                db_url: "sqlite://app.db".to_owned(),
-                max_connections: 4,
-                user_agent: "reader/1.0".to_owned(),
-            },
-        );
+    pub fn settings(station: &Station) -> Settings {
+        station.compute(PhantomData::<()>, ())
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_part_reads_the_context() {
+        let settings = settings(&Station {
+            sensor_path: "/dev/cellar".to_owned(),
+        });
+
+        assert_eq!(
+            (settings.sensor.as_str(), settings.offset, settings.width),
+            ("/dev/cellar", 0.0, 20)
+        );
     }
 }

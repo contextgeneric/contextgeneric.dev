@@ -1,0 +1,5 @@
+error: Expected at most one `#[check_params]` or `#[skip_check]` attribute
+  --> tests/compile_fail/reference/macros/delegate_and_check_components_errors_two_attributes.rs:28:9
+   |
+28 |         #[skip_check]
+   |         ^

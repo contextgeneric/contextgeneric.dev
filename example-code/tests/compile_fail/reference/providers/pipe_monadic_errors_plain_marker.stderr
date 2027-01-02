@@ -1,0 +1,52 @@
+error[E0277]: the trait bound `TryPromote<ComposeHandlers<TryPromote<ReadSensor>, AndThen<IdentMonadic, AndThen<AndThenMonadic, TryPromote<ParseCelsius>>>>>: Handler<App, (), String>` is not satisfied
+  --> tests/compile_fail/reference/providers/pipe_monadic_errors_plain_marker.rs:34:9
+   |
+34 |         HandlerComponent: ((), String),
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `Handler<App, (), String>` is not implemented for `TryPromote<ComposeHandlers<TryPromote<ReadSensor>, AndThen<IdentMonadic, AndThen<AndThenMonadic, TryPromote<ParseCelsius>>>>>`
+help: the trait `Handler<Context, Code, Input>` is conditionally implemented for `TryPromote<Provider>`
+  --> $CARGO/cgp-handler-$VERSION/src/providers/try_promote.rs
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/try_promote.rs
+   |
+   = note: unsatisfied requirement introduced here: `ComposeHandlers<TryPromote<ReadSensor>, AndThen<IdentMonadic, AndThen<AndThenMonadic, TryPromote<ParseCelsius>>>>: AsyncComputer<App, (), String>`
+   = note: required for `PipeMonadic<AndThenMonadic, Cons<ReadSensor, Cons<ParseCelsius, Nil>>>` to implement `Handler<App, (), String>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<HandlerComponent, Nil>>>>>` to implement `IsProviderFor<HandlerComponent, App, ((), String)>`
+   = note: required for `App` to implement `CanUseComponent<HandlerComponent, ((), String)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/pipe_monadic_errors_plain_marker.rs:32:1
+   |
+32 | / check_components! {
+33 | |     App {
+34 | |         HandlerComponent: ((), String),
+35 | |     }
+36 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ComposeHandlers<TryPromote<ReadSensor>, AndThen<IdentMonadic, AndThen<AndThenMonadic, TryPromote<ParseCelsius>>>>: AsyncComputer<App, (), String>` is not satisfied
+  --> tests/compile_fail/reference/providers/pipe_monadic_errors_plain_marker.rs:34:9
+   |
+34 |         HandlerComponent: ((), String),
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `AsyncComputer<App, (), String>` is not implemented for `ComposeHandlers<TryPromote<ReadSensor>, AndThen<IdentMonadic, AndThen<AndThenMonadic, TryPromote<ParseCelsius>>>>`
+help: the trait `AsyncComputer<Context, Code, Input>` is conditionally implemented for `ComposeHandlers<ProviderA, ProviderB>`
+  --> $CARGO/cgp-handler-$VERSION/src/providers/compose.rs
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/compose.rs
+   |
+   = note: unsatisfied requirement introduced here: `AndThen<IdentMonadic, AndThen<AndThenMonadic, TryPromote<ParseCelsius>>>: AsyncComputer<App, (), <TryPromote<ReadSensor> as AsyncComputer<App, (), String>>::Output>`
+   = note: required for `TryPromote<ComposeHandlers<TryPromote<ReadSensor>, AndThen<IdentMonadic, AndThen<AndThenMonadic, TryPromote<ParseCelsius>>>>>` to implement `IsProviderFor<HandlerComponent, App, ((), String)>`
+   = note: 2 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<HandlerComponent, Nil>>>>>` to implement `IsProviderFor<HandlerComponent, App, ((), String)>`
+   = note: required for `App` to implement `CanUseComponent<HandlerComponent, ((), String)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/pipe_monadic_errors_plain_marker.rs:32:1
+   |
+32 | / check_components! {
+33 | |     App {
+34 | |         HandlerComponent: ((), String),
+35 | |     }
+36 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

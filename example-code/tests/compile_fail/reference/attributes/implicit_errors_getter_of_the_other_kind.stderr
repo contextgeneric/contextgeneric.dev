@@ -1,0 +1,29 @@
+error[E0599]: the method `age` exists for reference `&Person`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/attributes/implicit_errors_getter_of_the_other_kind.rs:19:12
+   |
+14 | pub struct Person {
+   | ----------------- doesn't satisfy `Person: Age`
+...
+19 |     person.age()
+   |            ^^^-- help: remove the arguments
+   |            |
+   |            field, not a method
+   |
+note: the following trait bounds were not satisfied:
+      `<UseField<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'e', Nil>>>>> as ValueGetter<&Person, cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'y', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'s', Nil>>>>>>>>::Value = u8`
+      `<UseField<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'e', Nil>>>>> as ValueGetter<Person, cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'y', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'s', Nil>>>>>>>>::Value = u8`
+      `UseField<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'e', Nil>>>>>: ValueGetter<&Person, cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'y', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'s', Nil>>>>>>>`
+      `UseField<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'e', Nil>>>>>: ValueGetter<Person, cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'y', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'s', Nil>>>>>>>`
+  --> tests/compile_fail/reference/attributes/implicit_errors_getter_of_the_other_kind.rs:8:1
+   |
+ 8 | #[cgp_fn]
+   | ^^^^^^^^^
+ 9 | pub fn age(&self, #[implicit(UseField<Symbol!("age")>)] years: u8) -> u8 {
+   |        ^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `Age` defines an item `age`, perhaps you need to implement it
+  --> tests/compile_fail/reference/attributes/implicit_errors_getter_of_the_other_kind.rs:8:1
+   |
+ 8 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)

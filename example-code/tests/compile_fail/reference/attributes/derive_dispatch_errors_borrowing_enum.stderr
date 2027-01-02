@@ -1,0 +1,19 @@
+error[E0521]: borrowed data escapes outside of function
+  --> tests/compile_fail/reference/attributes/derive_dispatch_errors_borrowing_enum.rs:36:5
+   |
+35 | fn show(text: &str) -> String {
+   |         ----  - let's call the lifetime of this reference `'1`
+   |         |
+   |         `text` is only valid in the function body
+36 |     App.print(&Token::Word(Word(text)))
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |     |
+   |     `text` escapes the function body here
+   |     argument requires that `'1` must outlive `'static`
+   |
+note: due to a current limitation of the type system, this implies a `'static` lifetime
+  --> tests/compile_fail/reference/attributes/derive_dispatch_errors_borrowing_enum.rs:4:1
+   |
+ 4 | #[cgp_component(Printer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,5 @@
+error[E0747]: constant provided when a type was expected
+  --> tests/compile_fail/reference/macros/delegate_components_errors_inner_table_constant.rs:31:66
+   |
+31 |         <const N: usize> ArrayKey<N>: UseDelegate<new ArrayTable<N> {
+   |                                                                  ^

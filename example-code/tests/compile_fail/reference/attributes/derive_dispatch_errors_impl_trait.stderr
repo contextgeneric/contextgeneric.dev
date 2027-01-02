@@ -1,0 +1,35 @@
+error[E0308]: `match` arms have incompatible types
+ --> tests/compile_fail/reference/attributes/derive_dispatch_errors_impl_trait.rs:3:1
+  |
+3 | #[cgp_component(CornerLister)]
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  | |
+  | expected `CornerLister::corners::{anon_assoc#0}`, found `__CgpDispatchWalk__CornerLister__corners::dispatch::{anon_assoc#0}`
+  | this is found to be of type `impl Iterator<Item = (f64, f64)>`
+  | `match` arms have incompatible types
+  |
+  = note: expected associated type `impl Iterator<Item = (f64, f64)>`
+             found associated type `impl Iterator<Item = (f64, f64)>`
+  = note: an associated type was expected, but a different one was found
+  = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: you could change the return type to be a boxed trait object
+  |
+6 -     fn corners(&self, #[dispatch] shape: &Shape) -> impl Iterator<Item = (f64, f64)>;
+6 +     fn corners(&self, #[dispatch] shape: &Shape) -> Box<dyn Iterator<Item = (f64, f64)>>;
+  |
+help: if you change the return type to expect trait objects, box the returned expressions
+  |
+3 | Box::new(#[cgp_component(CornerLister)])
+  | +++++++++                              +
+
+error[E0283]: type annotations needed
+ --> tests/compile_fail/reference/attributes/derive_dispatch_errors_impl_trait.rs:6:53
+  |
+3 | #[cgp_component(CornerLister)]
+  | ------------------------------ return type was inferred to be `_` here
+...
+6 |     fn corners(&self, #[dispatch] shape: &Shape) -> impl Iterator<Item = (f64, f64)>;
+  |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ cannot infer type
+  |
+  = note: the type must implement `Iterator`
+  = note: cannot satisfy `<_ as Iterator>::Item == (f64, f64)`

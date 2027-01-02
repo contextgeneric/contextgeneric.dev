@@ -1,0 +1,11 @@
+error[E0119]: conflicting implementations of trait `__CheckApp<AreaCalculatorComponent, Vec<u8>>` for type `App`
+  --> tests/compile_fail/reference/macros/check_components_errors_overlapping_types.rs:27:1
+   |
+27 | // check_components! {
+28 | ||     App {
+29 | ||         AreaCalculatorComponent: [Vec<u8>, <T> Vec<T>],
+   | ||_____________________________________-____________^ conflicting implementation for `App`
+   | |______________________________________|
+   |                                        first implementation here
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

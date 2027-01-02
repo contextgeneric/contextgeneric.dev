@@ -1,0 +1,23 @@
+error[E0053]: method `zero` has an incompatible type for trait
+  --> tests/compile_fail/reference/attributes/use_type_errors_key_in_place_of_the_type.rs:29:1
+   |
+29 | #[cgp_impl(new DefaultZero)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `ScalarTypeProviderComponent`, found associated type
+   |
+note: type in trait
+  --> tests/compile_fail/reference/attributes/use_type_errors_key_in_place_of_the_type.rs:22:27
+   |
+22 |         fn zero(&self) -> Scalar;
+   |                           ^^^^^^
+   = note: expected signature `fn(&__Context__) -> ScalarTypeProviderComponent`
+              found signature `fn(&__Context__) -> <__Context__ as HasScalarType>::Scalar`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: change the output type to match the trait
+   |
+29 - #[cgp_impl(new DefaultZero)]
+29 + ScalarTypeProviderComponent
+   |
+help: consider constraining the associated type `<__Context__ as HasScalarType>::Scalar` to `ScalarTypeProviderComponent`
+   |
+30 | #[use_type(HasScalarType<Scalar = ScalarTypeProviderComponent>.Scalar)]
+   |                         ++++++++++++++++++++++++++++++++++++++

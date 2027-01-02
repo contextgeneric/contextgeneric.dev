@@ -1,0 +1,11 @@
+error[E0119]: conflicting implementations of trait `HasLength` for type `String`
+ --> tests/compile_fail/reference/macros/cgp_auto_dispatch_errors_foreign_payload.rs:4:11
+  |
+4 | pub trait HasLength {
+  |           ^^^^^^^^^ conflicting implementation for `String`
+...
+8 | impl HasLength for String {
+  | ------------------------- first implementation here
+  |
+  = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::string::String` in future versions
+  = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `std::string::String` in future versions

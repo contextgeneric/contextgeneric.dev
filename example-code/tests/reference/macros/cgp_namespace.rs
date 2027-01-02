@@ -1,48 +1,27 @@
-//! Code from `docs/reference/macros/cgp_namespace.md` — *`cgp_namespace!`*.
+//! Code from `docs/reference/namespaces/cgp_namespace.md` — *`cgp_namespace!`*.
+//!
+//! The snippets that the page rejects are in `tests/compile_fail/reference/macros/`.
 
-/// ## Overview
-///
-/// The opening snippet: a namespace lifted out of any one context. The page elides the body as
-/// `// shared wiring lives here`; it is empty here, since the shared wiring is the subject of the
-/// sections below.
-pub mod overview {
+/// The example at the top of the page.
+pub mod example {
     use cgp::prelude::*;
 
-    cgp_namespace! {
-        new AppNamespace {
-            // The page elides the body. Nothing is wired here.
-        }
-    }
-}
-
-/// ## Usage
-///
-/// The `new` namespace with one redirect. The page names `FooProviderComponent` and
-/// `MyFooComponent` without declaring them, so the component and the path marker are declared
-/// here, and a context joins the namespace and binds the redirected path so the route can be
-/// checked end to end.
-pub mod usage {
-    use cgp::prelude::*;
-
-    #[cgp_component(FooProvider)]
-    pub trait Foo {
-        fn foo(&self) -> String;
+    #[cgp_component(Greeter)]
+    #[prefix(@app in DefaultNamespace)]
+    pub trait CanGreet {
+        fn greet(&self) -> String;
     }
 
-    #[cgp_impl(new DummyFoo)]
-    impl FooProvider {
-        fn foo(&self) -> String {
-            "foo".to_owned()
+    #[cgp_impl(new GreetHello)]
+    impl Greeter {
+        fn greet(&self) -> String {
+            "Hello!".to_owned()
         }
     }
 
-    /// The type the `@MyFooComponent` path segment names.
-    pub struct MyFooComponent;
-
     cgp_namespace! {
-        new MyNamespace {
-            FooProviderComponent =>
-                @MyFooComponent,
+        new AppNamespace: DefaultNamespace {
+            @app.GreeterComponent: GreetHello,
         }
     }
 
@@ -50,35 +29,39 @@ pub mod usage {
 
     delegate_components! {
         App {
-            namespace MyNamespace;
-
-            @MyFooComponent: DummyFoo,
+            namespace AppNamespace;
         }
     }
 
-    mod check_app {
-        use super::*;
-        check_components! { App { FooProviderComponent } }
+    check_components! {
+        App {
+            GreeterComponent,
+        }
     }
 
     #[test]
-    fn the_redirect_lands_on_the_bound_path() {
-        assert_eq!(App.foo(), "foo");
+    fn the_app_greets() {
+        assert_eq!(App.greet(), "Hello!");
     }
 }
 
-/// ### The rest of the body grammar
-///
-/// The two shared forms the section says are worth writing in a namespace: `open`, which is
-/// another spelling of `Component => @Component`, and a nested table, which every joining context
-/// inherits. The page names no types here; they are declared.
-pub mod the_rest_of_the_body_grammar {
+/// ### The header: entries without `new`, a parameter, a parent of another module, and no braces.
+pub mod the_header {
     use cgp::prelude::*;
 
-    #[cgp_component(ShapeArea)]
-    #[derive_delegate(UseDelegate<Shape>)]
-    pub trait CanShapeArea<Shape> {
-        fn shape_area(&self, shape: &Shape) -> f64;
+    #[cgp_component(Shower)]
+    pub trait CanShow<Value: ?Sized> {
+        fn show(&self, value: &Value) -> String;
+    }
+
+    #[cgp_impl(new ShowWithDisplay)]
+    impl<Value: ?Sized> Shower<Value>
+    where
+        Value: core::fmt::Display,
+    {
+        fn show(&self, value: &Value) -> String {
+            value.to_string()
+        }
     }
 
     #[cgp_component(Greeter)]
@@ -86,29 +69,121 @@ pub mod the_rest_of_the_body_grammar {
         fn greet(&self) -> String;
     }
 
-    #[cgp_impl(new AnyArea)]
-    impl<Shape> ShapeArea<Shape> {
-        fn shape_area(&self, _shape: &Shape) -> f64 {
-            1.0
+    #[cgp_impl(new GreetHello)]
+    impl Greeter {
+        fn greet(&self) -> String {
+            "Hello!".to_owned()
         }
+    }
+
+    pub mod names {
+        use cgp::prelude::*;
+
+        cgp_namespace! { new BaseNamespace }
+    }
+
+    use names::BaseNamespace;
+
+    cgp_namespace! {
+        BaseNamespace {
+            GreeterComponent: GreetHello,
+        }
+    }
+
+    cgp_namespace! {
+        new ChildNamespace: names::BaseNamespace
+    }
+
+    cgp_namespace! {
+        <T> new ListNamespace<T> {
+            Vec<T>: ShowWithDisplay,
+        }
+    }
+
+    cgp_namespace! {
+        <'a> new ReferenceNamespace<'a> {
+            &'a u8: ShowWithDisplay,
+        }
+    }
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            namespace ChildNamespace;
+        }
+    }
+
+    check_components! {
+        App {
+            GreeterComponent,
+        }
+    }
+}
+
+/// ### Entries: a route, and the other forms.
+pub mod entries {
+    use cgp::core::error::ErrorRaiserComponent;
+    use cgp::core::error::error_type_provider::Error;
+    use cgp::extra::error::ReturnError;
+    use cgp::prelude::*;
+
+    #[cgp_component(Shower)]
+    pub trait CanShow<Value: ?Sized> {
+        fn show(&self, value: &Value) -> String;
+    }
+
+    #[cgp_impl(new ShowWithDisplay)]
+    impl<Value: ?Sized> Shower<Value>
+    where
+        Value: core::fmt::Display,
+    {
+        fn show(&self, value: &Value) -> String {
+            value.to_string()
+        }
+    }
+
+    #[cgp_component(Greeter)]
+    #[prefix(@app in DefaultNamespace)]
+    pub trait CanGreet {
+        fn greet(&self) -> String;
     }
 
     #[cgp_impl(new GreetHello)]
     impl Greeter {
         fn greet(&self) -> String {
-            "hello".to_owned()
+            "Hello!".to_owned()
+        }
+    }
+
+    #[cgp_type]
+    #[prefix(@app.types in DefaultNamespace)]
+    pub trait HasWidthType {
+        type Width;
+    }
+
+    delegate_components! {
+        new AppComponents {
+            GreeterComponent: GreetHello,
         }
     }
 
     cgp_namespace! {
-        new AppNamespace {
-            open GreeterComponent;
+        new DefaultShowers {
+            String: ShowWithDisplay,
+        }
+    }
 
-            ShapeAreaComponent:
-                UseDelegate<new ShapeTable {
-                    u32: AnyArea,
-                    String: AnyArea,
-                }>,
+    cgp_namespace! {
+        new AppNamespace: DefaultNamespace {
+            type @app.types.width_type_provider::Width = u32;
+            open ShowerComponent;
+
+            for <T, Provider> in DefaultShowers {
+                @ShowerComponent.T: Provider,
+            }
+
+            @cgp.core.error => @app.error,
         }
     }
 
@@ -117,276 +192,55 @@ pub mod the_rest_of_the_body_grammar {
     delegate_components! {
         App {
             namespace AppNamespace;
+            type @app.error.Error = String;
 
-            @GreeterComponent: GreetHello,
-        }
-    }
-
-    mod check_app {
-        use super::*;
-        check_components! {
-            App {
-                GreeterComponent,
-                ShapeAreaComponent: [u32, String],
-            }
-        }
-    }
-}
-
-/// ## Inheriting from a parent
-///
-/// The child that rewrites the `@cgp.core.error` prefix onto `@app`, and the header-only child
-/// with nothing of its own to add. The page does not declare `BaseNamespace`; here it inherits
-/// `DefaultNamespace`, which is where CGP's error components register under `@cgp.core.error`, so
-/// the rewrite has a subtree to reroute and a joining context can wire the error components under
-/// the shorter `@app.*` path.
-pub mod inheriting_from_a_parent {
-    use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
-    use cgp::extra::error::RaiseFrom;
-    use cgp::prelude::*;
-
-    cgp_namespace! { new BaseNamespace: DefaultNamespace {} }
-
-    cgp_namespace! {
-        new ExtendedNamespace: BaseNamespace {
-            @cgp.core.error =>
-                @app,
-        }
-    }
-
-    pub struct App;
-
-    delegate_components! {
-        App {
-            namespace ExtendedNamespace;
-
-            @app.ErrorTypeProviderComponent: UseType<String>,
-            @app.ErrorRaiserComponent.String: RaiseFrom,
-        }
-    }
-
-    mod check_app {
-        use super::*;
-        check_components! {
-            App {
-                ErrorTypeProviderComponent,
-                ErrorRaiserComponent: String,
-            }
-        }
-    }
-
-    /// The braceless header. It expands to what `new ExtendedNamespace: BaseNamespace {}` does,
-    /// so a context joining it resolves everything `BaseNamespace` does, and the error components
-    /// stay under their full `@cgp.core.error.*` path because nothing rewrites it.
-    pub mod header_only {
-        use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
-        use cgp::extra::error::RaiseFrom;
-        use cgp::prelude::*;
-
-        use super::BaseNamespace;
-
-        cgp_namespace! {
-            new ExtendedNamespace: BaseNamespace
-        }
-
-        pub struct App;
-
-        delegate_components! {
-            App {
-                namespace ExtendedNamespace;
-
-                @cgp.core.error.ErrorTypeProviderComponent: UseType<String>,
-                @cgp.core.error.ErrorRaiserComponent.String: RaiseFrom,
-            }
-        }
-
-        mod check_app {
-            use super::*;
-            check_components! {
-                App {
-                    ErrorTypeProviderComponent,
-                    ErrorRaiserComponent: String,
-                }
-            }
-        }
-    }
-}
-
-/// A header-only child written without `new`, which emits only the inheritance impl, so the trait
-/// and struct it names are declared by hand.
-pub mod header_without_new {
-    use cgp::prelude::*;
-
-    cgp_namespace! { new BaseNamespace {} }
-
-    pub trait ExtendedNamespace<__Table__> {
-        type Delegate;
-    }
-
-    pub struct __ExtendedNamespaceComponents;
-
-    cgp_namespace! { ExtendedNamespace: BaseNamespace }
-}
-
-/// ## Registering and joining
-///
-/// A component registered under a prefix, and a context joining the namespace and binding the
-/// prefixed path. `AppNamespace` and `ShowWithDebug` are named by the page without being declared
-/// in this section (the provider appears under *Examples*), so both are declared here.
-pub mod registering_and_joining {
-    use cgp::prelude::*;
-
-    cgp_namespace! { new AppNamespace {} }
-
-    #[cgp_component(ShowImpl)]
-    #[prefix(@show in AppNamespace)]
-    pub trait CanShow {
-        fn show(&self) -> String;
-    }
-
-    #[cgp_impl(new ShowWithDebug)]
-    #[uses(core::fmt::Debug)]
-    impl ShowImpl {
-        fn show(&self) -> String {
-            format!("{:?}", self)
-        }
-    }
-
-    #[derive(Debug)]
-    pub struct MyApp;
-
-    delegate_components! {
-        MyApp {
-            namespace AppNamespace;
-
-            @show.ShowImplComponent: ShowWithDebug,
-        }
-    }
-
-    mod check_my_app {
-        use super::*;
-        check_components! { MyApp { ShowImplComponent } }
-    }
-}
-
-/// ## Examples
-///
-/// The complete program, exactly as the page shows it, followed by the inheritance example.
-pub mod examples {
-    use cgp::prelude::*;
-
-    #[cgp_component(ShowImpl)]
-    #[prefix(@show in AppNamespace)]
-    pub trait CanShow {
-        fn show(&self) -> String;
-    }
-
-    #[cgp_impl(new ShowWithDebug)]
-    #[uses(core::fmt::Debug)]
-    impl ShowImpl {
-        fn show(&self) -> String {
-            format!("{:?}", self)
-        }
-    }
-
-    cgp_namespace! {
-        new AppNamespace {}
-    }
-
-    #[derive(Debug)]
-    pub struct MyApp;
-
-    delegate_components! {
-        MyApp {
-            namespace AppNamespace;
-
-            @show.ShowImplComponent: ShowWithDebug,
+            @app.error.raiser: ReturnError,
+            @app.GreeterComponent: GreetHello,
         }
     }
 
     check_components! {
-        MyApp {
-            ShowImplComponent,
-        }
-    }
-
-    #[test]
-    fn the_context_owns_the_provider() {
-        assert_eq!(MyApp.show(), "MyApp");
-    }
-
-    /// The inheritance example. The page continues from the program above with the component
-    /// registered into the base; a context joining the header-only child inherits the whole chain,
-    /// so the component is re-declared here with its prefix in `BaseNamespace`.
-    pub mod inheritance {
-        use cgp::prelude::*;
-
-        #[cgp_component(ShowImpl)]
-        #[prefix(@show in BaseNamespace)]
-        pub trait CanShow {
-            fn show(&self) -> String;
-        }
-
-        #[cgp_impl(new ShowWithDebug)]
-        #[uses(core::fmt::Debug)]
-        impl ShowImpl {
-            fn show(&self) -> String {
-                format!("{:?}", self)
-            }
-        }
-
-        cgp_namespace! { new BaseNamespace {} }
-
-        cgp_namespace! { new ExtendedNamespace: BaseNamespace }
-
-        #[derive(Debug)]
-        pub struct MyApp;
-
-        delegate_components! {
-            MyApp {
-                namespace ExtendedNamespace;
-
-                @show.ShowImplComponent: ShowWithDebug,
-            }
-        }
-
-        mod check_my_app {
-            use super::*;
-            check_components! { MyApp { ShowImplComponent } }
-        }
-
-        #[test]
-        fn the_child_inherits_the_chain() {
-            assert_eq!(MyApp.show(), "MyApp");
+        App {
+            WidthTypeProviderComponent,
+            ShowerComponent: String,
+            cgp::core::error::ErrorTypeProviderComponent,
+            ErrorRaiserComponent: String,
+            GreeterComponent,
         }
     }
 }
 
-/// ## When to use it
-///
-/// An aggregate provider behind a namespace path, in both shapes the section names: a bundle keyed
-/// by bare component names, and a bundle grouping paths, which must join the namespace itself.
-pub mod when_to_use_it {
+/// ### Entries: `->` takes the provider from another table, and `namespace` stands alone.
+pub mod entries_of_other_tables {
     use cgp::prelude::*;
 
-    cgp_namespace! { new AppNamespace {} }
-
     #[cgp_component(Greeter)]
-    #[prefix(@app.core.user in AppNamespace)]
     pub trait CanGreet {
-        fn greet(&self) -> u8;
+        fn greet(&self) -> String;
     }
 
-    #[cgp_impl(new GreetOne)]
+    #[cgp_impl(new GreetHello)]
     impl Greeter {
-        fn greet(&self) -> u8 {
-            1
+        fn greet(&self) -> String {
+            "Hello!".to_owned()
         }
     }
 
     delegate_components! {
-        new UserComponents {
-            GreeterComponent: GreetOne,
+        new AppComponents {
+            GreeterComponent: GreetHello,
+        }
+    }
+
+    cgp_namespace! {
+        new ArrowNamespace {
+            GreeterComponent -> AppComponents,
+        }
+    }
+
+    cgp_namespace! {
+        new OuterNamespace {
+            namespace ArrowNamespace;
         }
     }
 
@@ -394,92 +248,237 @@ pub mod when_to_use_it {
 
     delegate_components! {
         App {
-            namespace AppNamespace;
-
-            @app.core.user: UserComponents,
+            namespace OuterNamespace;
         }
     }
+
+    check_components! {
+        App {
+            GreeterComponent,
+        }
+    }
+}
+
+/// ### Joining: a direct impl beside the namespace.
+pub mod joining {
+    use cgp::prelude::*;
+
+    #[cgp_component(Greeter)]
+    #[prefix(@app in DefaultNamespace)]
+    pub trait CanGreet {
+        fn greet(&self) -> String;
+    }
+
+    pub struct App;
 
     delegate_components! {
-        new CoreComponents {
-            namespace AppNamespace;
-
-            @app.core.user: UserComponents,
+        App {
+            namespace DefaultNamespace;
         }
     }
 
-    pub struct CoreApp;
-
-    delegate_components! {
-        CoreApp {
-            namespace AppNamespace;
-
-            @app.core: CoreComponents,
+    impl CanGreet for App {
+        fn greet(&self) -> String {
+            "Hi!".to_owned()
         }
-    }
-
-    mod check_apps {
-        use super::*;
-        check_components! { App { GreeterComponent } }
-        check_components! { CoreApp { GreeterComponent } }
     }
 
     #[test]
-    fn both_bundles_answer_through_the_path() {
-        assert_eq!(App.greet(), 1);
-        assert_eq!(CoreApp.greet(), 1);
+    fn the_direct_impl_serves() {
+        assert_eq!(App.greet(), "Hi!");
     }
 }
 
-/// ## Under the hood
-///
-/// The input whose expansion the page walks through. Only the input is checked here; the generated
-/// items the page shows are the job of `cargo cgp expand`, which this crate does not replace.
-pub mod under_the_hood {
+/// ### Copying entries with a loop.
+pub mod copying_entries_with_a_loop {
+    use core::fmt::{Debug, Display};
+
     use cgp::prelude::*;
 
-    #[cgp_component(FooProvider)]
-    pub trait Foo {
-        fn foo(&self) -> String;
+    #[cgp_component(Shower)]
+    #[prefix(@app in DefaultNamespace)]
+    pub trait CanShow<Value> {
+        fn show(&self, value: &Value) -> String;
     }
 
-    pub struct MyFooComponent;
+    #[cgp_impl(new ShowWithDisplay)]
+    impl<Value> Shower<Value>
+    where
+        Value: Display,
+    {
+        fn show(&self, value: &Value) -> String {
+            value.to_string()
+        }
+    }
+
+    #[cgp_impl(new ShowWithDebug)]
+    impl<Value> Shower<Value>
+    where
+        Value: Debug,
+    {
+        fn show(&self, value: &Value) -> String {
+            format!("{value:?}")
+        }
+    }
 
     cgp_namespace! {
-        new MyNamespace {
-            FooProviderComponent =>
-                @MyFooComponent,
+        new DefaultShowers {
+            [String, u64]: ShowWithDisplay,
+        }
+    }
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            namespace DefaultNamespace;
+
+            for <Value, Provider> in DefaultShowers {
+                @app.ShowerComponent.Value: Provider,
+            }
+
+            @app.ShowerComponent.bool: ShowWithDebug,
+        }
+    }
+
+    check_components! {
+        App {
+            ShowerComponent: [String, u64, bool],
+        }
+    }
+
+    #[test]
+    fn each_type_is_shown() {
+        assert_eq!(App.show(&7u64), "7");
+        assert_eq!(App.show(&"a".to_owned()), "a");
+        assert_eq!(App.show(&true), "true");
+    }
+}
+
+/// ### Copying entries with a loop: a provider around each one, and a `where` clause that leaves a
+/// type of this crate out.
+pub mod wrappers_and_where {
+    use core::fmt::{Debug, Display};
+
+    use cgp::prelude::*;
+
+    #[cgp_component(Shower)]
+    #[prefix(@app in DefaultNamespace)]
+    pub trait CanShow<Value> {
+        fn show(&self, value: &Value) -> String;
+    }
+
+    #[cgp_impl(new ShowWithDisplay)]
+    impl<Value> Shower<Value>
+    where
+        Value: Display,
+    {
+        fn show(&self, value: &Value) -> String {
+            value.to_string()
+        }
+    }
+
+    #[cgp_impl(new ShowWithDebug)]
+    impl<Value> Shower<Value>
+    where
+        Value: Debug,
+    {
+        fn show(&self, value: &Value) -> String {
+            format!("{value:?}")
+        }
+    }
+
+    cgp_namespace! {
+        new DefaultShowers {
+            [Secret, u64]: ShowWithDisplay,
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct Secret;
+
+    impl Display for Secret {
+        fn fmt(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+            formatter.write_str("secret")
+        }
+    }
+
+    #[cgp_impl(new ShowInBrackets<Inner>)]
+    #[use_provider(Inner: Shower<Value>)]
+    impl<Value, Inner> Shower<Value> {
+        fn show(&self, value: &Value) -> String {
+            format!("[{}]", Inner::show(self, value))
+        }
+    }
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            namespace DefaultNamespace;
+
+            for <Value, Provider> in DefaultShowers where Value: Copy {
+                @app.ShowerComponent.Value: ShowInBrackets<Provider>,
+            }
+
+            @app.ShowerComponent.Secret: ShowWithDebug,
+        }
+    }
+
+    check_components! {
+        App {
+            ShowerComponent: [Secret, u64],
+        }
+    }
+
+    #[test]
+    fn the_loop_serves_the_copy_type() {
+        assert_eq!(App.show(&7u64), "[7]");
+        assert_eq!(App.show(&Secret), "Secret");
+    }
+}
+
+/// ## Errors: an unsized key at a path is inherited.
+pub mod an_unsized_key_at_a_path {
+    use cgp::prelude::*;
+
+    #[cgp_component(Shower)]
+    #[prefix(@app in DefaultNamespace)]
+    pub trait CanShow<Value: ?Sized> {
+        fn show(&self, value: &Value) -> String;
+    }
+
+    #[cgp_impl(new ShowWithDisplay)]
+    impl<Value: ?Sized> Shower<Value>
+    where
+        Value: core::fmt::Display,
+    {
+        fn show(&self, value: &Value) -> String {
+            value.to_string()
+        }
+    }
+
+    cgp_namespace! {
+        new BaseNamespace: DefaultNamespace {
+            @app.ShowerComponent.str: ShowWithDisplay,
+        }
+    }
+
+    cgp_namespace! {
+        new ChildNamespace: BaseNamespace
+    }
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            namespace ChildNamespace;
+        }
+    }
+
+    check_components! {
+        App {
+            ShowerComponent: str,
         }
     }
 }
-
-/// ## Common mistakes
-///
-/// Every error the page quotes has a trybuild fixture.
-///
-/// Joining two namespaces on one context, `E0119` —
-/// `tests/compile_fail/reference/macros/cgp_namespace_common_mistakes_two_namespaces_joined.rs`.
-///
-/// Two namespaces inheriting each other, `E0275` —
-/// `tests/compile_fail/reference/macros/cgp_namespace_common_mistakes_inheritance_cycle.rs`.
-///
-/// A namespace inheriting itself, `E0207` —
-/// `tests/compile_fail/reference/macros/cgp_namespace_common_mistakes_self_inheriting.rs`.
-///
-/// A context overriding a key its namespace binds, `E0119` —
-/// `tests/compile_fail/reference/macros/cgp_namespace_common_mistakes_context_overrides_bound_key.rs`.
-///
-/// A child namespace adding a longer path beneath one its parent routes, `E0119` —
-/// `tests/compile_fail/reference/macros/cgp_namespace_common_mistakes_child_redefines_parent_path.rs`.
-///
-/// A registered component whose route nothing binds, `E0277` —
-/// `tests/compile_fail/reference/macros/cgp_namespace_common_mistakes_unbound_route.rs`.
-///
-/// A `namespace` statement written with a path, ``expected `;` `` — shared with the
-/// `delegate_components!` page, as
-/// `tests/compile_fail/reference/macros/delegate_components_the_namespace_statements_namespace_path.rs`.
-///
-/// The *Inheriting from a parent* section also states that only the end of the input may follow a
-/// header written without braces; the macro's `expected curly braces` rejection of a stray token is
-/// `tests/compile_fail/reference/macros/cgp_namespace_inheriting_from_a_parent_stray_token.rs`.
-pub mod common_mistakes {}

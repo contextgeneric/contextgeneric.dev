@@ -1,0 +1,25 @@
+error[E0034]: multiple applicable items in scope
+  --> tests/compile_fail/reference/macros/components_call_by_path.rs:27:10
+   |
+27 |     App::make()
+   |          ^^^^ multiple `make` found
+   |
+note: candidate #1 is defined in an impl of the trait `CanMake` for the type `__Context__`
+  --> tests/compile_fail/reference/macros/components_call_by_path.rs:6:1
+   |
+ 6 | #[cgp_component(Maker)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+note: candidate #2 is defined in an impl of the trait `Maker` for the type `__Provider__`
+  --> tests/compile_fail/reference/macros/components_call_by_path.rs:6:1
+   |
+ 6 | #[cgp_component(Maker)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use fully-qualified syntax to disambiguate
+   |
+27 -     App::make()
+27 +     <App as CanMake>::make()
+   |
+27 -     App::make()
+27 +     <App as Maker>::make()
+   |

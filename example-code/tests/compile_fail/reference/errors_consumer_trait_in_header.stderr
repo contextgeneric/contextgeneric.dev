@@ -1,0 +1,54 @@
+error[E0425]: cannot find type `CanCalculateAreaComponent` in this scope
+ --> tests/compile_fail/reference/errors_consumer_trait_in_header.rs:9:6
+  |
+9 | impl CanCalculateArea {
+  |      ^^^^^^^^^^^^^^^^ not found in this scope
+  |
+note: similarly named struct `AreaCalculatorComponent` defined here
+ --> tests/compile_fail/reference/errors_consumer_trait_in_header.rs:3:17
+  |
+3 | #[cgp_component(AreaCalculator)]
+  |                 ^^^^^^^^^^^^^^
+help: a struct with a similar name exists
+  |
+9 - impl CanCalculateArea {
+9 + impl AreaCalculatorComponent {
+  |
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+ --> tests/compile_fail/reference/errors_consumer_trait_in_header.rs:9:6
+  |
+8 |   #[cgp_impl(new RectangleArea)]
+  |  _______________________________-
+9 | | impl CanCalculateArea {
+  | |      ^^^^^^^^^^^^^^^-
+  | |______|______________|
+  |        |              help: remove the unnecessary generics
+  |        expected 0 generic arguments
+  |
+note: trait defined here, with 0 generic parameters
+ --> tests/compile_fail/reference/errors_consumer_trait_in_header.rs:4:11
+  |
+4 | pub trait CanCalculateArea {
+  |           ^^^^^^^^^^^^^^^^
+
+error[E0186]: method `area` has a `&self` declaration in the trait, but not in the impl
+  --> tests/compile_fail/reference/errors_consumer_trait_in_header.rs:10:5
+   |
+ 5 |     fn area(&self) -> f64;
+   |     ---------------------- `&self` used in trait
+...
+10 |     fn area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&self` in impl
+
+error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
+ --> tests/compile_fail/reference/errors_consumer_trait_in_header.rs:8:1
+  |
+8 | #[cgp_impl(new RectangleArea)]
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
+  |
+  = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use the type parameter `__Context__` in the `RectangleArea` type and use it in the type definition
+  |
+8 | #[cgp_impl(new RectangleArea<__Context__>)]
+  |                             +++++++++++++

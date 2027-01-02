@@ -1,0 +1,22 @@
+error[E0275]: overflow evaluating the requirement `App: IsProviderFor<ErrorRaiserComponent, App, String>`
+  --> tests/compile_fail/reference/providers/display_error_errors_string_key.rs:18:9
+   |
+18 |         ErrorRaiserComponent: String,
+   |         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: required for `App` to implement `ErrorRaiser<App, String>`
+   = note: required for `App` to implement `CanRaiseError<String>`
+   = note: required for `DisplayError` to implement `IsProviderFor<ErrorRaiserComponent, App, String>`
+   = note: 1 redundant requirement hidden
+   = note: required for `RedirectLookup<App, PathCons<ErrorRaiserComponent, Nil>>` to implement `IsProviderFor<ErrorRaiserComponent, App, String>`
+   = note: required for `App` to implement `CanUseComponent<ErrorRaiserComponent, String>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/display_error_errors_string_key.rs:16:1
+   |
+16 | / check_components! {
+17 | |     App {
+18 | |         ErrorRaiserComponent: String,
+19 | |     }
+20 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -112,10 +112,10 @@ show, so a page cannot drift from the library without a failing test.
 
 ## Links
 
-A published page never links into the knowledge base, apart from the two hand-written exceptions the
-knowledge base's website rules set: `docs/ai/disclaimer.md` and the pages under
-`docs/ai/knowledge-base/`. The published skill pages under `docs/ai/skills/` may cite the knowledge
-base by deep GitHub URL, because nobody hand-writes them.
+A published page never links into the knowledge base, apart from the three hand-written exceptions
+that [AGENTS.md](AGENTS.md#links) gives: `docs/ai/disclaimer.md`, `docs/contribute.md`, and the
+pages under `docs/ai/knowledge-base/`. The published skill pages under `docs/ai/skills/` may cite
+the knowledge base by deep GitHub URL, because nobody hand-writes them.
 
 Link only public resources: other pages on this site, the `cgp` repository and its siblings, docs.rs,
 crates.io, and ordinary external sources.

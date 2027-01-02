@@ -1,34 +1,46 @@
-//! Code from `docs/reference/traits/formatting/static_string.md` — `StaticString`.
+//! Code from `docs/reference/type-level/static_string.md` — *`StaticString`*.
 //!
-//! Pins the Examples program: a symbol decoded eagerly and lazily, multi-byte and empty symbols, and
-//! a generic function naming its tag. `StaticString` on a bare `Chars` list is a trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::traits::StaticString;
     use cgp::prelude::*;
 
-    // A generic routine recovers the name of whatever tag it is given.
-    pub fn field_name<Tag: StaticString>(_tag: PhantomData<Tag>) -> &'static str {
-        Tag::VALUE
-    }
-
-    pub fn demo() {
-        // eagerly, as a compile-time constant
-        assert_eq!(<Symbol!("hello") as StaticString>::VALUE, "hello");
-
-        // lazily, through `Display`: reconstructed at the point of formatting
-        let s = <Symbol!("hello")>::default();
-        assert_eq!(s.to_string(), "hello");
-
-        assert_eq!(<Symbol!("世界你好") as StaticString>::VALUE, "世界你好");
-        assert_eq!(<Symbol!("") as StaticString>::VALUE, "");
-
-        assert_eq!(field_name(PhantomData::<Symbol!("height")>), "height");
+    pub fn missing_field<Tag>(_tag: PhantomData<Tag>) -> String
+    where
+        Tag: StaticString,
+    {
+        format!("missing field `{}`", Tag::VALUE)
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_message_has_the_name() {
+        assert_eq!(
+            missing_field(PhantomData::<Symbol!("height")>),
+            "missing field `height`"
+        );
+    }
+}
+
+/// ## Forms: the text of a name or a position, and of an empty list.
+pub mod forms {
+    use cgp::core::field::traits::StaticString;
+    use cgp::core::field::types::{Index, Nil};
+    use cgp::prelude::*;
+    use core::fmt::Display;
+
+    pub fn tag_text<Tag>() -> String
+    where
+        Tag: Default + Display,
+    {
+        Tag::default().to_string()
+    }
+
+    #[test]
+    fn both_kinds_of_tag_have_a_text() {
+        assert_eq!(tag_text::<Symbol!("height")>(), "height");
+        assert_eq!(tag_text::<Index<1>>(), "1");
+        assert_eq!(Nil::VALUE, "");
     }
 }

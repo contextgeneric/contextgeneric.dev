@@ -1,0 +1,28 @@
+error[E0277]: the trait bound `ChainGetters<Cons<UseField<cgp::macro_prelude::Symbol<6, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'f', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'g', Nil>>>>>>>>, Cons<UseField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'t', Nil>>>>>>, Nil>>>: IsProviderFor<PortGetterComponent, App>` is not satisfied
+  --> tests/compile_fail/reference/providers/chain_getters_errors_without_with_provider.rs:33:9
+   |
+33 |         PortGetterComponent,
+   |         ^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `IsProviderFor<PortGetterComponent, App>` is not implemented for `ChainGetters<Cons<UseField<cgp::macro_prelude::Symbol<6, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'f', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'g', Nil>>>>>>>>, Cons<UseField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'t', Nil>>>>>>, Nil>>>`
+   = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
+             `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
+             `AndThen<M, Cont>` implements `IsProviderFor<ComputerComponent, Context, (Code, Result<T1, E>)>`
+             `App` implements `IsProviderFor<PortGetterComponent, __Context__, __Params__>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<HandlerComponent, __Context__, __Params__>`
+           and $N others
+   = note: required for `App` to implement `CanUseComponent<PortGetterComponent>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/chain_getters_errors_without_with_provider.rs:31:1
+   |
+31 | / check_components! {
+32 | |     App {
+33 | |         PortGetterComponent,
+34 | |     }
+35 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

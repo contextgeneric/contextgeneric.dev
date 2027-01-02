@@ -244,8 +244,7 @@ pub trait CanRun {
 }
 
 #[cgp_impl(new HelloWorld<W, M>)]
-#[use_provider(W: Writer)]
-#[use_provider(M: MessageProvider)]
+#[use_provider(W: Writer, M: MessageProvider)]
 impl<W, M> Runner {
     fn run(&self) {
         W::write(self, M::message(self))
@@ -263,8 +262,8 @@ delegate_components! {
 App.run();   // Hallo Welt!
 ```
 
-`W` must implement `Writer` for the context, and `M` must implement `MessageProvider` for it.
-The `#[use_provider]` attributes declare those bounds and allow calls such as `W::write(self, ...)`.
+`W` must implement `Writer` for the context, and `M` must implement `MessageProvider` for it. The
+`#[use_provider]` attribute declares both bounds and allows calls such as `W::write(self, ...)`.
 Only `RunnerComponent` is wired on `App`; the inner provider choices are explicit arguments to
 `HelloWorld`.
 
@@ -273,8 +272,7 @@ of the generated consumer trait, which the caller can specify explicitly:
 
 ```rust
 #[cgp_fn]
-#[use_provider(W: Writer)]
-#[use_provider(M: MessageProvider)]
+#[use_provider(W: Writer, M: MessageProvider)]
 pub fn hello<W, M>(&self) {
     W::write(self, M::message(self))
 }
@@ -357,8 +355,9 @@ also require reading several component and provider mappings.
 
 CGP shares the costs of monomorphized generic code, including compilation work and potentially
 larger binaries. Its generated types can make trait errors difficult to read;
-[`cargo cgp check`](/docs/tooling/cargo-cgp/check) explains the error classes it recognizes. These costs
-belong alongside the benefits of independently selected implementations.
+[`cargo cgp check`](/docs/tooling/cargo-cgp/check) leads with the root cause for the classes it
+recognizes, and the tool does not yet reshape every class. These costs belong alongside the benefits
+of independently selected implementations.
 
 ## Where a template is the better choice
 
@@ -372,10 +371,13 @@ therefore not that CGP programs can compute only with types; it is that CGP's pr
 particular composition mechanism within Rust. For a small Rust API, ordinary traits and generics
 can be the simpler choice.
 
-Runtime selection needs an additional representation in either language. Virtual interfaces or
-type erasure in C++, and [trait objects](/docs/reference/glossary#trait-object) in Rust, can support open sets of runtime implementations.
-Variants and enums can represent closed sets. The [dynamic dispatch](./dynamic-dispatch.md) page
-explains how static wiring and runtime polymorphism can coexist.
+Runtime selection needs an additional representation in either language. Virtual interfaces or type
+erasure in C++, and [trait objects](/docs/reference/glossary#trait-object) in Rust, can support open
+sets of runtime implementations. Variants and enums can represent closed sets. In CGP, a component
+can also take its provider from a trait object in a context field, through
+[`UseDyn`](/docs/reference/providers/use_dyn), so the providers stay the same under both kinds of
+choice. The [dynamic dispatch](./dynamic-dispatch.md) page explains how static wiring and runtime
+polymorphism can coexist.
 
 ## What to expect that differs
 
@@ -406,10 +408,10 @@ These pages expand the mechanisms used in the examples:
 ## Sources
 
 The C++ snippets are adapted from the reference examples from Wikipedia and cppreference. They were
-compiled and run with GCC 15.2.0 in C++23 mode, with standard-library headers and small drivers added
-where omitted. The greeting qualifies inherited member calls with `this->` for dependent-base lookup.
-The CGP snippets were compiled against `cgp` `0.8.0` with a `check_components!` assertion per
-wired context.
+compiled and run with GCC 15.2.0 in C++23 mode, with standard-library headers and small drivers
+added where omitted. The greeting qualifies inherited member calls with `this->` for dependent-base
+lookup. The CGP snippets were compiled against `cgp` `0.9.0` with a `check_components!` assertion
+per wired context.
 
 These references support the C++ mechanisms and example origins:
 

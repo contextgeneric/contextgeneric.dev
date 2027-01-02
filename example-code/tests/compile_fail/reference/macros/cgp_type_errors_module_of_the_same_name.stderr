@@ -1,0 +1,26 @@
+error[E0255]: the name `scalar_type_provider` is defined multiple times
+ --> tests/compile_fail/reference/macros/cgp_type_errors_module_of_the_same_name.rs:8:1
+  |
+6 | pub mod scalar_type_provider {}
+  | ---------------------------- previous definition of the module `scalar_type_provider` here
+7 |
+8 | #[cgp_type]
+  | ^^^^^^^^^^^
+  | |
+  | `scalar_type_provider` reimported here
+  | you can use `as` to change the binding name of the import
+  |
+  = note: `scalar_type_provider` must be defined only once in the type namespace of this module
+  = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0425]: cannot find type `Scalar` in module `scalar_type_provider`
+ --> tests/compile_fail/reference/macros/cgp_type_errors_module_of_the_same_name.rs:8:1
+  |
+8 | #[cgp_type]
+  | ^^^^^^^^^^^ not found in `scalar_type_provider`
+  |
+  = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider importing this type alias
+  |
+4 + use crate::__has_scalar_type::scalar_type_provider::Scalar;
+  |

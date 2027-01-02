@@ -1,70 +1,54 @@
-//! Code from `docs/reference/traits/type-level/transform_map_fields.md` — `TransformMapFields`.
+//! Code from `docs/reference/extensible-data/maps/transform_map_fields.md` — *`TransformMapFields`*.
 //!
-//! Pins the Examples program: a transform applied by naming the trait at a concrete call site, and
-//! through a bound in generic code. `under_the_hood` pins the walk's order, last declared field
-//! first. Calling the method bare at a concrete site is a trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::impls::IsPresent;
-    use cgp::core::field::traits::FinalizeBuild;
-    use cgp::core::field::traits::IntoBuilder;
-    use cgp::core::field::traits::{TransformMap, TransformMapFields};
-    use cgp::prelude::*;
+    use cgp::core::field::traits::{FinalizeBuild, IntoBuilder, TransformMap, TransformMapFields};
 
-    // Doubles every present number and keeps it present.
-    pub struct Double;
+    pub struct Trim;
 
-    impl<T: core::ops::Add<Output = T> + Copy> TransformMap<IsPresent, IsPresent, T> for Double {
-        fn transform_mapped(value: T) -> T {
-            value + value
+    impl TransformMap<IsPresent, IsPresent, String> for Trim {
+        fn transform_mapped(value: String) -> String {
+            value.trim().to_owned()
         }
     }
 
-    #[derive(Debug, PartialEq, CgpData)]
-    pub struct Point {
-        pub x: u32,
-        pub y: u32,
-    }
-
-    // At a concrete site, name the transform and the target marker on the trait.
-    pub fn doubled(point: Point) -> Point {
-        TransformMapFields::<Double, IsPresent>::transform_map_fields(point.into_builder())
-            .finalize_build()
-    }
-
-    // In generic code, the bound fixes both, so the method is called bare.
-    pub fn double_all<Builder>(builder: Builder) -> Builder::Output
+    pub fn trimmed<T, Partial>(value: T) -> T
     where
-        Builder: TransformMapFields<Double, IsPresent>,
+        T: IntoBuilder<Builder: TransformMapFields<Trim, IsPresent, Output = Partial>>,
+        Partial: FinalizeBuild<Target = T>,
     {
-        builder.transform_map_fields()
+        value.into_builder().transform_map_fields().finalize_build()
     }
 
-    pub fn demo() {
-        assert_eq!(doubled(Point { x: 1, y: 2 }), Point { x: 2, y: 4 });
+    use cgp::prelude::*;
 
-        let point = double_all(Point { x: 3, y: 4 }.into_builder()).finalize_build();
-        assert_eq!(point, Point { x: 6, y: 8 });
+    #[derive(CgpData)]
+    pub struct Contact {
+        pub name: String,
+        pub city: String,
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn both_fields_are_trimmed() {
+        let contact = trimmed(Contact {
+            name: " Ada ".to_owned(),
+            city: "London ".to_owned(),
+        });
+
+        assert_eq!(contact.name, "Ada");
+        assert_eq!(contact.city, "London");
     }
 }
 
-/// ## Under the hood
-///
-/// The walk recurses into the rest of the list first, so a transform with a side effect sees the
-/// last declared field first.
-pub mod under_the_hood {
-    use std::cell::RefCell;
+/// ## Forms: the order of the fields.
+pub mod forms {
+    use core::cell::RefCell;
 
     use cgp::core::field::impls::IsPresent;
-    use cgp::core::field::traits::FinalizeBuild;
-    use cgp::core::field::traits::IntoBuilder;
-    use cgp::core::field::traits::{TransformMap, TransformMapFields};
+    use cgp::core::field::traits::{IntoBuilder, TransformMap, TransformMapFields};
     use cgp::prelude::*;
 
     thread_local! {
@@ -88,10 +72,34 @@ pub mod under_the_hood {
     }
 
     #[test]
-    fn test_last_field_first() {
-        let builder = Triple { a: 1, b: 2, c: 3 }.into_builder();
-        let _ =
-            TransformMapFields::<Record, IsPresent>::transform_map_fields(builder).finalize_build();
-        SEEN.with(|seen| assert_eq!(*seen.borrow(), vec![3, 2, 1]));
+    fn the_last_field_comes_first() {
+        let triple = Triple { a: 1, b: 2, c: 3 }.into_builder();
+        TransformMapFields::<Record, IsPresent>::transform_map_fields(triple);
+
+        SEEN.with(|seen| assert_eq!(*seen.borrow(), [3, 2, 1]));
+    }
+}
+
+/// ## Errors: the two parameters named.
+pub mod errors {
+    use cgp::core::field::impls::IsPresent;
+    use cgp::core::field::traits::{FinalizeBuild, IntoBuilder, TransformMapFields};
+
+    use super::example::{Contact, Trim};
+
+    pub fn clean(contact: Contact) -> Contact {
+        TransformMapFields::<Trim, IsPresent>::transform_map_fields(contact.into_builder())
+            .finalize_build()
+    }
+
+    #[test]
+    fn the_call_works() {
+        let contact = clean(Contact {
+            name: " Ada ".to_owned(),
+            city: String::new(),
+        });
+
+        assert_eq!(contact.name, "Ada");
+        assert_eq!(contact.city, "");
     }
 }

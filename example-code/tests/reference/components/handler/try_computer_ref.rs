@@ -1,40 +1,24 @@
-//! Code from `docs/reference/components/handler/try_computer_ref.md` — `TryComputerRef`.
-//!
-//! Pins the `ParsePort` provider from the page's Examples, which parses a borrowed string, wired onto a
-//! context that supplies its error type and raiser.
+//! Code from `docs/reference/handlers/components/try_computer_ref.md` — *`TryComputerRef`*.
 
-/// ## Examples
-pub mod examples {
-    use core::marker::PhantomData;
-    use core::num::ParseIntError;
+/// The example at the top of the page.
+pub mod example {
+    use core::num::ParseFloatError;
 
-    use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
-    use cgp::extra::error::RaiseFrom;
-    use cgp::extra::handler::TryComputerRefComponent;
-    use cgp::extra::handler::{CanTryComputeRef, TryComputerRef};
+    use cgp::extra::handler::{
+        CanTryComputeRef, PromoteRef, TryComputerComponent, TryComputerRef, TryComputerRefComponent,
+    };
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
-    #[cgp_impl(new ParsePort)]
-    #[uses(CanRaiseError<ParseIntError>)]
-    #[use_type(HasErrorType.Error)]
-    impl<Code> TryComputerRef<Code, String> {
-        type Output = u16;
+    #[cgp_impl(new ParseCelsius)]
+    #[handle_error]
+    impl<Code> TryComputerRef<Code, str> {
+        type Output = f64;
 
-        fn try_compute_ref(
-            &self,
-            _code: PhantomData<Code>,
-            input: &String,
-        ) -> Result<Self::Output, Error> {
-            input.trim().parse().map_err(Self::raise_error)
-        }
-    }
-
-    #[derive(Debug, PartialEq)]
-    pub struct AppError(pub String);
-
-    impl From<ParseIntError> for AppError {
-        fn from(e: ParseIntError) -> Self {
-            AppError(e.to_string())
+        fn try_compute_ref(&self, _code: PhantomData<Code>, text: &str) -> Result<f64, Error> {
+            text.trim()
+                .parse::<f64>()
+                .raise_and_wrap_error::<ParseFloatError>("invalid reading {text:?}")
         }
     }
 
@@ -42,29 +26,27 @@ pub mod examples {
 
     delegate_components! {
         App {
-            ErrorTypeProviderComponent: UseType<AppError>,
-            ErrorRaiserComponent: RaiseFrom,
-            TryComputerRefComponent: ParsePort,
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.TryComputerRefComponent: ParseCelsius,
+            @cgp.extra.handler.TryComputerComponent: PromoteRef<ParseCelsius>,
         }
     }
 
-    check_components! {
-        App {
-            TryComputerRefComponent: ((), String),
-        }
-    }
-
-    pub fn demo() {
-        let setting = " 8080 ".to_owned();
-
-        assert_eq!(App.try_compute_ref(PhantomData::<()>, &setting), Ok(8080));
-        assert!(App.try_compute_ref(PhantomData::<()>, &"http".to_owned()).is_err());
-        // The caller still owns `setting`.
-        assert_eq!(setting.len(), 6);
+    pub fn parse(text: &str) -> Result<f64, anyhow::Error> {
+        App.try_compute_ref(PhantomData::<()>, text)
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn both_components_parse() {
+        use cgp::extra::handler::CanTryCompute;
+
+        assert_eq!(parse(" 21.5").unwrap(), 21.5);
+        assert!(parse("warm").is_err());
+        assert_eq!(
+            App.try_compute(PhantomData::<()>, "1".to_owned()).unwrap(),
+            1.0
+        );
     }
 }

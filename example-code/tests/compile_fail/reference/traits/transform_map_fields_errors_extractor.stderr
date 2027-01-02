@@ -1,0 +1,33 @@
+error[E0277]: the trait bound `Either<cgp::macro_prelude::Field<Symbol<5, cgp::macro_prelude::Chars<'S', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'t', Nil>>>>>>, String>, Either<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'L', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'g', Nil>>>>>, String>, Void>>: cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<__PartialName<IsPresent, IsPresent>, Trim, IsPresent>` is not satisfied
+  --> tests/compile_fail/reference/traits/transform_map_fields_errors_extractor.rs:25:65
+   |
+25 |     TransformMapFields::<Trim, IsPresent>::transform_map_fields(name.to_extractor());
+   |     ----------------------------------------------------------- ^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |     |
+   |     required by a bound introduced by this call
+   |
+   = help: the trait `cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<__PartialName<IsPresent, IsPresent>, Trim, IsPresent>` is not implemented for `Either<cgp::macro_prelude::Field<Symbol<5, cgp::macro_prelude::Chars<'S', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'t', Nil>>>>>>, String>, Either<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'L', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'g', Nil>>>>>, String>, Void>>`
+help: the following other types implement trait `cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<Context, Transform, TargetMap>`
+  --> $CARGO/cgp-field-$VERSION/src/traits/transform_map.rs
+   |
+   = note: `Nil` implements `cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<Context, Transform, TargetMap>`
+  ::: $CARGO/cgp-field-$VERSION/src/traits/transform_map.rs
+   |
+   = note: `Cons<cgp::macro_prelude::Field<Tag, Value>, Tail>` implements `cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<ContextA, Transform, TargetMap>`
+   = note: required for `__PartialName<IsPresent, IsPresent>` to implement `TransformMapFields<Trim, IsPresent>`
+
+error[E0277]: the trait bound `Either<cgp::macro_prelude::Field<Symbol<5, cgp::macro_prelude::Chars<'S', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'t', Nil>>>>>>, String>, Either<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'L', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'g', Nil>>>>>, String>, Void>>: cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<__PartialName<IsPresent, IsPresent>, Trim, IsPresent>` is not satisfied
+  --> tests/compile_fail/reference/traits/transform_map_fields_errors_extractor.rs:25:5
+   |
+25 |     TransformMapFields::<Trim, IsPresent>::transform_map_fields(name.to_extractor());
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<__PartialName<IsPresent, IsPresent>, Trim, IsPresent>` is not implemented for `Either<cgp::macro_prelude::Field<Symbol<5, cgp::macro_prelude::Chars<'S', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'t', Nil>>>>>>, String>, Either<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'L', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'g', Nil>>>>>, String>, Void>>`
+help: the following other types implement trait `cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<Context, Transform, TargetMap>`
+  --> $CARGO/cgp-field-$VERSION/src/traits/transform_map.rs
+   |
+   = note: `Nil` implements `cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<Context, Transform, TargetMap>`
+  ::: $CARGO/cgp-field-$VERSION/src/traits/transform_map.rs
+   |
+   = note: `Cons<cgp::macro_prelude::Field<Tag, Value>, Tail>` implements `cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<ContextA, Transform, TargetMap>`
+   = note: required for `__PartialName<IsPresent, IsPresent>` to implement `TransformMapFields<Trim, IsPresent>`

@@ -1,0 +1,13 @@
+warning: unused import: `std::io::Error`
+ --> tests/compile_fail/reference/attributes/handle_error_errors_imported_error.rs:1:5
+  |
+1 | use std::io::Error;
+  |     ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0599]: no associated function or constant named `other` found for associated type `<__Context__ as HasErrorType>::Error` in the current scope
+ --> tests/compile_fail/reference/attributes/handle_error_errors_imported_error.rs:8:16
+  |
+8 |     Err(Error::other("offline")).raise_error::<std::io::Error>()
+  |                ^^^^^ associated function or constant not found in `<__Context__ as HasErrorType>::Error`

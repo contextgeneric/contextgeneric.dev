@@ -54,8 +54,9 @@ const FEATURES: Feature[] = [
     title: 'Abstract Over Every Dependency',
     body: (
       <>
-        Core logic names abstract error, runtime, and I/O types, and each context supplies concrete
-        ones, so the core builds for <code>no_std</code> where the chosen implementations allow.
+        Core logic raises errors, logs, and does I/O without naming a library, and each context
+        supplies its own. The core builds for <code>no_std</code> where the chosen implementations
+        allow.
       </>
     ),
     to: '/docs/concepts/modular-error-handling',

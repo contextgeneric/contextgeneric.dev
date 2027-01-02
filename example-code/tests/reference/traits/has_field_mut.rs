@@ -1,66 +1,28 @@
-//! Code from `docs/reference/traits/field-access/has_field_mut.md` — `HasFieldMut`.
-//!
-//! Pins the Examples program: a provider that increments a field of its context, and a write
-//! through a `Box` that resolves by the `DerefMut` forwarding impl.
+//! Code from `docs/reference/fields/has_field_mut.md` — *`HasFieldMut`*.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::traits::HasFieldMut;
     use cgp::prelude::*;
 
-    #[cgp_component(Counter)]
-    pub trait CanCount {
-        fn count(&mut self);
-    }
-
-    #[cgp_impl(new IncrementCounter)]
-    impl Counter
+    fn reset<T>(value: &mut T)
     where
-        Self: HasFieldMut<Symbol!("counter"), Value = u64>,
+        T: HasFieldMut<Symbol!("count"), Value = u64> + HasFieldMut<Symbol!("total"), Value = u64>,
     {
-        fn count(&mut self) {
-            *self.get_field_mut(PhantomData::<Symbol!("counter")>) += 1;
-        }
+        *value.get_field_mut(PhantomData::<Symbol!("count")>) = 0;
+        *value.get_field_mut(PhantomData::<Symbol!("total")>) = 0;
     }
 
     #[derive(HasField)]
-    pub struct App {
-        pub counter: u64,
-    }
-
-    delegate_components! {
-        App {
-            CounterComponent: IncrementCounter,
-        }
-    }
-
-    check_components! {
-        App {
-            CounterComponent,
-        }
-    }
-
-    pub fn reset<Context>(context: &mut Context)
-    where
-        Context: HasFieldMut<Symbol!("counter"), Value = u64>,
-    {
-        *context.get_field_mut(PhantomData) = 0;
-    }
-
-    pub fn demo() {
-        let mut app = App { counter: 0 };
-        app.count();
-        app.count();
-        assert_eq!(app.counter, 2);
-
-        // `Box<App>` has the field mutably through the `DerefMut` forwarding impl.
-        let mut boxed = Box::new(App { counter: 5 });
-        reset(&mut boxed);
-        assert_eq!(boxed.counter, 0);
+    pub struct Counter {
+        pub count: u64,
+        pub total: u64,
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn both_fields_are_reset() {
+        let mut counter = Box::new(Counter { count: 1, total: 2 });
+        reset(&mut counter);
+        assert_eq!((counter.count, counter.total), (0, 0));
     }
 }

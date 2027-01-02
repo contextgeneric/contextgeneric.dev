@@ -1,0 +1,5 @@
+error: `_2d` gives no name in PascalCase; name the provider in the attribute, as `#[cgp_computer(Name)]`
+ --> tests/compile_fail/reference/macros/cgp_computer_errors_no_pascal_case.rs:7:8
+  |
+7 | pub fn _2d(value: u8) -> u8 {
+  |        ^^^

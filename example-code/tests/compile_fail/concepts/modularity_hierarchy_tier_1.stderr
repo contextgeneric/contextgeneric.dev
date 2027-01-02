@@ -1,0 +1,8 @@
+error[E0119]: conflicting implementations of trait `CanEncode` for type `String`
+  --> tests/compile_fail/concepts/modularity_hierarchy_tier_1.rs:14:1
+   |
+ 8 | impl<Value: AsRef<[u8]>> CanEncode for Value {
+   | -------------------------------------------- first implementation here
+...
+14 | impl CanEncode for String {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `String`

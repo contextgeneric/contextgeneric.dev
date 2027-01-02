@@ -1,0 +1,16 @@
+error[E0107]: struct takes 0 generic arguments but 1 generic argument was supplied
+  --> tests/compile_fail/reference/attributes/use_type_open_errors_without_an_abstract_type.rs:34:28
+   |
+33 |   #[cgp_fn]
+   |  __________-
+34 | | #[use_type(Transfers.{open Count})]
+   | |                            ^^^^-
+   | |____________________________|___|
+   |                              |   help: remove the unnecessary generics
+   |                              expected 0 generic arguments
+   |
+note: struct defined here, with 0 generic parameters
+  --> tests/compile_fail/reference/attributes/use_type_open_errors_without_an_abstract_type.rs:28:16
+   |
+28 |     pub struct Count {
+   |                ^^^^^

@@ -1,0 +1,5 @@
+error[E0425]: cannot find type `T` in this scope
+  --> tests/compile_fail/reference/attributes/implicit_errors_parameter_of_the_method.rs:13:43
+   |
+13 |     fn read<T>(&self, #[implicit] value: &T) {
+   |                                           ^ not found in this scope

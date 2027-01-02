@@ -1,0 +1,19 @@
+error[E0309]: the associated type `<__Context__ as HasCurrencyType>::Currency` may not live long enough
+  --> tests/compile_fail/reference/attributes/generics_errors_missing_outlives.rs:8:1
+   |
+ 8 | #[cgp_module]
+   | ^^^^^^^^^^^^^ ...so that the type `<__Context__ as HasCurrencyType>::Currency` will meet its required lifetime bounds...
+ 9 | #[use_type(HasCurrencyType.Currency)]
+10 | #[generics('a)]
+   |            -- the associated type `<__Context__ as HasCurrencyType>::Currency` must be valid for the lifetime `'a` as defined here...
+   |
+note: ...that is required by this bound
+  --> tests/compile_fail/reference/attributes/generics_errors_missing_outlives.rs:15:9
+   |
+15 |         pub currency: &'a Currency,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_module` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider adding an explicit lifetime bound
+   |
+ 8 | #[cgp_module] where <__Context__ as HasCurrencyType>::Currency: 'a
+   |               ++++++++++++++++++++++++++++++++++++++++++++++++++++

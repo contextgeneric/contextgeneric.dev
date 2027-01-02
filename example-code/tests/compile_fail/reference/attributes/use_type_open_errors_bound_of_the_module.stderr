@@ -1,0 +1,19 @@
+error[E0309]: the associated type `<__Context__ as HasCurrencyType>::Currency` may not live long enough
+  --> tests/compile_fail/reference/attributes/use_type_open_errors_bound_of_the_module.rs:27:1
+   |
+27 | #[cgp_fn]
+   | ^^^^^^^^^ ...so that the type `<__Context__ as HasCurrencyType>::Currency` will meet its required lifetime bounds...
+28 | #[use_type(Tags<'a, u8>.{open Tag})]
+29 | pub fn run<'a>(&self, tag: Tag) -> u8 {
+   |            -- the associated type `<__Context__ as HasCurrencyType>::Currency` must be valid for the lifetime `'a` as defined here...
+   |
+note: ...that is required by this bound
+  --> tests/compile_fail/reference/attributes/use_type_open_errors_bound_of_the_module.rs:21:9
+   |
+21 |         pub currency: &'a Currency,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider adding an explicit lifetime bound
+   |
+27 | #[cgp_fn], <__Context__ as HasCurrencyType>::Currency: 'a
+   |          ++++++++++++++++++++++++++++++++++++++++++++++++

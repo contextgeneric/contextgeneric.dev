@@ -23,7 +23,7 @@ permissions:
 # To minimize supply-chain exposure this workflow uses only GitHub's own
 # first-party actions. Each job runs a check the repository's documentation
 # lists: the site build from README.md, and the snippet tests from
-# example-code/README.md and example-code-nightly/README.md.
+# the README.md of each example-code crate.
 jobs:
   build:
     name: Build the site
@@ -55,8 +55,7 @@ jobs:
     env:
       CARGO_TERM_COLOR: always
     steps:
-      # `example-code` takes `cgp` from crates.io, so the website is the only
-      # checkout.
+      # Cargo fetches `cgp` itself, so the website is the only checkout.
       - name: Check out the website
         uses: actions/checkout@v4
         with:
@@ -71,6 +70,26 @@ jobs:
       # here; run them locally with `cargo test`.
       - name: Run the snippet tests
         working-directory: contextgeneric.dev/example-code
+        run: cargo test -- --skip rejected_snippets_do_not_compile
+
+  example-code-v0-8:
+    name: Snippet tests on cgp 0.8.0
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - name: Check out the website
+        uses: actions/checkout@v4
+        with:
+          path: contextgeneric.dev
+      - name: Install the pinned Rust toolchain
+        working-directory: contextgeneric.dev/example-code-v0-8
+        run: rustup toolchain install
+      # The snippets that use `cgp-serde` or Hypershell, or come from a post about
+      # `cgp` 0.8.0. The compile-fail snapshots are skipped, as in the other jobs.
+      - name: Run the snippet tests
+        working-directory: contextgeneric.dev/example-code-v0-8
         run: cargo test -- --skip rejected_snippets_do_not_compile
 
   example-code-nightly:

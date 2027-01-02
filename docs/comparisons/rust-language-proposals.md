@@ -302,9 +302,10 @@ the wiring. `App` is an environmental context; the greeter is
 A CGP context serves a role similar to a root dictionary: it connects generic code to its
 dependencies. Each provider receives the context, whose wiring selects other providers. The analogy
 describes how dependencies are organized; CGP resolves the selections statically and does not store
-a runtime record of function pointers. The blog post [Try incoherent traits on stable Rust
-today](/blog/incoherent-rust-today#context-as-dictionary) sets the CGP translation of Nadrieril's
-`Clone` example beside his notation for explicit trait proofs.
+a runtime record of function pointers, except in a field that an application uses to [choose a
+provider at runtime](/docs/concepts/runtime-choice). The blog post [Try incoherent traits on stable
+Rust today](/blog/incoherent-rust-today#context-as-dictionary) sets the CGP translation of
+Nadrieril's `Clone` example beside his notation for explicit trait proofs.
 
 Providers can refer to each other's operations through the shared context. This avoids a manual
 order for constructing separate dictionaries. Rust still checks the resulting trait dependencies.
@@ -386,10 +387,9 @@ These pages develop the constructs and the neighbouring comparisons:
 
 ## Sources
 
-The Rust snippets from the proposals are quoted from their authors' posts. The
-specialization snippet was compiled against a stable toolchain to confirm it is rejected with
-`E0658`; the CGP snippets were compiled against `cgp` `0.8.0` with a `check_components!`
-assertion per wired context.
+The Rust snippets from the proposals are quoted from their authors' posts. The specialization
+snippet was compiled against a stable toolchain to confirm it is rejected with `E0658`; the CGP
+snippets were compiled against `cgp` `0.9.0` with a `check_components!` assertion per wired context.
 
 - [Rust Reference, *Implementations*](https://doc.rust-lang.org/reference/items/implementations.html) and [RFC 2451](https://rust-lang.github.io/rfcs/2451-re-rebalancing-coherence.html): the orphan and overlap rules.
 - [RFC 1210, *impl specialization*](https://rust-lang.github.io/rfcs/1210-impl-specialization.html) and [tracking issue #31844](https://github.com/rust-lang/rust/issues/31844): the strictly-more-specific rule, the `default` keyword, the lifetime soundness hole, and the `min_specialization` subset.

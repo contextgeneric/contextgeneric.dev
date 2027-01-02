@@ -1,0 +1,15 @@
+error[E0119]: conflicting implementations of trait `DelegateComponent<_>` for type `App`
+  --> tests/compile_fail/reference/macros/cgp_namespace_errors_two_namespaces.rs:14:19
+   |
+13 |         namespace WebNamespace;
+   |                   ------------ first implementation here
+14 |         namespace ShopNamespace;
+   |                   ^^^^^^^^^^^^^ conflicting implementation for `App`
+
+error[E0119]: conflicting implementations of trait `IsProviderFor<_, _, _>` for type `App`
+  --> tests/compile_fail/reference/macros/cgp_namespace_errors_two_namespaces.rs:14:19
+   |
+13 |         namespace WebNamespace;
+   |                   ------------ first implementation here
+14 |         namespace ShopNamespace;
+   |                   ^^^^^^^^^^^^^ conflicting implementation for `App`

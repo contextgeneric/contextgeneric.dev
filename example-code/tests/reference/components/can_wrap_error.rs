@@ -1,44 +1,54 @@
 //! Code from `docs/reference/components/can_wrap_error.md` — `CanWrapError`.
-//!
-//! The page's Definition carries `#[track_caller]`, which the `cgp` revision this crate pins predates;
-//! the caller-location claims were checked against the local `cgp` checkout instead. The circular
-//! `DisplayError` wiring and the ambiguous concrete-context call are trybuild fixtures.
 
-/// ## Usage and Examples
-///
-/// The `open` table from Usage and the context from Examples, one program: `AppendDetail` folds a
-/// `String` detail into the error, and `DisplayError` forwards a `u64` detail to it.
-pub mod examples {
-    use cgp::core::error::{
-        ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapper, ErrorWrapperComponent,
-    };
-    use cgp::extra::error::{DisplayError, RaiseFrom};
+pub mod example {
     use cgp::prelude::*;
 
-    #[cgp_component(Loader)]
+    use crate::reference::components::can_raise_error::example::ParsePort;
+
+    #[cgp_fn]
+    #[uses(ParsePort, CanWrapError<String>)]
     #[use_type(HasErrorType.Error)]
-    pub trait CanLoad {
-        fn load(&self, path: &str) -> Result<String, Error>;
+    pub fn parse_admin_port(&self, raw: &str) -> Result<u16, Error> {
+        self.parse_port(raw)
+            .map_err(|error| Self::wrap_error(error, format!("admin port {raw:?}")))
     }
 
-    #[cgp_impl(new LoadOrFail)]
-    #[uses(CanRaiseError<String>, CanWrapError<String>)]
-    #[use_type(HasErrorType.Error)]
-    impl Loader {
-        fn load(&self, path: &str) -> Result<String, Error> {
-            if path.is_empty() {
-                let err = Self::raise_error("empty path".to_owned());
-                return Err(Self::wrap_error(err, format!("while loading {path}")));
-            }
-            Ok(format!("contents of {path}"))
+    use cgp_error_anyhow::UseAnyhowError;
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
         }
     }
 
-    #[cgp_impl(new AppendDetail)]
-    #[use_type(HasErrorType.{Error = String})]
-    impl ErrorWrapper<String> {
-        fn wrap_error(error: Error, detail: String) -> Error {
-            format!("{detail}: {error}")
+    #[test]
+    fn the_detail_stands_before_the_error() {
+        assert_eq!(
+            format!("{:#}", App.parse_admin_port("x").unwrap_err()),
+            "admin port \"x\": invalid digit found in string"
+        );
+    }
+}
+
+pub mod a_wrapper_of_your_own {
+    use std::path::PathBuf;
+
+    use cgp::core::error::{
+        ErrorTypeProviderComponent, ErrorWrapper, ErrorWrapperComponent,
+        ErrorWrapperWithContextComponent, WrapErrorWithoutContext,
+    };
+    use cgp::prelude::*;
+    use cgp_error_anyhow::{RaiseAnyhowError, UseAnyhowErrorType};
+
+    #[cgp_impl(new WrapPath)]
+    #[use_type(HasErrorType.{Error = anyhow::Error})]
+    impl ErrorWrapper<PathBuf> {
+        fn wrap_error(error: Error, path: PathBuf) -> Error {
+            error.context(format!("in {}", path.display()))
         }
     }
 
@@ -46,44 +56,29 @@ pub mod examples {
 
     delegate_components! {
         App {
-            ErrorTypeProviderComponent: UseType<String>,
-            ErrorRaiserComponent: RaiseFrom,
-            ErrorWrapperComponent: AppendDetail,
-            LoaderComponent: LoadOrFail,
+            namespace DefaultNamespace;
+
+            @cgp.core.error.ErrorTypeProviderComponent: UseAnyhowErrorType,
+            @cgp.core.error.raiser: RaiseAnyhowError,
+            @cgp.core.error.wrapper.ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
+            @cgp.core.error.wrapper.ErrorWrapperComponent.PathBuf: WrapPath,
+            @cgp.core.error.wrapper.ErrorWrapperComponent.<'a> FormattedArguments<'a>: RaiseAnyhowError,
         }
     }
 
     check_components! {
         App {
-            LoaderComponent,
-        }
-    }
-
-    /// The Usage table: `String` goes to `AppendDetail`, and `u64` through `DisplayError` to it.
-    pub struct UsageApp;
-
-    delegate_components! {
-        UsageApp {
-            open ErrorWrapperComponent;
-
-            ErrorTypeProviderComponent: UseType<String>,
-            @ErrorWrapperComponent.String: AppendDetail,
-            @ErrorWrapperComponent.u64: DisplayError,
-        }
-    }
-
-    check_components! {
-        UsageApp {
-            ErrorWrapperComponent: [String, u64],
+            ErrorWrapperComponent: [PathBuf, FormattedArguments<'static>],
+            ErrorWrapperWithContextComponent: [PathBuf, FormattedArguments<'static>],
         }
     }
 
     #[test]
-    fn detail_is_folded_into_the_error() {
-        assert_eq!(App.load(""), Err("while loading : empty path".to_owned()));
-        assert_eq!(
-            <UsageApp as CanWrapError<u64>>::wrap_error("failed".to_owned(), 7),
-            "7: failed"
+    fn the_path_is_added() {
+        let error = <App as CanWrapError<PathBuf>>::wrap_error(
+            anyhow::anyhow!("no such file"),
+            PathBuf::from("app.toml"),
         );
+        assert_eq!(format!("{error:#}"), "in app.toml: no such file");
     }
 }

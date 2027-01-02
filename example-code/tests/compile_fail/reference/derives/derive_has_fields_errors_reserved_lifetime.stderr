@@ -1,0 +1,38 @@
+error[E0496]: lifetime name `'__a` shadows a lifetime name that is already in scope
+ --> tests/compile_fail/reference/derives/derive_has_fields_errors_reserved_lifetime.rs:6:10
+  |
+6 | #[derive(HasFields)]
+  |          ^^^^^^^^^ lifetime `'__a` already in scope
+7 | pub struct Word<'__a> {
+  |                 ---- first declared here
+  |
+  = note: this error originates in the derive macro `HasFields` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0477]: the type `Word<'__a>` does not fulfill the required lifetime
+ --> tests/compile_fail/reference/derives/derive_has_fields_errors_reserved_lifetime.rs:6:10
+  |
+6 | #[derive(HasFields)]
+  |          ^^^^^^^^^
+  |
+ --> $CARGO/cgp-field-$VERSION/src/traits/has_fields.rs
+  |
+  = note: definition of `FieldsRef` from trait
+note: type must outlive the lifetime `'__a` as defined here
+ --> tests/compile_fail/reference/derives/derive_has_fields_errors_reserved_lifetime.rs:6:10
+  |
+6 | #[derive(HasFields)]
+  |          ^^^^^^^^^
+  = note: this error originates in the derive macro `HasFields` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0195]: lifetime parameters or bounds on method `to_fields_ref` do not match the trait declaration
+ --> tests/compile_fail/reference/derives/derive_has_fields_errors_reserved_lifetime.rs:6:10
+  |
+6 | #[derive(HasFields)]
+  |          ^^^^^^^^^ lifetimes do not match method in trait
+  |
+ --> $CARGO/cgp-field-$VERSION/src/traits/to_fields.rs
+ ::: $CARGO/cgp-field-$VERSION/src/traits/to_fields.rs
+  |
+  = note: lifetimes in impl do not match this method in trait
+  |
+  = note: this error originates in the derive macro `HasFields` (in Nightly builds, run with -Z macro-backtrace for more info)

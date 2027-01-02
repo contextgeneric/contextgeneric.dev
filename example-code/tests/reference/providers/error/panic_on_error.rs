@@ -1,52 +1,34 @@
 //! Code from `docs/reference/providers/error/panic_on_error.md` — `PanicOnError`.
-//!
-//! Pins the Examples program: a raise on `TestApp` panics with the source's `Debug` output. The
-//! `#[should_panic]` test is what pins that behavior.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
+pub mod example {
+    use cgp::core::error::ErrorTypeProviderComponent;
     use cgp::extra::error::PanicOnError;
     use cgp::prelude::*;
-
-    #[cgp_component(Runner)]
-    #[use_type(HasErrorType.Error)]
-    pub trait CanRun {
-        fn run(&self) -> Result<(), Error>;
-    }
-
-    #[cgp_impl(new RunOrAbort)]
-    #[uses(CanRaiseError<String>)]
-    #[use_type(HasErrorType.Error)]
-    impl Runner {
-        fn run(&self) -> Result<(), Error> {
-            Err(Self::raise_error("unrecoverable".to_owned()))
-        }
-    }
+    use cgp_error_anyhow::{RaiseAnyhowError, UseAnyhowErrorType};
 
     pub struct TestApp;
 
     delegate_components! {
         TestApp {
-            ErrorTypeProviderComponent: UseType<String>,
-            ErrorRaiserComponent: PanicOnError,
-            RunnerComponent: RunOrAbort,
+            namespace DefaultNamespace;
+
+            @cgp.core.error.ErrorTypeProviderComponent: UseAnyhowErrorType,
+            @cgp.core.error.raiser: PanicOnError,
+            @cgp.core.error.wrapper: RaiseAnyhowError,
         }
     }
 
-    check_components! {
-        TestApp {
-            RunnerComponent,
-        }
-    }
+    use crate::reference::error_handling::example::ParsePort;
 
-    pub fn demo() {
-        let _ = TestApp.run(); // panics with "\"unrecoverable\""
+    #[test]
+    #[should_panic(expected = "ParseIntError { kind: InvalidDigit }")]
+    fn a_raise_panics() {
+        let _ = TestApp.parse_port("80a");
     }
 
     #[test]
-    #[should_panic(expected = "\"unrecoverable\"")]
-    fn test_demo() {
-        demo();
+    #[should_panic(expected = "no port given")]
+    fn a_message_panics_with_its_text() {
+        let _ = TestApp.parse_port("");
     }
 }

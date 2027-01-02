@@ -1,0 +1,10 @@
+error[E0618]: expected function, found `PhantomData<__Code__>`
+ --> tests/compile_fail/reference/macros/cgp_producer_errors_hidden_name.rs:7:8
+  |
+6 | #[cgp_producer]
+  | ---------------
+  | |
+  | call expression requires function
+  | `_code` has type `PhantomData<__Code__>`
+7 | pub fn _code() -> u8 {
+  | -------^^^^^-------- this function of the same name is available here, but it's shadowed by the local binding

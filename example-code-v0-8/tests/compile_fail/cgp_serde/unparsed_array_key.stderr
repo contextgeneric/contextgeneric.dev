@@ -1,0 +1,19 @@
+error: expected `,`
+  --> tests/compile_fail/cgp_serde/unparsed_array_key.rs:12:40
+   |
+12 |         @ValueDeserializerComponent.[u8; 32]: UseSerde,
+   |                                        ^
+
+warning: unused import: `cgp_serde::components::ValueDeserializerComponent`
+ --> tests/compile_fail/cgp_serde/unparsed_array_key.rs:4:5
+  |
+4 | use cgp_serde::components::ValueDeserializerComponent;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `cgp_serde::providers::UseSerde`
+ --> tests/compile_fail/cgp_serde/unparsed_array_key.rs:5:5
+  |
+5 | use cgp_serde::providers::UseSerde;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

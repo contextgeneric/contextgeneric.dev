@@ -39,9 +39,10 @@ Each kind of task has its reading in the knowledge base's `website/` section:
 - **Adding or moving a page, or writing a blog post:** `writing-guides/README.md` and
   `information-architecture.md`.
 - **Changing the theme or a page's styles:** `visual-design.md`.
-- **Changing the build, the navigation, or the `example-code` crates:** `site.md`,
-  [example-code/README.md](example-code/README.md), and
-  [example-code-nightly/README.md](example-code-nightly/README.md).
+- **Changing the build, the navigation, or the `example-code` crates:** `site.md`, and the README of
+  the crate: [example-code](example-code/README.md),
+  [example-code-nightly](example-code-nightly/README.md), or
+  [example-code-v0-8](example-code-v0-8/README.md).
 
 ## Public prose
 
@@ -97,6 +98,8 @@ Every snippet on a page is verified against current CGP:
 - Put a snippet that shows an unstable feature it needs in the `example-code-nightly/` crate
   instead, on the nightly it pins, as
   [example-code-nightly/README.md](example-code-nightly/README.md) describes.
+- Put a snippet that uses `cgp-serde` or Hypershell in the `example-code-v0-8/` crate while those
+  projects use `cgp` 0.8.0, as [example-code-v0-8/README.md](example-code-v0-8/README.md) describes.
 - Run the `example-code` tests after changing a page's code, as
   [example-code/README.md](example-code/README.md) describes, and the `example-code-nightly` tests
   when the page has nightly snippets.
@@ -167,6 +170,11 @@ The site stays a stock Docusaurus build that fails on a broken link or anchor:
 - Keep `onBrokenLinks` and `onBrokenAnchors` set to `throw`; fix every reference when a page or heading
   moves.
 - Take a page's position from `sidebar_position` and its directory's `_category_.json`.
+- Put a reference or concept page in the directory of its group, and keep the address of a page that
+  moves with a `slug` from the docs root, such as `slug: /reference/macros/cgp_fn`. Leave a redirect
+  stub under `static/` for an address that no page has any more. [The rules on
+  addresses](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/website/site.md#addresses-and-redirects)
+  have the details.
 - Update the announcement bar in `docusaurus.config.ts` by hand with every release announcement.
 - Keep the site stock: do not add plugins, and do not add React beyond the landing page.
 - Allow one exception, which the author approved: the newsletter's subscribe form, which the rehype

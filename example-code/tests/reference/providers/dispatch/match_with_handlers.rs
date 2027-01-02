@@ -1,212 +1,154 @@
-//! Code from `docs/reference/providers/dispatch/match_with_handlers.md` — `MatchWithHandlers`.
+//! Code from `docs/reference/handlers/dispatch/match_with_handlers.md` — *`MatchWithHandlers`*.
 //!
-//! Pins the borrowed form from Usage, the Examples program, and the lifts Common mistakes gives for
-//! the fallible slots. A list that misses a variant, and a matcher wired to `HandlerComponent`, are
-//! trybuild fixtures.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Usage
-///
-/// `MatchWithHandlersRef` takes the same list over a borrowed input, so each payload handler
-/// computes over a borrowed payload.
-pub mod usage {
-    use cgp::extra::dispatch::{ExtractFieldAndHandle, HandleFieldValue, MatchWithHandlersRef};
-    use cgp::extra::handler::CanCompute;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::dispatch::{ExtractFieldAndHandle, HandleFieldValue, MatchWithHandlers};
+    use cgp::extra::handler::{CanCompute, ComputerComponent};
     use cgp::prelude::*;
 
-    pub struct Circle {
-        pub radius: f64,
-    }
-
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-    }
-
     #[derive(CgpData)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
+    pub enum Reading {
+        Temperature(f64),
+        DewPoint(f64),
+        Humidity(u8),
     }
 
-    #[cgp_new_provider]
-    impl<'a, Context, Code> Computer<Context, Code, &'a Circle> for ComputeAreaRef {
-        type Output = f64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, circle: &'a Circle) -> f64 {
-            core::f64::consts::PI * circle.radius * circle.radius
-        }
+    #[cgp_computer]
+    pub fn show_temperature(celsius: f64) -> String {
+        format!("{celsius:.1}°")
     }
 
-    #[cgp_provider]
-    impl<'a, Context, Code> Computer<Context, Code, &'a Rectangle> for ComputeAreaRef {
-        type Output = f64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, rectangle: &'a Rectangle) -> f64 {
-            rectangle.width * rectangle.height
-        }
+    #[cgp_computer]
+    pub fn show_dew_point(celsius: f64) -> String {
+        format!("dew at {celsius:.1}°")
     }
+
+    #[cgp_computer]
+    pub fn show_humidity(percent: u8) -> String {
+        format!("{percent} %")
+    }
+
+    pub type On<Name, Handler> = ExtractFieldAndHandle<Name, HandleFieldValue<Handler>>;
 
     pub struct App;
 
     delegate_components! {
         App {
-            ComputerComponent:
-                MatchWithHandlersRef<Product![
-                    ExtractFieldAndHandle<Symbol!("Circle"), HandleFieldValue<ComputeAreaRef>>,
-                    ExtractFieldAndHandle<Symbol!("Rectangle"), HandleFieldValue<ComputeAreaRef>>,
-                ]>,
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent: MatchWithHandlers<Product![
+                On<Symbol!("Temperature"), ShowTemperature>,
+                On<Symbol!("DewPoint"), ShowDewPoint>,
+                On<Symbol!("Humidity"), ShowHumidity>,
+            ]>,
         }
     }
 
-    check_components! {
-        App {
-            ComputerComponent: <'a> ((), &'a Shape),
-        }
+    pub fn show(reading: Reading) -> String {
+        App.compute(PhantomData::<()>, reading)
     }
 
     #[test]
-    fn the_borrowed_matcher_leaves_the_value_in_place() {
-        let shape = Shape::Rectangle(Rectangle {
-            width: 3.0,
-            height: 4.0,
-        });
-
-        assert_eq!(App.compute(PhantomData::<()>, &shape), 12.0);
-        assert!(matches!(shape, Shape::Rectangle(_)));
+    fn each_variant_has_its_handler() {
+        assert_eq!(show(Reading::Temperature(21.5)), "21.5°");
+        assert_eq!(show(Reading::DewPoint(11.5)), "dew at 11.5°");
+        assert_eq!(show(Reading::Humidity(40)), "40 %");
     }
 }
 
-/// ## Examples
-pub mod examples {
-    use cgp::extra::dispatch::{ExtractFieldAndHandle, HandleFieldValue, MatchWithHandlers};
-    use cgp::extra::handler::CanCompute;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
+/// ### A borrowed enum.
+pub mod a_borrowed_enum {
+    use cgp::extra::dispatch::{MatchWithHandlersMut, MatchWithHandlersRef};
+    use cgp::extra::handler::{
+        CanCompute, CanComputeRef, ComputerComponent, ComputerRefComponent, PromoteRef,
+    };
     use cgp::prelude::*;
 
-    pub struct Circle {
-        pub radius: f64,
+    use super::example::{On, Reading};
+
+    #[cgp_computer]
+    pub fn show<Value: core::fmt::Display>(value: Value) -> String {
+        value.to_string()
     }
 
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-    }
-
-    #[derive(CgpData)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
-    }
-
-    #[cgp_new_provider]
-    impl<Context, Code> Computer<Context, Code, Circle> for ComputeArea {
-        type Output = f64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, circle: Circle) -> f64 {
-            core::f64::consts::PI * circle.radius * circle.radius
-        }
-    }
-
-    #[cgp_provider]
-    impl<Context, Code> Computer<Context, Code, Rectangle> for ComputeArea {
-        type Output = f64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, rectangle: Rectangle) -> f64 {
-            rectangle.width * rectangle.height
-        }
-    }
+    pub type List = Product![
+        On<Symbol!("Temperature"), Show>,
+        On<Symbol!("DewPoint"), Show>,
+        On<Symbol!("Humidity"), Show>,
+    ];
 
     pub struct App;
 
     delegate_components! {
         App {
-            ComputerComponent:
-                MatchWithHandlers<Product![
-                    ExtractFieldAndHandle<Symbol!("Circle"), HandleFieldValue<ComputeArea>>,
-                    ExtractFieldAndHandle<Symbol!("Rectangle"), HandleFieldValue<ComputeArea>>,
-                ]>,
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent: MatchWithHandlersRef<List>,
+            @cgp.extra.handler.ComputerRefComponent: PromoteRef<MatchWithHandlersRef<List>>,
         }
     }
 
-    check_components! {
-        App {
-            ComputerComponent: ((), Shape),
-        }
+    #[cgp_computer]
+    pub fn clear<Value: Default>(value: &mut Value) {
+        *value = Value::default();
     }
 
-    pub fn demo() {
-        let code = PhantomData::<()>;
+    pub struct Clearer;
 
-        let rectangle = Shape::Rectangle(Rectangle {
-            width: 3.0,
-            height: 4.0,
-        });
-        assert_eq!(App.compute(code, rectangle), 12.0);
+    delegate_components! {
+        Clearer {
+            namespace DefaultNamespace;
 
-        let circle = App.compute(code, Shape::Circle(Circle { radius: 1.0 }));
-        assert!((circle - core::f64::consts::PI).abs() < 1e-9);
+            @cgp.extra.handler.ComputerComponent: MatchWithHandlersMut<Product![
+                On<Symbol!("Temperature"), Clear>,
+                On<Symbol!("DewPoint"), Clear>,
+                On<Symbol!("Humidity"), Clear>,
+            ]>,
+        }
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_enum_stays_with_the_caller() {
+        let mut reading = Reading::Humidity(40);
+
+        assert_eq!(App.compute(PhantomData::<()>, &reading), "40");
+        assert_eq!(App.compute_ref(PhantomData::<()>, &reading), "40");
+
+        Clearer.compute(PhantomData::<()>, &mut reading);
+
+        assert!(matches!(reading, Reading::Humidity(0)));
     }
 }
 
-/// ## Common mistakes
-///
-/// A matcher implements only `Computer` and `AsyncComputer`, so the fallible slots take it through
-/// the handler promotions: `Promote` for `TryComputer`, and `PromoteAsync<Promote<…>>` for `Handler`.
-pub mod common_mistakes {
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::extra::dispatch::{ExtractFieldAndHandle, HandleFieldValue, MatchWithHandlers};
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::HandlerComponent;
-    use cgp::extra::handler::TryComputerComponent;
-    use cgp::extra::handler::{CanHandle, CanTryCompute, Promote, PromoteAsync};
+/// ### Handlers that can fail.
+pub mod handlers_that_can_fail {
+    use cgp::extra::dispatch::MatchWithHandlers;
+    use cgp::extra::handler::{
+        CanHandle, CanTryCompute, HandlerComponent, PromoteTryComputer, TryComputerComponent,
+    };
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
-    pub struct Circle {
-        pub radius: f64,
+    use super::example::{On, Reading};
+
+    #[cgp_computer]
+    pub fn accept(celsius: f64) -> Result<String, anyhow::Error> {
+        Ok(celsius.to_string())
     }
 
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
+    #[cgp_computer]
+    pub fn check(percent: u8) -> Result<String, anyhow::Error> {
+        anyhow::ensure!(percent <= 100, "{percent} % is too much");
+        Ok(percent.to_string())
     }
 
-    #[derive(CgpData)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
-    }
-
-    #[cgp_new_provider]
-    impl<Context, Code> Computer<Context, Code, Circle> for ComputeArea {
-        type Output = f64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, circle: Circle) -> f64 {
-            core::f64::consts::PI * circle.radius * circle.radius
-        }
-    }
-
-    #[cgp_provider]
-    impl<Context, Code> Computer<Context, Code, Rectangle> for ComputeArea {
-        type Output = f64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, rectangle: Rectangle) -> f64 {
-            rectangle.width * rectangle.height
-        }
-    }
-
-    pub type AreaMatcher = MatchWithHandlers<
+    pub type Matcher = MatchWithHandlers<
         Product![
-            ExtractFieldAndHandle<Symbol!("Circle"), HandleFieldValue<ComputeArea>>,
-            ExtractFieldAndHandle<Symbol!("Rectangle"), HandleFieldValue<ComputeArea>>,
+            On<Symbol!("Temperature"), Accept>,
+            On<Symbol!("DewPoint"), Accept>,
+            On<Symbol!("Humidity"), Check>,
         ],
     >;
 
@@ -214,33 +156,28 @@ pub mod common_mistakes {
 
     delegate_components! {
         App {
-            ErrorTypeProviderComponent: UseType<String>,
-            TryComputerComponent: Promote<AreaMatcher>,
-            HandlerComponent: PromoteAsync<Promote<AreaMatcher>>,
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.TryComputerComponent: PromoteTryComputer<Matcher>,
+            @cgp.extra.handler.HandlerComponent: PromoteTryComputer<Matcher>,
         }
     }
 
-    check_components! {
-        App {
-            [TryComputerComponent, HandlerComponent]: ((), Shape),
-        }
-    }
-
-    pub async fn demo() {
-        let code = PhantomData::<()>;
-        let shape = || {
-            Shape::Rectangle(Rectangle {
-                width: 3.0,
-                height: 4.0,
-            })
-        };
-
-        assert_eq!(App.try_compute(code, shape()), Ok(12.0));
-        assert_eq!(App.handle(code, shape()).await, Ok(12.0));
-    }
-
-    #[test]
-    fn test_demo() {
-        futures::executor::block_on(demo());
+    #[tokio::test]
+    async fn an_err_is_the_failure() {
+        assert!(
+            App.try_compute(PhantomData::<()>, Reading::Temperature(1.0))
+                .is_ok()
+        );
+        assert!(
+            App.try_compute(PhantomData::<()>, Reading::Humidity(200))
+                .is_err()
+        );
+        assert!(
+            App.handle(PhantomData::<()>, Reading::Humidity(200))
+                .await
+                .is_err()
+        );
     }
 }

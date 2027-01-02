@@ -194,3 +194,140 @@ pub mod selecting_implementations_by_wiring {
         );
     }
 }
+
+/// ## Choosing an implementation at startup
+pub mod choosing_an_implementation_at_startup {
+    use std::sync::Arc;
+
+    use cgp::core::component::{AsDyn, UseDyn};
+    use cgp::prelude::*;
+
+    #[cgp_component(StorageObjectFetcher)]
+    #[derive_dyn]
+    pub trait CanFetchStorageObject {
+        fn fetch_storage_object(&self, object_id: &str) -> anyhow::Result<Vec<u8>>;
+    }
+
+    #[cgp_impl(new FetchS3Object)]
+    impl StorageObjectFetcher {
+        fn fetch_storage_object(
+            &self,
+            #[implicit] s3_bucket: &str,
+            object_id: &str,
+        ) -> anyhow::Result<Vec<u8>> {
+            Ok(format!("s3://{s3_bucket}/{object_id}").into_bytes())
+        }
+    }
+
+    #[cgp_impl(new FetchGCloudObject)]
+    impl StorageObjectFetcher {
+        fn fetch_storage_object(
+            &self,
+            #[implicit] gcloud_bucket: &str,
+            object_id: &str,
+        ) -> anyhow::Result<Vec<u8>> {
+            Ok(format!("gs://{gcloud_bucket}/{object_id}").into_bytes())
+        }
+    }
+
+    #[derive(HasField)]
+    pub struct ConfiguredApp {
+        pub s3_bucket: String,
+        pub gcloud_bucket: String,
+        pub storage: Arc<dyn DynStorageObjectFetcher<ConfiguredApp>>,
+    }
+
+    delegate_components! {
+        ConfiguredApp {
+            StorageObjectFetcherComponent: UseDyn<Symbol!("storage")>,
+        }
+    }
+
+    check_components! {
+        #[check_trait(CheckSelectableStorage)]
+        #[check_providers(FetchS3Object, FetchGCloudObject)]
+        ConfiguredApp { StorageObjectFetcherComponent }
+    }
+
+    mod check_configured_app {
+        use super::*;
+        check_components! { ConfiguredApp { StorageObjectFetcherComponent } }
+    }
+
+    pub fn storage_from_config(
+        kind: &str,
+    ) -> Option<Arc<dyn DynStorageObjectFetcher<ConfiguredApp>>> {
+        match kind {
+            "s3" => Some(Arc::new(AsDyn::<FetchS3Object>::new())),
+            "gcloud" => Some(Arc::new(AsDyn::<FetchGCloudObject>::new())),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn the_configuration_picks_the_provider() {
+        let fetch = |kind: &str| {
+            let app = ConfiguredApp {
+                s3_bucket: "pictures".to_owned(),
+                gcloud_bucket: "pictures".to_owned(),
+                storage: storage_from_config(kind).unwrap(),
+            };
+            app.fetch_storage_object("ada.png").unwrap()
+        };
+        assert_eq!(fetch("s3"), b"s3://pictures/ada.png");
+        assert_eq!(fetch("gcloud"), b"gs://pictures/ada.png");
+        assert!(storage_from_config("ftp").is_none());
+    }
+}
+
+/// ## Constructing the application
+pub mod constructing_the_application {
+    use cgp::core::field::traits::FinalizeBuild;
+    use cgp::prelude::*;
+
+    // Types the page names without declaring.
+    pub struct Config {
+        pub region: String,
+    }
+    pub struct StorageClient {
+        pub endpoint: String,
+    }
+
+    #[cgp_fn]
+    #[builder(config => init_config)]
+    pub fn load_config(region: &str) -> Config {
+        Config {
+            region: region.to_owned(),
+        }
+    }
+
+    #[cgp_fn]
+    #[builder(storage_client => build_storage_client)]
+    pub fn connect_storage(&self, #[implicit] config: &Config) -> StorageClient {
+        StorageClient {
+            endpoint: format!("https://s3.{}.amazonaws.com", config.region),
+        }
+    }
+
+    #[derive(CgpData)]
+    pub struct App {
+        pub config: Config,
+        pub storage_client: StorageClient,
+    }
+
+    pub fn build_app() -> App {
+        App::init_config("eu-west-1")
+            .build_storage_client()
+            .finalize_build()
+    }
+
+    #[test]
+    fn each_function_supplies_one_field() {
+        let app = build_app();
+        assert_eq!(app.config.region, "eu-west-1");
+        assert_eq!(
+            app.storage_client.endpoint,
+            "https://s3.eu-west-1.amazonaws.com"
+        );
+    }
+}

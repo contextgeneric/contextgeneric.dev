@@ -1,205 +1,29 @@
 //! Code from `docs/concepts/namespaces.md` — *Namespaces*.
 
-use cgp::prelude::*;
-
-#[cgp_component(Greeter)]
-pub trait CanGreet {
-    fn greet(&self) -> String;
-}
-
-#[cgp_component(Farewell)]
-pub trait CanSayGoodbye {
-    fn goodbye(&self) -> String;
-}
-
-#[cgp_component(Announcer)]
-pub trait CanAnnounce {
-    fn announce(&self) -> String;
-}
-
-#[cgp_impl(new GreetHello)]
-impl Greeter {
-    fn greet(&self) -> String {
-        "Hello!".to_owned()
-    }
-}
-
-#[cgp_impl(new GreetQuietly)]
-impl Greeter {
-    fn greet(&self) -> String {
-        "hello".to_owned()
-    }
-}
-
-#[cgp_impl(new SayGoodbye)]
-impl Farewell {
-    fn goodbye(&self) -> String {
-        "Goodbye!".to_owned()
-    }
-}
-
-#[cgp_impl(new AnnounceLoudly)]
-impl Announcer {
-    fn announce(&self) -> String {
-        "NOW SERVING".to_owned()
-    }
-}
-
-/// ## Repeated wiring
-///
-/// The problem the rest of the page is about: two contexts wanting almost the same set of choices,
-/// with nothing in the code to say so.
-pub mod repeated_wiring {
+/// The two tables at the top of the page.
+pub mod repeated_tables {
     use cgp::prelude::*;
-
-    use super::*;
-
-    pub struct App;
-    pub struct TestApp;
-
-    delegate_components! {
-        App {
-            GreeterComponent: GreetHello,
-            FarewellComponent: SayGoodbye,
-            AnnouncerComponent: AnnounceLoudly,
-        }
-    }
-
-    delegate_components! {
-        TestApp {
-            GreeterComponent: GreetQuietly,
-            FarewellComponent: SayGoodbye,
-            AnnouncerComponent: AnnounceLoudly,
-        }
-    }
-
-    mod check_app {
-        use super::*;
-        check_components! {
-            App {
-                GreeterComponent,
-                FarewellComponent,
-                AnnouncerComponent,
-            }
-        }
-    }
-}
-
-/// ## Path lookups
-///
-/// A namespace resolves *paths* rather than bare component names, and a component registers itself
-/// at one. Nothing is decided yet: the path is a route, and something further along supplies the
-/// provider.
-pub mod path_lookups {
-    use cgp::prelude::*;
-
-    cgp_namespace! { new AppNamespace {} }
 
     #[cgp_component(Greeter)]
-    #[prefix(@app in AppNamespace)]
-    pub trait CanGreet {
-        fn greet(&self) -> String;
-    }
-
-    #[cgp_impl(new GreetHello)]
-    impl Greeter {
-        fn greet(&self) -> String {
-            "Hello!".to_owned()
-        }
-    }
-
-    pub struct App;
-
-    delegate_components! {
-        App {
-            namespace AppNamespace;
-
-            @app.GreeterComponent: GreetHello,
-        }
-    }
-
-    mod check_app {
-        use super::*;
-        check_components! { App { GreeterComponent } }
-    }
-
-    #[test]
-    fn the_lookup_walks_the_path() {
-        assert_eq!(App.greet(), "Hello!");
-    }
-}
-
-/// ## Registering from the component's side
-///
-/// A component registers its route in a namespace from the key's side with `#[prefix]`, and a
-/// context that joins the namespace binds the provider at that path. The page's listing of the
-/// registration impl is generated code; `cargo cgp expand` shows it, and this module checks that the
-/// arrangement it describes resolves.
-pub mod registering_from_the_components_side {
-    use cgp::prelude::*;
-
-    cgp_namespace! { new AppNamespace {} }
-
-    #[cgp_component(Greeter)]
-    #[prefix(@app in AppNamespace)]
-    pub trait CanGreet {
-        fn greet(&self) -> String;
-    }
-
-    #[cgp_impl(new GreetHello)]
-    impl Greeter {
-        fn greet(&self) -> String {
-            "Hello!".to_owned()
-        }
-    }
-
-    pub struct App;
-
-    delegate_components! {
-        App {
-            namespace AppNamespace;
-
-            @app.GreeterComponent: GreetHello,
-        }
-    }
-
-    check_components! {
-        App {
-            GreeterComponent,
-        }
-    }
-
-    #[test]
-    fn the_route_reaches_the_bound_provider() {
-        assert_eq!(App.greet(), "Hello!");
-    }
-}
-
-/// ## Binding shared choices
-///
-/// The preset shape. `AppDefaults` binds the leaf every context agrees on and leaves the varying
-/// one unbound, so a context supplies one entry and inherits the rest.
-pub mod binding_shared_choices {
-    use cgp::prelude::*;
-
-    cgp_namespace! { new AppNamespace {} }
-
-    #[cgp_component(Greeter)]
-    #[prefix(@app in AppNamespace)]
     pub trait CanGreet {
         fn greet(&self) -> String;
     }
 
     #[cgp_component(Farewell)]
-    #[prefix(@app in AppNamespace)]
-    pub trait CanSayGoodbye {
-        fn goodbye(&self) -> String;
+    pub trait CanSayFarewell {
+        fn say_farewell(&self) -> String;
     }
 
-    #[cgp_impl(new GreetHello)]
+    #[cgp_component(Announcer)]
+    pub trait CanAnnounce {
+        fn announce(&self) -> String;
+    }
+
+    // The page names these providers and does not show them.
+    #[cgp_impl(new GreetLoudly)]
     impl Greeter {
         fn greet(&self) -> String {
-            "Hello!".to_owned()
+            "HELLO!".to_owned()
         }
     }
 
@@ -212,27 +36,120 @@ pub mod binding_shared_choices {
 
     #[cgp_impl(new SayGoodbye)]
     impl Farewell {
-        fn goodbye(&self) -> String {
+        fn say_farewell(&self) -> String {
             "Goodbye!".to_owned()
         }
     }
 
-    cgp_namespace! {
-        new AppDefaults: AppNamespace {
-            @app.FarewellComponent: SayGoodbye,
+    #[cgp_impl(new AnnounceNews)]
+    impl Announcer {
+        fn announce(&self) -> String {
+            "news".to_owned()
         }
     }
 
     pub struct App;
+
     pub struct TestApp;
+
+    delegate_components! {
+        App {
+            GreeterComponent: GreetLoudly,
+            FarewellComponent: SayGoodbye,
+            AnnouncerComponent: AnnounceNews,
+        }
+    }
+
+    delegate_components! {
+        TestApp {
+            GreeterComponent: GreetQuietly,
+            FarewellComponent: SayGoodbye,
+            AnnouncerComponent: AnnounceNews,
+        }
+    }
+
+    check_components! {
+        App {
+            [GreeterComponent, FarewellComponent, AnnouncerComponent],
+        }
+    }
+
+    check_components! {
+        TestApp {
+            [GreeterComponent, FarewellComponent, AnnouncerComponent],
+        }
+    }
+}
+
+/// ## A table that contexts join, and the sections that use it
+pub mod a_table_that_contexts_join {
+    use cgp::prelude::*;
+
+    #[cgp_component(Greeter)]
+    #[prefix(@app in DefaultNamespace)]
+    pub trait CanGreet {
+        fn greet(&self) -> String;
+    }
+
+    #[cgp_component(Farewell)]
+    #[prefix(@app in DefaultNamespace)]
+    pub trait CanSayFarewell {
+        fn say_farewell(&self) -> String;
+    }
+
+    #[cgp_component(Announcer)]
+    #[prefix(@app in DefaultNamespace)]
+    pub trait CanAnnounce {
+        fn announce(&self) -> String;
+    }
+
+    // The page names these providers and does not show them.
+    #[cgp_impl(new GreetLoudly)]
+    impl Greeter {
+        fn greet(&self) -> String {
+            "HELLO!".to_owned()
+        }
+    }
+
+    #[cgp_impl(new GreetQuietly)]
+    impl Greeter {
+        fn greet(&self) -> String {
+            "hello".to_owned()
+        }
+    }
+
+    #[cgp_impl(new SayGoodbye)]
+    impl Farewell {
+        fn say_farewell(&self) -> String {
+            "Goodbye!".to_owned()
+        }
+    }
+
+    #[cgp_impl(new AnnounceNews)]
+    impl Announcer {
+        fn announce(&self) -> String {
+            "news".to_owned()
+        }
+    }
+
+    cgp_namespace! {
+        new AppDefaults: DefaultNamespace {
+            @app.FarewellComponent: SayGoodbye,
+            @app.AnnouncerComponent: AnnounceNews,
+        }
+    }
+
+    pub struct App;
 
     delegate_components! {
         App {
             namespace AppDefaults;
 
-            @app.GreeterComponent: GreetHello,
+            @app.GreeterComponent: GreetLoudly,
         }
     }
+
+    pub struct TestApp;
 
     delegate_components! {
         TestApp {
@@ -242,93 +159,9 @@ pub mod binding_shared_choices {
         }
     }
 
-    mod check_app {
-        use super::*;
-        check_components! { App { GreeterComponent, FarewellComponent } }
-    }
-
-    mod check_test_app {
-        use super::*;
-        check_components! { TestApp { GreeterComponent, FarewellComponent } }
-    }
-
-    #[test]
-    fn the_contexts_differ_by_one_line() {
-        assert_eq!(App.greet(), "Hello!");
-        assert_eq!(TestApp.greet(), "hello");
-
-        assert_eq!(App.goodbye(), "Goodbye!");
-        assert_eq!(TestApp.goodbye(), "Goodbye!");
-    }
-}
-
-/// ## Overriding a bound entry
-///
-/// The rule that decides how a namespace is designed, and the error it produces when broken. Both
-/// blocks are rejected.
-///
-/// A context re-wiring a key its namespace binds:
-///
-/// Rejected snippet — trybuild fixture `tests/compile_fail/concepts/namespaces_a_bound_entry_is_not_overridable_1.rs`.
-///
-/// And a child namespace redefining a key it inherits:
-///
-/// Rejected snippet — trybuild fixture `tests/compile_fail/concepts/namespaces_a_bound_entry_is_not_overridable_2.rs`.
-pub mod overriding_a_bound_entry {}
-
-/// ## One namespace per configuration
-///
-/// The arrangement the rule above points to: the base describes the structure and binds nothing
-/// that varies, and each inheriting namespace binds one configuration.
-pub mod one_namespace_per_configuration {
-    use cgp::prelude::*;
-
-    cgp_namespace! { new AppNamespace {} }
-
-    #[cgp_component(Greeter)]
-    #[prefix(@app in AppNamespace)]
-    pub trait CanGreet {
-        fn greet(&self) -> String;
-    }
-
-    #[cgp_component(Farewell)]
-    #[prefix(@app in AppNamespace)]
-    pub trait CanSayGoodbye {
-        fn goodbye(&self) -> String;
-    }
-
-    #[cgp_impl(new GreetHello)]
-    impl Greeter {
-        fn greet(&self) -> String {
-            "Hello!".to_owned()
-        }
-    }
-
-    #[cgp_impl(new GreetQuietly)]
-    impl Greeter {
-        fn greet(&self) -> String {
-            "hello".to_owned()
-        }
-    }
-
-    #[cgp_impl(new SayGoodbye)]
-    impl Farewell {
-        fn goodbye(&self) -> String {
-            "Goodbye!".to_owned()
-        }
-    }
-
-    // Shared structure. The greeter path is deliberately left open.
-    cgp_namespace! {
-        new AppDefaults: AppNamespace {
-            @app.FarewellComponent: SayGoodbye,
-        }
-    }
-
-    // One configuration each, binding the open path rather than overriding a bound one.
     cgp_namespace! {
         new ProductionDefaults: AppDefaults {
-            @app.GreeterComponent: GreetHello,
+            @app.GreeterComponent: GreetLoudly,
         }
     }
 
@@ -338,42 +171,150 @@ pub mod one_namespace_per_configuration {
         }
     }
 
-    pub struct App;
-    pub struct TestApp;
+    // The page describes these two and does not show them.
+    delegate_components! {
+        new AppComponents {
+            GreeterComponent: GreetQuietly,
+            FarewellComponent: SayGoodbye,
+            AnnouncerComponent: AnnounceNews,
+        }
+    }
+
+    pub struct ProductionApp;
 
     delegate_components! {
-        App {
+        ProductionApp {
             namespace ProductionDefaults;
         }
     }
 
+    pub struct SmallApp;
+
     delegate_components! {
-        TestApp {
-            namespace TestDefaults;
+        SmallApp {
+            namespace DefaultNamespace;
+
+            @app: AppComponents,
         }
     }
 
-    mod check_app {
-        use super::*;
-        check_components! { App { GreeterComponent, FarewellComponent } }
+    check_components! {
+        App {
+            [GreeterComponent, FarewellComponent, AnnouncerComponent],
+        }
     }
 
-    mod check_test_app {
-        use super::*;
-        check_components! { TestApp { GreeterComponent, FarewellComponent } }
+    check_components! {
+        TestApp {
+            [GreeterComponent, FarewellComponent, AnnouncerComponent],
+        }
+    }
+
+    check_components! {
+        ProductionApp {
+            [GreeterComponent, FarewellComponent, AnnouncerComponent],
+        }
+    }
+
+    check_components! {
+        SmallApp {
+            [GreeterComponent, FarewellComponent, AnnouncerComponent],
+        }
     }
 
     #[test]
-    fn a_context_is_now_one_line() {
-        assert_eq!(App.greet(), "Hello!");
-        assert_eq!(TestApp.greet(), "hello");
-        assert_eq!(App.goodbye(), "Goodbye!");
+    fn the_contexts_differ_in_one_entry() {
+        assert_eq!(
+            (App.greet(), TestApp.greet()),
+            ("HELLO!".to_owned(), "hello".to_owned())
+        );
+        assert_eq!(App.say_farewell(), TestApp.say_farewell());
+        assert_eq!(ProductionApp.greet(), "HELLO!");
+        assert_eq!(SmallApp.announce(), "news");
     }
 }
 
-/// ## Presets and per-type dispatch
-///
-/// A shorter path key and a longer key beneath it overlap:
-///
-/// Rejected snippet — trybuild fixture `tests/compile_fail/concepts/namespaces_presets_and_per_type_dispatch.rs`.
-pub mod presets_and_per_type_dispatch {}
+/// ## One entry for a whole path: an entry for each type
+pub mod an_entry_for_each_type {
+    use cgp::prelude::*;
+
+    #[cgp_component(Shower)]
+    #[prefix(@app in DefaultNamespace)]
+    pub trait CanShow<Value> {
+        fn show(&self, value: &Value) -> String;
+    }
+
+    pub struct ReportApp;
+
+    delegate_components! {
+        ReportApp {
+            namespace DefaultNamespace;
+
+            @app.ShowerComponent.String: ShowText,
+            @app.ShowerComponent.u64: ShowNumber,
+        }
+    }
+
+    // The page names these providers and does not show them.
+    #[cgp_impl(new ShowText)]
+    impl Shower<String> {
+        fn show(&self, value: &String) -> String {
+            value.clone()
+        }
+    }
+
+    #[cgp_impl(new ShowNumber)]
+    impl Shower<u64> {
+        fn show(&self, value: &u64) -> String {
+            value.to_string()
+        }
+    }
+
+    #[cgp_component(Formatter)]
+    pub trait CanFormat<Value> {
+        fn format(&self, value: &Value) -> String;
+    }
+
+    #[cgp_impl(new FormatText)]
+    impl Formatter<String> {
+        fn format(&self, value: &String) -> String {
+            value.clone()
+        }
+    }
+
+    #[cgp_impl(new FormatNumber)]
+    impl Formatter<u64> {
+        fn format(&self, value: &u64) -> String {
+            value.to_string()
+        }
+    }
+
+    pub struct Encoder;
+
+    delegate_components! {
+        Encoder {
+            open FormatterComponent;
+
+            @FormatterComponent.String: FormatText,
+            @FormatterComponent.u64: FormatNumber,
+        }
+    }
+
+    check_components! {
+        ReportApp {
+            ShowerComponent: [String, u64],
+        }
+    }
+
+    check_components! {
+        Encoder {
+            FormatterComponent: [String, u64],
+        }
+    }
+
+    #[test]
+    fn each_type_has_its_provider() {
+        assert_eq!(ReportApp.show(&5), "5");
+        assert_eq!(Encoder.format(&"text".to_owned()), "text");
+    }
+}

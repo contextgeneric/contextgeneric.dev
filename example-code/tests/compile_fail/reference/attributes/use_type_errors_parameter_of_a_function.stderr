@@ -1,0 +1,5 @@
+error[E0207]: the type parameter `Error` is not constrained by the impl trait, self type, or predicates
+ --> tests/compile_fail/reference/attributes/use_type_errors_parameter_of_a_function.rs:8:12
+  |
+8 | pub fn run<Error>(&self, error: Error) {
+  |            ^^^^^ unconstrained type parameter

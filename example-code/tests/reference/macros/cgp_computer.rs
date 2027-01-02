@@ -1,296 +1,222 @@
-//! Code from `docs/reference/macros/cgp_computer.md` — *`#[cgp_computer]`*.
+//! Code from `docs/reference/handlers/components/cgp_computer.md` — *`#[cgp_computer]`*.
 //!
-//! The snippets the page rejects live under `tests/compile_fail/reference/macros/`.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/macros/`.
 
-/// ## Usage
-///
-/// The default and the explicit provider name, in separate modules since both define `add`, and the
-/// default for a raw function name.
-pub mod usage {
-    pub mod default_name {
-        use core::marker::PhantomData;
-
-        use cgp::extra::handler::Computer;
-        use cgp::prelude::*;
-
-        #[cgp_computer]
-        fn add(a: u64, b: u64) -> u64 {
-            a + b
-        }
-
-        #[test]
-        fn the_provider_is_named_after_the_function() {
-            assert_eq!(Add::compute(&(), PhantomData::<()>, (1, 2)), 3);
-        }
-    }
-
-    /// A destructuring parameter and an omitted return type, which the page states in prose.
-    pub mod patterns_and_unit_output {
-        use core::marker::PhantomData;
-
-        use cgp::extra::handler::Computer;
-        use cgp::prelude::*;
-
-        #[cgp_computer]
-        fn sum_pair((a, b): (u64, u64)) -> u64 {
-            a + b
-        }
-
-        #[cgp_computer]
-        fn log_value(_value: u64) {}
-
-        #[test]
-        fn only_the_types_are_read() {
-            assert_eq!(SumPair::compute(&(), PhantomData::<()>, (1, 2)), 3);
-            let () = LogValue::compute(&(), PhantomData::<()>, 5);
-        }
-    }
-
-    pub mod explicit_name {
-        use core::marker::PhantomData;
-
-        use cgp::extra::handler::Computer;
-        use cgp::prelude::*;
-
-        #[cgp_computer(MyAdder)]
-        fn add(a: u64, b: u64) -> u64 {
-            a + b
-        }
-
-        #[test]
-        fn the_argument_names_the_provider() {
-            assert_eq!(MyAdder::compute(&(), PhantomData::<()>, (1, 2)), 3);
-        }
-    }
-
-    /// A raw function name, which the page says loses its `r#`: `r#type` names `Type`.
-    pub mod raw_name {
-        use core::marker::PhantomData;
-
-        use cgp::extra::handler::Computer;
-        use cgp::prelude::*;
-
-        #[cgp_computer]
-        fn r#type(value: u64) -> u64 {
-            value + 1
-        }
-
-        #[test]
-        fn the_raw_prefix_is_dropped() {
-            assert_eq!(Type::compute(&(), PhantomData::<()>, 1), 2);
-        }
-    }
-}
-
-/// ### What the two axes select
-///
-/// One function per row of the table, each checked through the member its bundle makes fallible
-/// or async.
-pub mod what_the_two_axes_select {
-    use core::marker::PhantomData;
-
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::extra::handler::{AsyncComputer, Computer, Handler, TryComputer};
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::handler::{CanCompute, ComputerComponent};
     use cgp::prelude::*;
 
     #[cgp_computer]
-    fn double(value: u64) -> u64 {
-        value * 2
-    }
-
-    #[cgp_computer]
-    fn halve(value: u64) -> Result<u64, String> {
-        if value % 2 == 0 {
-            Ok(value / 2)
-        } else {
-            Err("odd".to_owned())
-        }
-    }
-
-    #[cgp_computer]
-    async fn triple(value: u64) -> u64 {
-        value * 3
-    }
-
-    #[cgp_computer]
-    async fn third(value: u64) -> Result<u64, String> {
-        if value % 3 == 0 {
-            Ok(value / 3)
-        } else {
-            Err("indivisible".to_owned())
-        }
+    pub fn mean(low: f64, high: f64) -> f64 {
+        (low + high) / 2.0
     }
 
     pub struct App;
 
     delegate_components! {
         App {
-            ErrorTypeProviderComponent: UseType<String>,
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent: Mean,
         }
     }
 
+    pub fn daily_mean(low: f64, high: f64) -> f64 {
+        App.compute(PhantomData::<()>, (low, high))
+    }
+
     #[test]
-    fn each_row_picks_its_base_and_bundle() {
-        let code = PhantomData::<()>;
-        assert_eq!(Double::compute(&App, code, 4), 8);
-        assert_eq!(Double::try_compute(&App, code, 4), Ok(8));
-        assert_eq!(Halve::compute(&App, code, 3), Err("odd".to_owned()));
-        assert_eq!(Halve::try_compute(&App, code, 3), Err("odd".to_owned()));
+    fn the_provider_and_the_function_agree() {
+        assert_eq!(daily_mean(4.0, 11.0), 7.5);
+        assert_eq!(mean(4.0, 11.0), 7.5);
+    }
+}
+
+/// ## Forms: names, inputs, and generic parameters.
+pub mod forms {
+    use core::str::FromStr;
+
+    use cgp::extra::handler::Computer;
+    use cgp::prelude::*;
+
+    pub struct Circle(pub f64);
+
+    #[cgp_computer(MakeCircle)]
+    pub fn circle(radius: f64) -> Circle {
+        Circle(radius)
+    }
+
+    #[cgp_computer]
+    pub fn one() -> u8 {
+        1
+    }
+
+    #[cgp_computer]
+    pub fn sum((a, b): (u8, u8)) -> u8 {
+        a + b
+    }
+
+    #[cgp_computer]
+    pub fn parse<T: FromStr>(text: String, _target: PhantomData<T>) -> Option<T> {
+        text.parse().ok()
+    }
+
+    #[test]
+    fn each_form_computes() {
+        assert_eq!(MakeCircle::compute(&(), PhantomData::<()>, 1.0).0, 1.0);
+        assert_eq!(One::compute(&(), PhantomData::<()>, ()), 1);
+        assert_eq!(Sum::compute(&(), PhantomData::<()>, (1, 2)), 3);
         assert_eq!(
-            futures::executor::block_on(Triple::compute_async(&App, code, 2)),
-            6
-        );
-        assert_eq!(
-            futures::executor::block_on(Third::handle(&App, code, 4)),
-            Err("indivisible".to_owned())
+            Parse::compute(&(), PhantomData::<()>, ("7".to_owned(), PhantomData::<u8>)),
+            Some(7)
         );
     }
 }
 
-/// ## Examples
-///
-/// The page's `add` called through all four shapes, the fallible variant, and the generic one.
-pub mod examples {
-    use core::marker::PhantomData;
-
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::extra::handler::{AsyncComputer, Computer, Handler, TryComputer};
+/// ### Fallible functions, and an error that counts as a success.
+pub mod fallible_functions {
+    use cgp::extra::handler::{CanCompute, CanTryCompute, ComputerComponent, TryComputerComponent};
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
     #[cgp_computer]
-    fn add(a: u64, b: u64) -> u64 {
-        a + b
+    pub fn checked_mean(low: f64, high: f64) -> Result<f64, anyhow::Error> {
+        anyhow::ensure!(low <= high, "{low} is above {high}");
+
+        Ok((low + high) / 2.0)
     }
+
+    #[cgp_computer]
+    pub fn parse(text: String) -> anyhow::Result<f64> {
+        Ok(text.trim().parse()?)
+    }
+
+    pub struct Checked;
+    pub struct Hidden;
 
     pub struct App;
 
     delegate_components! {
         App {
-            ErrorTypeProviderComponent: UseType<String>,
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.ComputerComponent: CheckedMean,
+            @cgp.extra.handler.TryComputerComponent.Checked: CheckedMean,
+            @cgp.extra.handler.TryComputerComponent.Hidden: Parse,
         }
     }
 
-    pub fn demo() {
-        // All four are answered by the single `add` definition.
-        assert_eq!(Add::compute(&App, PhantomData::<()>, (1, 2)), 3);
-        assert_eq!(Add::try_compute(&App, PhantomData::<()>, (1, 2)), Ok(3));
-
-        // These futures resolve to 3 and Ok(3).
-        let _future = Add::compute_async(&App, PhantomData::<()>, (1, 2));
-        let _future = Add::handle(&App, PhantomData::<()>, (1, 2));
-    }
-
     #[test]
-    fn one_function_answers_every_shape() {
-        demo();
-        assert_eq!(Add::compute(&App, PhantomData::<()>, (1, 2)), 3);
-        assert_eq!(Add::try_compute(&App, PhantomData::<()>, (1, 2)), Ok(3));
-        assert_eq!(
-            futures::executor::block_on(Add::compute_async(&App, PhantomData::<()>, (1, 2))),
-            3
-        );
-        assert_eq!(
-            futures::executor::block_on(Add::handle(&App, PhantomData::<()>, (1, 2))),
-            Ok(3)
-        );
-    }
+    fn one_error_is_a_failure() {
+        let error = App
+            .try_compute(PhantomData::<Checked>, (2.0, 1.0))
+            .unwrap_err();
 
-    #[cgp_computer]
-    fn add_with_error(a: u64, b: u64) -> Result<u64, String> {
-        a.checked_add(b).ok_or_else(|| "Overflow".to_string())
-    }
-
-    #[test]
-    fn the_fallible_forms_propagate_the_error() {
-        assert_eq!(
-            AddWithError::try_compute(&App, PhantomData::<()>, (u64::MAX, 1)),
-            Err("Overflow".to_owned())
+        assert_eq!(error.to_string(), "2 is above 1");
+        assert!(App.compute(PhantomData::<()>, (2.0, 1.0)).is_err());
+        assert!(
+            App.try_compute(PhantomData::<Hidden>, "warm".to_owned())
+                .unwrap()
+                .is_err()
         );
-        assert_eq!(
-            futures::executor::block_on(AddWithError::handle(
-                &App,
-                PhantomData::<()>,
-                (u64::MAX, 1)
-            )),
-            Err("Overflow".to_owned())
-        );
-    }
-
-    #[cgp_computer]
-    pub fn add_generic<T: core::ops::Add<Output = T>>(a: T, b: T) -> T {
-        a + b
-    }
-
-    #[test]
-    fn the_generic_provider_covers_each_type() {
-        assert_eq!(AddGeneric::compute(&App, PhantomData::<()>, (1u8, 2u8)), 3);
-        assert_eq!(AddGeneric::compute(&App, PhantomData::<()>, (1.5f64, 2.0f64)), 3.5);
     }
 }
 
-/// ## Under the hood
-///
-/// The `add` provider whose impl and wiring the page lists, checked with
-/// `cargo cgp expand --item reference::macros::cgp_computer::under_the_hood`, and the reference
-/// parameter the page describes in prose.
-pub mod under_the_hood {
+/// ### The components that it serves.
+pub mod the_components_that_it_serves {
     use core::fmt::Display;
-    use core::marker::PhantomData;
 
-    use cgp::extra::handler::{Computer, ComputerRef};
+    use cgp::extra::handler::{
+        AsyncComputerComponent, AsyncComputerRefComponent, ComputerComponent, ComputerRefComponent,
+        HandlerComponent, HandlerRefComponent, TryComputerComponent, TryComputerRefComponent,
+    };
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
     #[cgp_computer]
-    fn add(a: u64, b: u64) -> u64 {
-        a + b
-    }
-
-    #[cgp_computer]
-    fn to_string_ref<V: Display>(value: &V) -> String {
+    pub fn show<T: Display>(value: T) -> String {
         value.to_string()
     }
 
-    #[test]
-    fn the_reference_input_serves_the_ref_component() {
-        assert_eq!(ToStringRef::compute(&(), PhantomData::<()>, &7), "7");
-        assert_eq!(ToStringRef::compute_ref(&(), PhantomData::<()>, &7), "7");
-        assert_eq!(Add::compute(&(), PhantomData::<()>, (1, 2)), 3);
+    #[cgp_computer]
+    pub async fn size(text: &str) -> usize {
+        text.len()
+    }
+
+    #[cgp_computer]
+    pub fn widen<T: Into<u64> + Copy>(value: &T) -> u64 {
+        (*value).into()
+    }
+
+    pub struct Sync;
+
+    delegate_components! {
+        Sync {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler: Show,
+        }
+    }
+
+    check_components! {
+        Sync {
+            [
+                ComputerComponent,
+                ComputerRefComponent,
+                TryComputerComponent,
+                TryComputerRefComponent,
+                AsyncComputerComponent,
+                AsyncComputerRefComponent,
+                HandlerComponent,
+                HandlerRefComponent,
+            ]: ((), u64),
+        }
+    }
+
+    pub struct Async;
+
+    delegate_components! {
+        Async {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler: Size,
+        }
+    }
+
+    check_components! {
+        Async {
+            [AsyncComputerComponent, HandlerComponent]: <'a> ((), &'a str),
+            [AsyncComputerRefComponent, HandlerRefComponent]: ((), str),
+        }
+    }
+
+    pub struct Wide;
+
+    delegate_components! {
+        Wide {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerRefComponent: Widen,
+        }
+    }
+
+    check_components! {
+        Wide {
+            ComputerRefComponent: ((), u8),
+        }
     }
 }
 
-/// ## Common mistakes
-///
-/// The compiling half of the `Result` detection entry: a fully qualified `Result` is not
-/// recognised, so the value bundle is wired and `try_compute` wraps the whole result in `Ok`.
-pub mod common_mistakes {
-    use core::marker::PhantomData;
-
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::extra::handler::TryComputer;
+/// ## Errors: the lifetime written out.
+pub mod errors {
     use cgp::prelude::*;
 
     #[cgp_computer]
-    fn checked_halve(value: u64) -> core::result::Result<u64, String> {
-        if value % 2 == 0 {
-            Ok(value / 2)
-        } else {
-            Err("odd".to_owned())
-        }
-    }
-
-    pub struct App;
-
-    delegate_components! {
-        App {
-            ErrorTypeProviderComponent: UseType<String>,
-        }
-    }
-
-    #[test]
-    fn a_qualified_result_is_treated_as_a_value() {
-        assert_eq!(
-            CheckedHalve::try_compute(&App, PhantomData::<()>, 3),
-            Ok(Err("odd".to_owned()))
-        );
+    pub fn first<'a>(text: &'a str) -> &'a str {
+        text
     }
 }

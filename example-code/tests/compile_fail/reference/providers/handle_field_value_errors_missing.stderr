@@ -1,0 +1,132 @@
+error[E0277]: the trait bound `MatchWithHandlers<Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, ShowTemperature>, Nil>>: Computer<App, (), Reading>` is not satisfied
+  --> tests/compile_fail/reference/providers/handle_field_value_errors_missing.rs:34:9
+   |
+34 |         ComputerComponent: ((), Reading),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `Computer<App, (), Reading>` is not implemented for `MatchWithHandlers<Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, ShowTemperature>, Nil>>`
+help: the trait `Computer<Context, Code, Input>` is conditionally implemented for `MatchWithHandlers<Handlers>`
+  --> $CARGO/cgp-dispatch-$VERSION/src/providers/with_handlers/match_with_handlers.rs
+  ::: $CARGO/cgp-dispatch-$VERSION/src/providers/with_handlers/match_with_handlers.rs
+   |
+   = note: unsatisfied requirement introduced here: `<PipeMonadic<OrElseMonadic, Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, ShowTemperature>, Nil>> as Computer<App, (), <Reading as HasExtractor>::Extractor>>::Output == Result<_, _>`
+   |
+   = note: unsatisfied requirement introduced here: `<PipeMonadic<OrElseMonadic, Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, ShowTemperature>, Nil>> as Computer<App, (), <Reading as HasExtractor>::Extractor>>::Output == Result<_, _>`
+   |
+   = note: unsatisfied requirement introduced here: `<PipeMonadic<OrElseMonadic, Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, ShowTemperature>, Nil>> as Computer<App, (), <Reading as HasExtractor>::Extractor>>::Output == Result<_, _>`
+   |
+   = note: unsatisfied requirement introduced here: `<PipeMonadic<OrElseMonadic, Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, ShowTemperature>, Nil>> as Computer<App, (), <Reading as HasExtractor>::Extractor>>::Output == Result<_, _>`
+   |
+   = note: unsatisfied requirement introduced here: `<PipeMonadic<OrElseMonadic, Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, ShowTemperature>, Nil>> as Computer<App, (), <Reading as HasExtractor>::Extractor>>::Output == Result<_, _>`
+   = note: required for `RedirectLookup<App, PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<cgp::macro_prelude::Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), Reading)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), Reading)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/handle_field_value_errors_missing.rs:32:1
+   |
+32 | / check_components! {
+33 | |     App {
+34 | |         ComputerComponent: ((), Reading),
+35 | |     }
+36 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, ShowTemperature>: Computer<App, (), __PartialReading<IsPresent>>` is not satisfied
+  --> tests/compile_fail/reference/providers/handle_field_value_errors_missing.rs:34:9
+   |
+34 |         ComputerComponent: ((), Reading),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `Computer<App, (), __PartialReading<IsPresent>>` is not implemented for `ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, ShowTemperature>`
+help: the trait `Computer<Context, Code, Input>` is conditionally implemented for `ExtractFieldAndHandle<Tag, Provider>`
+  --> $CARGO/cgp-dispatch-$VERSION/src/providers/field_matchers/extract_field.rs
+  ::: $CARGO/cgp-dispatch-$VERSION/src/providers/field_matchers/extract_field.rs
+   |
+   = note: unsatisfied requirement introduced here: `<ShowTemperature as Computer<App, (), cgp::macro_prelude::Field<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, f64>>>::Output == _`
+   |
+   = note: unsatisfied requirement introduced here: `<ShowTemperature as Computer<App, (), cgp::macro_prelude::Field<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, f64>>>::Output == _`
+   = note: required for `PipeMonadic<OrElseMonadic, Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, ShowTemperature>, Nil>>` to implement `Computer<App, (), __PartialReading<IsPresent>>`
+   = note: required for `MatchWithHandlers<Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, ShowTemperature>, Nil>>` to implement `IsProviderFor<ComputerComponent, App, ((), Reading)>`
+   = note: 1 redundant requirement hidden
+   = note: required for `RedirectLookup<App, PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<cgp::macro_prelude::Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), Reading)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), Reading)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/handle_field_value_errors_missing.rs:32:1
+   |
+32 | / check_components! {
+33 | |     App {
+34 | |         ComputerComponent: ((), Reading),
+35 | |     }
+36 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ShowTemperature: IsProviderFor<ComputerComponent, App, ((), cgp::macro_prelude::Field<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, f64>)>` is not satisfied
+  --> tests/compile_fail/reference/providers/handle_field_value_errors_missing.rs:34:9
+   |
+34 |         ComputerComponent: ((), Reading),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ComputerComponent, App, ((), cgp::macro_prelude::Field<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, f64>)>` is not implemented for `ShowTemperature`
+  --> tests/compile_fail/reference/providers/handle_field_value_errors_missing.rs:16:8
+   |
+16 | pub fn show_temperature(celsius: f64) -> String {
+   |        ^^^^^^^^^^^^^^^^
+   = help: `ShowTemperature` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, __Params__>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__>
+             IsProviderFor<ComputerComponent, __Context__, (__Code__, f64)>
+             IsProviderFor<ComputerRefComponent, __Context__, __Params__>
+             IsProviderFor<HandlerComponent, __Context__, __Params__>
+             IsProviderFor<HandlerRefComponent, __Context__, __Params__>
+             IsProviderFor<TryComputerComponent, __Context__, __Params__>
+             IsProviderFor<TryComputerRefComponent, __Context__, __Params__>
+   = note: required for `ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, ShowTemperature>` to implement `IsProviderFor<ComputerComponent, App, ((), __PartialReading<IsPresent>)>`
+   = note: 3 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<cgp::macro_prelude::Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), Reading)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), Reading)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/handle_field_value_errors_missing.rs:32:1
+   |
+32 | / check_components! {
+33 | |     App {
+34 | |         ComputerComponent: ((), Reading),
+35 | |     }
+36 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ShowTemperature: DelegateComponent<ComputerComponent>` is not satisfied
+  --> tests/compile_fail/reference/providers/handle_field_value_errors_missing.rs:34:9
+   |
+34 |         ComputerComponent: ((), Reading),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<ComputerComponent>` is not implemented for `ShowTemperature`
+  --> tests/compile_fail/reference/providers/handle_field_value_errors_missing.rs:16:8
+   |
+16 | pub fn show_temperature(celsius: f64) -> String {
+   |        ^^^^^^^^^^^^^^^^
+   = help: `ShowTemperature` implements trait `DelegateComponent<Key>`:
+             DelegateComponent<AsyncComputerComponent>
+             DelegateComponent<AsyncComputerRefComponent>
+             DelegateComponent<ComputerRefComponent>
+             DelegateComponent<HandlerComponent>
+             DelegateComponent<HandlerRefComponent>
+             DelegateComponent<TryComputerComponent>
+             DelegateComponent<TryComputerRefComponent>
+   = note: required for `ShowTemperature` to implement `Computer<App, (), cgp::macro_prelude::Field<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, f64>>`
+   = note: required for `ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, ShowTemperature>` to implement `IsProviderFor<ComputerComponent, App, ((), __PartialReading<IsPresent>)>`
+   = note: 3 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<cgp::macro_prelude::Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), Reading)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), Reading)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/handle_field_value_errors_missing.rs:32:1
+   |
+32 | / check_components! {
+33 | |     App {
+34 | |         ComputerComponent: ((), Reading),
+35 | |     }
+36 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

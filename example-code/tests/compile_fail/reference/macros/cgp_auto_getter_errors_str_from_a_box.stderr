@@ -1,0 +1,27 @@
+error[E0599]: the method `name` exists for reference `&Person`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/macros/cgp_auto_getter_errors_str_from_a_box.rs:17:12
+   |
+12 | pub struct Person {
+   | ----------------- doesn't satisfy `<_ as HasField<Symbol<4, Chars<'n', Chars<'a', Chars<'m', Chars<'e', Nil>>>>>>>::Value = String` or `Person: HasName`
+...
+17 |     person.name()
+   |            ^^^^-- help: remove the arguments
+   |            |
+   |            field, not a method
+   |
+note: the following trait bounds were not satisfied:
+      `<&Person as cgp::macro_prelude::HasField<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>>::Value = String`
+      `<Person as cgp::macro_prelude::HasField<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>>::Value = String`
+  --> tests/compile_fail/reference/macros/cgp_auto_getter_errors_str_from_a_box.rs:6:1
+   |
+ 6 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+ 7 | pub trait HasName {
+   |           ^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `HasName` defines an item `name`, perhaps you need to implement it
+  --> tests/compile_fail/reference/macros/cgp_auto_getter_errors_str_from_a_box.rs:7:1
+   |
+ 7 | pub trait HasName {
+   | ^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)

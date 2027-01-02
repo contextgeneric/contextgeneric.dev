@@ -1,46 +1,40 @@
-//! Code from `docs/reference/traits/builder/finalize_build.md` — `FinalizeBuild`.
+//! Code from `docs/reference/extensible-data/builder-traits/finalize_build.md` — *`FinalizeBuild`*.
 //!
-//! Pins the Examples program: a generic finalize over any complete builder, including a fieldless
-//! record. The incomplete build is the `has_builder` trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::traits::BuildField;
-    use cgp::core::field::traits::FinalizeBuild;
-    use cgp::core::field::traits::HasBuilder;
+/// The example at the top of the page.
+pub mod example {
+    use cgp::core::field::traits::{BuildField, FinalizeBuild, HasBuilder};
     use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq, BuildField)]
+    #[derive(BuildField)]
     pub struct Person {
         pub first_name: String,
         pub last_name: String,
     }
 
-    #[derive(Debug, PartialEq, BuildField)]
-    pub struct Empty {}
-
-    pub fn assemble<Partial, Target>(partial: Partial) -> Target
+    pub fn finish_all<Partial>(partials: Vec<Partial>) -> Vec<Partial::Target>
     where
-        Partial: FinalizeBuild<Target = Target>,
+        Partial: FinalizeBuild,
     {
-        partial.finalize_build()
+        partials.into_iter().map(Partial::finalize_build).collect()
     }
 
-    pub fn demo() {
-        let person: Person = assemble(
+    pub fn family(first_names: Vec<String>, last_name: &str) -> Vec<Person> {
+        let partials = first_names.into_iter().map(|first_name| {
             Person::builder()
-                .build_field(PhantomData::<Symbol!("first_name")>, "Alice".to_owned())
-                .build_field(PhantomData::<Symbol!("last_name")>, "Chen".to_owned()),
-        );
-        assert_eq!(person.last_name, "Chen");
+                .build_field(PhantomData::<Symbol!("first_name")>, first_name)
+                .build_field(PhantomData::<Symbol!("last_name")>, last_name.to_owned())
+        });
 
-        // A fieldless record's builder is complete from the start.
-        let empty: Empty = assemble(Empty::builder());
-        assert_eq!(empty, Empty {});
+        finish_all(partials.collect())
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_family_is_finished() {
+        let family = family(vec!["Ada".to_owned(), "Byron".to_owned()], "King");
+
+        assert_eq!(family[1].first_name, "Byron");
+        assert_eq!(family[0].last_name, "King");
     }
 }

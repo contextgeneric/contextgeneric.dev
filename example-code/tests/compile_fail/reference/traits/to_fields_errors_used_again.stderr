@@ -1,0 +1,13 @@
+error[E0382]: use of moved value: `config`
+  --> tests/compile_fail/reference/traits/to_fields_errors_used_again.rs:16:31
+   |
+13 | pub fn into_parts(config: Config) -> (String, u16) {
+   |                   ------ move occurs because `config` has type `Config`, which does not implement the `Copy` trait
+14 |     let Cons(host, Cons(port, Nil)) = config.to_fields();
+   |                                              ----------- `config` moved due to this method call
+15 |
+16 |     (host.value, port.value + config.port)
+   |                               ^^^^^^^^^^^ value used here after move
+   |
+note: `cgp::macro_prelude::ToFields::to_fields` takes ownership of the receiver `self`, which moves `config`
+  --> $CARGO/cgp-field-$VERSION/src/traits/to_fields.rs

@@ -105,9 +105,8 @@ are two ways, and the choice depends on who makes the nested call:
   [`DeserializeWithContext`](../reference/types/deserialize_with_context.md) seed to
   `next_element_seed` or `next_value_seed`.
 
-When the nested type depends on the lifetime of a borrow, as an iterator's items do, write the
-requirement as a higher-ranked bound in the `where` clause, `Self: for<'a> CanSerializeValue<…>`,
-since `#[uses]` does not express one.
+When the nested type depends on the lifetime of a borrow, as an iterator's items do, declare the
+requirement as a higher-ranked bound, `#[uses(for<'a> CanSerializeValue<…>)]`.
 
 **Never ask the context for the type you are handling.** A provider for `String` that asks the
 context to serialize a `String` depends on itself, and the context fails to compile. When a provider

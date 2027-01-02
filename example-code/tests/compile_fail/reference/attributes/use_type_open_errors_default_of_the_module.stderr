@@ -1,0 +1,22 @@
+error[E0107]: type alias takes 3 generic arguments but 2 generic arguments were supplied
+  --> tests/compile_fail/reference/attributes/use_type_open_errors_default_of_the_module.rs:28:23
+   |
+27 | #[cgp_fn]
+   | ---------
+28 | #[use_type(Tags.{open Tagged<V>})]
+   |                       ^^^^^^ - supplied 2 generic arguments
+   |                       |
+   |                       expected 3 generic arguments
+   |
+note: type alias defined here, with 3 generic parameters: `Context`, `T`, `V`
+  --> tests/compile_fail/reference/attributes/use_type_open_errors_default_of_the_module.rs:19:16
+   |
+12 | #[generics(T = u8)]
+   |            -
+...
+19 |     pub struct Tagged<V> {
+   |                ^^^^^^ -
+help: add missing generic argument
+   |
+28 | #[use_type(Tags.{open Tagged<V, V>})]
+   |                               +++

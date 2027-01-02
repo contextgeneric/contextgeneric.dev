@@ -1,65 +1,91 @@
-//! Code from `docs/reference/traits/type-level/transform_map.md` — `TransformMap`.
+//! Code from `docs/reference/extensible-data/maps/transform_map.md` — *`TransformMap`*.
 //!
-//! Pins the Examples program: a transform marker with one impl per source state, applied to a
-//! builder whose fields are present and absent. A transform missing a source state is a trybuild
-//! fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::impls::IsNothing;
-    use cgp::core::field::impls::IsOptional;
-    use cgp::core::field::impls::IsPresent;
-    use cgp::core::field::traits::BuildField;
-    use cgp::core::field::traits::FinalizeBuild;
-    use cgp::core::field::traits::HasBuilder;
-    use cgp::core::field::traits::{TransformMap, TransformMapFields};
-    use cgp::prelude::*;
+/// The two examples at the top of the page.
+pub mod example {
+    use cgp::core::field::impls::{IsNothing, IsPresent};
+    use cgp::core::field::traits::TransformMap;
 
-    pub struct FillDefaults;
+    pub trait Fallback {
+        fn fallback() -> Self;
+    }
 
-    impl<T> TransformMap<IsPresent, IsPresent, T> for FillDefaults {
+    pub struct FillFallback;
+
+    impl<T> TransformMap<IsPresent, IsPresent, T> for FillFallback {
         fn transform_mapped(value: T) -> T {
             value
         }
     }
 
-    impl<T: Default> TransformMap<IsNothing, IsPresent, T> for FillDefaults {
+    impl<T: Fallback> TransformMap<IsNothing, IsPresent, T> for FillFallback {
         fn transform_mapped(_value: ()) -> T {
-            T::default()
+            T::fallback()
         }
     }
 
-    impl<T: Default> TransformMap<IsOptional, IsPresent, T> for FillDefaults {
-        fn transform_mapped(value: Option<T>) -> T {
-            value.unwrap_or_default()
-        }
-    }
+    use cgp::core::field::traits::{BuildField, FinalizeBuild, HasBuilder, TransformMapFields};
+    use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq, CgpData)]
-    pub struct Config {
+    #[derive(CgpData)]
+    pub struct Server {
+        pub host: String,
         pub port: u16,
-        pub verbose: bool,
     }
 
-    pub fn with_defaults() -> Config {
-        let partial = Config::builder().build_field(PhantomData::<Symbol!("port")>, 8080);
+    impl Fallback for String {
+        fn fallback() -> Self {
+            "localhost".to_owned()
+        }
+    }
 
-        TransformMapFields::<FillDefaults, IsPresent>::transform_map_fields(partial)
+    impl Fallback for u16 {
+        fn fallback() -> Self {
+            8080
+        }
+    }
+
+    pub fn local(port: u16) -> Server {
+        let partial = Server::builder().build_field(PhantomData::<Symbol!("port")>, port);
+
+        TransformMapFields::<FillFallback, IsPresent>::transform_map_fields(partial)
             .finalize_build()
     }
 
-    pub fn demo() {
-        assert_eq!(
-            with_defaults(),
-            Config {
-                port: 8080,
-                verbose: false,
-            }
-        );
+    #[test]
+    fn the_host_is_filled() {
+        let server = local(80);
+
+        assert_eq!(server.host, "localhost");
+        assert_eq!(server.port, 80);
+        assert_eq!(<u16 as Fallback>::fallback(), 8080);
+    }
+}
+
+/// ## Forms: the third impl, for an optional builder.
+pub mod forms {
+    use cgp::core::field::impls::{IsOptional, IsPresent};
+    use cgp::core::field::traits::{FinalizeBuild, TransformMap, TransformMapFields};
+    use cgp::extra::field::impls::{HasOptionalBuilder, SetOptional};
+    use cgp::prelude::*;
+
+    use super::example::{Fallback, FillFallback, Server};
+
+    impl<T: Fallback> TransformMap<IsOptional, IsPresent, T> for FillFallback {
+        fn transform_mapped(value: Option<T>) -> T {
+            value.unwrap_or_else(T::fallback)
+        }
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_port_is_filled() {
+        let partial =
+            Server::optional_builder().set(PhantomData::<Symbol!("host")>, "a".to_owned());
+        let server = TransformMapFields::<FillFallback, IsPresent>::transform_map_fields(partial)
+            .finalize_build();
+
+        assert_eq!(server.host, "a");
+        assert_eq!(server.port, 8080);
     }
 }

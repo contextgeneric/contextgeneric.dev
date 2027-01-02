@@ -1,23 +1,25 @@
-//! Code from `docs/reference/providers/chain_getters.md` — *`ChainGetters`*.
+//! Code from `docs/reference/fields/chain_getters.md` — *`ChainGetters`*.
 //!
-//! Pins that a chain, wired as a getter provider through `WithProvider`, reaches a field on a nested
-//! inner context: `App` holds a `Config`, and the getter reads the `Config`'s `name`.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::component::WithProvider;
-    use cgp::core::field::impls::ChainGetters;
-    use cgp::core::field::impls::UseField;
+/// The example at the top of the page, and the table of ## Forms.
+pub mod example {
+    use cgp::core::field::impls::{ChainGetters, CopyField, UseField};
     use cgp::prelude::*;
 
-    #[cgp_getter]
-    pub trait HasName {
-        fn name(&self) -> &str;
+    type ConfigPort = ChainGetters<Product![
+        UseField<Symbol!("config")>,
+        UseField<Symbol!("port")>,
+    ]>;
+
+    #[cgp_fn]
+    pub fn port(&self, #[implicit(CopyField<ConfigPort>)] port: u16) -> u16 {
+        port
     }
 
     #[derive(HasField)]
     pub struct Config {
-        pub name: String,
+        pub port: u16,
     }
 
     #[derive(HasField)]
@@ -25,30 +27,28 @@ pub mod examples {
         pub config: Config,
     }
 
+    use cgp::core::component::WithProvider;
+
+    #[cgp_getter]
+    pub trait HasPort {
+        fn config_port(&self) -> &u16;
+    }
+
     delegate_components! {
         App {
-            NameGetterComponent: WithProvider<
-                ChainGetters<Product![
-                    UseField<Symbol!("config")>,
-                    UseField<Symbol!("name")>,
-                ]>,
-            >,
+            PortGetterComponent: WithProvider<ConfigPort>,
         }
     }
 
     check_components! {
         App {
-            NameGetterComponent,
+            PortGetterComponent,
         }
     }
 
-    pub fn demo() {
-        let app = App { config: Config { name: "test".to_owned() } };
-        assert_eq!(app.name(), "test");
-    }
-
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_nested_field_is_read() {
+        let app = App { config: Config { port: 80 } };
+        assert_eq!((app.port(), *app.config_port()), (80, 80));
     }
 }

@@ -1,0 +1,8 @@
+error[E0271]: type mismatch resolving `<__PartialMarker<IsNothing, IsNothing, IsNothing> as BuildField<Symbol<4, Chars<'t', Chars<'e', Chars<'x', Chars<'t', Nil>>>>>>>::Value == u8`
+  --> tests/compile_fail/reference/traits/can_build_from_errors_other_type.rs:23:23
+   |
+23 |     Marker::builder().build_from(label);
+   |                       ^^^^^^^^^^ expected `u8`, found `String`
+   |
+   = note: required for `Cons<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', Nil>>>>>, u8>, Nil>` to implement `cgp::cgp_core::cgp_field::impls::build_from::FieldsBuilder<__PartialLabel<IsPresent>, __PartialMarker<IsNothing, IsNothing, IsNothing>>`
+   = note: required for `__PartialMarker<IsNothing, IsNothing, IsNothing>` to implement `CanBuildFrom<Label>`

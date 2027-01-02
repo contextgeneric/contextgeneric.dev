@@ -1,0 +1,16 @@
+error[E0284]: type annotations needed for `((), __PartialPerson<_, IsNothing>)`
+  --> tests/compile_fail/reference/traits/update_field_errors_no_state.rs:15:9
+   |
+15 |     let (_old, _partial) =
+   |         ^^^^^^^^^^^^^^^^
+16 |         Person::builder().update_field(PhantomData::<Symbol!("first_name")>, "Ada".to_owned());
+   |                           ------------ type must be known at this point
+   |
+   = note: cannot satisfy `<_ as MapType>::Map<String> == String`
+   = note: the type must also implement `MapType`
+note: required by a bound in `update_field`
+  --> $CARGO/cgp-field-$VERSION/src/traits/update_field.rs
+help: consider giving this pattern a type, where the type for type parameter `M` is specified
+   |
+15 |     let (_old, _partial): (_, __PartialPerson<M, _>) =
+   |                         ++++++++++++++++++++++++++++

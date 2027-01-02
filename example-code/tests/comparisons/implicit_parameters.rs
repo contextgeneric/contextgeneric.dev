@@ -109,3 +109,46 @@ pub mod explicit_instance_selection {
         assert_eq!(AppB.encode(&bytes), vec![0xab]);
     }
 }
+
+/// ## Implicit arguments
+///
+/// The part that reads a field of an earlier argument.
+pub mod a_field_of_an_earlier_argument {
+    use cgp::prelude::*;
+
+    #[derive(HasField)]
+    pub struct Request {
+        pub user: String,
+        pub path: String,
+    }
+
+    #[cgp_fn]
+    pub fn describe_request(
+        &self,
+        request: &Request,
+        #[implicit(in request)] user: &str,
+        #[implicit] host: &str,
+    ) -> String {
+        format!("{user} asks {host} for {}", request.path)
+    }
+
+    #[derive(HasField)]
+    pub struct Server {
+        pub host: String,
+    }
+
+    #[test]
+    fn one_argument_comes_from_each_source() {
+        let server = Server {
+            host: "example.com".to_owned(),
+        };
+        let request = Request {
+            user: "ada".to_owned(),
+            path: "/home".to_owned(),
+        };
+        assert_eq!(
+            server.describe_request(&request),
+            "ada asks example.com for /home"
+        );
+    }
+}

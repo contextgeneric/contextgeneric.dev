@@ -1,44 +1,56 @@
-//! Code from `docs/reference/traits/optional/to_optional.md` — `ToOptional`.
+//! Code from `docs/reference/extensible-data/optional-fields/to_optional.md` — *`ToOptional`*.
 //!
-//! Pins the Examples program: a partly built core builder relaxed to optional, and a complete value
-//! relaxed by way of `into_builder`. Converting an already-optional builder is a trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::traits::BuildField;
-    use cgp::core::field::traits::HasBuilder;
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::traits::IntoBuilder;
-    use cgp::extra::field::impls::{FinalizeOptional, SetOptional, ToOptional};
+    use cgp::extra::field::impls::{FinalizeOptional, MissingField, SetOptional, ToOptional};
     use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq, CgpData)]
-    pub struct Context {
-        pub foo: String,
-        pub bar: u64,
+    #[derive(CgpData)]
+    pub struct Login {
+        pub host: String,
+        pub user: String,
     }
 
-    pub fn demo() {
-        // `foo` is set before the conversion and survives it as `Some`.
-        let context = Context::builder()
-            .build_field(PhantomData::<Symbol!("foo")>, "foo".to_owned())
-            .to_optional()
-            .set(PhantomData::<Symbol!("bar")>, 42)
-            .finalize_optional()
-            .unwrap();
-        assert_eq!(context.foo, "foo");
+    pub fn switch_user(login: Login, users: &[&str]) -> Result<Login, MissingField> {
+        let mut builder = login.into_builder().to_optional();
 
-        // Every field of a complete value becomes `Some`, so one can be overwritten.
-        let context = context
-            .into_builder()
-            .to_optional()
-            .set(PhantomData::<Symbol!("bar")>, 7)
-            .finalize_optional()
-            .unwrap();
-        assert_eq!(context.bar, 7);
+        for user in users {
+            builder = builder.set(PhantomData::<Symbol!("user")>, (*user).to_owned());
+        }
+
+        builder.finalize_optional()
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_last_user_counts() {
+        let Ok(login) = switch_user(
+            Login {
+                host: "a".to_owned(),
+                user: "ada".to_owned(),
+            },
+            &["b", "c"],
+        ) else {
+            panic!("both fields are set")
+        };
+
+        assert_eq!(login.user, "c");
+        assert_eq!(login.host, "a");
+    }
+
+    #[test]
+    fn no_user_keeps_the_login() {
+        assert!(
+            switch_user(
+                Login {
+                    host: "a".to_owned(),
+                    user: "ada".to_owned()
+                },
+                &[]
+            )
+            .is_ok_and(|login| login.user == "ada")
+        );
     }
 }

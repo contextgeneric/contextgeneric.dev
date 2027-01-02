@@ -1,0 +1,80 @@
+error[E0277]: the trait bound `RectangleArea: AreaCalculator<Rectangle>` is not satisfied
+  --> tests/compile_fail/concepts/check_traits_writing_a_check_trait.rs:31:26
+   |
+31 | impl CanUseRectangle for Rectangle {}
+   |                          ^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `AreaCalculator<Rectangle>` is not implemented for `RectangleArea`
+  --> tests/compile_fail/concepts/check_traits_writing_a_check_trait.rs:11:16
+   |
+11 | #[cgp_impl(new RectangleArea)]
+   |                ^^^^^^^^^^^^^
+help: the trait `AreaCalculator<__Context__>` is conditionally implemented for `RectangleArea`
+  --> tests/compile_fail/concepts/check_traits_writing_a_check_trait.rs:12:1
+   |
+11 |   #[cgp_impl(new RectangleArea)]
+   |   ------------------------------ unsatisfied requirement introduced here: `<CopyField as ValueGetter<Rectangle, Symbol<6, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>>::Value == f64`
+12 | / impl AreaCalculator {
+13 | |     fn area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
+14 | |         width * height
+15 | |     }
+16 | | }
+   | |_^
+note: required for `Rectangle` to implement `AreaCalculator<Rectangle>`
+  --> tests/compile_fail/concepts/check_traits_writing_a_check_trait.rs:6:1
+   |
+ 6 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `Rectangle` to implement `CanCalculateArea`
+  --> tests/compile_fail/concepts/check_traits_writing_a_check_trait.rs:6:1
+   |
+ 6 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 7 | pub trait CanCalculateArea {
+   |           ^^^^^^^^^^^^^^^^
+note: required by a bound in `CanUseRectangle`
+  --> tests/compile_fail/concepts/check_traits_writing_a_check_trait.rs:29:24
+   |
+29 | trait CanUseRectangle: CanCalculateArea {}
+   |                        ^^^^^^^^^^^^^^^^ required by this bound in `CanUseRectangle`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Rectangle: CanCalculateArea` is not satisfied
+  --> tests/compile_fail/concepts/check_traits_writing_a_check_trait.rs:31:26
+   |
+31 | impl CanUseRectangle for Rectangle {}
+   |                          ^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `HasField<Symbol<6, Chars<'h', Chars<'e', Chars<'i', Chars<'g', Chars<'h', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>` is not implemented for `Rectangle`
+      but trait `HasField<Symbol<5, Chars<'w', Chars<'i', Chars<'d', Chars<'t', Chars<'h', Nil>>>>>>>` is implemented for it
+  --> tests/compile_fail/concepts/check_traits_writing_a_check_trait.rs:20:9
+   |
+20 |     pub width: f64,
+   |         ^^^^^
+   = note: required for `UseContext` to implement `FieldGetter<Rectangle, Symbol<6, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>`
+   = note: required for `CopyField` to implement `ValueGetter<Rectangle, Symbol<6, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>`
+note: required for `RectangleArea` to implement `IsProviderFor<AreaCalculatorComponent, Rectangle>`
+  --> tests/compile_fail/concepts/check_traits_writing_a_check_trait.rs:11:1
+   |
+11 | #[cgp_impl(new RectangleArea)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: 1 redundant requirement hidden
+   = note: required for `Rectangle` to implement `IsProviderFor<AreaCalculatorComponent, Rectangle>`
+note: required for `Rectangle` to implement `AreaCalculator<Rectangle>`
+  --> tests/compile_fail/concepts/check_traits_writing_a_check_trait.rs:6:1
+   |
+ 6 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `Rectangle` to implement `CanCalculateArea`
+  --> tests/compile_fail/concepts/check_traits_writing_a_check_trait.rs:6:1
+   |
+ 6 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 7 | pub trait CanCalculateArea {
+   |           ^^^^^^^^^^^^^^^^
+note: required by a bound in `CanUseRectangle`
+  --> tests/compile_fail/concepts/check_traits_writing_a_check_trait.rs:29:24
+   |
+29 | trait CanUseRectangle: CanCalculateArea {}
+   |                        ^^^^^^^^^^^^^^^^ required by this bound in `CanUseRectangle`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)

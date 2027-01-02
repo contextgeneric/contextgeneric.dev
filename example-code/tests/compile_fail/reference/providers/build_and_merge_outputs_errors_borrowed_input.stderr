@@ -1,0 +1,60 @@
+error[E0277]: the trait bound `BuildAndMergeOutputs<Settings, Cons<RoofSensor, Cons<SmallDisplay, Nil>>>: IsProviderFor<ComputerRefComponent, App, ((), ())>` is not satisfied
+  --> tests/compile_fail/reference/providers/build_and_merge_outputs_errors_borrowed_input.rs:52:9
+   |
+52 |         ComputerRefComponent: ((), ()),
+   |         ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `IsProviderFor<ComputerRefComponent, App, ((), ())>` is not implemented for `BuildAndMergeOutputs<Settings, Cons<RoofSensor, Cons<SmallDisplay, Nil>>>`
+help: `BuildAndMergeOutputs<Output, Handlers>` implements trait `IsProviderFor<Component, Context, Params>`
+  --> $CARGO/cgp-dispatch-$VERSION/src/providers/builders/build_and_merge_outputs.rs
+   |
+   = note: `IsProviderFor<ComputerComponent, __Context__, __Params__>`
+  ::: $CARGO/cgp-dispatch-$VERSION/src/providers/builders/build_and_merge_outputs.rs
+   |
+   = note: `IsProviderFor<TryComputerComponent, __Context__, __Params__>`
+  ::: $CARGO/cgp-dispatch-$VERSION/src/providers/builders/build_and_merge_outputs.rs
+   |
+   = note: `IsProviderFor<HandlerComponent, __Context__, __Params__>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerRefComponent, Nil>>>>>` to implement `IsProviderFor<ComputerRefComponent, App, ((), ())>`
+   = note: required for `App` to implement `CanUseComponent<ComputerRefComponent, ((), ())>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/build_and_merge_outputs_errors_borrowed_input.rs:50:1
+   |
+50 | / check_components! {
+51 | |     App {
+52 | |         ComputerRefComponent: ((), ()),
+53 | |     }
+54 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `BuildAndMergeOutputs<Settings, Cons<RoofSensor, Cons<SmallDisplay, Nil>>>: DelegateComponent<ComputerRefComponent>` is not satisfied
+  --> tests/compile_fail/reference/providers/build_and_merge_outputs_errors_borrowed_input.rs:52:9
+   |
+52 |         ComputerRefComponent: ((), ()),
+   |         ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `DelegateComponent<ComputerRefComponent>` is not implemented for `BuildAndMergeOutputs<Settings, Cons<RoofSensor, Cons<SmallDisplay, Nil>>>`
+help: `BuildAndMergeOutputs<Output, Handlers>` implements trait `DelegateComponent<Key>`
+  --> $CARGO/cgp-dispatch-$VERSION/src/providers/builders/build_and_merge_outputs.rs
+   |
+   = note: `DelegateComponent<ComputerComponent>`
+  ::: $CARGO/cgp-dispatch-$VERSION/src/providers/builders/build_and_merge_outputs.rs
+   |
+   = note: `DelegateComponent<TryComputerComponent>`
+  ::: $CARGO/cgp-dispatch-$VERSION/src/providers/builders/build_and_merge_outputs.rs
+   |
+   = note: `DelegateComponent<HandlerComponent>`
+   = note: required for `BuildAndMergeOutputs<Settings, Cons<RoofSensor, Cons<SmallDisplay, Nil>>>` to implement `ComputerRef<App, (), ()>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerRefComponent, Nil>>>>>` to implement `IsProviderFor<ComputerRefComponent, App, ((), ())>`
+   = note: required for `App` to implement `CanUseComponent<ComputerRefComponent, ((), ())>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/build_and_merge_outputs_errors_borrowed_input.rs:50:1
+   |
+50 | / check_components! {
+51 | |     App {
+52 | |         ComputerRefComponent: ((), ()),
+53 | |     }
+54 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

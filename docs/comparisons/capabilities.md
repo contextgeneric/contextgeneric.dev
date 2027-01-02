@@ -277,10 +277,11 @@ without changing their guarantees.
 
 ### Static wiring and runtime values
 
-A concrete context type fixes its provider selections and field types. Its values can still hold
-different handles: two `App` instances can refer to different directories, including a temporary
-directory used by a test. Their filesystem authority therefore differs even though their wiring
-is identical.
+A concrete context type fixes its field types and its provider selections, apart from a component
+wired to [`UseDyn`](/docs/reference/providers/use_dyn), whose provider is itself a value in a field.
+Its values can still hold different handles: two `App` instances can refer to different directories,
+including a temporary directory used by a test. Their filesystem authority therefore differs even
+though their wiring is identical.
 
 Delegation, attenuation, and revocation must come from the capability implementation. A context
 can hold a wrapper that limits access or checks whether access has been revoked. A
@@ -356,10 +357,10 @@ These pages explain the dependencies and related language proposals:
 
 ## Sources
 
-The `cap-std` snippets were compiled with `cap-std` 3 and the CGP snippet against `cgp` `0.8.0`
-with a `check_components!` assertion per wired context; the Scala snippet was compiled with Scala
-3.8.4. The Pony snippet was checked against the standard library's documented signatures for
-`FileAuth`, `FilePath`, and `OpenFile` rather than compiled.
+The `cap-std` snippets were compiled with `cap-std` 3 and the CGP snippet against `cgp` `0.9.0` with
+a `check_components!` assertion per wired context; the Scala snippet was compiled with Scala 3.8.4.
+The Pony snippet was checked against the standard library's documented signatures for `FileAuth`,
+`FilePath`, and `OpenFile` rather than compiled.
 
 - [Dennis & Van Horn, *Programming Semantics for Multiprogrammed Computations* (CACM 1966)](https://dl.acm.org/doi/10.1145/365230.365252): the origin of the capability.
 - [Miller, *Robust Composition* (PhD thesis, 2006)](https://papers.agoric.com/assets/pdf/papers/robust-composition.pdf) and [Miller, Yee & Shapiro, *Capability Myths Demolished* (2003)](https://papers.agoric.com/assets/pdf/papers/capability-myths-demolished.pdf): the object-capability model, its defining properties, delegation, attenuation, revocation, and the myths.

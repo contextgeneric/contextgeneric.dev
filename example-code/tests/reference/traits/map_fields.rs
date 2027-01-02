@@ -1,45 +1,39 @@
-//! Code from `docs/reference/traits/map_fields.md` — *`MapFields`*.
+//! Code from `docs/reference/extensible-data/maps/map_fields.md` — *`MapFields`*.
 //!
-//! A pure type-level function, so the check is a type equality. What this pins beyond the page's two
-//! snippets is that the same marker applies over *both* lists — a product and a sum — and the two
-//! import paths, since neither the trait nor the `IsOptional` marker is in the prelude.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::impls::IsNothing;
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::impls::IsOptional;
-    use cgp::core::field::impls::IsPresent;
     use cgp::core::field::traits::MapFields;
     use cgp::prelude::*;
 
-    pub type Fields = Product![String, u16, bool];
+    pub type Row = Product![String, u16, bool];
 
-    pub type Optional = <Fields as MapFields<IsOptional>>::Mapped;
+    // Product![Option<String>, Option<u16>, Option<bool>]
+    pub type PartialRow = <Row as MapFields<IsOptional>>::Mapped;
 
-    pub fn assert_optional(
-        fields: Optional,
-    ) -> Product![Option<String>, Option<u16>, Option<bool>] {
-        fields
+    pub fn same(row: PartialRow) -> Product![Option<String>, Option<u16>, Option<bool>] {
+        row
     }
+}
 
-    pub type Variants = Sum![String, u16];
+/// ## Forms: a sum, and the shape of a struct.
+pub mod forms {
+    use cgp::core::field::impls::IsOptional;
+    use cgp::core::field::traits::MapFields;
+    use cgp::core::field::types::Field;
+    use cgp::prelude::*;
 
-    pub type OptionalVariants = <Variants as MapFields<IsOptional>>::Mapped;
-
-    pub fn assert_optional_variants(
-        variants: OptionalVariants,
+    pub fn sum(
+        sum: <Sum![String, u16] as MapFields<IsOptional>>::Mapped,
     ) -> Sum![Option<String>, Option<u16>] {
-        variants
+        sum
     }
 
-    /// The page's claim that `IsPresent` is the identity, and that `IsNothing` collapses each entry.
-    pub fn assert_present(fields: <Fields as MapFields<IsPresent>>::Mapped) -> Fields {
-        fields
-    }
-
-    pub fn assert_nothing(
-        fields: <Fields as MapFields<IsNothing>>::Mapped,
-    ) -> Product![(), (), ()] {
-        fields
+    pub fn shape(
+        shape: <Struct! { port: u16 } as MapFields<IsOptional>>::Mapped,
+    ) -> Product![Option<Field<Symbol!("port"), u16>>] {
+        shape
     }
 }

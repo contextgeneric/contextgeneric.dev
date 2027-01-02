@@ -10,6 +10,7 @@ pub mod promote_handler;
 pub mod promote_producer;
 pub mod promote_ref;
 pub mod promote_try_computer;
+pub mod promote_try_producer;
 pub mod return_input;
 pub mod try_promote;
 pub mod use_input_delegate;

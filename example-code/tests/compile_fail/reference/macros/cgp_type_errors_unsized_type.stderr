@@ -1,0 +1,16 @@
+error[E0277]: the size for values of type `__Type__` cannot be known at compilation time
+ --> tests/compile_fail/reference/macros/cgp_type_errors_unsized_type.rs:6:1
+  |
+6 | #[cgp_type]
+  | ^^^^^^^^^^^
+  | |
+  | doesn't have a size known at compile-time
+  | this type parameter needs to be `Sized`
+  |
+note: required by an implicit `Sized` bound in `UseType`
+ --> $CARGO/cgp-type-$VERSION/src/impls/use_type.rs
+  = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider removing the `?Sized` bound to make the type parameter `Sized`
+  |
+6 - #[cgp_type]
+  |

@@ -1,0 +1,11 @@
+error[E0119]: conflicting implementations of trait `__CheckApp<GreeterComponent, ()>` for type `App`
+  --> tests/compile_fail/reference/errors_check_listed_twice.rs:23:1
+   |
+23 | // check_components! {
+24 | ||     App {
+25 | ||         GreeterComponent,
+   | ||________________________- first implementation here
+26 | |          GreeterComponent,
+   | |_________________________^ conflicting implementation for `App`
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

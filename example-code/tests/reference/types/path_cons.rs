@@ -1,49 +1,25 @@
-//! Code from `docs/reference/types/path_cons.md` — *`PathCons`*.
-//!
-//! `PathCons` is built by `Path!` and emitted by `cgp_namespace!` and `#[prefix]`. Paths are markers
-//! with no value to build, so the Examples program checks the chains as type equalities, including
-//! a `ConcatPath` result, and registers the `cgp_namespace!` redirect the page shows. Its emitted entry
-//! is checked with `cargo cgp expand`.
+//! Code from `docs/reference/namespaces/path_cons.md` — *`PathCons`*.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::base::traits::ConcatPath;
+/// The type at the top of the page, and the list of characters.
+pub mod example {
     use cgp::core::base::types::PathCons;
-    use cgp::core::field::types::Nil;
+    use cgp::core::field::types::{Chars, Nil, Symbol};
     use cgp::prelude::*;
 
-    #[cgp_component(FooProvider)]
-    pub trait CanFoo {
-        fn foo(&self);
+    #[cgp_component(Greeter)]
+    pub trait CanGreet {
+        fn greet(&self) -> String;
     }
 
-    #[cgp_component(MyFoo)]
-    pub trait CanMyFoo {
-        fn my_foo(&self);
+    pub type Listed = PathCons<Symbol!("app"), PathCons<GreeterComponent, Nil>>;
+
+    pub type Name = Symbol<3, Chars<'a', Chars<'p', Chars<'p', Nil>>>>;
+
+    pub fn same_path(path: PhantomData<Path!(@app.GreeterComponent)>) -> PhantomData<Listed> {
+        path
     }
 
-    cgp_namespace! {
-        new MyNamespace {
-            FooProviderComponent =>
-                @MyFooComponent,
-        }
-    }
-
-    pub fn demo() {
-        // A lowercase segment is a `Symbol`, and a capitalized one names its type.
-        let _: PhantomData<PathCons<Symbol!("app"), PathCons<MyFooComponent, Nil>>> =
-            PhantomData::<Path!(@app.MyFooComponent)>;
-
-        // A one-segment path.
-        let _: PhantomData<PathCons<MyFooComponent, Nil>> = PhantomData::<Path!(@MyFooComponent)>;
-
-        // `ConcatPath` appends one path to another.
-        let _: PhantomData<Path!(@a.b.c)> =
-            PhantomData::<<Path!(@a.b) as ConcatPath<Path!(@c)>>::Output>;
-    }
-
-    #[test]
-    fn test_demo() {
-        demo();
+    pub fn same_name(name: PhantomData<Symbol!("app")>) -> PhantomData<Name> {
+        name
     }
 }

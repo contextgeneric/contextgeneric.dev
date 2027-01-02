@@ -1,0 +1,43 @@
+error[E0599]: the method `area` exists for reference `&Rectangle`, but its trait bounds were not satisfied
+  --> tests/compile_fail/concepts/check_traits_where_the_failure_surfaces.rs:30:15
+   |
+19 | pub struct Rectangle {
+   | -------------------- doesn't satisfy `Rectangle: AreaCalculator<Rectangle>` or `Rectangle: CanCalculateArea`
+...
+30 |     rectangle.area()
+   |               ^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `AreaCalculator`
+  --> tests/compile_fail/concepts/check_traits_where_the_failure_surfaces.rs:8:5
+   |
+ 8 |     fn area(&self) -> f64;
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+note: the following trait bounds were not satisfied:
+      `&Rectangle: AreaCalculator<&Rectangle>`
+      `Rectangle: AreaCalculator<Rectangle>`
+  --> tests/compile_fail/concepts/check_traits_where_the_failure_surfaces.rs:6:1
+   |
+ 6 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 7 | pub trait CanCalculateArea {
+   |           ^^^^^^^^^^^^^^^^
+note: the trait `AreaCalculator` must be implemented
+  --> tests/compile_fail/concepts/check_traits_where_the_failure_surfaces.rs:7:1
+   |
+ 7 | / pub trait CanCalculateArea {
+ 8 | |     fn area(&self) -> f64;
+ 9 | | }
+   | |_^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanCalculateArea` defines an item `area`, perhaps you need to implement it
+  --> tests/compile_fail/concepts/check_traits_where_the_failure_surfaces.rs:7:1
+   |
+ 7 | pub trait CanCalculateArea {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+30 -     rectangle.area()
+30 +     Rectangle::area()
+   |

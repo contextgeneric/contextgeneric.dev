@@ -1,63 +1,64 @@
-//! Code from `docs/reference/traits/variant/has_extractor_ref.md` — `HasExtractorRef`.
+//! Code from `docs/reference/extensible-data/extraction/has_extractor_ref.md` — *`HasExtractorRef`*.
 //!
-//! Pins the Examples program: a single borrowed attempt, and a full borrowed chain closed by
-//! `finalize_extract_result`, both leaving the value usable.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::traits::ExtractField;
-    use cgp::core::field::traits::FinalizeExtractResult;
-    use cgp::core::field::traits::HasExtractorRef;
+/// The example at the top of the page.
+pub mod example {
+    use cgp::core::field::traits::{ExtractField, HasExtractorRef};
     use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq)]
-    pub struct Circle {
-        pub radius: f64,
-    }
-
-    #[derive(Debug, PartialEq)]
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-    }
-
-    #[derive(Debug, PartialEq, ExtractField)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
-    }
-
-    pub fn radius(shape: &Shape) -> Option<f64> {
-        shape
+    pub fn message<'a, Event>(event: &'a Event) -> Option<&'a str>
+    where
+        Event: HasExtractorRef,
+        Event::ExtractorRef<'a>: ExtractField<Symbol!("Failed"), Value = &'a String>,
+    {
+        event
             .extractor_ref()
-            .extract_field(PhantomData::<Symbol!("Circle")>)
-            .map(|circle| circle.radius)
+            .extract_field(PhantomData)
             .ok()
+            .map(String::as_str)
     }
 
-    pub fn area(shape: &Shape) -> f64 {
-        match shape.extractor_ref().extract_field(PhantomData::<Symbol!("Circle")>) {
-            Ok(circle) => core::f64::consts::PI * circle.radius * circle.radius,
-            Err(remainder) => {
-                let rect = remainder
-                    .extract_field(PhantomData::<Symbol!("Rectangle")>)
-                    .finalize_extract_result();
-                rect.width * rect.height
-            }
-        }
-    }
-
-    pub fn demo() {
-        let shape = Shape::Rectangle(Rectangle { width: 3.0, height: 4.0 });
-        assert_eq!(radius(&shape), None);
-        assert_eq!(area(&shape), 12.0);
-
-        // `shape` is still usable here.
-        assert_eq!(shape, Shape::Rectangle(Rectangle { width: 3.0, height: 4.0 }));
+    #[derive(ExtractField)]
+    pub enum Job {
+        Queued,
+        Running(u8),
+        Failed(String),
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_job_stays() {
+        let job = Job::Failed("lost".to_owned());
+
+        assert_eq!(message(&job), Some("lost"));
+        assert_eq!(message(&job), Some("lost"));
+        assert_eq!(message(&Job::Queued), None);
+        assert_eq!(message(&Job::Running(1)), None);
+    }
+}
+
+/// ## Errors: the bound for every lifetime, with an enum that borrows nothing.
+pub mod errors {
+    use cgp::core::field::traits::{ExtractField, HasExtractorRef};
+    use cgp::prelude::*;
+
+    pub fn is_number<T>(token: &T) -> bool
+    where
+        T: HasExtractorRef,
+        for<'a> T::ExtractorRef<'a>: ExtractField<Symbol!("Number")>,
+    {
+        token.extractor_ref().extract_field(PhantomData).is_ok()
+    }
+
+    #[derive(ExtractField)]
+    pub enum Word {
+        Number(u64),
+        Text(String),
+    }
+
+    #[test]
+    fn an_enum_without_a_borrow_works() {
+        assert!(is_number(&Word::Number(1)));
+        assert!(!is_number(&Word::Text(String::new())));
     }
 }

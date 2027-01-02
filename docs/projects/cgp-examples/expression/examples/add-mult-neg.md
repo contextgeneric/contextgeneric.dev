@@ -19,9 +19,9 @@ providers next to the old ones.
 ### New to CGP?
 
 [`add_mult`](./add-mult.md) introduces the interpreter and its wiring, which this page extends. For
-CGP itself, the [Hello World tutorial](/docs/tutorials/hello) introduces contexts and wiring, and
-[Extensible variants](/docs/concepts/extensible-variants) explains how one provider can serve
-several enums.
+CGP itself, the [tutorial on storage backends](/docs/tutorials/storage-backend) introduces contexts
+and wiring, and [Extensible variants](/docs/concepts/extensible-variants) explains how one provider
+can serve several enums.
 
 :::
 

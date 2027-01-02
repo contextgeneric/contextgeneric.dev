@@ -1,0 +1,15 @@
+error[E0277]: the size for values of type `From` cannot be known at compilation time
+ --> tests/compile_fail/reference/macros/cgp_component_errors_unsized_parameter.rs:6:1
+  |
+6 | #[cgp_component(Converter)]
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ doesn't have a size known at compile-time
+7 | pub trait CanConvert<From: ?Sized, To> {
+  |                      ---- this type parameter needs to be `Sized`
+  |
+  = note: only the last element of a tuple may have a dynamically sized type
+  = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider removing the `?Sized` bound to make the type parameter `Sized`
+  |
+7 - pub trait CanConvert<From: ?Sized, To> {
+7 + pub trait CanConvert<From, To> {
+  |

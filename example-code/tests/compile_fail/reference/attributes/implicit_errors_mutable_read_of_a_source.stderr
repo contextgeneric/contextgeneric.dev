@@ -1,0 +1,5 @@
+error: an implicit argument cannot read its source mutably; read the field from `self`, or bound the source's type by `HasFieldMut` and read the field in the body
+ --> tests/compile_fail/reference/attributes/implicit_errors_mutable_read_of_a_source.rs:7:79
+  |
+7 | pub fn reset<Config>(&self, config: &mut Config, #[implicit(in config)] port: &mut u16) {
+  |                                                                               ^^^^^^^^

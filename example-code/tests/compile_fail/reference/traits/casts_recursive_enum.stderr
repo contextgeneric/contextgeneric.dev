@@ -1,0 +1,19 @@
+error[E0271]: type mismatch resolving `<Expr as FromVariant<Symbol<3, Chars<'N', Chars<'o', Chars<'t', Nil>>>>>>::Value == Box<KeyExpr>`
+  --> tests/compile_fail/reference/traits/casts_recursive_enum.rs:22:17
+   |
+22 |     expr.upcast(PhantomData::<Expr>)
+   |          ------ ^^^^^^^^^^^^^^^^^^^ type mismatch resolving `<Expr as FromVariant<Symbol<3, Chars<'N', Chars<'o', Chars<'t', Nil>>>>>>::Value == Box<KeyExpr>`
+   |          |
+   |          required by a bound introduced by this call
+   |
+note: expected this to be `Box<KeyExpr>`
+  --> tests/compile_fail/reference/traits/casts_recursive_enum.rs:17:9
+   |
+17 |     Not(Box<Expr>),
+   |         ^^^^^^^^^
+   = note: expected struct `Box<KeyExpr>`
+              found struct `Box<Expr>`
+   = note: required for `Either<cgp::macro_prelude::Field<Symbol<3, cgp::macro_prelude::Chars<'N', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'t', Nil>>>>, Box<KeyExpr>>, Void>` to implement `cgp::cgp_core::cgp_field::impls::cast::FieldsExtractor<__PartialKeyExpr<IsVoid, IsPresent>, Expr>`
+   = note: 1 redundant requirement hidden
+   = note: required for `Either<cgp::macro_prelude::Field<Symbol<3, cgp::macro_prelude::Chars<'K', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'y', Nil>>>>, char>, Either<cgp::macro_prelude::Field<Symbol<3, cgp::macro_prelude::Chars<'N', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'t', Nil>>>>, Box<KeyExpr>>, Void>>` to implement `cgp::cgp_core::cgp_field::impls::cast::FieldsExtractor<__PartialKeyExpr<IsPresent, IsPresent>, Expr>`
+   = note: required for `KeyExpr` to implement `CanUpcast<Expr>`

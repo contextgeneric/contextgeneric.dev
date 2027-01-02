@@ -1,0 +1,52 @@
+error[E0283]: type annotations needed for `__PartialContact<_, _>`
+  --> tests/compile_fail/reference/traits/transform_map_fields_errors_no_parameters.rs:25:9
+   |
+25 |     let _ = contact.into_builder().transform_map_fields();
+   |         ^                          -------------------- type must be known at this point
+   |
+   = note: the type must implement `MapType`
+   = help: the following types implement trait `MapType`:
+             IsNothing
+             IsOptional
+             IsPresent
+             IsVoid
+             ToBuildAndMergeHandler
+             TryPromoteProviders
+   = note: cannot satisfy `<_ as MapType>::Map<String> == _`
+   = note: required for `Cons<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>, String>, Cons<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'y', Nil>>>>>, String>, Nil>>` to implement `cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<__PartialContact<IsPresent, IsPresent>, _, _>`
+   = note: required for `__PartialContact<IsPresent, IsPresent>` to implement `TransformMapFields<_, _>`
+note: required because it appears within the type `__PartialContact<IsPresent, _>`
+  --> tests/compile_fail/reference/traits/transform_map_fields_errors_no_parameters.rs:19:12
+   |
+19 | pub struct Contact {
+   |            ^^^^^^^
+   = note: required for `Cons<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'y', Nil>>>>>, String>, Nil>` to implement `cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<__PartialContact<IsPresent, IsPresent>, _, _>`
+   = note: 1 redundant requirement hidden
+   = note: required for `Cons<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>, String>, Cons<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'y', Nil>>>>>, String>, Nil>>` to implement `cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<__PartialContact<IsPresent, IsPresent>, _, _>`
+   = note: required for `__PartialContact<IsPresent, IsPresent>` to implement `TransformMapFields<_, _>`
+help: consider giving this pattern a type, where the type for type parameter `TargetMap` is specified
+   |
+25 |     let _: __PartialContact<TargetMap, TargetMap> = contact.into_builder().transform_map_fields();
+   |          ++++++++++++++++++++++++++++++++++++++++
+
+error[E0283]: type annotations needed
+  --> tests/compile_fail/reference/traits/transform_map_fields_errors_no_parameters.rs:25:36
+   |
+25 |     let _ = contact.into_builder().transform_map_fields();
+   |                                    ^^^^^^^^^^^^^^^^^^^^
+   |
+note: multiple `impl`s satisfying `_: TransformMap<IsPresent, _, String>` found
+  --> tests/compile_fail/reference/traits/transform_map_fields_errors_no_parameters.rs:12:1
+   |
+12 | impl TransformMap<IsPresent, IsPresent, String> for Trim {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: and more `impl`s found in the following crates: `cgp_field_extra`:
+           - impl<T> TransformMap<IsPresent, IsOptional, T> for TransformOptional;
+           - impl<T> TransformMap<IsPresent, IsPresent, T> for TransformMapDefault;
+   = note: required for `Cons<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>, String>, Cons<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'y', Nil>>>>>, String>, Nil>>` to implement `cgp::cgp_core::cgp_field::traits::transform_map::TransformMapFieldsImpl<__PartialContact<IsPresent, IsPresent>, _, _>`
+   = note: required for `__PartialContact<IsPresent, IsPresent>` to implement `TransformMapFields<_, _>`
+help: try using a fully qualified path to specify the expected types
+   |
+25 -     let _ = contact.into_builder().transform_map_fields();
+25 +     let _ = <__PartialContact<IsPresent, IsPresent> as TransformMapFields<Transform, TargetMap>>::transform_map_fields(contact.into_builder());
+   |

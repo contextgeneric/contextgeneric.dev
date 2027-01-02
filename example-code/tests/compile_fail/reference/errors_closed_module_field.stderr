@@ -1,0 +1,5 @@
+error[E0609]: no field `quantity` on type `<__Context__ as amounts::Amounts>::Amount`
+  --> tests/compile_fail/reference/errors_closed_module_field.rs:25:12
+   |
+25 |     amount.quantity
+   |            ^^^^^^^^ unknown field

@@ -1,0 +1,10 @@
+error[E0726]: implicit elided lifetime not allowed here
+ --> tests/compile_fail/reference/macros/cgp_computer_errors_missing_lifetime_of_an_argument.rs:9:21
+  |
+9 | pub fn length(text: Cow<str>) -> usize {
+  |                     ^^^^^^^^ expected lifetime parameter
+  |
+help: indicate the anonymous lifetime
+  |
+9 | pub fn length(text: Cow<'_, str>) -> usize {
+  |                         +++

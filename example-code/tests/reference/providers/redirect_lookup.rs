@@ -1,23 +1,24 @@
-//! Code from `docs/reference/providers/redirect_lookup.md` — *`RedirectLookup`*.
+//! Code from `docs/reference/namespaces/redirect_lookup.md` — *`RedirectLookup`*.
 //!
-//! `RedirectLookup` is generated machinery, so the code the page shows is the namespace registration
-//! that produces a redirect, and the components whose generated impls Under the hood lists. The
-//! bare-key entry from Common mistakes is a trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::prelude::*;
 
-    #[cgp_component(Greeter)]
-    #[prefix(@app in DefaultNamespace)]
-    pub trait CanGreet {
-        fn greet(&self) -> String;
+    pub struct Circle {
+        pub radius: f64,
     }
 
-    #[cgp_impl(new GreetHello)]
-    impl Greeter {
-        fn greet(&self) -> String {
-            "hello".into()
+    #[cgp_component(AreaCalculator)]
+    pub trait CanCalculateArea<Shape> {
+        fn area(&self, shape: &Shape) -> f64;
+    }
+
+    #[cgp_impl(new CircleArea)]
+    impl AreaCalculator<Circle> {
+        fn area(&self, shape: &Circle) -> f64 {
+            core::f64::consts::PI * shape.radius * shape.radius
         }
     }
 
@@ -25,41 +26,57 @@ pub mod examples {
 
     delegate_components! {
         App {
-            namespace DefaultNamespace;
+            open AreaCalculatorComponent;
 
-            @app.GreeterComponent: GreetHello,
+            @AreaCalculatorComponent.Circle: CircleArea,
         }
     }
 
     check_components! {
         App {
-            GreeterComponent,
+            AreaCalculatorComponent: Circle,
         }
     }
 
-    pub fn demo() {
-        assert_eq!(App.greet(), "hello");
-    }
-
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_circle_has_an_area() {
+        assert!((App.area(&Circle { radius: 1.0 }) - core::f64::consts::PI).abs() < 1e-9);
     }
 }
 
-/// ## Under the hood
-///
-/// The components whose `RedirectLookup` impls the page lists, for `cargo cgp expand`.
-pub mod under_the_hood {
+/// The entry that the page writes out for the `open` statement.
+pub mod the_entry_behind_open {
+    use cgp::core::component::RedirectLookup;
     use cgp::prelude::*;
 
-    #[cgp_component(Greeter)]
-    pub trait CanGreet {
-        fn greet(&self) -> String;
+    pub struct Circle {
+        pub radius: f64,
     }
 
     #[cgp_component(AreaCalculator)]
     pub trait CanCalculateArea<Shape> {
         fn area(&self, shape: &Shape) -> f64;
+    }
+
+    #[cgp_impl(new CircleArea)]
+    impl AreaCalculator<Circle> {
+        fn area(&self, shape: &Circle) -> f64 {
+            core::f64::consts::PI * shape.radius * shape.radius
+        }
+    }
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            AreaCalculatorComponent: RedirectLookup<App, Path!(@AreaCalculatorComponent)>,
+            @AreaCalculatorComponent.Circle: CircleArea,
+        }
+    }
+
+    check_components! {
+        App {
+            AreaCalculatorComponent: Circle,
+        }
     }
 }

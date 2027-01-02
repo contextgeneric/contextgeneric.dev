@@ -1,0 +1,16 @@
+error[E0599]: the method `finalize_extract_result` exists for enum `Result<Nil, __PartialJob<IsVoid, IsPresent, IsPresent>>`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/traits/extraction_not_complete.rs:18:10
+   |
+ 9 | pub enum Job {
+   | ------------ doesn't satisfy `_: FinalizeExtract`
+...
+16 |     job.to_extractor()
+17 |         .extract_field(PhantomData::<Symbol!("Queued")>)
+18 |         .finalize_extract_result();
+   |          ^^^^^^^^^^^^^^^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `__PartialJob<IsVoid, IsPresent, IsPresent>: FinalizeExtract`
+           which is required by `Result<Nil, __PartialJob<IsVoid, IsPresent, IsPresent>>: FinalizeExtractResult`
+note: the trait `FinalizeExtract` must be implemented
+  --> $CARGO/cgp-field-$VERSION/src/traits/extract_field.rs

@@ -1,0 +1,36 @@
+error[E0277]: the trait bound `Scalar: Clone` is not satisfied
+  --> tests/compile_fail/reference/attributes/extend_where_errors_caller_without_the_condition.rs:20:10
+   |
+20 |     Ctx: Scale<Scalar>,
+   |          ^^^^^^^^^^^^^ the trait `Clone` is not implemented for `Scalar`
+   |
+note: required by a bound in `Scale`
+  --> tests/compile_fail/reference/attributes/extend_where_errors_caller_without_the_condition.rs:9:24
+   |
+ 9 | #[extend_where(Scalar: Clone)]
+   |                        ^^^^^ required by this bound in `Scale`
+10 | pub fn scale<Scalar>(&self, #[implicit] factor: Scalar) -> Scalar
+   |
+help: consider further restricting type parameter `Scalar` with trait `Clone`
+   |
+20 |     Ctx: Scale<Scalar>, Scalar: std::clone::Clone
+   |                         +++++++++++++++++++++++++
+
+error[E0277]: the trait bound `Scalar: Clone` is not satisfied
+  --> tests/compile_fail/reference/attributes/extend_where_errors_caller_without_the_condition.rs:22:9
+   |
+22 |     ctx.scale()
+   |         ^^^^^ the trait `Clone` is not implemented for `Scalar`
+   |
+note: required by a bound in `Scale::scale`
+  --> tests/compile_fail/reference/attributes/extend_where_errors_caller_without_the_condition.rs:9:24
+   |
+ 8 | #[cgp_fn]
+ 9 | #[extend_where(Scalar: Clone)]
+   |                        ^^^^^ required by this bound in `Scale::scale`
+10 | pub fn scale<Scalar>(&self, #[implicit] factor: Scalar) -> Scalar
+   |
+help: consider further restricting type parameter `Scalar` with trait `Clone`
+   |
+20 |     Ctx: Scale<Scalar>, Scalar: std::clone::Clone
+   |                         +++++++++++++++++++++++++

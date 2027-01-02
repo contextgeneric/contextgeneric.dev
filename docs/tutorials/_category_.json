@@ -3,6 +3,6 @@
   "position": 4,
   "link": {
     "type": "generated-index",
-    "description": "Guided walkthroughs that build working Context-Generic Programming (CGP) programs, from a first greeting to choosing an application's storage backend and debugging a wiring mistake."
+    "description": "Guided walkthroughs that build working Context-Generic Programming (CGP) programs, from a first greeting to choosing an application's storage backend, handling errors and logs, reading a choice from a configuration file, and debugging a wiring mistake."
   }
 }

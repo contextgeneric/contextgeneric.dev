@@ -1,40 +1,62 @@
-//! Code from `docs/reference/traits/casting/can_downcast.md` — `CanDowncast`.
+//! Code from `docs/reference/extensible-data/casts/can_downcast.md` — *`CanDowncast`*.
 //!
-//! Pins the Examples program: a downcast succeeding for a shared variant and handing back a
-//! remainder for one the target lacks. A target variant the source lacks, and a second `downcast`
-//! on a remainder, are trybuild fixtures.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::impls::CanDowncast;
     use cgp::prelude::*;
 
-    #[derive(Debug, Eq, PartialEq, CgpData)]
-    pub enum FooBar {
-        Foo(u64),
-        Bar(String),
+    #[derive(CgpData)]
+    pub enum Event {
+        Key(char),
+        Quit,
+        Click(u16),
     }
 
-    #[derive(Debug, Eq, PartialEq, CgpData)]
-    pub enum FooBarBaz {
-        Foo(u64),
-        Bar(String),
-        Baz(bool),
+    #[derive(CgpData)]
+    pub enum KeyboardEvent {
+        Key(char),
+        Quit,
     }
 
-    pub fn demo() {
-        assert_eq!(
-            FooBarBaz::Bar("hi".to_owned())
-                .downcast(PhantomData::<FooBar>)
-                .ok(),
-            Some(FooBar::Bar("hi".to_owned())),
-        );
-
-        assert_eq!(FooBarBaz::Baz(true).downcast(PhantomData::<FooBar>).ok(), None);
+    pub fn keyboard_events(events: Vec<Event>) -> Vec<KeyboardEvent> {
+        events
+            .into_iter()
+            .filter_map(|event| event.downcast(PhantomData::<KeyboardEvent>).ok())
+            .collect()
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_click_is_dropped() {
+        let events = keyboard_events(vec![Event::Key('a'), Event::Click(1), Event::Quit]);
+
+        assert!(matches!(
+            events[..],
+            [KeyboardEvent::Key('a'), KeyboardEvent::Quit]
+        ));
+    }
+}
+
+/// ## Forms: the derives that each side needs.
+pub mod forms {
+    use cgp::core::field::impls::CanDowncast;
+    use cgp::prelude::*;
+
+    #[derive(ExtractField)]
+    pub enum Source {
+        Quit,
+        Other,
+    }
+
+    #[derive(HasFields, FromVariant)]
+    pub enum Target {
+        Quit,
+    }
+
+    #[test]
+    fn two_small_sets_are_enough() {
+        assert!(Source::Quit.downcast(PhantomData::<Target>).is_ok());
+        assert!(Source::Other.downcast(PhantomData::<Target>).is_err());
     }
 }

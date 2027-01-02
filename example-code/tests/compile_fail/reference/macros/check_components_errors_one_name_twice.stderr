@@ -1,0 +1,11 @@
+error[E0428]: the name `__CheckRectangle` is defined multiple times
+  --> tests/compile_fail/reference/macros/check_components_errors_one_name_twice.rs:37:1
+   |
+30 | check_components! {
+   | ----------------- previous definition of the trait `__CheckRectangle` here
+...
+37 | check_components! {
+   | ^^^^^^^^^^^^^^^^^ `__CheckRectangle` redefined here
+   |
+   = note: `__CheckRectangle` must be defined only once in the type namespace of this module
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

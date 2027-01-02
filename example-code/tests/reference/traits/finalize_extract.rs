@@ -1,53 +1,73 @@
-//! Code from `docs/reference/traits/variant/finalize_extract.md` — `FinalizeExtract`.
+//! Code from `docs/reference/extensible-data/extraction/finalize_extract.md` — *`FinalizeExtract`*.
 //!
-//! Pins the Examples program: `finalize_extract` called directly on a remainder unwrapped by a
-//! nested `match`. Finalizing before every variant is tried is a trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::traits::ExtractField;
-    use cgp::core::field::traits::FinalizeExtract;
-    use cgp::core::field::traits::HasExtractor;
+/// The example at the top of the page.
+pub mod example {
+    use cgp::core::field::traits::{ExtractField, FinalizeExtract, HasExtractor};
     use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq)]
-    pub struct Circle {
-        pub radius: f64,
-    }
-
-    #[derive(Debug, PartialEq)]
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-    }
-
     #[derive(ExtractField)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
+    pub enum Download {
+        Done(u64),
+        Failed(String),
     }
 
-    pub fn describe(shape: Shape) -> String {
-        match shape.to_extractor().extract_field(PhantomData::<Symbol!("Circle")>) {
-            Ok(circle) => format!("circle of radius {}", circle.radius),
-            Err(remainder) => match remainder.extract_field(PhantomData::<Symbol!("Rectangle")>) {
-                Ok(rect) => format!("{} by {} rectangle", rect.width, rect.height),
-                // Uninhabited: this arm can never run.
-                Err(remainder) => remainder.finalize_extract(),
+    pub fn summary(download: Download) -> String {
+        match download
+            .to_extractor()
+            .extract_field(PhantomData::<Symbol!("Done")>)
+        {
+            Ok(bytes) => format!("{bytes} bytes"),
+            Err(rest) => match rest.extract_field(PhantomData::<Symbol!("Failed")>) {
+                Ok(message) => message,
+                Err(rest) => rest.finalize_extract(),
             },
         }
     }
 
-    pub fn demo() {
-        assert_eq!(describe(Shape::Circle(Circle { radius: 2.0 })), "circle of radius 2");
-        assert_eq!(
-            describe(Shape::Rectangle(Rectangle { width: 3.0, height: 4.0 })),
-            "3 by 4 rectangle"
-        );
+    #[test]
+    fn both_variants_have_a_summary() {
+        assert_eq!(summary(Download::Done(2)), "2 bytes");
+        assert_eq!(summary(Download::Failed("lost".to_owned())), "lost");
+    }
+}
+
+/// ## Forms: the last arm left out.
+pub mod forms {
+    use cgp::core::field::traits::{ExtractField, FinalizeExtract, HasExtractor};
+    use cgp::prelude::*;
+
+    use super::example::Download;
+
+    pub fn message(download: Download) -> Option<String> {
+        let Err(rest) = download
+            .to_extractor()
+            .extract_field(PhantomData::<Symbol!("Done")>)
+        else {
+            return None;
+        };
+        let Ok(message) = rest.extract_field(PhantomData::<Symbol!("Failed")>);
+
+        Some(message)
+    }
+
+    pub fn last<Partial>(partial: Partial) -> Partial::Value
+    where
+        Partial: ExtractField<Symbol!("Failed"), Remainder: FinalizeExtract>,
+    {
+        match partial.extract_field(PhantomData) {
+            Ok(value) => value,
+            Err(rest) => rest.finalize_extract(),
+        }
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_message_is_returned() {
+        assert_eq!(
+            message(Download::Failed("lost".to_owned())),
+            Some("lost".to_owned())
+        );
+        assert_eq!(message(Download::Done(1)), None);
     }
 }

@@ -1,0 +1,19 @@
+error[E0521]: borrowed data escapes outside of function
+  --> tests/compile_fail/reference/macros/cgp_auto_dispatch_errors_borrowing_enum.rs:22:5
+   |
+21 | fn show(text: &str) -> String {
+   |         ----  - let's call the lifetime of this reference `'1`
+   |         |
+   |         `text` is only valid in the function body
+22 |     Tag::Name(Name(text)).label()
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |     |
+   |     `text` escapes the function body here
+   |     argument requires that `'1` must outlive `'static`
+   |
+note: due to a current limitation of the type system, this implies a `'static` lifetime
+  --> tests/compile_fail/reference/macros/cgp_auto_dispatch_errors_borrowing_enum.rs:3:1
+   |
+ 3 | #[cgp_auto_dispatch]
+   | ^^^^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_auto_dispatch` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,12 @@
+error[E0119]: conflicting implementations of trait `CanCalculateArea`
+  --> tests/compile_fail/tutorials/area_calculation_static_dispatch_overlap.rs:67:1
+   |
+58 | / impl<Context> CanCalculateArea for Context
+59 | | where
+60 | |     Self: RectangleArea,
+   | |________________________- first implementation here
+...
+67 | / impl<Context> CanCalculateArea for Context
+68 | | where
+69 | |     Self: CircleArea,
+   | |_____________________^ conflicting implementation

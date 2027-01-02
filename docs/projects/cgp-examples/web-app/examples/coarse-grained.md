@@ -17,9 +17,10 @@ body is `todo!()`, and the compiler's check of the wiring is what this page runs
 
 ### New to CGP?
 
-The [Hello World tutorial](/docs/tutorials/hello) introduces components, providers, and wiring with
-a smaller program. [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits)
-explains what a component is, which is what this stage sizes. This page can be read without either.
+The [tutorial on storage backends](/docs/tutorials/storage-backend) introduces components,
+providers, and wiring with a smaller program. [Consumer and provider
+traits](/docs/concepts/consumer-and-provider-traits) explains what a component is, which is what
+this stage sizes. This page can be read without either.
 
 :::
 

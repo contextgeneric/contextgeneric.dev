@@ -1,0 +1,5 @@
+error: a `&mut` implicit argument must be the only one that reads from `self`, since its mutable borrow of the context conflicts with reading any other field
+ --> tests/compile_fail/reference/attributes/implicit_errors_mut_beside_an_owned_argument.rs:8:32
+  |
+8 | fn bump(&mut self, #[implicit] counter: &mut u64, #[implicit] step: u64) {
+  |                                ^^^^^^^

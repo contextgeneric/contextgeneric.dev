@@ -1,0 +1,30 @@
+error[E0599]: the method `serve` exists for struct `App`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/providers/no_common_log_fields_errors_missing_fields.rs:21:9
+   |
+10 | pub struct App;
+   | -------------- method `serve` not found for this struct because it doesn't satisfy `App: CanFilterLog<LevelInfo>`, `App: Serve` or `_: CanLogWithContext<LevelInfo, LogEvent<'__log>>`
+...
+21 |     App.serve(8080);
+   |         ^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `App: CanFilterLog<LevelInfo>`
+      `App: CanLogWithContext<LevelInfo, LogEvent<'__log>>`
+  --> tests/compile_fail/reference/providers/no_common_log_fields_errors_missing_fields.rs:7:13
+   |
+ 4 | #[cgp_fn]
+   | ---------
+ 5 | #[handle_log]
+ 6 | pub fn serve(&self, port: u16) {
+   |        -----
+ 7 |     log_info!(port = port; "listening");
+   |             ^ unsatisfied trait bound introduced here
+note: the trait `CanFilterLog` must be implemented
+  --> $CARGO/cgp-log-extra-$VERSION/src/components.rs
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `Serve` defines an item `serve`, perhaps you need to implement it
+  --> tests/compile_fail/reference/providers/no_common_log_fields_errors_missing_fields.rs:4:1
+   |
+ 4 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)

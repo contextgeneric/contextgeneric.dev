@@ -1,60 +1,118 @@
-//! Code from `docs/reference/components/handler/handler.md` — `Handler`.
+//! Code from `docs/reference/handlers/components/handler.md` — *`Handler`*.
 //!
-//! Pins the page's Examples: a generic consumer bounded by `CanHandle`, and a context whose
-//! `HandlerComponent` is a synchronous `Computer` lifted in two promotion steps. The one-step bundle
-//! wiring from Common mistakes is a trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/components/`.
 
-/// ## Examples
-pub mod examples {
-    use core::marker::PhantomData;
+/// The example at the top of the page.
+pub mod example {
+    use std::io;
 
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::HandlerComponent;
-    use cgp::extra::handler::{CanHandle, Promote, PromoteAsync};
+    use cgp::extra::handler::{CanHandle, Handler, HandlerComponent, PipeHandlers};
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
-    #[cgp_new_provider]
-    impl<Context, Code> Computer<Context, Code, u64> for Double {
-        type Output = u64;
+    #[cgp_impl(new ReadSensor)]
+    #[handle_error]
+    impl<Code> Handler<Code, String> {
+        type Output = String;
 
-        fn compute(_context: &Context, _code: PhantomData<Code>, input: u64) -> u64 {
-            input * 2
+        async fn handle(&self, _tag: PhantomData<Code>, path: String) -> Result<String, Error> {
+            tokio::fs::read_to_string(&path)
+                .await
+                .raise_and_wrap_error::<io::Error>("cannot read the sensor {path}")
         }
+    }
+
+    #[cgp_computer]
+    pub fn parse_celsius(text: String) -> Result<f64, anyhow::Error> {
+        Ok(text.trim().parse()?)
     }
 
     pub struct App;
 
     delegate_components! {
         App {
-            ErrorTypeProviderComponent: UseType<String>,
-            HandlerComponent: PromoteAsync<Promote<Double>>,
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.HandlerComponent: PipeHandlers<Product![ReadSensor, ParseCelsius]>,
         }
     }
 
-    check_components! {
-        App {
-            HandlerComponent: ((), u64),
-        }
+    pub async fn read(path: String) -> Result<f64, anyhow::Error> {
+        App.handle(PhantomData::<()>, path).await
     }
 
-    pub async fn run_with<Context, Code>(
-        context: &Context,
-        input: u64,
-    ) -> Result<Context::Output, Context::Error>
+    #[tokio::test]
+    async fn the_file_is_read_and_parsed() {
+        let path = std::env::temp_dir().join("cgp-website-handler-sensor");
+        std::fs::write(&path, "21.5\n").unwrap();
+        let path = path.to_str().unwrap();
+
+        assert_eq!(read(path.to_owned()).await.unwrap(), 21.5);
+
+        std::fs::remove_file(path).unwrap();
+        let error = read(path.to_owned()).await.unwrap_err();
+
+        assert_eq!(error.to_string(), format!("cannot read the sensor {path}"));
+    }
+}
+
+/// ### A bound for any step.
+pub mod a_bound_for_any_step {
+    use cgp::extra::handler::{CanHandle, HandlerComponent};
+    use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
+
+    use super::example::ParseCelsius;
+
+    pub async fn run_all<App, Code>(
+        app: &App,
+        inputs: Vec<String>,
+    ) -> Result<Vec<App::Output>, App::Error>
     where
-        Context: CanHandle<Code, u64>,
+        App: CanHandle<Code, String>,
     {
-        context.handle(PhantomData::<Code>, input).await
+        let mut outputs = Vec::new();
+
+        for input in inputs {
+            outputs.push(app.handle(PhantomData::<Code>, input).await?);
+        }
+
+        Ok(outputs)
     }
 
-    pub async fn demo() -> Result<u64, String> {
-        run_with::<App, ()>(&App, 21).await
+    pub struct App;
+
+    delegate_components! {
+        App {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.HandlerComponent: ParseCelsius,
+        }
     }
 
-    #[test]
-    fn test_demo() {
-        assert_eq!(futures::executor::block_on(demo()), Ok(42));
+    #[tokio::test]
+    async fn a_synchronous_step_serves() {
+        let texts = vec!["1".to_owned(), "2".to_owned()];
+
+        assert_eq!(run_all::<App, ()>(&App, texts).await.unwrap(), [1.0, 2.0]);
+        assert!(
+            run_all::<App, ()>(&App, vec!["warm".to_owned()])
+                .await
+                .is_err()
+        );
+    }
+}
+
+/// ### Spawning a handler: a known context.
+pub mod spawning_a_handler {
+    use super::example::read;
+
+    #[tokio::test]
+    async fn the_future_is_send() {
+        let task = tokio::spawn(read("/no/such/file".to_owned()));
+
+        assert!(task.await.unwrap().is_err());
     }
 }

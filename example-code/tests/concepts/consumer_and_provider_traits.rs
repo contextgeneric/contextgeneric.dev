@@ -10,7 +10,7 @@ pub mod aws_sdk_s3 {
     pub struct Client;
 }
 
-/// ## Ordinary Rust traits
+/// The top of the page: one trait for two types, without CGP
 ///
 /// The arrangement the page opens on: two application types, two behaviours, no CGP. It compiles,
 /// which is what the paragraph after it says.
@@ -54,9 +54,8 @@ pub mod ordinary_rust_traits {
 
 /// ## Splitting one trait in two
 ///
-/// The trait pair written out by hand, and two implementations targeting named types. The page
-/// elides both bodies as `/* ... */`, which would leave the impls empty and the required method
-/// missing, so they are filled in here.
+/// The trait pair written out by hand, with two implementations of the shape that the page
+/// describes in its text.
 pub mod splitting_one_trait_in_two {
     // what callers use
     pub trait CanFetchStorageObject {
@@ -187,9 +186,9 @@ pub mod how_a_call_finds_its_provider {
     }
 }
 
-/// ## Writing a component
+/// ## Splitting one trait in two, ## How a call finds its provider, and ## What callers see
 ///
-/// The same component as [`how_a_call_finds_its_provider`], written the way it is actually written:
+/// The component of the page, as a program writes it:
 /// the two traits, the marker, and both blanket impls come from `#[cgp_component]`, and each
 /// provider is a `#[cgp_impl]` block in consumer-trait shape.
 pub mod writing_a_component {

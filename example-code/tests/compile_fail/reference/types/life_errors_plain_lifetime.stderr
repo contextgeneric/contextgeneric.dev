@@ -1,0 +1,13 @@
+error: at least one trait is required for an object type
+  --> tests/compile_fail/reference/types/life_errors_plain_lifetime.rs:37:36
+   |
+37 |         ReferenceGetterComponent: ('a, Config),
+   |                                    ^^
+
+warning: unused import: `cgp::core::field::types::Life`
+ --> tests/compile_fail/reference/types/life_errors_plain_lifetime.rs:6:5
+  |
+6 | use cgp::core::field::types::Life;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default

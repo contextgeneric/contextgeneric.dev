@@ -89,8 +89,7 @@ pub mod policies_as_type_parameters {
     }
 
     #[cgp_impl(new HelloWorld<W, M>)]
-    #[use_provider(W: Writer)]
-    #[use_provider(M: MessageProvider)]
+    #[use_provider(W: Writer, M: MessageProvider)]
     impl<W, M> Runner {
         fn run(&self) {
             W::write(self, M::message(self))
@@ -113,8 +112,7 @@ pub mod policies_as_type_parameters {
     /// The same shape on a function: the generic parameters move onto the generated trait, so the
     /// caller instantiates it the way C++ instantiates a template.
     #[cgp_fn]
-    #[use_provider(W: Writer)]
-    #[use_provider(M: MessageProvider)]
+    #[use_provider(W: Writer, M: MessageProvider)]
     pub fn hello<W, M>(&self) {
         W::write(self, M::message(self))
     }

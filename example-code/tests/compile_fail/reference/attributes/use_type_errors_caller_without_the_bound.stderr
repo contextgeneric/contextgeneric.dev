@@ -1,0 +1,59 @@
+error[E0277]: the trait bound `Types: HasScalarType` is not satisfied
+  --> tests/compile_fail/reference/attributes/use_type_errors_caller_without_the_bound.rs:19:14
+   |
+19 |     Context: Run<Types>,
+   |              ^^^^^^^^^^ the trait `DelegateComponent<ScalarTypeProviderComponent>` is not implemented for `Types`
+   |
+note: required for `Types` to implement `ScalarTypeProvider<Types>`
+  --> tests/compile_fail/reference/attributes/use_type_errors_caller_without_the_bound.rs:6:1
+   |
+ 6 | #[cgp_type]
+   | ^^^^^^^^^^^
+note: required for `Types` to implement `HasScalarType`
+  --> tests/compile_fail/reference/attributes/use_type_errors_caller_without_the_bound.rs:6:1
+   |
+ 6 | #[cgp_type]
+   | ^^^^^^^^^^^
+ 7 | pub trait HasScalarType {
+   |           ^^^^^^^^^^^^^
+note: required by a bound in `Run`
+  --> tests/compile_fail/reference/attributes/use_type_errors_caller_without_the_bound.rs:12:12
+   |
+12 | #[use_type(HasScalarType.Scalar in Types)]
+   |            ^^^^^^^^^^^^^ required by this bound in `Run`
+13 | pub fn run<Types>(&self, scalar: Scalar) {
+   = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting type parameter `Types` with trait `DelegateComponent`
+   |
+19 |     Context: Run<Types>, Types: cgp::macro_prelude::DelegateComponent<__has_scalar_type::ScalarTypeProviderComponent>
+   |                          ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `Types: HasScalarType` is not satisfied
+  --> tests/compile_fail/reference/attributes/use_type_errors_caller_without_the_bound.rs:19:14
+   |
+19 |     Context: Run<Types>,
+   |              ^^^^^^^^^^ the trait `IsProviderFor<ScalarTypeProviderComponent, Types>` is not implemented for `Types`
+   |
+note: required for `Types` to implement `ScalarTypeProvider<Types>`
+  --> tests/compile_fail/reference/attributes/use_type_errors_caller_without_the_bound.rs:6:1
+   |
+ 6 | #[cgp_type]
+   | ^^^^^^^^^^^
+note: required for `Types` to implement `HasScalarType`
+  --> tests/compile_fail/reference/attributes/use_type_errors_caller_without_the_bound.rs:6:1
+   |
+ 6 | #[cgp_type]
+   | ^^^^^^^^^^^
+ 7 | pub trait HasScalarType {
+   |           ^^^^^^^^^^^^^
+note: required by a bound in `Run`
+  --> tests/compile_fail/reference/attributes/use_type_errors_caller_without_the_bound.rs:12:12
+   |
+12 | #[use_type(HasScalarType.Scalar in Types)]
+   |            ^^^^^^^^^^^^^ required by this bound in `Run`
+13 | pub fn run<Types>(&self, scalar: Scalar) {
+   = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting type parameter `Types` with trait `IsProviderFor`
+   |
+19 |     Context: Run<Types>, Types: cgp::macro_prelude::IsProviderFor<__has_scalar_type::ScalarTypeProviderComponent, Types>
+   |                          +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

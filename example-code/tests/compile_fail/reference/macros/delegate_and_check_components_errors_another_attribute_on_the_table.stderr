@@ -1,0 +1,5 @@
+error: Expected `#[check_trait]` attribute for specifying the check trait name
+  --> tests/compile_fail/reference/macros/delegate_and_check_components_errors_another_attribute_on_the_table.rs:26:5
+   |
+26 |     #[allow(unused)]
+   |     ^

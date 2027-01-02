@@ -1,0 +1,5 @@
+error: Producer functions cannot be async
+ --> tests/compile_fail/reference/macros/cgp_producer_errors_async.rs:6:5
+  |
+6 | pub async fn one() -> u8 {
+  |     ^^^^^

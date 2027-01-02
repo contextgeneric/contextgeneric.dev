@@ -1,0 +1,17 @@
+error[E0119]: conflicting implementations of trait `IsProviderFor<ComputerComponent, _, _>` for type `App`
+  --> tests/compile_fail/reference/components/handler_components_open.rs:25:14
+   |
+24 |         namespace DefaultNamespace;
+   |                   ---------------- first implementation here
+25 |         open ComputerComponent;
+   |              ^^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+   |
+   = note: downstream crates may implement trait `cgp::macro_prelude::IsProviderFor<cgp::macro_prelude::ComputerComponent, _, _>` for type `cgp::macro_prelude::RedirectLookup<App, cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Nil>>>>, cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Nil>>>>>>, cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Nil>>>>>>>>, cgp::macro_prelude::PathCons<cgp::macro_prelude::ComputerComponent, cgp::macro_prelude::Nil>>>>>`
+
+error[E0119]: conflicting implementations of trait `DelegateComponent<ComputerComponent>` for type `App`
+  --> tests/compile_fail/reference/components/handler_components_open.rs:25:14
+   |
+24 |         namespace DefaultNamespace;
+   |                   ---------------- first implementation here
+25 |         open ComputerComponent;
+   |              ^^^^^^^^^^^^^^^^^ conflicting implementation for `App`

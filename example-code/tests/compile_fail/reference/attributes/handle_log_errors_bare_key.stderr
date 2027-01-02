@@ -1,0 +1,5 @@
+error: expected `=` after the field key `port`; write `port = port`, `%port`, or `?port`
+ --> tests/compile_fail/reference/attributes/handle_log_errors_bare_key.rs:6:15
+  |
+6 |     log_info!(port; "listening");
+  |               ^^^^

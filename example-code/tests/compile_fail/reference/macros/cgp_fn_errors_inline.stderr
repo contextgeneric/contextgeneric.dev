@@ -1,0 +1,15 @@
+error: the `inline` attribute cannot be used on traits
+ --> tests/compile_fail/reference/macros/cgp_fn_errors_inline.rs:4:3
+  |
+4 | #[inline]
+  |   ^^^^^^
+  |
+  = help: the `inline` attribute can only be applied to functions
+
+error: the `inline` attribute cannot be used on trait impl blocks
+ --> tests/compile_fail/reference/macros/cgp_fn_errors_inline.rs:4:3
+  |
+4 | #[inline]
+  |   ^^^^^^
+  |
+  = help: the `inline` attribute can only be applied to functions

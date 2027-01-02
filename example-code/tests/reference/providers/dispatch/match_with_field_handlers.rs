@@ -1,121 +1,72 @@
-//! Code from `docs/reference/providers/dispatch/match_with_field_handlers.md` — `MatchWithFieldHandlers`.
-//!
-//! Pins the Examples program: one handler over `Field<Tag, Value>` reads the variant name from the
-//! tag, and the same wiring serves a second enum with no new arm.
+//! Code from `docs/reference/handlers/dispatch/match_with_field_handlers.md` — *`MatchWithFieldHandlers`*.
 
-/// ## Usage
-///
-/// `MatchWithFieldHandlersRef` hands the provider a `Field<Tag, &Value>`, so the same generic
-/// provider serves a borrowed enum.
-pub mod usage {
-    use core::fmt::Display;
-
-    use cgp::core::field::traits::StaticString;
-    use cgp::core::field::types::Field;
-    use cgp::extra::dispatch::MatchWithFieldHandlersRef;
-    use cgp::extra::handler::CanCompute;
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::prelude::*;
-
-    #[derive(CgpData)]
-    pub enum Reading {
-        Temperature(i32),
-        Label(String),
-    }
-
-    #[cgp_computer]
-    pub fn describe<Tag, Value>(field: Field<Tag, Value>) -> String
-    where
-        Tag: StaticString,
-        Value: Display,
-    {
-        format!("{}: {}", Tag::VALUE, field.value)
-    }
-
-    pub struct App;
-
-    delegate_components! {
-        App {
-            ComputerComponent: MatchWithFieldHandlersRef<Describe>,
-        }
-    }
-
-    check_components! {
-        App {
-            ComputerComponent: <'a> ((), &'a Reading),
-        }
-    }
-
-    #[test]
-    fn the_borrowed_form_tags_a_borrowed_payload() {
-        let reading = Reading::Temperature(21);
-
-        assert_eq!(App.compute(PhantomData::<()>, &reading), "Temperature: 21");
-    }
-}
-
-/// ## Examples
-pub mod examples {
-    use core::fmt::Display;
-
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::traits::StaticString;
     use cgp::core::field::types::Field;
     use cgp::extra::dispatch::MatchWithFieldHandlers;
-    use cgp::extra::handler::CanCompute;
-    use cgp::extra::handler::ComputerComponent;
+    use cgp::extra::handler::{CanCompute, ComputerComponent};
     use cgp::prelude::*;
 
     #[derive(CgpData)]
-    pub enum Reading {
-        Temperature(i32),
-        Label(String),
-    }
-
-    #[derive(CgpData)]
-    pub enum Event {
-        Started(u64),
-        Stopped(bool),
+    pub enum Status {
+        Online,
+        Offline,
+        Delayed(u32),
     }
 
     #[cgp_computer]
-    pub fn describe<Tag, Value>(field: Field<Tag, Value>) -> String
-    where
-        Tag: StaticString,
-        Value: Display,
-    {
-        format!("{}: {}", Tag::VALUE, field.value)
+    pub fn status_name<Name: StaticString, Value>(_status: Field<Name, Value>) -> &'static str {
+        Name::VALUE
     }
 
     pub struct App;
 
     delegate_components! {
         App {
-            ComputerComponent: MatchWithFieldHandlers<Describe>,
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent: MatchWithFieldHandlers<StatusName>,
+        }
+    }
+
+    #[test]
+    fn the_empty_variants_differ() {
+        assert_eq!(App.compute(PhantomData::<()>, Status::Offline), "Offline");
+        assert_eq!(App.compute(PhantomData::<()>, Status::Online), "Online");
+        assert_eq!(
+            App.compute(PhantomData::<()>, Status::Delayed(5)),
+            "Delayed"
+        );
+    }
+}
+
+/// ## Forms: a borrowed enum.
+pub mod forms {
+    use cgp::extra::dispatch::MatchWithFieldHandlersRef;
+    use cgp::extra::handler::{
+        AsyncComputerComponent, ComputerComponent, ComputerRefComponent, PromoteRef,
+    };
+    use cgp::prelude::*;
+
+    use super::example::{Status, StatusName};
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent: MatchWithFieldHandlersRef<StatusName>,
+            @cgp.extra.handler.AsyncComputerComponent: MatchWithFieldHandlersRef<StatusName>,
+            @cgp.extra.handler.ComputerRefComponent: PromoteRef<MatchWithFieldHandlersRef<StatusName>>,
         }
     }
 
     check_components! {
         App {
-            ComputerComponent: [((), Reading), ((), Event)],
+            [ComputerComponent, AsyncComputerComponent]: <'a> ((), &'a Status),
+            ComputerRefComponent: ((), Status),
         }
-    }
-
-    pub fn demo() {
-        let code = PhantomData::<()>;
-
-        assert_eq!(
-            App.compute(code, Reading::Temperature(21)),
-            "Temperature: 21"
-        );
-        assert_eq!(
-            App.compute(code, Reading::Label("north".to_owned())),
-            "Label: north"
-        );
-        assert_eq!(App.compute(code, Event::Stopped(true)), "Stopped: true");
-    }
-
-    #[test]
-    fn test_demo() {
-        demo();
     }
 }

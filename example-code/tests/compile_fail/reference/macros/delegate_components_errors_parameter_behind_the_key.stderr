@@ -1,0 +1,33 @@
+error[E0425]: cannot find type `T` in this scope
+  --> tests/compile_fail/reference/macros/delegate_components_errors_parameter_behind_the_key.rs:17:20
+   |
+17 |         type Value<T> = Vec<T>;
+   |                    ^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+17 |         type Value<T><T> = Vec<T>;
+   |                   +++
+
+error[E0425]: cannot find type `T` in this scope
+  --> tests/compile_fail/reference/macros/delegate_components_errors_parameter_behind_the_key.rs:17:29
+   |
+17 |         type Value<T> = Vec<T>;
+   |                             ^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+17 |         type Value<T><T> = Vec<T>;
+   |                   +++
+
+error[E0425]: cannot find type `T` in this scope
+  --> tests/compile_fail/reference/macros/delegate_components_errors_parameter_behind_the_key.rs:17:20
+   |
+17 |         type Value<T> = Vec<T>;
+   |                    ^ not found in this scope
+
+error[E0425]: cannot find type `T` in this scope
+  --> tests/compile_fail/reference/macros/delegate_components_errors_parameter_behind_the_key.rs:17:29
+   |
+17 |         type Value<T> = Vec<T>;
+   |                             ^ not found in this scope

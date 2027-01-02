@@ -21,8 +21,8 @@ Start with [`add_mult`](./add-mult.md), which introduces every piece the others 
 
 ### New to CGP?
 
-These pages explain the interpreter without deriving CGP from first principles. The [Hello World
-tutorial](/docs/tutorials/hello) introduces contexts, providers, and wiring in a few minutes, and
+These pages explain the interpreter without deriving CGP from first principles. The [tutorial on
+storage backends](/docs/tutorials/storage-backend) introduces contexts, providers, and wiring, and
 [Extensible variants](/docs/concepts/extensible-variants) explains how CGP takes an enum apart for a
 provider. Neither is required reading; each page links what it relies on.
 

@@ -1,0 +1,7 @@
+error: the `provider` key must be given
+ --> tests/compile_fail/reference/macros/cgp_getter_errors_name_without_has.rs:6:1
+  |
+6 | #[cgp_getter]
+  | ^^^^^^^^^^^^^
+  |
+  = note: this error originates in the attribute macro `cgp_getter` (in Nightly builds, run with -Z macro-backtrace for more info)

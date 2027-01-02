@@ -1,0 +1,26 @@
+error[E0599]: the method `check_port` exists for struct `App`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/error_handling_rules_source_without_error.rs:21:17
+   |
+10 | pub struct App;
+   | -------------- method `check_port` not found for this struct because it doesn't satisfy `App: CanRaiseErrorWithContext<String>` or `App: CheckPort`
+...
+21 |     let _ = App.check_port(0);
+   |                 ^^^^^^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
+   |
+note: trait bound `App: CanRaiseErrorWithContext<String>` was not satisfied
+  --> tests/compile_fail/reference/error_handling_rules_source_without_error.rs:4:1
+   |
+ 4 | #[cgp_fn]
+   | ^^^^^^^^^
+ 5 | #[handle_error(String)]
+ 6 | pub fn check_port(&self, port: u16) -> Result<u16, Error> {
+   |        ^^^^^^^^^^
+note: the trait `CanRaiseErrorWithContext` must be implemented
+  --> $CARGO/cgp-error-$VERSION/src/traits/can_raise_error_with_context.rs
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `CheckPort` defines an item `check_port`, perhaps you need to implement it
+  --> tests/compile_fail/reference/error_handling_rules_source_without_error.rs:4:1
+   |
+ 4 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)

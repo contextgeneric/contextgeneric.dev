@@ -1,0 +1,41 @@
+error[E0275]: overflow evaluating the requirement `__Key__: WebNamespace<__ShopNamespaceComponents>`
+ --> tests/compile_fail/reference/macros/cgp_namespace_errors_cycle_of_parents.rs:5:1
+  |
+5 | cgp_namespace! { new WebNamespace: ShopNamespace }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = help: consider increasing the recursion limit by adding a `#![recursion_limit = "256"]` attribute to your crate (`$CRATE`)
+note: required for `__Key__` to implement `ShopNamespace<__WebNamespaceComponents>`
+ --> tests/compile_fail/reference/macros/cgp_namespace_errors_cycle_of_parents.rs:7:1
+  |
+7 | cgp_namespace! { new ShopNamespace: WebNamespace }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `__Key__` to implement `WebNamespace<__WebNamespaceComponents>`
+ --> tests/compile_fail/reference/macros/cgp_namespace_errors_cycle_of_parents.rs:5:1
+  |
+5 | cgp_namespace! { new WebNamespace: ShopNamespace }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = note: 3 redundant requirements hidden
+  = note: required for `__Key__` to implement `ShopNamespace<__Table__>`
+  = note: this error originates in the macro `cgp_namespace` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0275]: overflow evaluating the requirement `__Key__: ShopNamespace<__WebNamespaceComponents>`
+ --> tests/compile_fail/reference/macros/cgp_namespace_errors_cycle_of_parents.rs:7:1
+  |
+7 | cgp_namespace! { new ShopNamespace: WebNamespace }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = help: consider increasing the recursion limit by adding a `#![recursion_limit = "256"]` attribute to your crate (`$CRATE`)
+note: required for `__Key__` to implement `WebNamespace<__ShopNamespaceComponents>`
+ --> tests/compile_fail/reference/macros/cgp_namespace_errors_cycle_of_parents.rs:5:1
+  |
+5 | cgp_namespace! { new WebNamespace: ShopNamespace }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `__Key__` to implement `ShopNamespace<__ShopNamespaceComponents>`
+ --> tests/compile_fail/reference/macros/cgp_namespace_errors_cycle_of_parents.rs:7:1
+  |
+7 | cgp_namespace! { new ShopNamespace: WebNamespace }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = note: 3 redundant requirements hidden
+  = note: required for `__Key__` to implement `WebNamespace<__Table__>`
+  = note: this error originates in the macro `cgp_namespace` (in Nightly builds, run with -Z macro-backtrace for more info)

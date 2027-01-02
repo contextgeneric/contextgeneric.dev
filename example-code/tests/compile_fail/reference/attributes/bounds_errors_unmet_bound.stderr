@@ -1,0 +1,49 @@
+error[E0599]: the associated function or constant `new_wallet` exists for struct `App`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/attributes/bounds_errors_unmet_bound.rs:33:18
+   |
+15 |     pub struct Wallet {
+   |     ----------------- doesn't satisfy `wallets_types::Wallet<Token>: Clone`
+...
+26 | pub struct App;
+   | -------------- associated function or constant `new_wallet` not found for this struct because it doesn't satisfy `App: wallets::Wallets`
+...
+33 |     let _ = App::new_wallet(Token);
+   |                  ^^^^^^^^^^ associated function or constant cannot be called on `App` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&App: CurrencyTypeProvider<&App>`
+      `&App: DelegateComponent<CurrencyTypeProviderComponent>`
+      `&App: IsProviderFor<CurrencyTypeProviderComponent, &App>`
+      `&mut App: CurrencyTypeProvider<&mut App>`
+      `&mut App: DelegateComponent<CurrencyTypeProviderComponent>`
+      `&mut App: IsProviderFor<CurrencyTypeProviderComponent, &mut App>`
+  --> tests/compile_fail/reference/attributes/bounds_errors_unmet_bound.rs:3:1
+   |
+ 3 | #[cgp_type]
+   | ^^^^^^^^^^^
+ 4 | pub trait HasCurrencyType {
+   |           ^^^^^^^^^^^^^^^
+note: the following trait bounds were not satisfied:
+      `&App: HasCurrencyType`
+      `&mut App: HasCurrencyType`
+      `wallets_types::Wallet<Token>: Clone`
+  --> tests/compile_fail/reference/attributes/bounds_errors_unmet_bound.rs:9:12
+   |
+ 8 | #[cgp_module]
+   | -------------
+ 9 | #[use_type(HasCurrencyType.Currency)]
+   |            ^^^^^^^^^^^^^^^ unsatisfied trait bound introduced here
+10 | pub mod wallets {
+   |         -------
+...
+13 |     #[bounds(Clone)]
+   |              ^^^^^ unsatisfied trait bound introduced here
+note: the trait `Clone` must be implemented
+  --> $RUST/core/src/clone.rs
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `wallets::Wallets` defines an item `new_wallet`, perhaps you need to implement it
+  --> tests/compile_fail/reference/attributes/bounds_errors_unmet_bound.rs:8:1
+   |
+ 8 | #[cgp_module]
+   | ^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_type` which comes from the expansion of the attribute macro `cgp_module` (in Nightly builds, run with -Z macro-backtrace for more info)

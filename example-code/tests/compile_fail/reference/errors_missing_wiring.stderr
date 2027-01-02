@@ -1,0 +1,43 @@
+error[E0277]: the trait bound `PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<GreeterComponent, Nil>>: cgp::prelude::DefaultNamespace<App>` is not satisfied
+  --> tests/compile_fail/reference/errors_missing_wiring.rs:26:9
+   |
+26 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `cgp::prelude::DefaultNamespace<App>` is not implemented for `PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<GreeterComponent, Nil>>`
+   = help: the following other types implement trait `cgp::prelude::DefaultNamespace<Components>`:
+             AsyncComputerComponent
+             AsyncComputerRefComponent
+             CommonLogFieldsGetterComponent
+             ComputerComponent
+             ComputerRefComponent
+             ErrorRaiserComponent
+             ErrorRaiserWithContextComponent
+             ErrorTypeProviderComponent
+           and $N others
+note: required for `App` to implement `DelegateComponent<PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<GreeterComponent, Nil>>>`
+  --> tests/compile_fail/reference/errors_missing_wiring.rs:18:1
+   |
+18 | / delegate_components! {
+19 | |     App {
+   | |     ^^^
+20 | |         namespace DefaultNamespace;
+21 | |     }
+22 | | }
+   | |_^
+note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<GreeterComponent, Nil>>>` to implement `IsProviderFor<GreeterComponent, App>`
+  --> tests/compile_fail/reference/errors_missing_wiring.rs:3:1
+   |
+ 3 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/errors_missing_wiring.rs:24:1
+   |
+24 | / check_components! {
+25 | |     App {
+26 | |         GreeterComponent,
+27 | |     }
+28 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -460,7 +460,7 @@ html[data-theme='dark'] .heroArtFrame {
   gap: 1.25rem;
 }
 
-/* Section 3: three link tiles. */
+/* Section 3: six link tiles. */
 .tileGrid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }

@@ -1,0 +1,5 @@
+error: the source `config` stands after the argument that reads from it; move `config` before that argument
+ --> tests/compile_fail/reference/attributes/implicit_errors_source_that_stands_later.rs:9:19
+  |
+9 |     #[implicit(in config)] host: &str,
+  |                   ^^^^^^

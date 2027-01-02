@@ -1,0 +1,13 @@
+error[E0424]: cannot find value `self` in this scope
+  --> tests/compile_fail/reference/attributes/handle_error_errors_macro_fragment.rs:15:29
+   |
+ 9 |           pub fn check(&self) -> Result<u16, Error> {
+   |  _____________-
+10 | |             $body
+11 | |         }
+   | |_________- this function has a `self` parameter, but a macro invocation can only access identifiers it receives from parameters
+...
+15 |   checked!("80".parse::<u16>().raise_error::<ParseIntError>());
+   |                               ^ `self` value is a keyword only available in methods with a `self` parameter
+   |
+   = note: a module named `self` exists in another namespace

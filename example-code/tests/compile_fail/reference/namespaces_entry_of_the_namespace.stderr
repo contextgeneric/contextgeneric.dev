@@ -1,0 +1,20 @@
+error[E0119]: conflicting implementations of trait `IsProviderFor<PathCons<Symbol<4, cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'p', Nil>>>>>, PathCons<Symbol<4, cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', Nil>>>>>, _>>, _, _>` for type `Market`
+  --> tests/compile_fail/reference/namespaces_entry_of_the_namespace.rs:67:15
+   |
+64 |         namespace ShopNamespace;
+   |                   ------------- first implementation here
+...
+67 |         @shop.text: FormatCents,
+   |               ^^^^ conflicting implementation for `Market`
+   |
+   = note: downstream crates may implement trait `cgp::macro_prelude::IsProviderFor<cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Nil>>>>>, cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Nil>>>>>, _>>, _, _>` for type `FormatEuro`
+   = note: downstream crates may implement trait `cgp::macro_prelude::IsProviderFor<cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Nil>>>>>, cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Nil>>>>>, _>>, _, _>` for type `FormatCents`
+
+error[E0119]: conflicting implementations of trait `DelegateComponent<PathCons<Symbol<4, cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'p', Nil>>>>>, PathCons<Symbol<4, cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', Nil>>>>>, _>>>` for type `Market`
+  --> tests/compile_fail/reference/namespaces_entry_of_the_namespace.rs:67:15
+   |
+64 |         namespace ShopNamespace;
+   |                   ------------- first implementation here
+...
+67 |         @shop.text: FormatCents,
+   |               ^^^^ conflicting implementation for `Market`

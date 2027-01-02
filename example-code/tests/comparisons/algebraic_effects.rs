@@ -51,10 +51,10 @@ pub mod environment_values_from_fields {
 
 /// ## Raising errors
 /// ## Checking provider dependencies
+/// ## Configuring abstract types through the same wiring
 pub mod raising_errors {
-    use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
-    use cgp::extra::error::RaiseFrom;
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
     #[cgp_component(Loader)]
     #[use_type(HasErrorType.Error)]
@@ -63,13 +63,13 @@ pub mod raising_errors {
     }
 
     #[cgp_impl(new LoadOrFail)]
-    #[uses(CanRaiseError<String>)]
-    #[use_type(HasErrorType.Error)]
+    #[handle_error]
     impl Loader {
         fn load(&self, path: &str) -> Result<String, Error> {
             if path.is_empty() {
-                return Err(Self::raise_error("empty path".to_owned()));
+                return Err(raise_error!("empty path"));
             }
+
             Ok(format!("contents of {path}"))
         }
     }
@@ -78,12 +78,10 @@ pub mod raising_errors {
 
     delegate_components! {
         App {
-            open ErrorRaiserComponent;
+            namespace DefaultNamespace;
 
-            ErrorTypeProviderComponent: UseType<String>,
+            @cgp.core.error: UseAnyhowError,
             LoaderComponent: LoadOrFail,
-
-            @ErrorRaiserComponent.String: RaiseFrom,
         }
     }
 
@@ -98,31 +96,17 @@ pub mod raising_errors {
 
     #[test]
     fn raise_error_returns_a_value_and_the_question_mark_does_the_abort() {
-        assert_eq!(App.load("config.toml").unwrap(), "contents of config.toml");
-        assert_eq!(App.load("").unwrap_err(), "empty path");
-    }
-}
-
-/// ## Configuring abstract types through the same wiring
-pub mod configuring_abstract_types {
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::prelude::*;
-
-    pub struct App;
-
-    delegate_components! {
-        App {
-            ErrorTypeProviderComponent: UseType<anyhow::Error>,
+        fn load_two(app: &App) -> anyhow::Result<String> {
+            app.load("")?;
+            app.load("config.toml")
         }
-    }
 
-    mod check_app {
-        use super::*;
-        check_components! { App { ErrorTypeProviderComponent } }
+        assert_eq!(App.load("config.toml").unwrap(), "contents of config.toml");
+        assert_eq!(load_two(&App).unwrap_err().to_string(), "empty path");
     }
 
     #[test]
-    fn the_context_fixes_the_type() {
+    fn the_same_entry_fixes_the_error_type() {
         fn assert_error_type<Context: HasErrorType<Error = anyhow::Error>>() {}
         assert_error_type::<App>();
     }

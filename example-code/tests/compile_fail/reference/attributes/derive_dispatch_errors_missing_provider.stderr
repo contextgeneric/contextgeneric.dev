@@ -1,0 +1,70 @@
+error[E0277]: the trait bound `UseDispatch: AreaCalculator<App, AnyShape>` is not satisfied
+  --> tests/compile_fail/reference/attributes/derive_dispatch_errors_missing_provider.rs:45:9
+   |
+45 |         AreaCalculatorComponent: AnyShape,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^ the trait `AreaCalculator<App, AnyShape>` is not implemented for `UseDispatch`
+   |
+help: the trait `AreaCalculator<__Context__, Shape>` is conditionally implemented for `UseDispatch<__Inner__>`
+  --> tests/compile_fail/reference/attributes/derive_dispatch_errors_missing_provider.rs:4:1
+   |
+ 4 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied requirement introduced here: `for<'__a__> <AnyShape as HasFields>::Fields: __CgpDispatchWalk__AreaCalculator__calculate_area<'__a__, App, UseContext, <AnyShape as HasExtractorRef>::ExtractorRef<'__a__>>`
+note: required for `RedirectLookup<App, PathCons<AreaCalculatorComponent, Nil>>` to implement `IsProviderFor<AreaCalculatorComponent, App, AnyShape>`
+  --> tests/compile_fail/reference/attributes/derive_dispatch_errors_missing_provider.rs:4:1
+   |
+ 4 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<AreaCalculatorComponent, AnyShape>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/attributes/derive_dispatch_errors_missing_provider.rs:43:1
+   |
+43 | / check_components! {
+44 | |     App {
+45 | |         AreaCalculatorComponent: AnyShape,
+46 | |     }
+47 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `UseContext: AreaCalculator<App, Rectangle>` is not satisfied
+  --> tests/compile_fail/reference/attributes/derive_dispatch_errors_missing_provider.rs:45:9
+   |
+45 |         AreaCalculatorComponent: AnyShape,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^ the trait `AreaCalculator<App, Rectangle>` is not implemented for `UseContext`
+   |
+help: the trait `AreaCalculator<__Context__, Shape>` is conditionally implemented for `UseContext`
+  --> tests/compile_fail/reference/attributes/derive_dispatch_errors_missing_provider.rs:4:1
+   |
+ 4 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 5 | #[derive_dispatch]
+ 6 | pub trait CanCalculateArea<Shape> {
+   |           -----------------------
+   |           |
+   |           unsatisfied requirement introduced here: `App: CanCalculateArea<Rectangle>`
+   |           unsatisfied requirement introduced here: `App: CanCalculateArea<Rectangle>`
+note: required for `Either<cgp::macro_prelude::Field<Symbol<9, cgp::macro_prelude::Chars<'R', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>, Rectangle>, Void>` to implement `for<'__a__> __CgpDispatchWalk__AreaCalculator__calculate_area<'_, App, UseContext, __PartialRefAnyShape<'__a__, IsRef, IsVoid, IsPresent>>`
+  --> tests/compile_fail/reference/attributes/derive_dispatch_errors_missing_provider.rs:4:1
+   |
+ 4 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: 1 redundant requirement hidden
+   = note: required for `Either<cgp::macro_prelude::Field<Symbol<6, cgp::macro_prelude::Chars<'C', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', Nil>>>>>>>, Circle>, Either<cgp::macro_prelude::Field<Symbol<9, cgp::macro_prelude::Chars<'R', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>, Rectangle>, Void>>` to implement `for<'__a__> __CgpDispatchWalk__AreaCalculator__calculate_area<'__a__, App, UseContext, __PartialRefAnyShape<'__a__, IsRef, IsPresent, IsPresent>>`
+note: required for `UseDispatch` to implement `IsProviderFor<AreaCalculatorComponent, App, AnyShape>`
+  --> tests/compile_fail/reference/attributes/derive_dispatch_errors_missing_provider.rs:4:1
+   |
+ 4 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: 1 redundant requirement hidden
+   = note: required for `RedirectLookup<App, PathCons<AreaCalculatorComponent, Nil>>` to implement `IsProviderFor<AreaCalculatorComponent, App, AnyShape>`
+   = note: required for `App` to implement `CanUseComponent<AreaCalculatorComponent, AnyShape>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/attributes/derive_dispatch_errors_missing_provider.rs:43:1
+   |
+43 | / check_components! {
+44 | |     App {
+45 | |         AreaCalculatorComponent: AnyShape,
+46 | |     }
+47 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

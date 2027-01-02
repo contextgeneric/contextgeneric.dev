@@ -1,0 +1,32 @@
+error[E0428]: the name `__PartialRefShape` is defined multiple times
+  --> tests/compile_fail/reference/derives/derive_cgp_data_errors_one_name_for_two_types.rs:12:1
+   |
+ 7 | pub enum Shape {
+   | -------------- previous definition of the type `__PartialRefShape` here
+...
+12 | pub struct RefShape {
+   | ^^^^^^^^^^^^^^^^^^^ `__PartialRefShape` redefined here
+   |
+   = note: `__PartialRefShape` must be defined only once in the type namespace of this module
+
+error[E0106]: missing lifetime specifier
+  --> tests/compile_fail/reference/derives/derive_cgp_data_errors_one_name_for_two_types.rs:11:10
+   |
+11 | #[derive(CgpData)]
+   |          ^ expected named lifetime parameter
+   |
+   = note: this error originates in the derive macro `CgpData` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0726]: implicit elided lifetime not allowed here
+  --> tests/compile_fail/reference/derives/derive_cgp_data_errors_one_name_for_two_types.rs:11:10
+   |
+11 | #[derive(CgpData)]
+   |          ^^^^^^^ expected lifetime parameter
+   |
+   = note: this error originates in the derive macro `CgpData` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0574]: expected struct, variant or union type, found enum `__PartialRefShape`
+  --> tests/compile_fail/reference/derives/derive_cgp_data_errors_one_name_for_two_types.rs:12:12
+   |
+12 | pub struct RefShape {
+   |            ^^^^^^^^ not a struct, variant or union type

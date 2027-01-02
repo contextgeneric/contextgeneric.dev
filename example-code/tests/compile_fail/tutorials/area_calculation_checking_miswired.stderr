@@ -1,37 +1,81 @@
 error[E0277]: the trait bound `PlainCircle: CanUseComponent<AreaCalculatorComponent>` is not satisfied
-  --> tests/compile_fail/tutorials/area_calculation_checking_miswired.rs:66:9
+  --> tests/compile_fail/tutorials/area_calculation_checking_miswired.rs:49:9
    |
-66 |         AreaCalculatorComponent,
+49 |         AreaCalculatorComponent,
    |         ^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `HasField<Symbol<5, Chars<'w', Chars<'i', Chars<'d', Chars<'t', Chars<'h', Nil>>>>>>>` is not implemented for `PlainCircle`
       but trait `HasField<Symbol<6, Chars<'r', Chars<'a', Chars<'d', Chars<'i', Chars<'u', cgp::macro_prelude::Chars<'s', Nil>>>>>>>>` is implemented for it
-  --> tests/compile_fail/tutorials/area_calculation_checking_miswired.rs:49:9
+  --> tests/compile_fail/tutorials/area_calculation_checking_miswired.rs:38:9
    |
-49 |     pub radius: f64,
+38 |     pub radius: f64,
    |         ^^^^^^
+   = note: required for `UseContext` to implement `FieldGetter<PlainCircle, Symbol<5, cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', Nil>>>>>>>`
+   = note: required for `CopyField` to implement `ValueGetter<PlainCircle, Symbol<5, cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', Nil>>>>>>>`
 note: required for `PlainCircle` to implement `RectangleArea`
-  --> tests/compile_fail/tutorials/area_calculation_checking_miswired.rs:10:1
+  --> tests/compile_fail/tutorials/area_calculation_checking_miswired.rs:5:1
    |
-10 | #[cgp_fn]
+ 5 | #[cgp_fn]
    | ^^^^^^^^^
-11 | pub fn rectangle_area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
+ 6 | pub fn rectangle_area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
    |        ^^^^^^^^^^^^^^
 note: required for `RectangleAreaCalculator` to implement `IsProviderFor<AreaCalculatorComponent, PlainCircle>`
-  --> tests/compile_fail/tutorials/area_calculation_checking_miswired.rs:25:1
+  --> tests/compile_fail/tutorials/area_calculation_checking_miswired.rs:20:1
    |
-25 | #[cgp_impl(new RectangleAreaCalculator)]
+20 | #[cgp_impl(new RectangleAreaCalculator)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-26 | #[uses(RectangleArea)]
+21 | #[uses(RectangleArea)]
    |        ------------- unsatisfied trait bound introduced here
    = note: required for `PlainCircle` to implement `CanUseComponent<AreaCalculatorComponent>`
 note: required by a bound in `__CheckPlainCircle`
-  --> tests/compile_fail/tutorials/area_calculation_checking_miswired.rs:64:1
+  --> tests/compile_fail/tutorials/area_calculation_checking_miswired.rs:47:1
    |
-64 | / check_components! {
-65 | |     PlainCircle {
-66 | |         AreaCalculatorComponent,
-67 | |     }
-68 | | }
+47 | / check_components! {
+48 | |     PlainCircle {
+49 | |         AreaCalculatorComponent,
+50 | |     }
+51 | | }
    | |_^ required by this bound in `__CheckPlainCircle`
    = note: this error originates in the attribute macro `cgp_fn` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: the method `area` exists for struct `PlainCircle`, but its trait bounds were not satisfied
+  --> tests/compile_fail/tutorials/area_calculation_checking_miswired.rs:55:27
+   |
+37 | pub struct PlainCircle {
+   | ---------------------- method `area` not found for this struct because it doesn't satisfy `PlainCircle: AreaCalculator<PlainCircle>` or `PlainCircle: CanCalculateArea`
+...
+55 |     println!("{}", circle.area());
+   |                           ^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `AreaCalculator`
+  --> tests/compile_fail/tutorials/area_calculation_checking_miswired.rs:17:5
+   |
+17 |     fn area(&self) -> f64;
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+note: trait bound `PlainCircle: AreaCalculator<PlainCircle>` was not satisfied
+  --> tests/compile_fail/tutorials/area_calculation_checking_miswired.rs:15:1
+   |
+15 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+16 | pub trait CanCalculateArea {
+   |           ^^^^^^^^^^^^^^^^
+note: the trait `AreaCalculator` must be implemented
+  --> tests/compile_fail/tutorials/area_calculation_checking_miswired.rs:16:1
+   |
+16 | / pub trait CanCalculateArea {
+17 | |     fn area(&self) -> f64;
+18 | | }
+   | |_^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanCalculateArea` defines an item `area`, perhaps you need to implement it
+  --> tests/compile_fail/tutorials/area_calculation_checking_miswired.rs:16:1
+   |
+16 | pub trait CanCalculateArea {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+55 -     println!("{}", circle.area());
+55 +     println!("{}", PlainCircle::area());
+   |

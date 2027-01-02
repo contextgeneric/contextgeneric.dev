@@ -1,0 +1,17 @@
+error[E0277]: the trait bound `std::io::Error: LogValue` is not satisfied
+ --> tests/compile_fail/reference/attributes/handle_log_errors_concrete_error.rs:8:13
+  |
+8 |     log_warn!(error = error; "cannot read the file");
+  |             ^ the trait `LogValue` is not implemented for `std::io::Error`
+  |
+  = help: the following other types implement trait `LogValue`:
+            &T
+            &mut T
+            (dyn std::error::Error + 'static)
+            (dyn std::error::Error + Send + 'static)
+            (dyn std::error::Error + Send + Sync + 'static)
+            (dyn std::error::Error + Sync + 'static)
+            Arguments<'_>
+            Box<T>
+          and $N others
+  = note: required for the cast from `&std::io::Error` to `&dyn LogValue`

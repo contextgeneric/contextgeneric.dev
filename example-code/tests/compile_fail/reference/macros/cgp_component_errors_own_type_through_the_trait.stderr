@@ -1,0 +1,155 @@
+error[E0277]: the trait bound `__Context__: DelegateComponent<MeasurerComponent>` is not satisfied
+ --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:6:1
+  |
+6 | #[cgp_component(Measurer)]
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `DelegateComponent<MeasurerComponent>` is not implemented for `__Context__`
+  |
+note: required for `__Context__` to implement `Measurer<__Context__>`
+ --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:6:1
+  |
+6 | #[cgp_component(Measurer)]
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting type parameter `__Context__` with trait `DelegateComponent`
+  |
+6 | #[cgp_component(Measurer)], __Context__: cgp::macro_prelude::DelegateComponent<MeasurerComponent>
+  |                           +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `__Context__: IsProviderFor<MeasurerComponent, __Context__>` is not satisfied
+ --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:6:1
+  |
+6 | #[cgp_component(Measurer)]
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<MeasurerComponent, __Context__>` is not implemented for `__Context__`
+  |
+note: required for `__Context__` to implement `Measurer<__Context__>`
+ --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:6:1
+  |
+6 | #[cgp_component(Measurer)]
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting type parameter `__Context__` with trait `IsProviderFor`
+  |
+6 | #[cgp_component(Measurer)], __Context__: cgp::macro_prelude::IsProviderFor<MeasurerComponent, __Context__>
+  |                           ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `__Context__: DelegateComponent<MeasurerComponent>` is not satisfied
+  --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:10:26
+   |
+10 |     fn measure(&self) -> <Self as CanMeasure>::Size;
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `DelegateComponent<MeasurerComponent>` is not implemented for `__Context__`
+   |
+note: required for `__Context__` to implement `Measurer<__Context__>`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `__Context__` to implement `CanMeasure`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 7 | pub trait CanMeasure {
+   |           ^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting type parameter `__Context__` with trait `DelegateComponent`
+   |
+ 6 | #[cgp_component(Measurer)], __Context__: cgp::macro_prelude::DelegateComponent<MeasurerComponent>
+   |                           +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `__Context__: IsProviderFor<MeasurerComponent, __Context__>` is not satisfied
+  --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:10:26
+   |
+10 |     fn measure(&self) -> <Self as CanMeasure>::Size;
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<MeasurerComponent, __Context__>` is not implemented for `__Context__`
+   |
+note: required for `__Context__` to implement `Measurer<__Context__>`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `__Context__` to implement `CanMeasure`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 7 | pub trait CanMeasure {
+   |           ^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting type parameter `__Context__` with trait `IsProviderFor`
+   |
+ 6 | #[cgp_component(Measurer)], __Context__: cgp::macro_prelude::IsProviderFor<MeasurerComponent, __Context__>
+   |                           ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `__Context__: DelegateComponent<MeasurerComponent>` is not satisfied
+  --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:10:26
+   |
+10 |     fn measure(&self) -> <Self as CanMeasure>::Size;
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `DelegateComponent<MeasurerComponent>` is not implemented for `__Context__`
+   |
+note: required for `__Context__` to implement `Measurer<__Context__>`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `__Context__` to implement `CanMeasure`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 7 | pub trait CanMeasure {
+   |           ^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: IsProviderFor<MeasurerComponent, __Context__>` is not satisfied
+  --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:10:26
+   |
+10 |     fn measure(&self) -> <Self as CanMeasure>::Size;
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<MeasurerComponent, __Context__>` is not implemented for `__Context__`
+   |
+note: required for `__Context__` to implement `Measurer<__Context__>`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `__Context__` to implement `CanMeasure`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 7 | pub trait CanMeasure {
+   |           ^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: DelegateComponent<MeasurerComponent>` is not satisfied
+  --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:10:26
+   |
+10 |     fn measure(&self) -> <Self as CanMeasure>::Size;
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `DelegateComponent<MeasurerComponent>` is not implemented for `__Context__`
+   |
+note: required for `__Context__` to implement `Measurer<__Context__>`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting type parameter `__Context__` with trait `DelegateComponent`
+   |
+ 6 | #[cgp_component(Measurer)], __Context__: cgp::macro_prelude::DelegateComponent<MeasurerComponent>
+   |                           +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `__Context__: IsProviderFor<MeasurerComponent, __Context__>` is not satisfied
+  --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:10:26
+   |
+10 |     fn measure(&self) -> <Self as CanMeasure>::Size;
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<MeasurerComponent, __Context__>` is not implemented for `__Context__`
+   |
+note: required for `__Context__` to implement `Measurer<__Context__>`
+  --> tests/compile_fail/reference/macros/cgp_component_errors_own_type_through_the_trait.rs:6:1
+   |
+ 6 | #[cgp_component(Measurer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting type parameter `__Context__` with trait `IsProviderFor`
+   |
+ 6 | #[cgp_component(Measurer)], __Context__: cgp::macro_prelude::IsProviderFor<MeasurerComponent, __Context__>
+   |                           ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

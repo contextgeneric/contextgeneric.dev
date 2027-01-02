@@ -1,0 +1,21 @@
+error[E0599]: the method `finalize_optional` exists for struct `__PartialPair<IsOptional, IsOptional>`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/traits/finalize_optional_errors_tuple_struct.rs:12:38
+   |
+ 9 | pub struct Pair(pub u8, pub u8);
+   | --------------- method `finalize_optional` not found for this struct
+...
+12 |     let _ = Pair::optional_builder().finalize_optional();
+   |                                      ^^^^^^^^^^^^^^^^^ method cannot be called on `__PartialPair<IsOptional, IsOptional>` due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `<&__PartialPair<IsOptional, IsOptional> as PartialData>::Target = _`
+           which is required by `&__PartialPair<IsOptional, IsOptional>: FinalizeOptional`
+           `&__PartialPair<IsOptional, IsOptional>: PartialData`
+           which is required by `&__PartialPair<IsOptional, IsOptional>: FinalizeOptional`
+           `<&mut __PartialPair<IsOptional, IsOptional> as PartialData>::Target = _`
+           which is required by `&mut __PartialPair<IsOptional, IsOptional>: FinalizeOptional`
+           `&mut __PartialPair<IsOptional, IsOptional>: PartialData`
+           which is required by `&mut __PartialPair<IsOptional, IsOptional>: FinalizeOptional`
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `finalize_optional`, perhaps you need to implement it:
+           candidate #1: `FinalizeOptional`

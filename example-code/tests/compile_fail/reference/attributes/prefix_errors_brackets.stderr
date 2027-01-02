@@ -1,0 +1,5 @@
+error: unexpected token, expected `]`
+ --> tests/compile_fail/reference/attributes/prefix_errors_brackets.rs:6:20
+  |
+6 | #[prefix(@app.[auth, api] in DefaultNamespace)]
+  |                    ^

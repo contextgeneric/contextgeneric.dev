@@ -1,0 +1,11 @@
+error[E0599]: the method `clone` exists for struct `Cons<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>, String>, Cons<cgp::macro_prelude::Field<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'e', Nil>>>>, u8>, Nil>>`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/types/field_errors_clone.rs:13:37
+   |
+13 |     let fields = person.to_fields().clone();
+   |                                     ^^^^^ method cannot be called due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>, String>: Clone`
+           which is required by `Cons<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>, String>, Cons<cgp::macro_prelude::Field<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'e', Nil>>>>, u8>, Nil>>: Clone`
+           `Cons<cgp::macro_prelude::Field<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'e', Nil>>>>, u8>, Nil>: Clone`
+           which is required by `Cons<cgp::macro_prelude::Field<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>, String>, Cons<cgp::macro_prelude::Field<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'e', Nil>>>>, u8>, Nil>>: Clone`

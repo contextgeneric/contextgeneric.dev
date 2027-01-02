@@ -7,23 +7,21 @@ description: 'A Rust tutorial: a profile-picture lookup that reads from a folder
 
 # Swap a Storage Backend per Application
 
-Most applications reach a point where one operation needs a different backend in different
-places. A deployment reads its files from disk, for example, while its tests would rather not touch
-the disk at all. [Context-Generic Programming](/docs/) (CGP) is a library for that kind of choice.
-It enables pluggable trait implementations in Rust, so each application type can choose, at compile
-time, which implementation it uses.
+An application reads its files from disk, and its tests would rather not touch the disk at all.
+[Context-Generic Programming](/docs/) (CGP) enables pluggable trait implementations in Rust for such
+cases. The application and its test are two types, and each one chooses its implementation at
+compile time.
 
-In this tutorial, we will build a working profile-picture lookup and link out to the details as we
+In this tutorial, we will build a working profile-picture lookup, and link out to the details as we
 go. By the end, one lookup function will read pictures from a folder in the application and from
-memory in a test, and the compiler will check that each choice is complete. The tutorial assumes
-you know Rust, including async functions, and can add a dependency. It assumes no CGP, though the
-[Hello World tutorial](/docs/tutorials/hello) is a shorter first look at the same starting point.
+memory in a test, and the compiler will check both choices. The tutorial assumes that you know Rust,
+including async functions. It assumes no CGP, and the [Hello World tutorial](/docs/tutorials/hello)
+is a shorter first look.
 
 ## Set up the project
 
-Start a new binary project with `cargo new profile-pictures`, then add three dependencies to its
-`Cargo.toml`: `cgp` itself, `anyhow` for errors, and `tokio`, because the lookup is async and reads
-files through Tokio:
+Start a new project with `cargo new profile-pictures`, and add three dependencies to its
+`Cargo.toml`: `cgp`, `anyhow` for errors, and `tokio` to read files in async code:
 
 ```toml title="Cargo.toml"
 [dependencies]
@@ -32,8 +30,7 @@ anyhow = "1"
 tokio = { version = "1", features = ["fs", "macros", "rt-multi-thread"] }
 ```
 
-Every module that uses CGP imports its prelude. The program fits in one file, so these imports go
-at the top of `src/main.rs`:
+The program fits in `src/main.rs`. We start it with these imports, of which the last one is for CGP:
 
 ```rust title="src/main.rs"
 use std::collections::HashMap;
@@ -59,11 +56,9 @@ pub struct User {
 }
 ```
 
-The application itself is a struct called `App`. CGP calls a type like this a **context**: a type
-that stands for this application, which is where its choices live. A context can be an empty
-struct, but this one has fields that hold the values its operations need. Its `database` is a
-`HashMap` standing in for a real database, so the tutorial runs without a server, and its
-`local_dir` names the folder that holds the pictures:
+`App` is a struct that stands for this application, and CGP calls such a type a **context**. Ours
+holds the values that its operations need. A `HashMap` takes the place of a real database, so that
+the program runs without a server. `local_dir` names the folder with the pictures:
 
 ```rust
 #[derive(HasField)]
@@ -73,14 +68,12 @@ pub struct App {
 }
 ```
 
-The `#[derive(HasField)]` line lets CGP code read those fields by name, and the next step relies on
-it.
+The derive `HasField` lets CGP read the fields by their names, which the next step needs.
 
 ## Read the application's data with functions
 
-The lookup has two steps: find the user, then load the picture. We write each one as a function
-marked `#[cgp_fn]`, and mark the arguments that should come from the application's fields with
-`#[implicit]`:
+The lookup has two steps: find the user, then load the picture. Each one is a function with
+`#[cgp_fn]`. The arguments with `#[implicit]` come from the fields of the application:
 
 ```rust
 #[cgp_fn]
@@ -108,15 +101,14 @@ pub async fn fetch_storage_object(
 }
 ```
 
-Notice that callers never pass `database` or `local_dir`. `#[cgp_fn]` turns each function into a
-method on any type whose fields match the implicit arguments by name and type, so `App` gains
-`get_user` and `fetch_storage_object` without an `impl` block of its own. The match allows a
-borrowed form, too: the `local_dir` argument is a `&str`, and it reads `App`'s `String` field.
+Callers never pass `database` or `local_dir`. `#[cgp_fn]` makes each function a method of every type
+that has the fields, so `App` gets both methods without an `impl` block. An argument can borrow from
+its field in another form, as `local_dir` reads a `String` as a `&str`.
 
-Both functions are async, so each also carries `#[async_trait]`. Without it, Rust would warn about
-the `async fn` in the public trait that `#[cgp_fn]` generates.
+Both functions are async. `#[cgp_fn]` generates a public trait for each, and Rust warns about an
+`async fn` in such a trait. `#[async_trait]` turns this warning off.
 
-To try them, `main` writes a picture into a `pictures` folder, builds an `App` with one user, and
+To try the functions, `main` writes a picture into a folder, builds an `App` with one user, and
 calls both methods:
 
 ```rust
@@ -144,14 +136,17 @@ async fn main() -> anyhow::Result<()> {
 }
 ```
 
-Running `cargo run` prints `Alice has a 16-byte picture`. The bytes are not a real image, but the
-program never decodes them, so any bytes will do.
+The bytes are not a real image, which is fine, since the program never decodes them:
+
+```text
+$ cargo run -q
+Alice has a 16-byte picture
+```
 
 ## Combine the steps
 
-The two steps belong together, so the next function calls both. Because `get_user` and
-`fetch_storage_object` are now methods, the new function calls them on `self`, and declares that it
-needs them with `#[uses]`:
+The two steps belong together, so a third function calls both. It names them in `#[uses]`, and calls
+them on `self`:
 
 ```rust
 #[cgp_fn]
@@ -170,12 +165,9 @@ pub async fn get_user_profile_picture(
 }
 ```
 
-The names in `#[uses(GetUser, FetchStorageObject)]` are the traits `#[cgp_fn]` generated from the
-two functions: a function called `get_user` becomes a trait called `GetUser`. Declaring them there,
-rather than as bounds in the signature, keeps the function's interface to a user ID alone. It also
-means that `get_user_profile_picture` exists only on a type that has every field both steps read. A
-context with a `database` but no `local_dir` would still have `get_user`, but a call to
-`get_user_profile_picture` on it would fail to compile.
+`GetUser` is the trait that `#[cgp_fn]` generated for `get_user`. The new function asks its caller
+for a user ID alone, and a type has the method only if it has the fields of both steps. A type with
+a `database` and no `local_dir` still has `get_user`, and does not have `get_user_profile_picture`.
 
 Replace the last lines of `main`, from `let user` onwards, with a call to the combined function:
 
@@ -189,17 +181,19 @@ Replace the last lines of `main`, from `let user` onwards, with a call to the co
 }
 ```
 
-`cargo run` now prints `Found a 16-byte picture`.
+```text
+$ cargo run -q
+Found a 16-byte picture
+```
 
 ## Add a backend for tests
 
-So far there is one way to fetch a picture, and it reads the disk. A test of
-`get_user_profile_picture` should keep its pictures in memory instead, which needs a second way to
-fetch them, chosen by the test's own context. But a `#[cgp_fn]` function has exactly one
-implementation, so the storage step needs something that can have several.
+So far, a picture always comes from the disk. A test of `get_user_profile_picture` should keep its
+pictures in memory, and needs a second way to fetch them. But a `#[cgp_fn]` function has only one
+implementation.
 
-That something is a CGP **component**. We replace the `fetch_storage_object` function with a
-trait marked `#[cgp_component]`:
+A CGP **component** can have several. It is a trait with one more attribute, and replaces the
+function `fetch_storage_object`:
 
 ```rust
 #[async_trait]
@@ -209,10 +203,9 @@ pub trait CanFetchStorageObject {
 }
 ```
 
-Code calls `CanFetchStorageObject` as an ordinary trait, while `StorageObjectFetcher` names the
-trait each implementation targets. An implementation is called a **provider**, and we write one
-with `#[cgp_impl]`, giving it a name. The disk-reading provider, `FetchLocalObject`, takes over the
-old function's body and still reads `local_dir` as an implicit argument:
+The program calls `CanFetchStorageObject`, and an implementation is written for
+`StorageObjectFetcher`. Each implementation is a **provider**, and gets a name from `#[cgp_impl]`.
+`FetchLocalObject` has the body of the old function, and still reads `local_dir` from a field:
 
 ```rust
 #[cgp_impl(new FetchLocalObject)]
@@ -228,8 +221,7 @@ impl StorageObjectFetcher {
 }
 ```
 
-The combined function now depends on the component rather than on the removed function, so its
-`#[uses]` names the trait that callers use:
+In the combined function, `#[uses]` now names the new trait. The body stays as it is:
 
 ```rust
 #[cgp_fn]
@@ -248,9 +240,8 @@ pub async fn get_user_profile_picture(
 }
 ```
 
-A provider does nothing until a context chooses it. `App` makes its choice with
-`delegate_components!`, which works like a lookup table from each component to the provider that
-implements it for this context:
+A provider does nothing until a context chooses it. `App` chooses in a table, with the component on
+the left and its provider on the right:
 
 ```rust
 delegate_components! {
@@ -260,15 +251,13 @@ delegate_components! {
 }
 ```
 
-The key, `StorageObjectFetcherComponent`, is a name `#[cgp_component]` generates for the
-component. Rust resolves the table at compile time, so `app.fetch_storage_object(...)` becomes a
-direct call to `FetchLocalObject`, without a runtime lookup. `cargo run` prints the same line as
-before.
+`#[cgp_component]` generated the name `StorageObjectFetcherComponent` for the component. Rust reads
+the table while it compiles the program, so `app.fetch_storage_object(..)` is a direct call to
+`FetchLocalObject`. `cargo run` prints the same line as before.
 
-Now for the test. Its context, `TestApp`, has the same `database` field and keeps its pictures in an
-`objects` map instead of a folder. A second provider, `FetchMemoryObject`, reads that map, and
-`TestApp` chooses it in its own table. All of this goes in a test module at the end of
-`src/main.rs`:
+Now for the test. Its context, `TestApp`, has the same `database`, and a map of `objects` in place
+of the folder. A second provider reads this map, and `TestApp` chooses it in a table of its own. All
+of this goes into a test module at the end of `src/main.rs`:
 
 ```rust
 #[cfg(test)]
@@ -322,20 +311,19 @@ mod tests {
 }
 ```
 
-Run `cargo test`, and the test passes without touching the disk. Neither
-`get_user_profile_picture` nor `get_user` changed to make that possible. Each context chose its
-storage backend in one line of its table, and the same lookup ran against a folder in the
-application and against memory in the test. Adding a third backend, such as a cloud bucket, would
-be one more provider and one more table entry. The [Overview](/docs/overview) shows providers for
-Amazon S3 and Google Cloud Storage, written against a synchronous version of this component.
+`cargo test` passes, without touching the disk. The same `get_user_profile_picture` read a folder in
+the application, and a map in the test. Each context chose its backend in one line of its table.
+
+A third backend would take one more provider, and an entry in the table of the context that uses it.
+The [Overview](/docs/overview) has providers for Amazon S3 and Google Cloud Storage, for a
+synchronous version of this component.
 
 ## Check the wiring
 
-Wiring is lazy: adding a table entry does not check that the context has what the provider needs.
-The check happens when the component is used, and if something is missing, the error points at the
-place it was used, which may be far from the table that caused it. CGP's `check_components!` moves
-that check next to the table, so add one for each context, `App`'s after its table and `TestApp`'s
-inside the test module:
+Wiring is lazy: an entry in the table does not check that the context has what the provider needs.
+Rust finds out when something uses the component, and reports a missing field there, which may be
+far from the table. `check_components!` uses the component right beside the table. Add one for each
+context, that of `TestApp` inside the test module:
 
 ```rust
 check_components! {
@@ -353,55 +341,51 @@ check_components! {
     }
 ```
 
-To see what the check catches, delete the `local_dir` field from `App`, along with the line in
-`main` that sets it. `FetchLocalObject` still needs the field, so `cargo check` now fails at the
-check. The compiler's message is long, and it spells the missing field's name as a nested type.
-Shortened, it begins like this:
+To see what the check finds, delete the field `local_dir` from `App`, and the line in `main` that
+sets it. `FetchLocalObject` still needs the field, so `cargo check` fails at the check. The message
+is long, and spells the name of the field letter by letter. Shortened, it starts like this:
 
 ```text
 error[E0277]: the trait bound `App: CanUseComponent<StorageObjectFetcherComponent>` is not satisfied
 ...
-help: the trait `HasField<Symbol<9, Chars<'l', Chars<'o', Chars<'c', Chars<'a', Chars<'l', Chars<'_', Chars<'d', Chars<'i', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>>>>` is not implemented for `App`
+help: the trait `HasField<Symbol<9, Chars<'l', Chars<'o', Chars<'c', Chars<_, Chars<'l', Chars<'_', Chars<'d', Chars<'i', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>>>>` is not implemented for `App`
 ```
 
-[cargo-cgp](/docs/tooling/cargo-cgp), CGP's error toolchain, explains the same failure more
-directly. After [installing it](/docs/tooling/cargo-cgp/installation), run `cargo cgp check` in
-place of `cargo check`. It names the missing field first, then the chain of requirements that led to
-it. The compiler reports the mistake twice, at the check and again at the call to
-`get_user_profile_picture` in `main`, and `cargo cgp check` shows it once, keeping the check's
-report. Here it is, without the source excerpt that points at the check:
+[`cargo cgp check`](/docs/tooling/cargo-cgp/check) names the field directly. It is a tool that you
+[install](/docs/tooling/cargo-cgp/installation) once, and run in place of `cargo check`. The
+compiler reports our mistake a second time at the call in `main`, and the tool reports it once. This
+is its output, without the source lines:
 
 ```text
 error[E0277]: [CGP-E001] missing field `local_dir` on `App`
    = note: root cause: [CGP-E110] missing field `local_dir` on `App`
            this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanFetchStorageObject` for context `App`
-             └─ [CGP-E102] provider trait impl `StorageObjectFetcher` with context `App` for provider `FetchLocalObject`
-               └─ [CGP-E110] missing field `local_dir` on `App`
+             [CGP-E104] trait impl `GetUserProfilePicture` for `App`
+             └─ [CGP-E101] consumer trait impl `CanFetchStorageObject` for context `App`
+               └─ [CGP-E102] provider trait impl `StorageObjectFetcher` with context `App` for provider `FetchLocalObject`
+                 └─ [CGP-E110] missing field `local_dir` on `App`
    = help: add the field `local_dir` to `App`
 ```
 
-`cargo cgp check` leads with the root cause for the classes it recognizes. Put the field back, and
-both checks pass.
+After the field, the report gives the chain of requirements that led to it. `cargo cgp check` leads
+with the root cause for the classes it recognizes. Put the field back, and both checks pass.
 
 ## Where to go next
 
-You now have a lookup whose storage backend each application chooses, checked at compile time. To
-go further:
-
-- **See how each construct is built:** the [area-calculation tutorials](/docs/tutorials/area-calculation)
-  derive `#[cgp_fn]`, components, providers, and wiring step by step from plain Rust, and end with
-  a longer look at checking.
-- **Understand the mechanism:** [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits)
-  explains how a call reaches the chosen provider, and
-  [Implicit arguments](/docs/concepts/implicit-arguments) how fields become arguments.
-- **Let each context choose its error type too:** the Overview's
-  [Abstract Over Every Dependency](/docs/overview#abstract-over-every-dependency) replaces
-  `anyhow::Result` in a synchronous version of this component.
-- **Write generic code over structs and enums:** for framework and library authors,
-  [Extensible records](/docs/concepts/extensible-records) and
-  [Extensible variants](/docs/concepts/extensible-variants) show code that works over any type's
-  fields or variants.
+- **Handle errors, and log:** [Handle Errors and Log](/docs/tutorials/errors-and-logging) raises
+  errors with their causes, in functions that do not name `anyhow`.
+- **Choose when the program starts:** [Choose an Implementation from a Configuration
+  File](/docs/tutorials/configuration-file) lets a file pick the provider of one application.
+- **See how each construct is built:** the [area-calculation
+  tutorials](/docs/tutorials/area-calculation) derive functions, components, providers, and wiring
+  from plain Rust, and end with a longer look at checking.
+- **Understand the mechanism:** [Consumer and provider
+  traits](/docs/concepts/consumer-and-provider-traits) explains how a call reaches the chosen
+  provider.
+- **Write generic code over structs and enums:** [Extensible
+  records](/docs/concepts/extensible-records) and [Extensible
+  variants](/docs/concepts/extensible-variants) are for authors of libraries, whose code works over
+  any type's fields or variants.
 
 ---
 

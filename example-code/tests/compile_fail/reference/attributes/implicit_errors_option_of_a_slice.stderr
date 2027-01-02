@@ -1,0 +1,5 @@
+error: `Option<&[u8]>` would read an `Option<[u8]>` field, which cannot exist because a slice is unsized; read an `Option<Vec<u8>>` field as `Option<&Vec<u8>>` instead
+ --> tests/compile_fail/reference/attributes/implicit_errors_option_of_a_slice.rs:7:43
+  |
+7 | pub fn tag_count(&self, #[implicit] tags: Option<&[u8]>) -> usize {
+  |                                           ^^^^^^^^^^^^^

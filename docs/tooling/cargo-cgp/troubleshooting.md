@@ -37,6 +37,9 @@ Find the distinctive part of your error in the left column, then read the sectio
 | `unexpected argument` | a flag `cargo check` does not know | [Command failures](#command-failures) |
 | `is cargo on PATH?` | cargo is not installed, or not on `PATH` | [Command failures](#command-failures) |
 | `RUSTC_WORKSPACE_WRAPPER is set` | a compiler wrapper of your own will not run | [Your own compiler wrapper](#your-own-compiler-wrapper) |
+| `caller raced calls to put()` | a known bug in the compiler | [Hangs and unstable output](#a-check-hangs-or-prints-different-output-between-runs) |
+| `does not have an unique index` | files that the same bug left behind | [Hangs and unstable output](#a-check-hangs-or-prints-different-output-between-runs) |
+| `has overflowed its stack` | code too deeply nested for the compiler's stack | [A stack overflow](#a-stack-overflow) |
 | no error: a check never finishes, or its errors change between runs | a bug under the compiler's parallel front end | [Hangs and unstable output](#a-check-hangs-or-prints-different-output-between-runs) |
 
 Some problems print no error at all: a check that disagrees with `cargo check`, and a slow first check.
@@ -61,22 +64,24 @@ A failure from an invocation points to the driver or compiler.
 
 ## Preflight failures
 
-Most failures below can be repaired with `cargo cgp setup`, which installs the pinned nightly
-and builds a driver matching both that compiler and the front end. Before rerunning setup,
-read the diagnostic to identify which part failed.
+Most failures below can be repaired with `cargo cgp setup`, which installs the pinned nightly and
+replaces a driver that does not match that compiler and the front end. It cannot repair two of them.
+One is a missing rustup, which setup needs too. The other is a driver that you chose yourself
+through `CARGO_CGP_DRIVER`, which setup leaves alone. A message about such a driver ends without the
+`help` line, and the fix is to correct the variable or unset it.
 
-The examples name `nightly-2026-11-16`; your output names your build's pinned nightly. Driver
-messages also show the binary's path and where it was found: through `CARGO_CGP_DRIVER`, beside
-the front end, or on `PATH`.
+The examples name `nightly-2026-12-18`; your output names your build's pinned nightly. Driver
+messages also show the binary's path and where it was found: through `CARGO_CGP_DRIVER`, beside the
+front end, or on `PATH`.
 
 The preflight begins by checking for the pinned nightly. If rustup cannot find it, the message
 includes rustup's explanation:
 
 ```text
-error: toolchain `nightly-2026-11-16` is not available:
+error: toolchain `nightly-2026-12-18` is not available:
 
-  error: toolchain 'nightly-2026-11-16-x86_64-unknown-linux-gnu' is not installed
-  help: run `rustup toolchain install nightly-2026-11-16-x86_64-unknown-linux-gnu` to install it
+  error: toolchain 'nightly-2026-12-18-x86_64-unknown-linux-gnu' is not installed
+  help: run `rustup toolchain install nightly-2026-12-18-x86_64-unknown-linux-gnu` to install it
 
 help: run `cargo cgp setup`
 ```
@@ -85,7 +90,7 @@ The front end finds the pinned nightly through rustup, so a machine without rust
 Here `setup` cannot help, since it needs rustup too:
 
 ```text
-error: rustup was not found on PATH, and cargo-cgp installs and selects its toolchain `nightly-2026-11-16` through rustup
+error: rustup was not found on PATH, and cargo-cgp installs and selects its toolchain `nightly-2026-12-18` through rustup
 
 help: install rustup, or install cargo-cgp through its Nix flake, which needs no rustup
 ```
@@ -97,9 +102,9 @@ point usually means the driver was built against another nightly. The diagnostic
 loader's message so you can see which library could not be loaded:
 
 ```text
-error: the cargo-cgp-driver at /home/you/.cargo/bin/cargo-cgp-driver (beside cargo-cgp) could not run under toolchain `nightly-2026-11-16` (it was likely built against a different nightly):
+error: the cargo-cgp-driver at /home/you/.cargo/bin/cargo-cgp-driver (beside cargo-cgp) could not run under toolchain `nightly-2026-12-18` (it was likely built against a different nightly):
 
-  /home/you/.cargo/bin/cargo-cgp-driver: error while loading shared libraries: librustc_driver-a1ed262f84b24882.so: cannot open shared object file: No such file or directory
+  /home/you/.cargo/bin/cargo-cgp-driver: error while loading shared libraries: librustc_driver-5adf19dcd2f7d879.so: cannot open shared object file: No such file or directory
 
 help: run `cargo cgp setup`
 ```
@@ -108,7 +113,7 @@ Starting successfully establishes that the driver can load, but not that it matc
 A partial upgrade or an older binary found first can leave their versions out of agreement:
 
 ```text
-error: the cargo-cgp-driver at /home/you/.cargo/bin/cargo-cgp-driver (beside cargo-cgp) is version 0.0.9, but this cargo-cgp is 0.1.0 (the two are out of lockstep)
+error: the cargo-cgp-driver at /home/you/.cargo/bin/cargo-cgp-driver (beside cargo-cgp) is version 0.0.9, but this cargo-cgp is 0.2.0 (the two are out of lockstep)
 
 help: run `cargo cgp setup`
 ```
@@ -118,7 +123,7 @@ built. The preflight compares the build-time compiler with the one the pinned to
 provides and reports a mismatch:
 
 ```text
-error: the cargo-cgp-driver at /home/you/.cargo/bin/cargo-cgp-driver (beside cargo-cgp) was built against `rustc 1.99.0-nightly (0000000 2026-01-01)`, but toolchain `nightly-2026-11-16` provides `rustc 1.102.0-nightly (5f4effd57 2026-11-13)`
+error: the cargo-cgp-driver at /home/you/.cargo/bin/cargo-cgp-driver (beside cargo-cgp) was built against `rustc 1.99.0-nightly (0000000 2026-01-01)`, but toolchain `nightly-2026-12-18` provides `rustc 1.102.0-nightly (781473635 2026-12-17)`
 
 help: run `cargo cgp setup`
 ```
@@ -142,7 +147,7 @@ This failure comes from the operating system's loader, before the driver's own c
 unlike any other message from the tool:
 
 ```text
-cargo-cgp-driver: error while loading shared libraries: librustc_driver-a1ed262f84b24882.so: cannot open shared object file: No such file or directory
+cargo-cgp-driver: error while loading shared libraries: librustc_driver-547089511a732252.so: cannot open shared object file: No such file or directory
 ```
 
 The driver needs the exact `librustc_driver-<hash>.so` it linked against when built. Your hash may
@@ -167,7 +172,7 @@ may try to start the driver under another toolchain:
 ```text
 error: process didn't exit successfully: `…/cargo-cgp-driver …/stable-…/bin/rustc -vV` (exit status: 127)
 --- stderr
-…/cargo-cgp-driver: error while loading shared libraries: librustc_driver-a1ed262f84b24882.so: cannot open shared object file: No such file or directory
+…/cargo-cgp-driver: error while loading shared libraries: librustc_driver-547089511a732252.so: cannot open shared object file: No such file or directory
 ```
 
 In that case, unset `CARGO_CGP_NO_MANAGE` so the tool switches to the pinned nightly itself, or make that nightly
@@ -243,8 +248,8 @@ Caused by:
 `cargo cgp setup` installs the toolchain through rustup, so without rustup it stops at once:
 
 ```text
-  Installing toolchain `nightly-2026-11-16` with rustc-dev and llvm-tools
-error: rustup was not found on PATH, and `cargo cgp setup` installs the toolchain `nightly-2026-11-16` through rustup
+  Installing toolchain `nightly-2026-12-18` with rustc-dev and llvm-tools
+error: rustup was not found on PATH, and `cargo cgp setup` installs the toolchain `nightly-2026-12-18` through rustup
 
 help: install rustup, or install cargo-cgp through its Nix flake, which needs no rustup
 ```
@@ -278,6 +283,10 @@ prints a warning. Normal builds keep your original setting:
 warning: RUSTC_WORKSPACE_WRAPPER is set to `/usr/local/bin/my-wrapper`; cargo-cgp replaces it with its driver for this run, so that wrapper does not run
 ```
 
+A workspace wrapper can also come from `build.rustc-workspace-wrapper` in cargo's configuration, or
+from the variable `CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER`. The tool replaces it as well, without a
+warning.
+
 A wrapper given through `RUSTC_WRAPPER`, such as `sccache`, does keep running alongside the driver.
 
 ## Hangs and unstable output {#a-check-hangs-or-prints-different-output-between-runs}
@@ -302,14 +311,41 @@ One difference is expected, so look for it before reporting anything. The compil
 cycle error from a different starting point on each run, and a check keeps that error as the
 compiler wrote it.
 
-If the problem goes away on one thread, the next question is whether the compiler has it too.
-Run plain `cargo +nightly-YYYY-MM-DD check` without the flags, using the pinned nightly that the
-driver's `--version` names, [run as shown above](#compiler-loading-failures). If that check also
-hangs or crashes, the bug is in the compiler, and the blog post says where to report it. If it does
-not, please report the problem on the
-[issue tracker](https://github.com/contextgeneric/cargo-cgp/issues) with the output of both runs of
-`cargo cgp check`. A plain check that lists its errors in a different order on each run is no sign
-of a bug: the post describes that as expected under the parallel front end.
+[One bug in the compiler's parallel code](https://github.com/rust-lang/rust/issues/162316) is
+already known, and plain `cargo check` on the same nightly can meet it too. It ends the check with a
+panic that says `caller raced calls to put()`. Run the check again. The bug can also leave broken
+files behind, and then every later check panics with "does not have an unique index". Delete the
+check's build directory in that case, and run it again. If your target directory is not `target`,
+name the `cgp` subdirectory of yours:
+
+```sh
+cargo clean --target-dir target/cgp
+```
+
+If another problem goes away on one thread, find out whether the compiler has it too. Run plain
+`cargo +nightly-YYYY-MM-DD check` without the flags, using the pinned nightly that the driver's
+`--version` names, [run as shown above](#compiler-loading-failures). If that check also hangs or
+crashes, the bug is in the compiler, and the blog post says where to report it. If it does not,
+please report the problem on the [issue tracker](https://github.com/contextgeneric/cargo-cgp/issues)
+with the output of both runs of `cargo cgp check`. A plain check that lists its errors in a
+different order on each run is no sign of a bug: the post describes that as expected under the
+parallel front end.
+
+## A stack overflow
+
+Very deeply nested types or expressions can use up the stack of the compiler. The check then ends
+with a message like this one, with another number:
+
+```text
+thread 'rustc' (201892) has overflowed its stack
+```
+
+Plain `cargo check` can overflow on the same code. Give the compiler a larger stack, here of 64 MiB,
+and double the value if it is not enough:
+
+```sh
+RUST_MIN_STACK=67108864 cargo cgp check
+```
 
 ## Still stuck
 

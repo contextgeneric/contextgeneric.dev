@@ -1,0 +1,5 @@
+error[E0609]: no field `cents` on type `&<__Context__ as prices::Prices>::Price`
+  --> tests/compile_fail/reference/macros/cgp_module_errors_opaque_field.rs:22:11
+   |
+22 |     price.cents
+   |           ^^^^^ unknown field

@@ -1,0 +1,5 @@
+error: expected `:`
+  --> tests/compile_fail/reference/macros/delegate_components_errors_statement_after_an_entry.rs:30:14
+   |
+30 |         open PerimeterCalculatorComponent;
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^

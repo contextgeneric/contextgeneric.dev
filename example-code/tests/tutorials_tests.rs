@@ -8,6 +8,12 @@
 #![allow(dead_code, unused_variables)]
 
 mod tutorials {
+    mod area_calculation;
     mod area_calculation_checking;
+    mod area_calculation_context_generic_functions;
+    mod area_calculation_static_dispatch;
+    mod configuration_file;
+    mod errors_and_logging;
+    mod hello;
     mod storage_backend;
 }

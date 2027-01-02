@@ -1,0 +1,15 @@
+error[E0433]: cannot find type `Pool` in this scope
+  --> tests/compile_fail/reference/attributes/use_type_errors_type_of_an_imported_type.rs:17:25
+   |
+17 | pub fn run(&self, conn: Pool::Conn) {
+   |                         ^^^^ use of undeclared type `Pool`
+   |
+help: a builtin type with a similar name exists
+   |
+17 - pub fn run(&self, conn: Pool::Conn) {
+17 + pub fn run(&self, conn: bool::Conn) {
+   |
+help: consider importing this type alias
+   |
+ 4 + use crate::pool_type_provider::Pool;
+   |

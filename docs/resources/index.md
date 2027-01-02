@@ -23,8 +23,9 @@ can also read it at your own pace.
 ## Community
 
 If you have a question, want to talk with other users, or want to follow CGP's news, the
-[Community](/docs/resources/community) page says where to go. It covers the Discord server, GitHub
-Discussions, the r/cgp subreddit, and CGP's Bluesky account, with what each one is for.
+[Community](/docs/resources/community) page says where to go. It explains what the Discord server,
+GitHub Discussions, and the r/cgp subreddit are for. It also gives the ways to follow the news, such
+as the newsletter.
 
 ## API documentation
 

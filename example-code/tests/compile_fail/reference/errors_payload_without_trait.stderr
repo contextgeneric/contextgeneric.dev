@@ -1,0 +1,28 @@
+error[E0599]: the method `area` exists for enum `Shape`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/errors_payload_without_trait.rs:30:26
+   |
+23 | pub enum Shape {
+   | -------------- method `area` not found for this enum because it doesn't satisfy `Shape: HasArea`
+...
+30 |     println!("{}", shape.area());
+   |                          ^^^^ method cannot be called on `Shape` due to unsatisfied trait bounds
+   |
+note: trait bound `Either<cgp::macro_prelude::Field<Symbol<6, cgp::macro_prelude::Chars<'C', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', Nil>>>>>>>, Circle>, Either<cgp::macro_prelude::Field<Symbol<6, cgp::macro_prelude::Chars<'S', cgp::macro_prelude::Chars<'q', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>, Square>, Void>>: __CgpDispatchWalk__HasArea__area<'__a__, __PartialRefShape<'__a__, IsRef, IsPresent, IsPresent>>` was not satisfied
+  --> tests/compile_fail/reference/errors_payload_without_trait.rs:3:1
+   |
+ 3 | #[cgp_auto_dispatch]
+   | ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound introduced here
+ 4 | pub trait HasArea {
+   |           -------
+note: the method `area` exists on the type `Circle`
+  --> tests/compile_fail/reference/errors_payload_without_trait.rs:5:5
+   |
+ 5 |     fn area(&self) -> f64;
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `HasArea` defines an item `area`, perhaps you need to implement it
+  --> tests/compile_fail/reference/errors_payload_without_trait.rs:4:1
+   |
+ 4 | pub trait HasArea {
+   | ^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_auto_dispatch` (in Nightly builds, run with -Z macro-backtrace for more info)

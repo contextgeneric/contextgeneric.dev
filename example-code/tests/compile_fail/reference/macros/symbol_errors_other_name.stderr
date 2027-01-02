@@ -1,0 +1,10 @@
+error[E0308]: mismatched types
+ --> tests/compile_fail/reference/macros/symbol_errors_other_name.rs:6:5
+  |
+5 | pub fn rename(tag: PhantomData<Symbol!("firstName")>) -> PhantomData<Symbol!("first_name")> {
+  |                                                          ---------------------------------- expected `std::marker::PhantomData<cgp::macro_prelude::Symbol<10, cgp::macro_prelude::Chars<'f', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'_', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>` because of return type
+6 |     tag
+  |     ^^^ expected `10`, found `9`
+  |
+  = note: expected struct `PhantomData<Symbol<10, Chars<'f', Chars<'i', Chars<'r', Chars<'s', Chars<'t', Chars<'_', Chars<'n', Chars<'a', Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>`
+             found struct `PhantomData<Symbol<9, Chars<'f', Chars<'i', Chars<'r', Chars<'s', Chars<'t', Chars<'N', Chars<'a', Chars<'m', Chars<'e', Nil>>>>>>>>>>>`

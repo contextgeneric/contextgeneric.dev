@@ -1,0 +1,13 @@
+error: A `Result` return type must be written as `Result<T, E>`, naming its error type
+ --> tests/compile_fail/reference/macros/cgp_computer_errors_one_argument_result.rs:9:28
+  |
+9 | pub fn check(value: u8) -> Result<u8> {
+  |                            ^^^^^^
+
+warning: unused import: `anyhow::Result`
+ --> tests/compile_fail/reference/macros/cgp_computer_errors_one_argument_result.rs:6:5
+  |
+6 | use anyhow::Result;
+  |     ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default

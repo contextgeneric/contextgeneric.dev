@@ -1,0 +1,32 @@
+error[E0277]: the trait bound `ChainGetters<Cons<UseField<cgp::macro_prelude::Symbol<6, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'f', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'g', Nil>>>>>>>>, Cons<UseField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'t', Nil>>>>>>, Nil>>>: MutFieldGetter<App, PortGetterComponent>` is not satisfied
+  --> tests/compile_fail/reference/providers/chain_getters_errors_mutable_getter.rs:34:9
+   |
+34 |         PortGetterComponent,
+   |         ^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `MutFieldGetter<App, PortGetterComponent>` is not implemented for `ChainGetters<Cons<UseField<cgp::macro_prelude::Symbol<6, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'f', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'g', Nil>>>>>>>>, Cons<UseField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'t', Nil>>>>>>, Nil>>>`
+help: the following other types implement trait `MutFieldGetter<Context, Tag>`
+  --> $CARGO/cgp-field-$VERSION/src/impls/use_field.rs
+  ::: $CARGO/cgp-field-$VERSION/src/impls/use_field.rs
+   |
+   = note: `UseField<Tag>`
+  --> $CARGO/cgp-field-$VERSION/src/impls/use_ref.rs
+  ::: $CARGO/cgp-field-$VERSION/src/impls/use_ref.rs
+   |
+   = note: `UseFieldRef<Tag, Value>`
+note: required for `WithProvider<ChainGetters<Cons<UseField<cgp::macro_prelude::Symbol<6, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'f', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'g', Nil>>>>>>>>, Cons<UseField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'t', Nil>>>>>>, Nil>>>>` to implement `IsProviderFor<PortGetterComponent, App>`
+  --> tests/compile_fail/reference/providers/chain_getters_errors_mutable_getter.rs:9:1
+   |
+ 9 | #[cgp_getter]
+   | ^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<PortGetterComponent>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/chain_getters_errors_mutable_getter.rs:32:1
+   |
+32 | / check_components! {
+33 | |     App {
+34 | |         PortGetterComponent,
+35 | |     }
+36 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_getter` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

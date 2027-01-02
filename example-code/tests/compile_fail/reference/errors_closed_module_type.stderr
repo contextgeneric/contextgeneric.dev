@@ -1,0 +1,19 @@
+error[E0308]: mismatched types
+  --> tests/compile_fail/reference/errors_closed_module_type.rs:25:5
+   |
+22 | #[cgp_fn]
+   | --------- expected `<__Context__ as amounts::Amounts>::Amount` because of return type
+...
+25 |     Amount { quantity }
+   |     ^^^^^^^^^^^^^^^^^^^ expected associated type, found `Amount<_>`
+   |
+   = note: expected associated type `<__Context__ as amounts::Amounts>::Amount`
+                       found struct `amounts_types::Amount<<__Context__ as HasQuantityType>::Quantity>`
+help: a method is available that returns `<__Context__ as amounts::Amounts>::Amount`
+  --> tests/compile_fail/reference/errors_closed_module_type.rs:8:1
+   |
+ 8 | #[cgp_module]
+   | ^^^^^^^^^^^^^ consider calling `amounts::Amounts::new_amount`
+   = note: the associated type `<__Context__ as amounts::Amounts>::Amount` is defined as `amounts_types::Amount<<__Context__ as HasQuantityType>::Quantity>` in the implementation, but the where-bound `__Context__` shadows this definition
+           see issue #152409 <https://github.com/rust-lang/rust/issues/152409> for more information
+   = note: this error originates in the attribute macro `cgp_module` (in Nightly builds, run with -Z macro-backtrace for more info)

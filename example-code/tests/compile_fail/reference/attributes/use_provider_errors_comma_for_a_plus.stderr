@@ -1,0 +1,5 @@
+error: expected `:`
+  --> tests/compile_fail/reference/attributes/use_provider_errors_comma_for_a_plus.rs:17:58
+   |
+17 | #[use_provider(Inner: AreaCalculator, PerimeterCalculator)]
+   |                                                          ^

@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/compile_fail/reference/attributes/use_type_open_errors_literal_without_open.rs:36:5
+   |
+33 | #[cgp_fn]
+   | --------- expected `<__Context__ as transfers::Transfers>::Amount` because of return type
+...
+36 |     Amount { currency, cents: 1 }
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected associated type, found `Amount<_>`
+   |
+   = note: expected associated type `<__Context__ as transfers::Transfers>::Amount`
+                       found struct `transfers::transfers_types::Amount<<__Context__ as HasCurrencyType>::Currency>`
+   = help: consider constraining the associated type `<__Context__ as transfers::Transfers>::Amount` to `transfers::transfers_types::Amount<<__Context__ as HasCurrencyType>::Currency>` or calling a method that returns `<__Context__ as transfers::Transfers>::Amount`
+   = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
+   = note: the associated type `<__Context__ as transfers::Transfers>::Amount` is defined as `transfers::transfers_types::Amount<<__Context__ as HasCurrencyType>::Currency>` in the implementation, but the where-bound `__Context__` shadows this definition
+           see issue #152409 <https://github.com/rust-lang/rust/issues/152409> for more information

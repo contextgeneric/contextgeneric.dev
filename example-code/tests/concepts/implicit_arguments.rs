@@ -1,44 +1,53 @@
 //! Code from `docs/concepts/implicit-arguments.md` — *Implicit arguments*.
 
-/// ## Reading a field, spelled out
-///
-/// What an implicit argument stands in for: a field requirement declared by hand and a read that
-/// carries a type-level tag.
-pub mod reading_a_field_spelled_out {
-    use cgp::core::field::traits::HasField;
+/// The top of the page, and ## One function for every struct with the fields
+pub mod one_function_for_every_struct {
     use cgp::prelude::*;
 
-    #[cgp_component(Greeter)]
-    pub trait CanGreet {
-        fn greet(&self) -> String;
-    }
-
-    #[cgp_impl(new GreetByName)]
-    impl Greeter
-    where
-        Self: HasField<Symbol!("name"), Value = String>,
-    {
-        fn greet(&self) -> String {
-            let name = self.get_field(PhantomData::<Symbol!("name")>);
-            format!("Hello, {name}!")
-        }
+    #[cgp_fn]
+    pub fn rectangle_area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
+        width * height
     }
 
     #[derive(HasField)]
-    pub struct App {
-        pub name: String,
+    pub struct Rectangle {
+        pub width: f64,
+        pub height: f64,
     }
 
-    delegate_components! { App { GreeterComponent: GreetByName } }
+    pub fn print_area(rectangle: &Rectangle) {
+        println!("{}", rectangle.rectangle_area());
+    }
 
-    mod check_app {
-        use super::*;
-        check_components! { App { GreeterComponent } }
+    #[derive(HasField)]
+    pub struct Picture {
+        pub title: String,
+        pub width: f64,
+        pub height: f64,
+    }
+
+    #[test]
+    fn both_structs_have_the_method() {
+        assert_eq!(
+            Rectangle {
+                width: 2.0,
+                height: 3.0
+            }
+            .rectangle_area(),
+            6.0
+        );
+
+        let picture = Picture {
+            title: "Sunset".to_owned(),
+            width: 2.0,
+            height: 3.0,
+        };
+        assert_eq!(picture.rectangle_area(), 6.0);
     }
 }
 
-/// ## The same provider as a function taking arguments
-pub mod the_same_provider_as_a_function {
+/// ## Implicit arguments in a provider
+pub mod in_a_provider {
     use cgp::prelude::*;
 
     #[cgp_component(Greeter)]
@@ -54,145 +63,159 @@ pub mod the_same_provider_as_a_function {
     }
 
     #[derive(HasField)]
-    pub struct App {
+    pub struct Person {
         pub name: String,
     }
 
-    delegate_components! { App { GreeterComponent: GreetByName } }
-
-    mod check_app {
-        use super::*;
-        check_components! { App { GreeterComponent } }
+    delegate_components! {
+        Person {
+            GreeterComponent: GreetByName,
+        }
     }
 
-    /// The argument is gone from the public signature: `greet()` still takes nothing.
-    #[test]
-    fn the_implicit_argument_does_not_reach_the_caller() {
-        let app = App {
-            name: "World".to_owned(),
-        };
-        assert_eq!(app.greet(), "Hello, World!");
-    }
-}
-
-/// ## A trait from a function alone
-///
-/// `#[cgp_fn]` needs no trait, no provider, and no wiring — the blanket impl applies to any context
-/// carrying the fields.
-pub mod a_capability_from_a_function_alone {
-    use cgp::prelude::*;
-
-    #[cgp_fn]
-    pub fn rectangle_area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
-        width * height
-    }
-
-    #[derive(HasField)]
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
+    check_components! {
+        Person {
+            GreeterComponent,
+        }
     }
 
     #[test]
-    fn any_context_with_the_fields_has_the_capability() {
-        let rectangle = Rectangle {
-            width: 3.0,
-            height: 4.0,
-        };
-        assert_eq!(rectangle.rectangle_area(), 12.0);
+    fn the_provider_reads_the_name() {
+        assert_eq!(
+            Person {
+                name: "Ada".to_owned()
+            }
+            .greet(),
+            "Hello, Ada!"
+        );
     }
 }
 
-/// ## Owned and borrowed arguments
-pub mod owned_and_borrowed_arguments {
+/// ## Borrow, copy, and clone
+pub mod borrow_copy_and_clone {
     use cgp::prelude::*;
+
+    use cgp::core::field::impls::CloneField;
 
     #[cgp_fn]
     pub fn describe(
         &self,
-        // Owned: read by reference and cloned, so the context keeps its field.
-        #[implicit] name: String,
-        // `&str`: any field implementing `AsRef<str>`, borrowed rather than cloned.
         #[implicit] title: &str,
-        // Any other borrow: taken as it stands.
         #[implicit] tags: &Vec<String>,
+        #[implicit] width: f64,
+        #[implicit(CloneField)] author: String,
     ) -> String {
-        format!("{title} {name} {tags:?}")
+        format!("{title} ({width} cm) by {author}: {tags:?}")
     }
 
     #[derive(HasField)]
-    pub struct App {
-        pub name: String,
-        pub title: String,
+    pub struct Painting {
+        pub title: Box<str>,
         pub tags: Vec<String>,
+        pub width: f64,
+        pub author: String,
     }
 
     #[test]
-    fn the_context_keeps_its_fields() {
-        let app = App {
-            name: "Ada".to_owned(),
-            title: "Dr".to_owned(),
-            tags: vec!["admin".to_owned()],
+    fn each_argument_reads_its_field() {
+        let painting = Painting {
+            title: "Sunset".into(),
+            tags: vec!["sea".to_owned()],
+            width: 40.0,
+            author: "Ada".to_owned(),
         };
 
-        assert_eq!(app.describe(), r#"Dr Ada ["admin"]"#);
-        // Still there — the owned argument was cloned out.
-        assert_eq!(app.name, "Ada");
+        assert_eq!(painting.describe(), "Sunset (40 cm) by Ada: [\"sea\"]");
     }
 }
 
-/// ## When a getter trait is still the right thing
-///
-/// The case an implicit argument cannot reach: the value lives on a type other than the provider's
-/// own context, so there is no `self` field to read and the requirement is a bound on that other
-/// type.
-pub mod when_a_getter_is_still_right {
+/// ## A field of another argument
+pub mod a_field_of_another_argument {
     use cgp::prelude::*;
 
-    #[cgp_auto_getter]
-    pub trait HasAuthHeader {
-        fn auth_header(&self) -> &str;
+    #[cgp_fn]
+    pub fn is_admin<Request>(
+        &self,
+        #[implicit] admin: &str,
+        request: &Request,
+        #[implicit(in request)] user: &str,
+    ) -> bool {
+        user == admin
     }
 
-    #[cgp_component(RequestAuthenticator)]
-    pub trait CanAuthenticate<Request> {
-        fn authenticate(&self, request: &Request) -> bool;
+    #[derive(HasField)]
+    pub struct Server {
+        pub admin: String,
     }
 
-    #[cgp_impl(new AuthenticateByHeader)]
-    impl<Request> RequestAuthenticator<Request>
+    #[derive(HasField)]
+    pub struct Login {
+        pub user: String,
+    }
+
+    #[test]
+    fn one_field_comes_from_each() {
+        let server = Server {
+            admin: "ada".to_owned(),
+        };
+
+        assert!(server.is_admin(&Login {
+            user: "ada".to_owned()
+        }));
+        assert!(!server.is_admin(&Login {
+            user: "bob".to_owned()
+        }));
+    }
+}
+
+/// ## What the macro writes
+pub mod what_the_macro_writes {
+    use cgp::prelude::*;
+
+    #[cgp_component(Greeter)]
+    pub trait CanGreet {
+        fn greet(&self) -> String;
+    }
+
+    use cgp::core::field::traits::HasField;
+
+    #[cgp_impl(new GreetByName)]
+    impl Greeter
     where
-        Request: HasAuthHeader,
+        Self: HasField<Symbol!("name"), Value: AsRef<str>>,
     {
-        fn authenticate(&self, request: &Request) -> bool {
-            request.auth_header().starts_with("Bearer ")
+        fn greet(&self) -> String {
+            let name: &str = self.get_field(PhantomData::<Symbol!("name")>).as_ref();
+
+            format!("Hello, {name}!")
         }
     }
 
     #[derive(HasField)]
-    pub struct Request {
-        pub auth_header: String,
+    pub struct Person {
+        pub name: String,
     }
 
-    pub struct App;
-
     delegate_components! {
-        App {
-            open RequestAuthenticatorComponent;
-            @RequestAuthenticatorComponent.Request: AuthenticateByHeader,
+        Person {
+            GreeterComponent: GreetByName,
         }
     }
 
-    mod check_app {
-        use super::*;
-        check_components! { App { RequestAuthenticatorComponent: Request } }
+    check_components! {
+        Person {
+            GreeterComponent,
+        }
     }
 
     #[test]
-    fn the_getter_is_a_bound_on_the_request_not_on_the_context() {
-        let request = Request {
-            auth_header: "Bearer t".to_owned(),
-        };
-        assert!(App.authenticate(&request));
+    fn the_provider_reads_the_name() {
+        assert_eq!(
+            Person {
+                name: "Ada".to_owned()
+            }
+            .greet(),
+            "Hello, Ada!"
+        );
     }
 }

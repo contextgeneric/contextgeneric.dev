@@ -1,0 +1,41 @@
+error: unsupported attribute: serde
+ --> tests/compile_fail/reference/macros/struct_errors_refused_parts.rs:6:32
+  |
+6 | pub type Attribute = Struct! { #[serde(skip)] name: String };
+  |                                ^
+
+error: a field of a type-level shape has no visibility; remove it
+ --> tests/compile_fail/reference/macros/struct_errors_refused_parts.rs:8:33
+  |
+8 | pub type Visibility = Struct! { pub name: String };
+  |                                 ^^^
+
+error: a field of a type-level shape must be named; `_` is not allowed
+  --> tests/compile_fail/reference/macros/struct_errors_refused_parts.rs:10:33
+   |
+10 | pub type Underscore = Struct! { _: u8 };
+   |                                 ^
+
+error: duplicate field `a`
+  --> tests/compile_fail/reference/macros/struct_errors_refused_parts.rs:12:39
+   |
+12 | pub type Duplicate = Struct! { a: u8, a: u16 };
+   |                                       ^
+
+error: cannot mix named and positional fields: write every entry as `name: Type`, or every entry as a bare type
+  --> tests/compile_fail/reference/macros/struct_errors_refused_parts.rs:14:35
+   |
+14 | pub type Mixed = Struct! { a: u8, u16 };
+   |                                   ^^^
+
+error: `type` is a keyword: write the field name as `r#type`
+  --> tests/compile_fail/reference/macros/struct_errors_refused_parts.rs:16:30
+   |
+16 | pub type Keyword = Struct! { type: u8 };
+   |                              ^^^^
+
+error: expected a type: a type-level shape lists field types, not values
+  --> tests/compile_fail/reference/macros/struct_errors_refused_parts.rs:18:33
+   |
+18 | pub type Value = Struct! { age: 25 };
+   |                                 ^^

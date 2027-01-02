@@ -1,0 +1,12 @@
+error[E0425]: cannot find type `Amount` in this scope
+  --> tests/compile_fail/reference/attributes/use_type_open_errors_type_not_in_scope.rs:40:28
+   |
+40 | #[use_type(Transfers.{open Amount})]
+   |                            ^^^^^^ not found in this scope
+   |
+help: consider importing one of these items
+   |
+ 4 + use crate::ledger::Amount;
+   |
+ 4 + use crate::ledger::transfers_types::Amount;
+   |

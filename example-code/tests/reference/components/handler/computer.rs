@@ -1,27 +1,18 @@
-//! Code from `docs/reference/components/handler/computer.md` — `Computer`.
+//! Code from `docs/reference/handlers/components/computer.md` — *`Computer`*.
 //!
-//! Pins the `Double` provider from the page's Examples, wired onto a context directly and through the
-//! `PromoteComputer` bundle, and the Usage section's claims: the wiring for a context that joins
-//! `DefaultNamespace`, and `UseField` forwarding to a field that computes. The ambiguous
-//! associated-function call from Common mistakes is a trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/components/`.
 
-/// ## Usage
-///
-/// A context that joins `DefaultNamespace` binds the provider at the component's prefixed path.
-pub mod usage {
-    use core::marker::PhantomData;
-
-    use cgp::extra::handler::CanCompute;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::handler::{CanCompute, Computer, ComputerComponent};
     use cgp::prelude::*;
 
-    #[cgp_new_provider]
-    impl<Context, Code> Computer<Context, Code, u64> for Double {
-        type Output = u64;
+    #[cgp_impl(new ToFahrenheit)]
+    impl<Code> Computer<Code, f64> {
+        type Output = f64;
 
-        fn compute(_context: &Context, _code: PhantomData<Code>, input: u64) -> u64 {
-            input * 2
+        fn compute(&self, _code: PhantomData<Code>, celsius: f64) -> f64 {
+            celsius * 1.8 + 32.0
         }
     }
 
@@ -31,95 +22,37 @@ pub mod usage {
         App {
             namespace DefaultNamespace;
 
-            @cgp.extra.handler.ComputerComponent: Double,
+            @cgp.extra.handler.ComputerComponent: ToFahrenheit,
         }
     }
 
-    mod check_app {
-        use super::*;
-
-        check_components! {
-            App {
-                ComputerComponent: ((), u64),
-            }
-        }
+    pub fn convert(celsius: f64) -> f64 {
+        App.compute(PhantomData::<()>, celsius)
     }
 
     #[test]
-    fn the_prefixed_path_binds_the_provider() {
-        assert_eq!(App.compute(PhantomData::<()>, 21), 42);
-    }
-
-    /// `UseField<Tag>` forwards the computation to the context's `Tag` field, whose value computes it.
-    pub mod use_field {
-        use core::marker::PhantomData;
-
-        use cgp::core::field::impls::UseField;
-        use cgp::extra::handler::CanCompute;
-        use cgp::extra::handler::Computer;
-        use cgp::extra::handler::ComputerComponent;
-        use cgp::prelude::*;
-
-        #[cgp_new_provider]
-        impl<Context, Code> Computer<Context, Code, u64> for Double {
-            type Output = u64;
-
-            fn compute(_context: &Context, _code: PhantomData<Code>, input: u64) -> u64 {
-                input * 2
-            }
-        }
-
-        pub struct Doubler;
-
-        delegate_components! {
-            Doubler {
-                ComputerComponent: Double,
-            }
-        }
-
-        #[derive(HasField)]
-        pub struct App {
-            pub doubler: Doubler,
-        }
-
-        delegate_components! {
-            App {
-                ComputerComponent: UseField<Symbol!("doubler")>,
-            }
-        }
-
-        check_components! {
-            App {
-                ComputerComponent: ((), u64),
-            }
-        }
-
-        #[test]
-        fn the_field_value_computes() {
-            let app = App { doubler: Doubler };
-            assert_eq!(app.compute(PhantomData::<()>, 21), 42);
-        }
+    fn the_value_is_converted() {
+        assert_eq!(convert(100.0), 212.0);
     }
 }
 
-/// ## Examples
-pub mod examples {
-    use core::marker::PhantomData;
-
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::PromoteComputer;
-    use cgp::extra::handler::TryComputerComponent;
-    use cgp::extra::handler::{CanCompute, CanTryCompute};
+/// ## Forms: the bound, and a borrowed output.
+pub mod forms {
+    use cgp::extra::handler::{CanCompute, Computer, ComputerComponent};
     use cgp::prelude::*;
 
-    #[cgp_new_provider]
-    impl<Context, Code> Computer<Context, Code, u64> for Double {
-        type Output = u64;
+    use super::example;
 
-        fn compute(_context: &Context, _code: PhantomData<Code>, input: u64) -> u64 {
-            input * 2
+    pub fn run<App: CanCompute<(), f64, Output = f64>>(app: &App) -> f64 {
+        app.compute(PhantomData, 0.0)
+    }
+
+    #[cgp_impl(new FirstWord)]
+    impl<'a, Code> Computer<Code, &'a str> {
+        type Output = &'a str;
+
+        fn compute(&self, _code: PhantomData<Code>, text: &'a str) -> &'a str {
+            text.split(' ').next().unwrap_or(text)
         }
     }
 
@@ -127,70 +60,43 @@ pub mod examples {
 
     delegate_components! {
         App {
-            ErrorTypeProviderComponent: UseType<String>,
-            ComputerComponent: Double,
-            TryComputerComponent: PromoteComputer<Double>,
-        }
-    }
+            namespace DefaultNamespace;
 
-    check_components! {
-        App {
-            [ComputerComponent, TryComputerComponent]: ((), u64),
+            @cgp.extra.handler.ComputerComponent: FirstWord,
         }
-    }
-
-    pub fn demo() {
-        assert_eq!(App.compute(PhantomData::<()>, 21), 42);
-        assert_eq!(App.try_compute(PhantomData::<()>, 21), Ok(42));
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_word_is_borrowed() {
+        assert_eq!(run(&example::App), 32.0);
+        assert_eq!(App.compute(PhantomData::<()>, "a b"), "a");
     }
 }
 
-/// ## Common mistakes
-///
-/// The fix the page gives for the ambiguous call: call through the consumer trait by name. The
-/// rejected call is `tests/compile_fail/reference/components/computer_common_mistakes_ambiguous_concrete_call.rs`.
-pub mod common_mistakes {
-    use core::marker::PhantomData;
+/// ### A handler in a field. The page leaves out the inner context.
+pub mod a_handler_in_a_field {
+    use cgp::core::field::impls::UseField;
 
-    use cgp::extra::handler::CanCompute;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::prelude::*;
-
-    #[cgp_new_provider]
-    impl<Context, Code> Computer<Context, Code, u64> for Double {
-        type Output = u64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, input: u64) -> u64 {
-            input * 2
-        }
+    #[derive(HasField)]
+    pub struct Outer {
+        pub inner: Inner,
     }
-
-    pub struct App;
 
     delegate_components! {
-        App {
-            ComputerComponent: Double,
+        Outer {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent: UseField<Symbol!("inner")>,
         }
     }
 
-    check_components! {
-        App {
-            ComputerComponent: ((), u64),
-        }
-    }
+    use cgp::extra::handler::{CanCompute, ComputerComponent};
+    use cgp::prelude::*;
+
+    use super::example::App as Inner;
 
     #[test]
-    fn the_qualified_call_resolves() {
-        assert_eq!(App.compute(PhantomData::<()>, 21), 42);
-        assert_eq!(
-            <App as CanCompute<(), u64>>::compute(&App, PhantomData, 21),
-            42
-        );
+    fn the_inner_context_answers() {
+        assert_eq!(Outer { inner: Inner }.compute(PhantomData::<()>, 0.0), 32.0);
     }
 }

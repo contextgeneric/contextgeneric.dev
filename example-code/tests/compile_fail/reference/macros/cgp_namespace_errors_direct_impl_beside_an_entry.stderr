@@ -1,0 +1,10 @@
+error[E0119]: conflicting implementations of trait `CanGreet` for type `App`
+  --> tests/compile_fail/reference/macros/cgp_namespace_errors_direct_impl_beside_an_entry.rs:6:1
+   |
+ 6 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+...
+33 | impl CanGreet for App {
+   | --------------------- first implementation here
+   |
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)

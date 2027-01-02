@@ -1,0 +1,23 @@
+error[E0038]: the trait `Greeter` is not dyn compatible
+  --> tests/compile_fail/reference/providers/use_dyn_forms_provider_trait_in_the_field.rs:10:22
+   |
+10 |     pub greeter: Box<dyn Greeter<App>>,
+   |                      ^^^^^^^^^^^^^^^^ `Greeter` is not dyn compatible
+   |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+  --> tests/compile_fail/reference/providers/use_dyn_forms_provider_trait_in_the_field.rs:6:8
+   |
+ 3 | #[cgp_component(Greeter)]
+   |                 ------- this trait is not dyn compatible...
+...
+ 6 |     fn greet(&self) -> String;
+   |        ^^^^^ ...because associated function `greet` has no `self` parameter
+help: consider turning `greet` into a method by giving it a `&self` argument, so that it is accessible through the trait object's vtable
+   |
+ 6 |     fn greet(&self, &self) -> String;
+   |              ++++++
+help: alternatively, consider constraining `greet` so it is explicitly marked as not applying to trait objects
+   |
+ 6 |     fn greet(&self) -> String where Self: Sized;
+   |                               +++++++++++++++++

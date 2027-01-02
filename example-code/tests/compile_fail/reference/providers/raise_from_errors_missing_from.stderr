@@ -1,0 +1,23 @@
+error[E0277]: the trait bound `AppError: From<std::io::Error>` is not satisfied
+  --> tests/compile_fail/reference/providers/raise_from_errors_missing_from.rs:23:9
+   |
+23 |         ErrorRaiserComponent: io::Error,
+   |         ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `From<std::io::Error>` is not implemented for `AppError`
+  --> tests/compile_fail/reference/providers/raise_from_errors_missing_from.rs:8:1
+   |
+ 8 | pub enum AppError {
+   | ^^^^^^^^^^^^^^^^^
+   = note: required for `RaiseFrom` to implement `IsProviderFor<ErrorRaiserComponent, App, std::io::Error>`
+   = note: required for `App` to implement `CanUseComponent<ErrorRaiserComponent, std::io::Error>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/raise_from_errors_missing_from.rs:21:1
+   |
+21 | / check_components! {
+22 | |     App {
+23 | |         ErrorRaiserComponent: io::Error,
+24 | |     }
+25 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

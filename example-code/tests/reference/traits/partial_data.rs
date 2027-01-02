@@ -1,20 +1,8 @@
-//! Code from `docs/reference/traits/builder/partial_data.md` — `PartialData`.
-//!
-//! Pins the Examples program: a generic function that names the destination of a partial value at
-//! two different configurations.
+//! Code from `docs/reference/extensible-data/builder-traits/partial_data.md` — *`PartialData`*.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::traits::BuildField;
-    use cgp::core::field::traits::HasBuilder;
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::traits::PartialData;
-    use cgp::prelude::*;
-
-    #[derive(Debug, PartialEq, BuildField)]
-    pub struct Person {
-        pub first_name: String,
-        pub last_name: String,
-    }
 
     pub fn target_name<Partial>(_partial: &Partial) -> &'static str
     where
@@ -23,16 +11,28 @@ pub mod examples {
         core::any::type_name::<Partial::Target>()
     }
 
-    pub fn demo() {
-        let empty = Person::builder();
-        assert!(target_name(&empty).ends_with("Person"));
+    use cgp::core::field::traits::{BuildField, HasBuilder, HasExtractor};
+    use cgp::prelude::*;
 
-        let half = empty.build_field(PhantomData::<Symbol!("first_name")>, "Alice".to_owned());
-        assert!(target_name(&half).ends_with("Person"));
+    #[derive(HasFields, BuildField)]
+    pub struct Person {
+        pub first_name: String,
+        pub last_name: String,
+    }
+
+    #[derive(ExtractField)]
+    pub enum Shape {
+        Circle(f64),
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn every_state_names_its_type() {
+        let empty = Person::builder();
+        assert!(target_name(&empty).ends_with("Person"));
+
+        let started = empty.build_field(PhantomData::<Symbol!("first_name")>, "Ada".to_owned());
+        assert!(target_name(&started).ends_with("Person"));
+
+        assert!(target_name(&Shape::Circle(1.0).to_extractor()).ends_with("Shape"));
     }
 }

@@ -1,0 +1,8 @@
+error[E0284]: type annotations needed
+  --> tests/compile_fail/reference/attributes/use_type_open_errors_name_in_a_macro_call.rs:36:23
+   |
+36 |     matches!(outcome, Outcome::Done(_))
+   |                       ^^^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Outcome`
+   |
+   = note: cannot satisfy `<_ as HasCurrencyType>::Currency == _`
+   = note: the type must also implement `HasCurrencyType`

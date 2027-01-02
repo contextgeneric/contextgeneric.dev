@@ -19,9 +19,9 @@ in its wiring, by keying each entry on two things at once.
 ### New to CGP?
 
 [`add_mult`](./add-mult.md) introduces the interpreter and its wiring, which this page reuses. For
-CGP itself, the [Hello World tutorial](/docs/tutorials/hello) introduces contexts and wiring, and
-[Handlers](/docs/concepts/handlers) explains the `Code` marker that CGP's computation interfaces
-carry.
+CGP itself, the [tutorial on storage backends](/docs/tutorials/storage-backend) introduces contexts
+and wiring, and [Handlers](/docs/concepts/handlers) explains the `Code` marker that CGP's
+computation interfaces carry.
 
 :::
 
@@ -158,18 +158,22 @@ Remove the conversion entry for `Plus`, the line
 its key:
 
 ```text
-error[E0277]: [CGP-E001] missing wiring for `@ComputerRefComponent.ToLisp.Plus<…>` on `…`
+error[E0271]: [CGP-E002] missing wiring for `@ComputerRefComponent.ToLisp.Plus<…>` on `…`
    = note: root cause: [CGP-E113] missing wiring for `@ComputerRefComponent.ToLisp.Plus<…>` on `…`
            this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanComputeRef<ToLisp, Plus<…>>` for context `…`
-             └─ [CGP-E103] redirect lookup to `@ComputerRefComponent` in `…`
+             [CGP-E102] provider trait impl `ComputerRef<ToLisp, …>` with context `…` for provider `MatchWithValueHandlersRef`
+             …
+             └─ [CGP-E101] consumer trait impl `CanComputeRef<ToLisp, Plus<…>>` for context `…`
+               └─ [CGP-E103] redirect lookup to `@ComputerRefComponent` in `…`
    = help: wire `@ComputerRefComponent.ToLisp.Plus<…>` to a provider in the wiring of `…`
 ```
 
-Evaluating a `Plus` still has its entry, so only conversion is broken. A second error, `E0271`,
-points at the `ToLisp` wrapper's call to the dispatcher, where the missing entry leaves the output
-types unresolved. The block elides the module paths and the last hop of the chain, which ends at the
-same missing entry. `cargo cgp check` leads with the root cause for the classes it recognizes.
+Evaluating a `Plus` still has its entry, so only conversion is broken. The error points at the
+`ToLisp` wrapper's call to the dispatcher, and also marks the line for `Plus` in the check block.
+Its chain starts at `MatchWithValueHandlersRef` and follows the steps of the dispatcher to the
+operand. The operand asks the context for the missing entry. The block elides the module paths, the
+steps of the dispatcher, and the last line of the chain, which names that entry again.
+`cargo cgp check` leads with the root cause for the classes it recognizes.
 
 ## The pattern
 

@@ -1,0 +1,97 @@
+error[E0277]: the trait bound `PromoteRef<Calibrate>: ComputerRef<App, (), f64>` is not satisfied
+  --> tests/compile_fail/reference/components/computer_ref_errors_owned_input.rs:32:9
+   |
+32 |         ComputerRefComponent: ((), f64),
+   |         ^^^^^^^^^^^^^^^^^^^^ the trait `ComputerRef<App, (), f64>` is not implemented for `PromoteRef<Calibrate>`
+   |
+help: the trait `ComputerRef<Context, Code, Input>` is conditionally implemented for `PromoteRef<Provider>`
+  --> $CARGO/cgp-handler-$VERSION/src/providers/promote_ref.rs
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/promote_ref.rs
+   |
+   = note: unsatisfied requirement introduced here: `for<'a> <Calibrate as Computer<App, (), &'a f64>>::Output == _`
+   |
+   = note: unsatisfied requirement introduced here: `for<'a> <Calibrate as Computer<App, (), &'a f64>>::Output == _`
+   |
+   = note: unsatisfied requirement introduced here: `for<'a> Calibrate: Computer<App, (), &'a f64>`
+   = note: required for `PromoteComputer<Calibrate>` to implement `ComputerRef<App, (), f64>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerRefComponent, Nil>>>>>` to implement `IsProviderFor<ComputerRefComponent, App, ((), f64)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerRefComponent, ((), f64)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/components/computer_ref_errors_owned_input.rs:30:1
+   |
+30 | / check_components! {
+31 | |     App {
+32 | |         ComputerRefComponent: ((), f64),
+33 | |     }
+34 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Calibrate: DelegateComponent<ComputerComponent>` is not satisfied
+  --> tests/compile_fail/reference/components/computer_ref_errors_owned_input.rs:32:9
+   |
+32 |         ComputerRefComponent: ((), f64),
+   |         ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<ComputerComponent>` is not implemented for `Calibrate`
+  --> tests/compile_fail/reference/components/computer_ref_errors_owned_input.rs:8:16
+   |
+ 8 | #[cgp_impl(new Calibrate)]
+   |                ^^^^^^^^^
+   = help: the following other types implement trait `DelegateComponent<Key>`:
+             BuildAndMergeOutputs<Output, Handlers>
+             MatchWithFieldHandlersRef<Provider>
+             MatchWithValueHandlersMut<Provider>
+             MatchWithValueHandlersRef<Provider>
+             PipeMonadic<M, Providers>
+             PromoteProducer<Provider>
+             PromoteTryProducer<Provider>
+   = note: required for `Calibrate` to implement `for<'a> Computer<App, (), &'a f64>`
+   = note: required for `PromoteRef<Calibrate>` to implement `IsProviderFor<ComputerRefComponent, App, ((), f64)>`
+   = note: 2 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerRefComponent, Nil>>>>>` to implement `IsProviderFor<ComputerRefComponent, App, ((), f64)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerRefComponent, ((), f64)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/components/computer_ref_errors_owned_input.rs:30:1
+   |
+30 | / check_components! {
+31 | |     App {
+32 | |         ComputerRefComponent: ((), f64),
+33 | |     }
+34 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `for<'a> Calibrate: IsProviderFor<ComputerComponent, App, ((), &'a f64)>` is not satisfied
+  --> tests/compile_fail/reference/components/computer_ref_errors_owned_input.rs:32:9
+   |
+32 |         ComputerRefComponent: ((), f64),
+   |         ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ComputerComponent, App, ((), &'a f64)>` is not implemented for `Calibrate`
+      but trait `IsProviderFor<ComputerComponent, App, ((), f64)>` is implemented for it
+  --> tests/compile_fail/reference/components/computer_ref_errors_owned_input.rs:9:1
+   |
+ 9 | / impl<Code> Computer<Code, f64> {
+10 | |     type Output = f64;
+11 | |
+12 | |     fn compute(&self, _code: PhantomData<Code>, celsius: f64, #[implicit] offset: f64) -> f64 {
+...  |
+15 | | }
+   | |_^
+   = help: for that trait implementation, expected `f64`, found `&'a f64`
+   = note: required for `Calibrate` to implement `for<'a> Computer<App, (), &'a f64>`
+   = note: required for `PromoteRef<Calibrate>` to implement `IsProviderFor<ComputerRefComponent, App, ((), f64)>`
+   = note: 2 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerRefComponent, Nil>>>>>` to implement `IsProviderFor<ComputerRefComponent, App, ((), f64)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerRefComponent, ((), f64)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/components/computer_ref_errors_owned_input.rs:30:1
+   |
+30 | / check_components! {
+31 | |     App {
+32 | |         ComputerRefComponent: ((), f64),
+33 | |     }
+34 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

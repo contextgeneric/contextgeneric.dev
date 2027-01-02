@@ -1,53 +1,30 @@
-//! Code from `docs/reference/traits/builder/build_field.md` — `BuildField`.
+//! Code from `docs/reference/extensible-data/builder-traits/build_field.md` — *`BuildField`*.
 //!
-//! Pins the Examples program: a record built one field at a time in either order, and a wider record
-//! built from a narrower one plus one field. Setting a field twice is a trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::impls::CanBuildFrom;
-    use cgp::core::field::traits::BuildField;
-    use cgp::core::field::traits::FinalizeBuild;
-    use cgp::core::field::traits::HasBuilder;
+/// The example at the top of the page.
+pub mod example {
+    use cgp::core::field::traits::{BuildField, FinalizeBuild, HasBuilder};
     use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq, HasFields, BuildField)]
+    #[derive(BuildField)]
     pub struct Person {
         pub first_name: String,
         pub last_name: String,
     }
 
-    #[derive(Debug, PartialEq, BuildField)]
-    pub struct Employee {
-        pub first_name: String,
-        pub last_name: String,
-        pub employee_id: u64,
-    }
-
-    pub fn demo() {
-        // Order does not matter: `last_name` is set first here.
-        let person = Person::builder()
-            .build_field(PhantomData::<Symbol!("last_name")>, "Chen".to_owned())
-            .build_field(PhantomData::<Symbol!("first_name")>, "Alice".to_owned())
-            .finalize_build();
-
-        let employee = Employee::builder()
-            .build_from(person)
-            .build_field(PhantomData::<Symbol!("employee_id")>, 7)
-            .finalize_build();
-
-        assert_eq!(
-            employee,
-            Employee {
-                first_name: "Alice".to_owned(),
-                last_name: "Chen".to_owned(),
-                employee_id: 7,
-            }
-        );
+    pub fn person(first_name: String, last_name: String) -> Person {
+        Person::builder()
+            .build_field(PhantomData::<Symbol!("last_name")>, last_name)
+            .build_field(PhantomData::<Symbol!("first_name")>, first_name)
+            .finalize_build()
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn both_names_are_set() {
+        let ada = person("Ada".to_owned(), "Lovelace".to_owned());
+
+        assert_eq!(ada.first_name, "Ada");
+        assert_eq!(ada.last_name, "Lovelace");
     }
 }

@@ -1,0 +1,19 @@
+warning: unused import: `cgp::core::field::traits::HasFields`
+ --> tests/compile_fail/reference/traits/has_fields_errors_short_path.rs:6:5
+  |
+6 | use cgp::core::field::traits::HasFields;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0223]: ambiguous associated type
+  --> tests/compile_fail/reference/traits/has_fields_errors_short_path.rs:13:25
+   |
+13 | pub type PersonFields = Person::Fields;
+   |                         ^^^^^^^^^^^^^^
+   |
+help: use fully-qualified syntax
+   |
+13 - pub type PersonFields = Person::Fields;
+13 + pub type PersonFields = <Person as cgp::macro_prelude::HasFields>::Fields;
+   |

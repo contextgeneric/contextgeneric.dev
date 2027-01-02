@@ -1,187 +1,192 @@
 //! Code from `docs/concepts/abstract-types.md` — *Abstract types*.
 
-/// ## Associated types in Rust
-pub mod associated_types_in_rust {
-    pub trait HasScalarType {
-        type Scalar: Copy;
-    }
+/// The generic functions at the top of the page.
+pub mod with_parameters {
+    use core::ops::Mul;
 
-    pub struct HighPrecision;
-    pub struct Embedded;
-
-    impl HasScalarType for HighPrecision {
-        type Scalar = f64;
-    }
-
-    impl HasScalarType for Embedded {
-        type Scalar = f32;
-    }
-
-    // Generic code names the type without fixing it.
-    pub fn double<Context>(scalar: Context::Scalar) -> Context::Scalar
+    pub fn floor_area<Scalar>(width: Scalar, depth: Scalar) -> Scalar
     where
-        Context: HasScalarType,
-        Context::Scalar: core::ops::Add<Output = Context::Scalar>,
+        Scalar: Copy + Mul<Output = Scalar>,
     {
-        scalar + scalar
-    }
-}
-
-/// ## Choosing the type by wiring
-pub mod choosing_the_type_by_wiring {
-    use cgp::prelude::*;
-
-    #[cgp_type]
-    pub trait HasScalarType {
-        type Scalar: Copy;
+        width * depth
     }
 
-    pub struct HighPrecision;
-    pub struct Embedded;
-
-    delegate_components! {
-        HighPrecision {
-            ScalarTypeProviderComponent: UseType<f64>,
-        }
-    }
-
-    delegate_components! {
-        Embedded {
-            ScalarTypeProviderComponent: UseType<f32>,
-        }
-    }
-
-    mod check_high_precision {
-        use super::*;
-        check_components! { HighPrecision { ScalarTypeProviderComponent } }
-    }
-
-    mod check_embedded {
-        use super::*;
-        check_components! { Embedded { ScalarTypeProviderComponent } }
+    pub fn carpet_cost<Scalar>(width: Scalar, depth: Scalar, price: Scalar) -> Scalar
+    where
+        Scalar: Copy + Mul<Output = Scalar>,
+    {
+        floor_area(width, depth) * price
     }
 
     #[test]
-    fn each_context_answers_with_its_own_type() {
-        fn size_of_scalar<Context: HasScalarType>() -> usize {
-            core::mem::size_of::<Context::Scalar>()
-        }
-
-        assert_eq!(size_of_scalar::<HighPrecision>(), 8);
-        assert_eq!(size_of_scalar::<Embedded>(), 4);
+    fn the_functions_serve_both_types() {
+        assert_eq!(carpet_cost(2.0_f64, 3.0, 4.0), 24.0);
+        assert_eq!(carpet_cost(2.0_f32, 3.0, 4.0), 24.0);
     }
 }
 
-/// ## Sharing one type choice
-///
-/// The shapes carry no scalar type of their own. The context supplies one, and every trait
-/// that mentions it means the same type.
-pub mod sharing_one_type_choice {
+/// ## A type that belongs to the context, and ## Choosing the type in the wiring
+pub mod a_type_that_belongs_to_the_context {
     use cgp::prelude::*;
+
+    use core::ops::Mul;
 
     #[cgp_type]
     pub trait HasScalarType {
-        type Scalar: Copy;
+        type Scalar: Copy + Mul<Output = Self::Scalar>;
     }
 
-    #[cgp_component(ShapeAreaCalculator)]
+    #[cgp_fn]
     #[use_type(HasScalarType.Scalar)]
-    pub trait CanCalculateShapeArea<Shape> {
-        fn shape_area(&self, shape: &Shape) -> Scalar;
+    pub fn floor_area(&self, #[implicit] width: Scalar, #[implicit] depth: Scalar) -> Scalar {
+        width * depth
+    }
+
+    #[cgp_fn]
+    #[uses(FloorArea)]
+    #[use_type(HasScalarType.Scalar)]
+    pub fn carpet_cost(&self, #[implicit] price: Scalar) -> Scalar {
+        self.floor_area() * price
+    }
+
+    #[cgp_component(OfferPrinter)]
+    pub trait CanPrintOffer {
+        fn print_offer(&self) -> String;
+    }
+
+    #[cgp_fn]
+    #[uses(CanPrintOffer)]
+    pub fn offer_letter(&self, customer: &str) -> String {
+        format!("Dear {customer},\n{}", self.print_offer())
     }
 
     #[derive(HasField)]
-    pub struct Rectangle {
+    pub struct Shop {
         pub width: f64,
-        pub height: f64,
+        pub depth: f64,
+        pub price: f64,
     }
-
-    #[cgp_impl(new RectangleArea)]
-    #[use_type(HasScalarType.{Scalar = f64})]
-    impl ShapeAreaCalculator<Rectangle> {
-        fn shape_area(&self, shape: &Rectangle) -> Scalar {
-            shape.width * shape.height
-        }
-    }
-
-    pub struct App;
 
     delegate_components! {
-        App {
-            // An `open` statement has to lead the table, before any plain entry.
-            open ShapeAreaCalculatorComponent;
-
-            ScalarTypeProviderComponent: UseType<f64>,
-            @ShapeAreaCalculatorComponent.Rectangle: RectangleArea,
+        Shop {
+            type scalar_type_provider::Scalar = f64;
         }
     }
 
-    mod check_app {
-        use super::*;
-        check_components! {
-            App {
-                ScalarTypeProviderComponent,
-                ShapeAreaCalculatorComponent: Rectangle,
-            }
+    #[derive(HasField)]
+    pub struct Device {
+        pub width: f32,
+        pub depth: f32,
+        pub price: f32,
+    }
+
+    delegate_components! {
+        Device {
+            type scalar_type_provider::Scalar = f32;
+        }
+    }
+
+    pub struct Calculator;
+
+    impl HasScalarType for Calculator {
+        type Scalar = f64;
+    }
+
+    pub fn square<Context: HasScalarType>(value: Context::Scalar) -> Context::Scalar {
+        value * value
+    }
+
+    check_components! {
+        Shop {
+            ScalarTypeProviderComponent,
+        }
+    }
+
+    check_components! {
+        Device {
+            ScalarTypeProviderComponent,
         }
     }
 
     #[test]
-    fn the_shape_never_names_a_scalar() {
-        let rectangle = Rectangle {
-            width: 3.0,
-            height: 4.0,
+    fn each_context_computes_with_its_type() {
+        let shop = Shop {
+            width: 2.0,
+            depth: 3.0,
+            price: 4.0,
         };
-        assert_eq!(App.shape_area(&rectangle), 12.0);
+        let device = Device {
+            width: 2.0,
+            depth: 3.0,
+            price: 4.0,
+        };
+
+        assert_eq!(shop.carpet_cost(), 24.0_f64);
+        assert_eq!(device.carpet_cost(), 24.0_f32);
+        assert_eq!(square::<Calculator>(3.0), 9.0);
     }
 }
 
-/// ## The canonical one: a context's error type
-pub mod the_canonical_one_an_error_type {
-    // The error component's wiring keys and its backend providers are deliberately not in the
-    // prelude, so they are imported by name.
-    use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
-    use cgp::extra::error::RaiseFrom;
+/// ## One choice for a whole program, and ## The type in a field of the context
+pub mod one_choice_for_a_whole_program {
     use cgp::prelude::*;
 
-    #[cgp_component(Loader)]
-    #[use_type(HasErrorType.Error)]
-    pub trait CanLoad {
-        fn load(&self, path: &str) -> Result<String, Error>;
+    #[cgp_type]
+    #[prefix(@app.types in DefaultNamespace)]
+    pub trait HasUserIdType {
+        type UserId;
     }
 
-    #[cgp_impl(new LoadOrFail)]
-    #[uses(CanRaiseError<String>)]
-    #[use_type(HasErrorType.Error)]
-    impl Loader {
-        fn load(&self, path: &str) -> Result<String, Error> {
-            if path.is_empty() {
-                return Err(Self::raise_error("empty path".to_owned()));
-            }
-            Ok(format!("contents of {path}"))
-        }
+    #[cgp_type]
+    #[prefix(@app.types in DefaultNamespace)]
+    pub trait HasQuantityType {
+        type Quantity;
     }
-
-    pub struct App;
 
     delegate_components! {
-        App {
-            open ErrorRaiserComponent;
-
-            ErrorTypeProviderComponent: UseType<String>,
-            LoaderComponent: LoadOrFail,
-            @ErrorRaiserComponent.String: RaiseFrom,
+        new AppTypes {
+            type user_id_type_provider::UserId = String;
+            type quantity_type_provider::Quantity = u64;
         }
     }
 
-    mod check_app {
-        use super::*;
-        check_components! { App { LoaderComponent } }
+    pub struct WebApp;
+
+    delegate_components! {
+        WebApp {
+            namespace DefaultNamespace;
+
+            @app.types: AppTypes,
+        }
+    }
+
+    #[derive(HasField)]
+    pub struct Warehouse {
+        pub stock: <Warehouse as HasQuantityType>::Quantity,
+        pub name: String,
+    }
+
+    delegate_components! {
+        Warehouse {
+            namespace DefaultNamespace;
+
+            @app.types: AppTypes,
+        }
+    }
+
+    check_components! {
+        WebApp {
+            [UserIdTypeProviderComponent, QuantityTypeProviderComponent],
+        }
     }
 
     #[test]
-    fn the_provider_never_names_the_concrete_error() {
-        assert_eq!(App.load("a.txt").unwrap(), "contents of a.txt");
-        assert_eq!(App.load("").unwrap_err(), "empty path");
+    fn the_field_has_the_shared_type() {
+        let warehouse = Warehouse {
+            stock: 5_u64,
+            name: "north".to_owned(),
+        };
+
+        assert_eq!(warehouse.stock, 5);
     }
 }

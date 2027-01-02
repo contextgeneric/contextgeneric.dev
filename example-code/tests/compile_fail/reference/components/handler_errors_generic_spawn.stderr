@@ -1,0 +1,23 @@
+error: future cannot be sent between threads safely
+  --> tests/compile_fail/reference/components/handler_errors_generic_spawn.rs:14:5
+   |
+14 | /     tokio::spawn(async move {
+15 | |         let _ = app.handle(PhantomData, 1).await;
+16 | |     });
+   | |______^ future created by async block is not `Send`
+   |
+   = help: within `{async block@$DIR/tests/compile_fail/reference/components/handler_errors_generic_spawn.rs:14:18: 14:28}`, the trait `Send` is not implemented for `impl Future<Output = Result<<App as CanHandle<(), u64>>::Output, <App as HasErrorType>::Error>>`
+note: `<App as CanHandle<(), u64>>::handle` is an `async fn` in trait, which does not automatically imply that its future is `Send`
+  --> $CARGO/cgp-handler-$VERSION/src/components/handler.rs
+note: future is not `Send` as it awaits another future which is not `Send`
+  --> tests/compile_fail/reference/components/handler_errors_generic_spawn.rs:15:17
+   |
+15 |         let _ = app.handle(PhantomData, 1).await;
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^ await occurs here on type `impl Future<Output = Result<<App as CanHandle<(), u64>>::Output, <App as HasErrorType>::Error>>`, which is not `Send`
+note: required by a bound in `tokio::spawn`
+  --> $CARGO/tokio-$VERSION/src/task/spawn.rs
+   |
+   |     pub fn spawn<F>(future: F) -> JoinHandle<F::Output>
+   |     where
+   |         F: Future + Send + 'static,
+   |                     ^^^^ required by this bound in `spawn`

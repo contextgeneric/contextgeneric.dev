@@ -1,0 +1,62 @@
+error[E0369]: binary operation `==` cannot be applied to type `Result<u64, __PartialDownload<IsVoid, IsPresent>>`
+  --> tests/compile_fail/reference/traits/extract_field_errors_compare.rs:15:5
+   |
+15 | /     assert_eq!(
+16 | |         download.to_extractor().extract_field(PhantomData::<Symbol!("Done")>),
+17 | |         Ok(1)
+18 | |     );
+   | |     ^
+   | |     |
+   | |_____Result<u64, __PartialDownload<IsVoid, IsPresent>>
+   |       Result<u64, __PartialDownload<IsVoid, IsPresent>>
+   |
+note: an implementation of `PartialEq` might be missing for `__PartialDownload<IsVoid, IsPresent>`
+  --> tests/compile_fail/reference/traits/extract_field_errors_compare.rs:9:1
+   |
+ 9 | pub enum Download {
+   | ^^^^^^^^^^^^^^^^^ must implement `PartialEq`
+help: consider annotating `__PartialDownload<IsVoid, IsPresent>` with `#[derive(PartialEq)]`
+   |
+ 9 + #[derive(PartialEq)]
+10 | pub enum Download {
+   |
+
+error[E0277]: `__PartialDownload<IsVoid, IsPresent>` doesn't implement `std::fmt::Debug`
+  --> tests/compile_fail/reference/traits/extract_field_errors_compare.rs:15:5
+   |
+15 | /     assert_eq!(
+16 | |         download.to_extractor().extract_field(PhantomData::<Symbol!("Done")>),
+17 | |         Ok(1)
+18 | |     );
+   | |_____^ the trait `std::fmt::Debug` is not implemented for `__PartialDownload<IsVoid, IsPresent>`
+   |
+help: the trait `std::fmt::Debug` is conditionally implemented for `Result<T, E>`
+  --> $RUST/core/src/result.rs
+  ::: $RUST/core/src/result.rs
+   |
+   = note: unsatisfied requirement introduced here: `__PartialDownload<IsVoid, IsPresent>: std::fmt::Debug`
+help: consider annotating `__PartialDownload<IsVoid, IsPresent>` with `#[derive(Debug)]`
+   |
+ 9 + #[derive(Debug)]
+10 | pub enum Download {
+   |
+
+error[E0277]: `__PartialDownload<IsVoid, IsPresent>` doesn't implement `std::fmt::Debug`
+  --> tests/compile_fail/reference/traits/extract_field_errors_compare.rs:15:5
+   |
+15 | /     assert_eq!(
+16 | |         download.to_extractor().extract_field(PhantomData::<Symbol!("Done")>),
+17 | |         Ok(1)
+18 | |     );
+   | |_____^ the trait `std::fmt::Debug` is not implemented for `__PartialDownload<IsVoid, IsPresent>`
+   |
+help: the trait `std::fmt::Debug` is conditionally implemented for `Result<T, E>`
+  --> $RUST/core/src/result.rs
+  ::: $RUST/core/src/result.rs
+   |
+   = note: unsatisfied requirement introduced here: `__PartialDownload<IsVoid, IsPresent>: std::fmt::Debug`
+help: consider annotating `__PartialDownload<IsVoid, IsPresent>` with `#[derive(Debug)]`
+   |
+ 9 + #[derive(Debug)]
+10 | pub enum Download {
+   |

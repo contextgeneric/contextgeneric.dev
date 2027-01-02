@@ -1,0 +1,5 @@
+error: `#[check_providers(...)]` requires at least one provider type.
+  --> tests/compile_fail/reference/macros/check_components_errors_no_provider.rs:22:5
+   |
+22 |     #[check_providers()]
+   |     ^

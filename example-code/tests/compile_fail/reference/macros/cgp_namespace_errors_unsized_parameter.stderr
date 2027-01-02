@@ -1,0 +1,26 @@
+error[E0277]: the size for values of type `T` cannot be known at compilation time
+  --> tests/compile_fail/reference/macros/cgp_namespace_errors_unsized_parameter.rs:39:1
+   |
+39 | / cgp_namespace! {
+40 | |     <T: ?Sized> new BoxNamespace<T> {
+   | |      - this type parameter needs to be `Sized`
+41 | |         Box<T>: ShowWithDebug,
+42 | |     }
+43 | | }
+   | |_^ doesn't have a size known at compile-time
+   |
+note: required by an implicit `Sized` bound in `BoxNamespace`
+  --> tests/compile_fail/reference/macros/cgp_namespace_errors_unsized_parameter.rs:40:34
+   |
+40 |     <T: ?Sized> new BoxNamespace<T> {
+   |                                  ^ required by the implicit `Sized` requirement on this type parameter in `BoxNamespace`
+   = note: this error originates in the macro `cgp_namespace` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider removing the `?Sized` bound to make the type parameter `Sized`
+   |
+40 -     <T: ?Sized> new BoxNamespace<T> {
+40 +     <T> new BoxNamespace<T> {
+   |
+help: consider relaxing the implicit `Sized` restriction
+   |
+40 |     <T: ?Sized> new BoxNamespace<T: ?Sized> {
+   |                                   ++++++++

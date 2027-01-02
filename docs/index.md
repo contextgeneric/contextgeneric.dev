@@ -13,8 +13,9 @@ trait. With CGP, you can instead write several implementations of the same trait
 each type that uses it, which one applies.
 
 None of this needs a new language or a new compiler. CGP is a library on stable Rust whose macros
-expand to ordinary traits and implementations, and the compiler resolves every choice into a direct
-call. You can bring it into an existing project one trait at a time.
+expand to ordinary traits and implementations. The compiler resolves each choice into a direct call,
+unless you leave that choice to the running program. You can bring CGP into an existing project one
+trait at a time.
 
 Four terms name the parts of that choice, and the rest of the documentation uses them throughout:
 
@@ -36,8 +37,13 @@ components:
    same function work on a second context.
 3. [Swap a Storage Backend per Application](/docs/tutorials/storage-backend): build a small
    application, then give its tests their own storage backend with a component and two providers.
-4. [Area calculation](/docs/tutorials/area-calculation): turn ordinary Rust functions into
+4. [Handle Errors and Log](/docs/tutorials/errors-and-logging): raise errors, add context to them,
+   and log, with `anyhow` and `tracing` named once in the wiring.
+5. [Area calculation](/docs/tutorials/area-calculation): turn ordinary Rust functions into
    components and providers, then learn to check their wiring and understand errors.
+
+If a configuration file should pick one of your implementations, [Choose an Implementation from a
+Configuration File](/docs/tutorials/configuration-file) builds such a program.
 
 ## Find what you need
 

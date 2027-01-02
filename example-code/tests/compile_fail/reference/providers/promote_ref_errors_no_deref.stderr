@@ -1,0 +1,44 @@
+error[E0277]: the trait bound `PromoteRef<Average>: Computer<App, (), [f64; 2]>` is not satisfied
+  --> tests/compile_fail/reference/providers/promote_ref_errors_no_deref.rs:29:9
+   |
+29 |         ComputerComponent: ((), [f64; 2]),
+   |         ^^^^^^^^^^^^^^^^^ the trait `Computer<App, (), [f64; 2]>` is not implemented for `PromoteRef<Average>`
+   |
+help: the trait `Computer<Context, Code, Input>` is conditionally implemented for `PromoteRef<Provider>`
+  --> $CARGO/cgp-handler-$VERSION/src/providers/promote_ref.rs
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/promote_ref.rs
+   |
+   = note: unsatisfied requirement introduced here: `[f64; 2]: Deref`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), [f64; 2])>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), [f64; 2])>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/promote_ref_errors_no_deref.rs:27:1
+   |
+27 | / check_components! {
+28 | |     App {
+29 | |         ComputerComponent: ((), [f64; 2]),
+30 | |     }
+31 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `[f64; 2]: Deref` is not satisfied
+  --> tests/compile_fail/reference/providers/promote_ref_errors_no_deref.rs:29:9
+   |
+29 |         ComputerComponent: ((), [f64; 2]),
+   |         ^^^^^^^^^^^^^^^^^ the trait `Deref` is not implemented for `[f64; 2]`
+   |
+   = note: required for `PromoteRef<Average>` to implement `IsProviderFor<ComputerComponent, App, ((), [f64; 2])>`
+   = note: 1 redundant requirement hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), [f64; 2])>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), [f64; 2])>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/promote_ref_errors_no_deref.rs:27:1
+   |
+27 | / check_components! {
+28 | |     App {
+29 | |         ComputerComponent: ((), [f64; 2]),
+30 | |     }
+31 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,18 @@
+error[E0277]: the trait bound `__PartialJob<IsVoid, IsPresent, IsPresent>: cgp::macro_prelude::ExtractField<cgp::macro_prelude::Symbol<6, cgp::macro_prelude::Chars<'Q', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'d', Nil>>>>>>>>` is not satisfied
+  --> tests/compile_fail/reference/traits/extraction_twice.rs:17:36
+   |
+17 |         let _ = rest.extract_field(PhantomData::<Symbol!("Queued")>);
+   |                      ------------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |                      |
+   |                      required by a bound introduced by this call
+   |
+help: the trait `cgp::macro_prelude::ExtractField<cgp::macro_prelude::Symbol<6, cgp::macro_prelude::Chars<'Q', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'d', Nil>>>>>>>>` is not implemented for `__PartialJob<IsVoid, IsPresent, IsPresent>`
+  --> tests/compile_fail/reference/traits/extraction_twice.rs:9:1
+   |
+ 9 | pub enum Job {
+   | ^^^^^^^^^^^^
+help: the trait `cgp::macro_prelude::ExtractField<cgp::macro_prelude::Symbol<6, cgp::macro_prelude::Chars<'Q', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'d', Nil>>>>>>>>` is implemented for `__PartialJob<IsPresent, __F1__, __F2__>`
+  --> tests/compile_fail/reference/traits/extraction_twice.rs:10:5
+   |
+10 |     Queued,
+   |     ^^^^^^

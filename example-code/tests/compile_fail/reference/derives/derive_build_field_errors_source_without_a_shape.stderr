@@ -1,0 +1,12 @@
+error[E0277]: the trait bound `Source: HasFields` is not satisfied
+  --> tests/compile_fail/reference/derives/derive_build_field_errors_source_without_a_shape.rs:21:23
+   |
+21 |     Target::builder().build_from(source);
+   |                       ^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `HasFields` is not implemented for `Source`
+  --> tests/compile_fail/reference/derives/derive_build_field_errors_source_without_a_shape.rs:10:1
+   |
+10 | pub struct Source {
+   | ^^^^^^^^^^^^^^^^^
+   = note: required for `__PartialTarget<IsNothing, IsNothing>` to implement `CanBuildFrom<Source>`

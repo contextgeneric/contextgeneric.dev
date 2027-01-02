@@ -1,0 +1,17 @@
+error[E0119]: conflicting implementations of trait `DelegateComponent<ErrorTypeProviderComponent>` for type `App`
+  --> tests/compile_fail/reference/macros/delegate_components_errors_type_beside_a_namespace.rs:13:14
+   |
+12 |         namespace DefaultNamespace;
+   |                   ---------------- first implementation here
+13 |         type Error = String;
+   |              ^^^^^ conflicting implementation for `App`
+
+error[E0119]: conflicting implementations of trait `IsProviderFor<ErrorTypeProviderComponent, _, _>` for type `App`
+  --> tests/compile_fail/reference/macros/delegate_components_errors_type_beside_a_namespace.rs:13:14
+   |
+12 |         namespace DefaultNamespace;
+   |                   ---------------- first implementation here
+13 |         type Error = String;
+   |              ^^^^^ conflicting implementation for `App`
+   |
+   = note: downstream crates may implement trait `cgp::macro_prelude::IsProviderFor<cgp::cgp_core::cgp_error::ErrorTypeProviderComponent, _, _>` for type `cgp::macro_prelude::RedirectLookup<App, cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Nil>>>>, cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Nil>>>>>, cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Nil>>>>>>, cgp::macro_prelude::PathCons<cgp::cgp_core::cgp_error::ErrorTypeProviderComponent, cgp::macro_prelude::Nil>>>>>`

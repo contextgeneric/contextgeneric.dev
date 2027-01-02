@@ -8,7 +8,25 @@
 //! Re-bless the `.stderr` files after a toolchain or `cgp` bump with
 //! `TRYBUILD=overwrite cargo test --test compile_fail_tests`.
 
+/// The snippets that `cgp` 0.9.0 accepts, whose pages still call them rejected. A path named here
+/// takes precedence over the pattern in the test. Remove the line, and the fixture, with the page's
+/// revision.
+const ACCEPTED_NOW: &[&str] = &[];
+
 #[test]
 fn rejected_snippets_do_not_compile() {
-    trybuild::TestCases::new().compile_fail("tests/compile_fail/**/*.rs");
+    // Needed only while `cgp` comes from Git, as the script says.
+    // SAFETY: this is the only test of the binary, so no other thread reads the environment.
+    unsafe {
+        std::env::set_var(
+            "RUSTC_WRAPPER",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/registry_paths.sh"),
+        );
+    }
+
+    let cases = trybuild::TestCases::new();
+    cases.compile_fail("tests/compile_fail/**/*.rs");
+    for path in ACCEPTED_NOW {
+        cases.pass(format!("tests/compile_fail/{path}"));
+    }
 }

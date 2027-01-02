@@ -1,111 +1,102 @@
 //! Code from `docs/concepts/monadic-handlers.md` — *Monadic handlers*.
 
-use cgp::extra::monad::monadic::err::ErrMonadic;
-use cgp::extra::monad::providers::PipeMonadic;
-use cgp::prelude::*;
+/// The functions at the top of the page.
+pub mod with_functions {
+    pub fn parse_celsius(text: String) -> Result<f64, String> {
+        text.parse().map_err(|_| text)
+    }
 
-/// A fallible step: succeeds with the next value, or reports an overflow.
-#[cgp_computer]
-pub fn increment(value: u8) -> Result<u8, &'static str> {
-    value.checked_add(1).ok_or("overflow")
-}
+    pub fn parse_fahrenheit(text: String) -> Result<f64, String> {
+        let degrees = text
+            .strip_suffix('F')
+            .and_then(|number| number.parse::<f64>().ok());
 
-/// ## Plain composition is wrong for a fallible step
-///
-/// Three steps under the identity monad: the `Result` is threaded forward untouched, so the second
-/// step receives a `Result` rather than the value inside it and the chain never short-circuits.
-/// Written out, the type mismatch is what stops this compiling — which is the honest form of "plain
-/// composition does not fit".
-///
-/// Rejected snippet — trybuild fixture `tests/compile_fail/concepts/monadic_handlers_plain_composition_is_wrong.rs`.
-pub mod plain_composition_is_wrong {}
+        match degrees {
+            Some(degrees) => Ok((degrees - 32.0) / 1.8),
+            None => Err(text),
+        }
+    }
 
-/// ## Chaining through the err monad
-pub mod chaining_through_the_err_monad {
+    pub fn parse(text: String) -> Result<f64, String> {
+        parse_celsius(text).or_else(parse_fahrenheit)
+    }
+
     #[test]
-    fn the_first_error_becomes_the_output() {
-        use cgp::extra::handler::Computer;
-        use cgp::prelude::*;
-        use super::{ErrMonadic, Increment, PipeMonadic};
-
-        let context = ();
-        let code = PhantomData::<()>;
-
-        // Three successful steps.
-        assert_eq!(
-            PipeMonadic::<ErrMonadic, Product![Increment, Increment, Increment]>::compute(
-                &context, code, 1u8,
-            ),
-            Ok(4),
-        );
-
-        // The third step overflows, and the remaining steps do not run.
-        assert_eq!(
-            PipeMonadic::<ErrMonadic, Product![Increment, Increment, Increment]>::compute(
-                &context, code, 253u8,
-            ),
-            Err("overflow"),
-        );
+    fn the_second_function_tries_after_the_first() {
+        assert_eq!(parse("21.5".to_owned()), Ok(21.5));
+        assert_eq!(parse("32F".to_owned()), Ok(0.0));
+        assert_eq!(parse("warm".to_owned()), Err("warm".to_owned()));
     }
 }
 
-/// ## The identity monad recovers plain composition
-pub mod the_identity_monad_recovers_plain_composition {
-    use cgp::extra::handler::Computer;
+/// ## A list of attempts, and ## The rule between two steps
+pub mod chains {
     use cgp::prelude::*;
 
     #[cgp_computer]
-    pub fn double(value: u8) -> u8 {
-        value * 2
+    pub fn parse_celsius(text: String) -> Result<f64, String> {
+        text.parse().map_err(|_| text)
     }
 
-    #[test]
-    fn nothing_short_circuits() {
-        use cgp::extra::monad::monadic::ident::IdentMonadic;
-        use cgp::extra::monad::providers::PipeMonadic;
+    #[cgp_computer]
+    pub fn parse_fahrenheit(text: String) -> Result<f64, String> {
+        let degrees = text
+            .strip_suffix('F')
+            .and_then(|number| number.parse::<f64>().ok());
 
-        assert_eq!(
-            PipeMonadic::<IdentMonadic, Product![Double, Double]>::compute(
-                &(),
-                PhantomData::<()>,
-                3u8,
-            ),
-            12,
-        );
+        match degrees {
+            Some(degrees) => Ok((degrees - 32.0) / 1.8),
+            None => Err(text),
+        }
     }
-}
 
-/// ## Wiring a monadic pipeline
-///
-/// The composed chain is wired like any other computation, so nothing downstream knows a monad was
-/// involved.
-pub mod wiring_a_monadic_pipeline {
-    use cgp::extra::handler::ComputerComponent;
-
-    use super::*;
+    use cgp::extra::handler::{CanCompute, ComputerComponent};
+    use cgp::extra::monad::monadic::or_else::OrElseMonadic;
+    use cgp::extra::monad::providers::PipeMonadic;
 
     pub struct App;
 
     delegate_components! {
         App {
-            ComputerComponent: PipeMonadic<ErrMonadic, Product![Increment, Increment]>,
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent:
+                PipeMonadic<OrElseMonadic, Product![ParseCelsius, ParseFahrenheit]>,
         }
     }
 
-    mod check_app {
-        use super::*;
-        check_components! {
-            App {
-                ComputerComponent: ((), u8),
-            }
+    pub fn parse_reading(text: &str) -> Result<f64, String> {
+        App.compute(PhantomData::<()>, text.to_owned())
+    }
+
+    use cgp::extra::monad::monadic::and_then::AndThenMonadic;
+
+    #[cgp_computer]
+    pub fn increment(value: u8) -> Result<u8, &'static str> {
+        value.checked_add(1).ok_or("overflow")
+    }
+
+    pub struct Counter;
+
+    delegate_components! {
+        Counter {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent:
+                PipeMonadic<AndThenMonadic, Product![Increment, Increment, Increment]>,
         }
     }
 
     #[test]
-    fn the_context_just_computes() {
-        use cgp::extra::handler::CanCompute;
+    fn the_first_success_ends_the_attempts() {
+        assert_eq!(parse_reading("21.5"), Ok(21.5));
+        assert!((parse_reading("70.7F").unwrap() - 21.5).abs() < 1e-9);
+        assert_eq!(parse_reading("warm"), Err("warm".to_owned()));
+    }
 
-        assert_eq!(App.compute(PhantomData::<()>, 1u8), Ok(3));
-        assert_eq!(App.compute(PhantomData::<()>, 254u8), Err("overflow"));
+    #[test]
+    fn the_first_error_ends_the_chain() {
+        assert_eq!(Counter.compute(PhantomData::<()>, 1_u8), Ok(4));
+        assert_eq!(Counter.compute(PhantomData::<()>, 254_u8), Err("overflow"));
     }
 }

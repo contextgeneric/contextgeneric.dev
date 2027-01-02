@@ -1,0 +1,96 @@
+error[E0277]: the trait bound `SerializeIterator: ValueSerializer<Ctx, Vec<u64>>` is not satisfied
+  --> tests/compile_fail/cgp_serde/missing_iterator_reference.rs:19:9
+   |
+19 |         ValueSerializerComponent: Vec<u64>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ValueSerializer<Ctx, Vec<u64>>` is not implemented for `SerializeIterator`
+   |
+help: the trait `ValueSerializer<__Context__, Value>` is conditionally implemented for `SerializeIterator`
+  --> $CARGO/cgp-serde-$VERSION/src/providers/iterator.rs
+   |
+   | / impl<Value> ValueSerializer<Value>
+   | | where
+   | |     for<'a> &'a Value: IntoIterator,
+   | |     Self: for<'a> CanSerializeValue<<&'a Value as IntoIterator>::Item>,
+   | |___________------------------------------------------------------------^
+   |             |
+   |             unsatisfied requirement introduced here: `for<'a> Ctx: CanSerializeValue<<&'a Vec<u64> as IntoIterator>::Item>`
+   |             unsatisfied requirement introduced here: `for<'a> Ctx: CanSerializeValue<<&'a Vec<u64> as IntoIterator>::Item>`
+   = note: required for `RedirectLookup<Ctx, PathCons<ValueSerializerComponent, Nil>>` to implement `IsProviderFor<ValueSerializerComponent, Ctx, Vec<u64>>`
+   = note: required for `Ctx` to implement `CanUseComponent<ValueSerializerComponent, Vec<u64>>`
+note: required by a bound in `__CheckCtx`
+  --> tests/compile_fail/cgp_serde/missing_iterator_reference.rs:17:1
+   |
+17 | / check_components! {
+18 | |     Ctx {
+19 | |         ValueSerializerComponent: Vec<u64>,
+20 | |     }
+21 | | }
+   | |_^ required by this bound in `__CheckCtx`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `for<'a> RedirectLookup<Ctx, PathCons<ValueSerializerComponent, Nil>>: ValueSerializer<Ctx, &'a u64>` is not satisfied
+  --> tests/compile_fail/cgp_serde/missing_iterator_reference.rs:19:9
+   |
+19 |         ValueSerializerComponent: Vec<u64>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'a> ValueSerializer<Ctx, &'a u64>` is not implemented for `RedirectLookup<Ctx, PathCons<ValueSerializerComponent, Nil>>`
+   |
+help: the trait `ValueSerializer<__Context__, Value>` is conditionally implemented for `RedirectLookup<__Components__, __Path__>`
+  --> $CARGO/cgp-serde-$VERSION/src/components/serialize.rs
+   |
+   | #[cgp_component(ValueSerializer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied requirement introduced here: `for<'a> Ctx: DelegateComponent<<PathCons<ValueSerializerComponent, Nil> as ConcatPath<PathCons<&'a u64, Nil>>>::Output>`
+   = note: required for `Ctx` to implement `for<'a> ValueSerializer<Ctx, &'a u64>`
+   = note: required for `Ctx` to implement `for<'a> CanSerializeValue<&'a u64>`
+   = note: required for `SerializeIterator` to implement `IsProviderFor<ValueSerializerComponent, Ctx, Vec<u64>>`
+   = note: 1 redundant requirement hidden
+   = note: required for `RedirectLookup<Ctx, PathCons<ValueSerializerComponent, Nil>>` to implement `IsProviderFor<ValueSerializerComponent, Ctx, Vec<u64>>`
+   = note: required for `Ctx` to implement `CanUseComponent<ValueSerializerComponent, Vec<u64>>`
+note: required by a bound in `__CheckCtx`
+  --> tests/compile_fail/cgp_serde/missing_iterator_reference.rs:17:1
+   |
+17 | / check_components! {
+18 | |     Ctx {
+19 | |         ValueSerializerComponent: Vec<u64>,
+20 | |     }
+21 | | }
+   | |_^ required by this bound in `__CheckCtx`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Ctx: CanUseComponent<ValueSerializerComponent, Vec<u64>>` is not satisfied
+  --> tests/compile_fail/cgp_serde/missing_iterator_reference.rs:19:9
+   |
+19 |         ValueSerializerComponent: Vec<u64>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `for<'a> DelegateComponent<PathCons<ValueSerializerComponent, PathCons<&'a u64, Nil>>>` is not implemented for `Ctx`
+  --> tests/compile_fail/cgp_serde/missing_iterator_reference.rs:7:1
+   |
+ 7 | pub struct Ctx;
+   | ^^^^^^^^^^^^^^
+help: `Ctx` implements trait `DelegateComponent<Key>`
+  --> tests/compile_fail/cgp_serde/missing_iterator_reference.rs:11:14
+   |
+11 |         open ValueSerializerComponent;
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^ `DelegateComponent<ValueSerializerComponent>`
+12 |         @ValueSerializerComponent.u64: UseSerde,
+   |                                   ^^^ `DelegateComponent<PathCons<ValueSerializerComponent, PathCons<u64, __Wildcard__>>>`
+13 |         @ValueSerializerComponent.Vec<u64>: SerializeIterator,
+   |                                   ^^^ `DelegateComponent<PathCons<ValueSerializerComponent, PathCons<Vec<u64>, __Wildcard__>>>`
+   = note: required for `RedirectLookup<Ctx, PathCons<ValueSerializerComponent, Nil>>` to implement `for<'a> IsProviderFor<ValueSerializerComponent, Ctx, &'a u64>`
+   = note: 1 redundant requirement hidden
+   = note: required for `Ctx` to implement `for<'a> IsProviderFor<ValueSerializerComponent, Ctx, &'a u64>`
+   = note: required for `Ctx` to implement `for<'a> ValueSerializer<Ctx, &'a u64>`
+   = note: required for `Ctx` to implement `for<'a> CanSerializeValue<&'a u64>`
+   = note: 2 redundant requirements hidden
+   = note: required for `RedirectLookup<Ctx, PathCons<ValueSerializerComponent, Nil>>` to implement `IsProviderFor<ValueSerializerComponent, Ctx, Vec<u64>>`
+   = note: required for `Ctx` to implement `CanUseComponent<ValueSerializerComponent, Vec<u64>>`
+note: required by a bound in `__CheckCtx`
+  --> tests/compile_fail/cgp_serde/missing_iterator_reference.rs:17:1
+   |
+17 | / check_components! {
+18 | |     Ctx {
+19 | |         ValueSerializerComponent: Vec<u64>,
+20 | |     }
+21 | | }
+   | |_^ required by this bound in `__CheckCtx`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

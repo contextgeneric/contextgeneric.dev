@@ -1,0 +1,52 @@
+error[E0277]: the trait bound `TryPromote<Check>: TryComputer<App, (), u8>` is not satisfied
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_other_error_type.rs:27:9
+   |
+27 |         TryComputerComponent: ((), u8),
+   |         ^^^^^^^^^^^^^^^^^^^^ the trait `TryComputer<App, (), u8>` is not implemented for `TryPromote<Check>`
+   |
+help: the trait `TryComputer<Context, Code, Input>` is conditionally implemented for `TryPromote<Provider>`
+  --> $CARGO/cgp-handler-$VERSION/src/providers/try_promote.rs
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/try_promote.rs
+   |
+   = note: unsatisfied requirement introduced here: `<Check as Computer<App, (), u8>>::Output == Result<_, <App as HasErrorType>::Error>`
+   = note: required for `Check` to implement `TryComputer<App, (), u8>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<TryComputerComponent, Nil>>>>>` to implement `IsProviderFor<TryComputerComponent, App, ((), u8)>`
+   = note: required for `App` to implement `CanUseComponent<TryComputerComponent, ((), u8)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_other_error_type.rs:25:1
+   |
+25 | / check_components! {
+26 | |     App {
+27 | |         TryComputerComponent: ((), u8),
+28 | |     }
+29 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0271]: type mismatch resolving `<Check as Computer<App, (), u8>>::Output == Result<u8, Error>`
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_other_error_type.rs:27:9
+   |
+27 |         TryComputerComponent: ((), u8),
+   |         ^^^^^^^^^^^^^^^^^^^^ type mismatch resolving `<Check as Computer<App, (), u8>>::Output == Result<u8, Error>`
+   |
+note: expected this to be `Result<u8, cgp_error_anyhow::Error>`
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_other_error_type.rs:10:28
+   |
+10 | pub fn check(value: u8) -> Result<u8, String> {
+   |                            ^^^^^^^^^^^^^^^^^^
+   = note: expected enum `Result<u8, cgp_error_anyhow::Error>`
+              found enum `Result<u8, String>`
+   = note: required for `TryPromote<Check>` to implement `IsProviderFor<TryComputerComponent, App, ((), u8)>`
+   = note: 2 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<TryComputerComponent, Nil>>>>>` to implement `IsProviderFor<TryComputerComponent, App, ((), u8)>`
+   = note: required for `App` to implement `CanUseComponent<TryComputerComponent, ((), u8)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_other_error_type.rs:25:1
+   |
+25 | / check_components! {
+26 | |     App {
+27 | |         TryComputerComponent: ((), u8),
+28 | |     }
+29 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

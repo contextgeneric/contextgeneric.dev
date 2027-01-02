@@ -1,32 +1,63 @@
-//! Code from `docs/reference/types/index_type.md` — *`Index`*.
+//! Code from `docs/reference/type-level/index_type.md` — *`Index`*.
 //!
-//! `Index<N>` tags a tuple-struct field by its position. The Examples program reads both fields of a
-//! tuple struct by their indices and prints the number an `Index` stands for. A position the struct
-//! lacks, and a `Symbol!` of a digit, are trybuild fixtures under
-//! `tests/compile_fail/reference/types/`.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/types/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
+    use cgp::core::field::impls::UseField;
+    use cgp::core::field::types::Index;
+    use cgp::prelude::*;
+
+    #[cgp_getter]
+    pub trait HasCount {
+        fn count(&self) -> u32;
+    }
+
+    #[derive(HasField)]
+    pub struct Tally(pub u32, pub String);
+
+    delegate_components! {
+        Tally {
+            CountGetterComponent: UseField<Index<0>>,
+        }
+    }
+
+    check_components! {
+        Tally {
+            CountGetterComponent,
+        }
+    }
+
+    #[test]
+    fn the_getter_reads_the_position() {
+        let label = String::new();
+
+        assert_eq!(Tally(3, label).count(), 3);
+    }
+}
+
+/// ## Forms: an implicit argument, a call, and the text.
+pub mod forms {
+    use cgp::core::field::impls::{CopyField, UseField};
     use cgp::core::field::traits::HasField;
     use cgp::core::field::types::Index;
     use cgp::prelude::*;
 
-    #[derive(HasField)]
-    pub struct Pair(pub u32, pub String);
-
-    pub fn demo() {
-        let pair = Pair(7, "hi".to_owned());
-
-        assert_eq!(*pair.get_field(PhantomData::<Index<0>>), 7);
-        assert_eq!(pair.get_field(PhantomData::<Index<1>>), "hi");
-
-        // `Display` and `Debug` both print the number.
-        assert_eq!(Index::<2>.to_string(), "2");
-        assert_eq!(format!("{:?}", Index::<2>), "2");
+    #[cgp_fn]
+    pub fn doubled(&self, #[implicit(CopyField<UseField<Index<0>>>)] count: u32) -> u32 {
+        count * 2
     }
 
+    #[derive(HasField)]
+    pub struct Tally(pub u32, pub String);
+
     #[test]
-    fn test_demo() {
-        demo();
+    fn a_position_is_read_and_printed() {
+        let tally = Tally(3, String::new());
+
+        assert_eq!(tally.doubled(), 6);
+        assert_eq!(*tally.get_field(PhantomData::<Index<0>>), 3);
+        assert_eq!(Index::<2>.to_string(), "2");
+        assert_eq!(format!("{:?}", Index::<2>), "2");
     }
 }

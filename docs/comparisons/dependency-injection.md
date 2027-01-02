@@ -26,7 +26,9 @@ constructs and manages those values.
 | A constructor dependency | An **[impl-side dependency](/docs/reference/glossary#impl-side-dependency)**, declared with `#[uses]` or `#[implicit]` |
 | The interface a bean implements | A consumer trait, grouped with its provider trait into a **component** |
 | Graph validation at startup or build time | `check_components!`, at compile time |
-| Container-managed instances and lifetimes | Context fields and ordinary Rust construction, ownership, and borrowing |
+| A binding chosen from configuration | A [trait object](/docs/reference/glossary#trait-object) in a context field, wired with `UseDyn` |
+| A factory method for each object | A [builder function](/docs/concepts/application-builders) for each context field |
+| Container-managed instances and lifetimes | Context fields and ordinary Rust ownership and borrowing |
 
 ## The idea
 
@@ -208,6 +210,99 @@ not validate credentials, network availability, or other runtime conditions. CGP
 [lazy](/docs/concepts/check-traits), so an explicit check catches a missing dependency even before
 application code calls the component.
 
+### Choosing an implementation at startup
+
+A container can also pick a binding from configuration while it assembles the graph, for example
+through Spring's
+[profiles](https://docs.spring.io/spring-framework/reference/core/beans/environment.html). In CGP, a
+component takes part in such a choice once it has the attribute
+[`#[derive_dyn]`](/docs/reference/attributes/derive_dyn). The attribute generates a trait, here
+`DynStorageObjectFetcher`, whose trait objects a context can hold in a field. The entry
+[`UseDyn`](/docs/reference/providers/use_dyn) wires the component to that field:
+
+```rust
+use std::sync::Arc;
+
+use cgp::core::component::UseDyn;
+
+#[cgp_component(StorageObjectFetcher)]
+#[derive_dyn]
+pub trait CanFetchStorageObject {
+    fn fetch_storage_object(&self, object_id: &str) -> anyhow::Result<Vec<u8>>;
+}
+
+#[derive(HasField)]
+pub struct ConfiguredApp {
+    pub s3_bucket: String,
+    pub gcloud_bucket: String,
+    pub storage: Arc<dyn DynStorageObjectFetcher<ConfiguredApp>>,
+}
+
+delegate_components! {
+    ConfiguredApp {
+        StorageObjectFetcherComponent: UseDyn<Symbol!("storage")>,
+    }
+}
+
+check_components! {
+    #[check_trait(CheckSelectableStorage)]
+    #[check_providers(FetchS3Object, FetchGCloudObject)]
+    ConfiguredApp { StorageObjectFetcherComponent }
+}
+```
+
+`ConfiguredApp` is one type for both storage services. When it starts, the application reads a name
+from its configuration and stores the matching provider in `storage`, as
+`Arc::new(AsDyn::<FetchS3Object>::new())` or the same with `FetchGCloudObject`. Here
+[`AsDyn`](/docs/reference/providers/as_dyn) turns a provider into a value. The providers themselves
+do not change, and each still reads its own bucket from the context.
+
+The check names both providers. If `ConfiguredApp` had no `gcloud_bucket`, the build would fail,
+even if no installation chooses Google Cloud Storage. The choice has two limits: it covers only
+providers that the program was built with, and each call of this component goes through a vtable.
+[Choosing a provider at runtime](/docs/concepts/runtime-choice) develops the form.
+
+### Constructing the application
+
+A container also creates the objects, and passes each one to those that need it. In CGP, [builder
+functions](/docs/concepts/application-builders) can divide this work. Each function supplies one
+field of the context, and reads the fields that were set before it:
+
+```rust
+use cgp::core::field::traits::FinalizeBuild;
+
+#[cgp_fn]
+#[builder(config => init_config)]
+pub fn load_config(region: &str) -> Config {
+    Config { region: region.to_owned() }
+}
+
+#[cgp_fn]
+#[builder(storage_client => build_storage_client)]
+pub fn connect_storage(&self, #[implicit] config: &Config) -> StorageClient {
+    StorageClient { endpoint: format!("https://s3.{}.amazonaws.com", config.region) }
+}
+
+#[derive(CgpData)]
+pub struct App {
+    pub config: Config,
+    pub storage_client: StorageClient,
+}
+
+let app = App::init_config("eu-west-1")
+    .build_storage_client()
+    .finalize_build();
+```
+
+`connect_storage` corresponds to a factory method whose parameter the container fills. It asks for a
+`Config`, and receives the one that `load_config` made. Neither function names `App`, so another
+application with these fields can use them too.
+
+The application writes the order of the steps itself, while a container derives it from the graph.
+The compiler then checks the chain. Without `.build_storage_client()`,
+[`cargo cgp check`](/docs/tooling/cargo-cgp/check) reports "field `storage_client` of `App` is not
+set". The result is an ordinary struct, which CGP does not manage afterwards.
+
 ## What each approach costs
 
 DI frameworks centralize object construction and wiring, but their automation takes work to trace.
@@ -222,9 +317,10 @@ argues that framework automation can make a dependency graph harder to follow.
 
 CGP requires declarations, wiring, and compile-time trait resolution. Developers must learn the
 consumer/provider split and trace dependencies through the context. Its wiring selects providers
-statically; runtime reconfiguration requires ordinary Rust mechanisms, such as enums or trait
-objects, inside or alongside that wiring. CGP also leaves object construction and lifecycle
-management to the application.
+statically, and a choice at runtime needs a `UseDyn` entry, or an enum or trait object that a
+provider reads. Builder functions divide the construction of a context, but the application still
+writes the order of the steps. CGP has no scopes, and it leaves the lifetimes of the objects to the
+application.
 
 CGP's raw errors can be difficult to read because they include generated traits and types.
 [`cargo cgp check`](/docs/tooling/cargo-cgp/check) leads with the root cause for the classes it recognizes,
@@ -234,10 +330,10 @@ plain traits, generics, and other alternatives.
 
 ## Where a DI framework is the better choice
 
-A DI framework fits applications that rely on its object lifecycle support, runtime configuration,
-or surrounding ecosystem. A JVM application built around Spring's bean model already has reasons
-to use that model beyond selecting implementations. Dagger is an option when that application wants
-compile-time graph validation.
+A DI framework fits applications that rely on its object lifecycle support, such as scopes and
+objects created on demand, on its configuration model, or on the surrounding ecosystem. A JVM
+application built around Spring's bean model already has reasons to use that model beyond selecting
+implementations. Dagger is an option when that application wants compile-time graph validation.
 
 Plain Rust traits and generics fit dependencies that can be expressed without extensive parameter
 propagation or overlapping implementations. CGP becomes useful when reusable providers need
@@ -250,8 +346,8 @@ CGP resolves provider selection without a container object. The wiring consists 
 context fields still contain runtime values that application code must construct and manage.
 
 CGP uses declared wiring rather than classpath scanning or bean discovery. Changing a wiring entry
-requires compilation. Runtime choices can be represented by values or dispatch mechanisms that a
-selected provider uses.
+requires compilation. A choice at runtime is opt-in for each component, and picks among the
+providers that the program was built with.
 
 Each context type can choose a different provider for the same component. DI frameworks can also
 support separate configurations or graphs; CGP records this distinction in Rust types.
@@ -268,16 +364,23 @@ These pages explain the mechanisms behind the comparison:
   implementation and hidden behind its consumer trait.
 - [Checking your wiring](/docs/concepts/check-traits): why wiring is lazy and what a check verifies.
 - [Implicit arguments](/docs/concepts/implicit-arguments): reading values from context fields.
+- [Application builders](/docs/concepts/application-builders): constructing a context from small
+  functions.
+- [Choosing a provider at runtime](/docs/concepts/runtime-choice): a choice made by a configuration
+  file.
 - [ML modules](./ml-modules.md) and [Policy-based design](./policy-based-design.md): other approaches
   to choosing implementations and assembling dependencies.
 
 ## Sources
 
-The CGP snippets were compiled against `cgp` `0.8.0` with a `check_components!` assertion per
-wired context. The Java snippets follow the framework documentation cited below.
+The CGP snippets were compiled against `cgp` `0.9.0` with a `check_components!` assertion per wired
+context. The Java snippets follow the framework documentation cited below.
 
 - [Dagger developer guide](https://dagger.dev/dev-guide/): generated wiring, component graphs, and compile-time validation.
 - [Spring Framework reference, *Dependency Injection*](https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html): the IoC container, beans, and the constructor and setter injection mechanisms.
+- [Spring Framework reference, *Environment
+  Abstraction*](https://docs.spring.io/spring-framework/reference/core/beans/environment.html):
+  profiles, which choose bean definitions from configuration.
 - [Baeldung, *Inversion of Control and Dependency Injection in Spring*](https://www.baeldung.com/inversion-control-and-dependency-injection-in-spring): the distinction between IoC and DI and `@Autowired` resolution by type.
 - [Comparing Dependency Injection Frameworks](https://medium.com/@AlexanderObregon/comparing-dependency-injection-frameworks-spring-guice-and-dagger-a614dccd5859) and [Dagger vs Guice](https://www.hackingnote.com/en/versus/dagger-vs-guice/): the runtime-versus-compile-time split across frameworks.
 - [Nuri, *Field injection is not recommended*](https://blog.marcnuri.com/field-injection-is-not-recommended) and [Shore, *The Problem With Dependency Injection Frameworks*](https://www.jamesshore.com/v2/blog/2023/the-problem-with-dependency-injection-frameworks): the hidden-dependency and runtime-failure concerns, and the case for constructor injection.

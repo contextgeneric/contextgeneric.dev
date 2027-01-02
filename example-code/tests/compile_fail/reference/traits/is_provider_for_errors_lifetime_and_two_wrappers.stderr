@@ -1,0 +1,40 @@
+error[E0277]: the trait bound `Wrap<GetName>: Namer<'_, App, u8>` is not satisfied
+  --> tests/compile_fail/reference/traits/is_provider_for_errors_lifetime_and_two_wrappers.rs:38:9
+   |
+38 |         NamerComponent: (Life<'static>, u8),
+   |         ^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `Namer<'_, App, u8>` is not implemented for `Wrap<GetName>`
+  --> tests/compile_fail/reference/traits/is_provider_for_errors_lifetime_and_two_wrappers.rs:20:16
+   |
+20 | #[cgp_impl(new Wrap<Inner>)]
+   |                ^^^^
+help: the trait `Namer<'_, __Context__, T>` is conditionally implemented for `Wrap<Inner>`
+  --> tests/compile_fail/reference/traits/is_provider_for_errors_lifetime_and_two_wrappers.rs:22:1
+   |
+21 |   #[use_provider(Inner: Namer<'a, T>)]
+   |                         ------------ unsatisfied requirement introduced here: `GetName: Namer<'_, App, u8>`
+22 | / impl<'a, T, Inner> Namer<'a, T> {
+23 | |     fn name_of(&self, value: &'a T) -> String {
+24 | |         Inner::name_of(self, value)
+25 | |     }
+26 | | }
+   | |_^
+note: required for `Wrap<Wrap<GetName>>` to implement `IsProviderFor<NamerComponent, App, (Life<'static>, u8)>`
+  --> tests/compile_fail/reference/traits/is_provider_for_errors_lifetime_and_two_wrappers.rs:20:1
+   |
+20 | #[cgp_impl(new Wrap<Inner>)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 | #[use_provider(Inner: Namer<'a, T>)]
+   |                       ------------ unsatisfied trait bound introduced here
+   = note: required for `App` to implement `CanUseComponent<NamerComponent, (Life<'static>, u8)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/traits/is_provider_for_errors_lifetime_and_two_wrappers.rs:36:1
+   |
+36 | / check_components! {
+37 | |     App {
+38 | |         NamerComponent: (Life<'static>, u8),
+39 | |     }
+40 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

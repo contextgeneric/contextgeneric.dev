@@ -1,97 +1,127 @@
-//! Code from `docs/reference/providers/handler/promote_handler.md` — `PromoteHandler`.
-//!
-//! Pins the Examples program: an async `#[cgp_computer]` function returning `Result` is the base, an
-//! `AsyncComputer` whose output is a `Result`, and the bundle answers `HandlerComponent` from it
-//! through `TryPromote`.
+//! Code from `docs/reference/handlers/combinators/promote_handler.md` — *`PromoteHandler`*.
 
-/// ## Usage
-///
-/// `AsyncComputerRefComponent` reaches `PromoteRef<P>` through `PromoteAsyncComputer<P>`, one step
-/// from the base, so a hand-written `AsyncComputer` returning `Result` over a borrow answers it.
-pub mod usage {
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::extra::handler::AsyncComputer;
-    use cgp::extra::handler::AsyncComputerComponent;
-    use cgp::extra::handler::AsyncComputerRefComponent;
-    use cgp::extra::handler::CanComputeAsyncRef;
-    use cgp::extra::handler::PromoteHandler;
+/// The example at the top of the page.
+pub mod example {
+    use core::time::Duration;
+
+    use cgp::extra::handler::{
+        AsyncComputer, AsyncComputerComponent, CanHandle, HandlerComponent, PromoteHandler,
+    };
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
-    #[cgp_new_provider]
-    impl<'a, Context, Code> AsyncComputer<Context, Code, &'a u64> for CheckedDoubleRef
-    where
-        Context: HasErrorType<Error = String>,
-    {
-        type Output = Result<u64, String>;
+    #[cgp_impl(new ReadInTime)]
+    #[handle_error]
+    impl<Code> AsyncComputer<Code, String> {
+        type Output = Result<String, Error>;
 
         async fn compute_async(
-            _context: &Context,
+            &self,
             _code: PhantomData<Code>,
-            input: &'a u64,
-        ) -> Result<u64, String> {
-            input.checked_mul(2).ok_or_else(|| "overflow".to_owned())
+            path: String,
+            #[implicit] limit: Duration,
+        ) -> Result<String, Error> {
+            match tokio::time::timeout(limit, tokio::fs::read_to_string(&path)).await {
+                Ok(Ok(text)) => Ok(text),
+                _ => Err(raise_error!("no reading from {path}")),
+            }
         }
     }
 
-    pub struct App;
+    #[derive(HasField)]
+    pub struct Station {
+        pub limit: Duration,
+    }
 
     delegate_components! {
-        App {
-            ErrorTypeProviderComponent: UseType<String>,
-            AsyncComputerRefComponent: PromoteHandler<CheckedDoubleRef>,
+        Station {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.AsyncComputerComponent: ReadInTime,
+            @cgp.extra.handler.HandlerComponent: PromoteHandler<ReadInTime>,
         }
     }
 
-    check_components! {
-        App {
-            AsyncComputerRefComponent: ((), u64),
-        }
+    pub async fn read(station: &Station, path: String) -> Result<String, anyhow::Error> {
+        station.handle(PhantomData::<()>, path).await
     }
 
-    #[test]
-    fn test_compute_async_ref() {
-        let output = futures::executor::block_on(App.compute_async_ref(PhantomData::<()>, &21));
-        assert_eq!(output, Ok(42));
+    #[tokio::test]
+    async fn an_err_is_the_failure() {
+        use cgp::extra::handler::CanComputeAsync;
+
+        let station = Station {
+            limit: Duration::from_secs(5),
+        };
+        let path = std::env::temp_dir().join("cgp-website-combinators-handler");
+        std::fs::write(&path, "21.5").unwrap();
+        let path = path.to_str().unwrap().to_owned();
+
+        assert_eq!(read(&station, path).await.unwrap(), "21.5");
+
+        let missing = "/no/such/file".to_owned();
+
+        assert_eq!(
+            read(&station, missing.clone())
+                .await
+                .unwrap_err()
+                .to_string(),
+            "no reading from /no/such/file"
+        );
+        assert!(
+            station
+                .compute_async(PhantomData::<()>, missing)
+                .await
+                .is_err()
+        );
     }
 }
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::extra::handler::CanHandle;
-    use cgp::extra::handler::HandlerComponent;
-    use cgp::extra::handler::PromoteHandler;
+/// ## Forms: the entries for a borrowed input, and `PromoteAsyncComputer` in its place.
+pub mod forms {
+    use cgp::extra::handler::{
+        AsyncComputer, AsyncComputerComponent, AsyncComputerRefComponent, CanHandle,
+        HandlerComponent, HandlerRefComponent, PromoteAsyncComputer, PromoteHandler,
+    };
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
-    #[cgp_computer]
-    pub async fn checked_double(value: u64) -> Result<u64, String> {
-        value.checked_mul(2).ok_or_else(|| "overflow".to_owned())
+    #[cgp_impl(new Refuse)]
+    #[handle_error]
+    impl<'a, Code> AsyncComputer<Code, &'a str> {
+        type Output = Result<usize, Error>;
+
+        async fn compute_async(
+            &self,
+            _code: PhantomData<Code>,
+            _text: &'a str,
+        ) -> Result<usize, Error> {
+            Err(raise_error!("refused"))
+        }
     }
 
     pub struct App;
 
     delegate_components! {
         App {
-            ErrorTypeProviderComponent: UseType<String>,
-            HandlerComponent: PromoteHandler<CheckedDouble>,
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.AsyncComputerRefComponent: PromoteHandler<Refuse>,
+            @cgp.extra.handler.HandlerRefComponent: PromoteHandler<Refuse>,
+            @cgp.extra.handler.HandlerComponent: PromoteAsyncComputer<Refuse>,
         }
     }
 
     check_components! {
         App {
-            HandlerComponent: ((), u64),
+            [AsyncComputerRefComponent, HandlerRefComponent]: ((), str),
         }
     }
 
-    pub async fn demo() {
-        let code = PhantomData::<()>;
-
-        assert_eq!(App.handle(code, 21).await, Ok(42));
-        assert_eq!(App.handle(code, u64::MAX).await, Err("overflow".to_owned()));
-    }
-
-    #[test]
-    fn test_demo() {
-        futures::executor::block_on(demo());
+    #[tokio::test]
+    async fn the_err_is_a_success() {
+        assert!(App.handle(PhantomData::<()>, "any").await.unwrap().is_err());
     }
 }

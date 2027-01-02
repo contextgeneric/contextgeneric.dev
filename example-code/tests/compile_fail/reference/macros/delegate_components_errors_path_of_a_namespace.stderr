@@ -1,0 +1,13 @@
+error: expected `;`
+  --> tests/compile_fail/reference/macros/delegate_components_errors_path_of_a_namespace.rs:15:27
+   |
+15 |         namespace some_mod::SomeNamespace;
+   |                           ^
+
+warning: unused import: `cgp::prelude::DefaultNamespace as SomeNamespace`
+ --> tests/compile_fail/reference/macros/delegate_components_errors_path_of_a_namespace.rs:7:13
+  |
+7 |     pub use cgp::prelude::DefaultNamespace as SomeNamespace;
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default

@@ -1,11 +1,9 @@
-//! Code from `docs/reference/types/mref.md` — *`MRef`*.
+//! Code from `docs/reference/fields/mref.md` — *`MRef`*.
 //!
-//! `MRef` is an ordinary runtime value, not a type-level marker. The Examples program declares a
-//! getter returning `MRef`, wires one context to lend a stored field and another to build the value,
-//! and reads both through one generic function.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/types/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page, with the call that it describes.
+pub mod example {
     use cgp::core::field::impls::UseField;
     use cgp::core::field::types::MRef;
     use cgp::prelude::*;
@@ -15,7 +13,6 @@ pub mod examples {
         fn greeting(&self) -> MRef<'_, String>;
     }
 
-    // A provider that builds the value instead of lending a field.
     #[cgp_impl(new BuildGreeting)]
     impl GreetingGetter {
         fn greeting(&self, #[implicit] name: &str) -> MRef<'_, String> {
@@ -52,35 +49,47 @@ pub mod examples {
     }
 
     check_components! {
+        #[check_trait(CheckComputed)]
         Computed {
             GreetingGetterComponent,
         }
     }
 
-    // Generic code reads either case through `Deref`.
-    pub fn shout<Context: HasGreeting>(context: &Context) -> String {
+    fn shout<T: HasGreeting>(context: &T) -> String {
         context.greeting().to_uppercase()
     }
 
-    pub fn demo() {
-        let stored = Stored {
-            greeting: "Hi there".to_owned(),
-        };
-        let computed = Computed {
-            name: "Alice".to_owned(),
-        };
-
-        assert_eq!(shout(&stored), "HI THERE");
-        assert_eq!(shout(&computed), "HELLO, ALICE!");
-
-        // `UseField` lends the stored field, and `get_or_clone` moves an owned value out.
-        assert!(matches!(stored.greeting(), MRef::Ref(_)));
-        let owned: String = computed.greeting().get_or_clone();
-        assert_eq!(owned, "Hello, Alice!");
+    #[test]
+    fn both_contexts_greet() {
+        assert_eq!(shout(&Stored { greeting: "Hi".to_owned() }), "HI");
+        assert_eq!(shout(&Computed { name: "Ada".to_owned() }), "HELLO, ADA!");
     }
+}
+
+/// ## Forms: reading, building, and taking the value.
+pub mod forms {
+    use cgp::core::field::types::MRef;
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_forms_work() {
+        let name = "Ada".to_owned();
+        let borrowed: MRef<'_, String> = (&name).into();
+        let owned = MRef::from("Ada".to_owned());
+        assert_eq!(*borrowed, *owned);
+
+        let cloned: String = owned.clone();
+        let taken: String = borrowed.get_or_clone();
+        assert_eq!(cloned, taken);
+        assert_eq!(AsRef::<String>::as_ref(&owned), "Ada");
+    }
+}
+
+/// A path to the type in a getter, which the macro takes as the plain name.
+pub mod a_path_in_a_getter {
+    use cgp::prelude::*;
+
+    #[cgp_getter]
+    pub trait HasGreeting {
+        fn greeting(&self) -> cgp::core::field::types::MRef<'_, String>;
     }
 }

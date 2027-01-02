@@ -1,11 +1,6 @@
-//! `docs/tutorials/area-calculation/checking.md` — the mis-wired program the page starts from.
-//!
-//! `PlainCircle` is wired to `RectangleAreaCalculator`, which needs `width` and `height` that a
-//! circle does not have. The page's point is that this compiles until something checks it, so the
-//! `check_components!` below is what turns it into the error the page quotes.
+use core::f64::consts::PI;
 
 use cgp::prelude::*;
-use core::f64::consts::PI;
 
 #[cgp_fn]
 pub fn rectangle_area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
@@ -39,20 +34,8 @@ impl AreaCalculator {
 }
 
 #[derive(HasField)]
-pub struct PlainRectangle {
-    pub width: f64,
-    pub height: f64,
-}
-
-#[derive(HasField)]
 pub struct PlainCircle {
     pub radius: f64,
-}
-
-delegate_components! {
-    PlainRectangle {
-        AreaCalculatorComponent: RectangleAreaCalculator,
-    }
 }
 
 delegate_components! {
@@ -67,4 +50,11 @@ check_components! {
     }
 }
 
-fn main() {}
+fn main() {
+    let circle = PlainCircle { radius: 2.0 };
+    println!("{}", circle.area());
+}
+
+// `docs/tutorials/area-calculation/checking.md`, under *A check beside the table*: the circle is
+// wired to the provider for rectangles. The explanation is at the end, so that the line numbers
+// match a reader's file.

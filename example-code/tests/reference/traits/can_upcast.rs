@@ -1,38 +1,86 @@
-//! Code from `docs/reference/traits/casting/can_upcast.md` — `CanUpcast`.
+//! Code from `docs/reference/extensible-data/casts/can_upcast.md` — *`CanUpcast`*.
 //!
-//! Pins the Examples program: a narrow enum widened into a wider one, with each side deriving only
-//! what the cast needs. A target that lacks a source variant is a trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::impls::CanUpcast;
     use cgp::prelude::*;
 
-    // The source is walked and taken apart, so it needs its shape and its extractor.
-    #[derive(Debug, Eq, PartialEq, HasFields, ExtractField)]
-    pub enum FooBar {
-        Foo(u64),
-        Bar(String),
+    #[derive(CgpData)]
+    pub enum Event {
+        Key(char),
+        Quit,
+        Click(u16),
     }
 
-    // The target is only built into, one variant at a time.
-    #[derive(Debug, Eq, PartialEq, FromVariant)]
-    pub enum FooBarBaz {
-        Foo(u64),
-        Bar(String),
-        Baz(bool),
+    #[derive(CgpData)]
+    pub enum KeyboardEvent {
+        Key(char),
+        Quit,
     }
 
-    pub fn demo() {
-        let wide = FooBar::Foo(1).upcast(PhantomData::<FooBarBaz>);
-        assert_eq!(wide, FooBarBaz::Foo(1));
+    pub fn send<Part>(queue: &mut Vec<Event>, event: Part)
+    where
+        Part: CanUpcast<Event>,
+    {
+        queue.push(event.upcast(PhantomData));
+    }
 
-        let wide = FooBar::Bar("hi".to_owned()).upcast(PhantomData::<FooBarBaz>);
-        assert_eq!(wide, FooBarBaz::Bar("hi".to_owned()));
+    pub fn quit(queue: &mut Vec<Event>) {
+        send(queue, KeyboardEvent::Quit);
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_queue_takes_each_part() {
+        let mut queue = Vec::new();
+        quit(&mut queue);
+        send(&mut queue, KeyboardEvent::Key('a'));
+        send(&mut queue, Event::Click(1));
+
+        assert!(matches!(
+            queue[..],
+            [Event::Quit, Event::Key('a'), Event::Click(1)]
+        ));
+    }
+}
+
+/// ## Forms: the derives that each side needs.
+pub mod forms {
+    use cgp::core::field::impls::CanUpcast;
+    use cgp::prelude::*;
+
+    #[derive(HasFields, ExtractField)]
+    pub enum Source {
+        Quit,
+    }
+
+    #[derive(FromVariant)]
+    pub enum Target {
+        Quit,
+        Other,
+    }
+
+    #[test]
+    fn two_small_sets_are_enough() {
+        assert!(matches!(
+            Source::Quit.upcast(PhantomData::<Target>),
+            Target::Quit
+        ));
+    }
+}
+
+/// ## Errors: both types named.
+pub mod errors {
+    use cgp::core::field::impls::CanUpcast;
+    use cgp::prelude::*;
+
+    use super::example::{Event, KeyboardEvent};
+
+    #[test]
+    fn the_call_without_a_method() {
+        let event = <KeyboardEvent as CanUpcast<Event>>::upcast(KeyboardEvent::Quit, PhantomData);
+
+        assert!(matches!(event, Event::Quit));
     }
 }

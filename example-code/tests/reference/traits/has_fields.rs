@@ -1,60 +1,60 @@
-//! Code from `docs/reference/traits/shape/has_fields.md` — `HasFields`.
+//! Code from `docs/reference/extensible-data/shapes/has_fields.md` — *`HasFields`*.
 //!
-//! Pins the Examples program: the shapes a struct, an enum, and a one-field tuple struct derive,
-//! each asserted as a type equality through a generic bound.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::traits::HasFields;
-    use cgp::core::field::types::Field;
+    use cgp::core::field::types::{Cons, Nil};
     use cgp::prelude::*;
 
-    #[derive(HasField, HasFields)]
-    pub struct Config {
-        pub host: String,
-        pub port: u16,
+    pub trait CountEntries {
+        const COUNT: usize;
     }
 
-    pub struct Circle {
-        pub radius: f64,
+    impl CountEntries for Nil {
+        const COUNT: usize = 0;
     }
 
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
+    impl<Entry, Rest: CountEntries> CountEntries for Cons<Entry, Rest> {
+        const COUNT: usize = 1 + Rest::COUNT;
     }
 
     #[derive(HasFields)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
+    pub struct Person {
+        pub name: String,
+        pub age: u8,
     }
 
-    #[derive(HasFields)]
-    pub struct UserId(pub u64);
-
-    pub fn assert_shape<T, Fields>()
+    pub fn field_count<T>() -> usize
     where
-        T: HasFields<Fields = Fields>,
+        T: HasFields,
+        T::Fields: CountEntries,
     {
-    }
-
-    pub fn demo() {
-        assert_shape::<Config, Product![Field<Symbol!("host"), String>, Field<Symbol!("port"), u16>]>(
-        );
-        assert_shape::<
-            Shape,
-            Sum![Field<Symbol!("Circle"), Circle>, Field<Symbol!("Rectangle"), Rectangle>],
-        >();
-        assert_shape::<UserId, u64>();
-
-        // The prose's shape-macro spellings of the first two checks.
-        assert_shape::<Config, Struct! { host: String, port: u16 }>();
-        assert_shape::<Shape, Enum! { Circle(Circle), Rectangle(Rectangle) }>();
+        T::Fields::COUNT
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_entries_are_counted() {
+        assert_eq!(field_count::<Person>(), 2);
+    }
+}
+
+/// ## Forms: a fixed shape in a bound.
+pub mod forms {
+    use cgp::core::field::traits::HasFields;
+    use cgp::prelude::*;
+
+    use super::example::Person;
+
+    pub fn fixed_shape<T>()
+    where
+        T: HasFields<Fields = Struct! { name: String, age: u8 }>,
+    {
+    }
+
+    #[test]
+    fn a_person_has_this_shape() {
+        fixed_shape::<Person>();
     }
 }

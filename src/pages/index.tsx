@@ -275,6 +275,36 @@ type Breadth = {title: string; to: string; body: ReactNode};
 
 const BREADTH: Breadth[] = [
   {
+    title: 'Errors and logging',
+    to: '/docs/tutorials/errors-and-logging',
+    body: (
+      <>
+        Write <code>raise_error!</code> and <code>log_info!</code> in your functions, and name{' '}
+        <code>anyhow</code> and <code>tracing</code> once, in the wiring of the application.
+      </>
+    ),
+  },
+  {
+    title: 'Runtime choice',
+    to: '/docs/concepts/runtime-choice',
+    body: (
+      <>
+        Let a configuration file or a test pick a provider when the program runs, among those that it
+        was built with.
+      </>
+    ),
+  },
+  {
+    title: 'Application builders',
+    to: '/docs/concepts/application-builders',
+    body: (
+      <>
+        Set up each field of an application in a function of its own. The compiler checks that none
+        is missing.
+      </>
+    ),
+  },
+  {
     title: 'Abstract types',
     to: '/docs/concepts/abstract-types',
     body: (
@@ -312,8 +342,8 @@ function MoreThanTraits(): ReactNode {
           More than trait implementations
         </Heading>
         <p className={styles.lead}>
-          Beyond choosing implementations, you can use CGP to choose the types they work with, write
-          generic code for structs and enums, and combine steps into a pipeline.
+          You can also use CGP for the everyday parts of an application, such as its errors, its logs,
+          and its setup, and for generic code over types, structs, and enums.
         </p>
         <ul className={styles.tileGrid}>
           {BREADTH.map(({title, to, body}) => (

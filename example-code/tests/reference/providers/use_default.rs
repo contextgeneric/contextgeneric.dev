@@ -1,13 +1,9 @@
-//! Code from `docs/reference/providers/use_default.md` — *`UseDefault`*.
+//! Code from `docs/reference/wiring/use_default.md` — *`UseDefault`*.
 //!
-//! Pins that empty-body `#[cgp_impl(UseDefault)]` blocks make the trait's default method bodies the
-//! implementation, and that both components can be delegated to `UseDefault` in one array entry. The
-//! impl without `#[uses(HasName)]` from Common mistakes is a trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Usage
-///
-/// The two steps the section shows: an empty `#[cgp_impl(UseDefault)]` block, then the wiring entry.
-pub mod usage {
+/// The example at the top of the page, with the impl for a single type.
+pub mod example {
     use cgp::core::component::UseDefault;
     use cgp::prelude::*;
 
@@ -35,22 +31,25 @@ pub mod usage {
         }
     }
 
+    pub struct Single;
+
+    impl CanGreet for Single {}
+
     #[test]
-    fn the_default_body_answers() {
+    fn both_types_have_the_default() {
         assert_eq!(App.greet(), "Hello!");
+        assert_eq!(Single.greet(), "Hello!");
     }
 }
 
-/// ## Examples
-pub mod examples {
+/// ## Forms: a default method that calls another trait.
+pub mod a_default_with_a_dependency {
     use cgp::core::component::UseDefault;
     use cgp::prelude::*;
 
-    #[cgp_getter]
+    #[cgp_auto_getter]
     pub trait HasName {
-        fn name(&self) -> &str {
-            "John"
-        }
+        fn name(&self) -> &str;
     }
 
     #[cgp_component(Greeter)]
@@ -62,37 +61,34 @@ pub mod examples {
     }
 
     #[cgp_impl(UseDefault)]
-    impl NameGetter {}
-
-    #[cgp_impl(UseDefault)]
     #[uses(HasName)]
     impl Greeter {}
 
-    pub struct App;
+    #[derive(HasField)]
+    pub struct App {
+        pub name: String,
+    }
 
     delegate_components! {
         App {
-            [
-                NameGetterComponent,
-                GreeterComponent,
-            ]:
-                UseDefault,
+            GreeterComponent: UseDefault,
         }
     }
 
     check_components! {
         App {
-            NameGetterComponent,
             GreeterComponent,
         }
     }
 
-    pub fn demo() {
-        assert_eq!(App.greet(), "Hello, John!");
-    }
-
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_default_reads_the_name() {
+        assert_eq!(
+            App {
+                name: "Ada".to_owned()
+            }
+            .greet(),
+            "Hello, Ada!"
+        );
     }
 }

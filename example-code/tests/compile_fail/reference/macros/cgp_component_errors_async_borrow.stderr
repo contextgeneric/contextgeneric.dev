@@ -1,0 +1,42 @@
+error[E0311]: the associated type `<<__Provider__ as DelegateComponent<ReaderComponent>>::Delegate as Reader<__Context__>>::Out` may not live long enough
+  --> tests/compile_fail/reference/macros/cgp_component_errors_async_borrow.rs:7:1
+   |
+ 7 | #[cgp_component(Reader)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^ ...so that the type `<<__Provider__ as DelegateComponent<ReaderComponent>>::Delegate as Reader<__Context__>>::Out` will meet its required lifetime bounds
+...
+11 |     async fn read(&self) -> &Self::Out;
+   |                   - the associated type `<<__Provider__ as DelegateComponent<ReaderComponent>>::Delegate as Reader<__Context__>>::Out` must be valid for the anonymous lifetime defined here...
+   |
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider adding an explicit lifetime bound
+   |
+11 |     async fn read<'a>(&'a self) -> &'a Self::Out where <<__Provider__ as DelegateComponent<ReaderComponent>>::Delegate as Reader<__Context__>>::Out: 'a;
+   |                  ++++  ++           ++           ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0311]: the associated type `<<__Components__ as DelegateComponent<__Path__>>::Delegate as Reader<__Context__>>::Out` may not live long enough
+  --> tests/compile_fail/reference/macros/cgp_component_errors_async_borrow.rs:7:1
+   |
+ 7 | #[cgp_component(Reader)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^ ...so that the type `<<__Components__ as DelegateComponent<__Path__>>::Delegate as Reader<__Context__>>::Out` will meet its required lifetime bounds
+...
+11 |     async fn read(&self) -> &Self::Out;
+   |                   - the associated type `<<__Components__ as DelegateComponent<__Path__>>::Delegate as Reader<__Context__>>::Out` must be valid for the anonymous lifetime defined here...
+   |
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider adding an explicit lifetime bound
+   |
+11 |     async fn read<'a>(&'a self) -> &'a Self::Out where <<__Components__ as DelegateComponent<__Path__>>::Delegate as Reader<__Context__>>::Out: 'a;
+   |                  ++++  ++           ++           +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0311]: the associated type `<Self as Reader<__Context__>>::Out` may not live long enough
+  --> tests/compile_fail/reference/macros/cgp_component_errors_async_borrow.rs:11:29
+   |
+11 |     async fn read(&self) -> &Self::Out;
+   |                   -         ^^^^^^^^^^ ...so that the reference type `&<Self as Reader<__Context__>>::Out` does not outlive the data it points at
+   |                   |
+   |                   the associated type `<Self as Reader<__Context__>>::Out` must be valid for the anonymous lifetime as defined here...
+   |
+help: consider adding an explicit lifetime bound
+   |
+11 |     async fn read<'a>(&'a self) -> &'a Self::Out where <Self as Reader<__Context__>>::Out: 'a;
+   |                  ++++  ++           ++           ++++++++++++++++++++++++++++++++++++++++++++

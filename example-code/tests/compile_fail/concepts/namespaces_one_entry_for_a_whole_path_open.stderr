@@ -1,0 +1,17 @@
+error[E0119]: conflicting implementations of trait `IsProviderFor<ShowerComponent, _, _>` for type `ReportApp`
+  --> tests/compile_fail/concepts/namespaces_one_entry_for_a_whole_path_open.rs:16:14
+   |
+15 |         namespace DefaultNamespace;
+   |                   ---------------- first implementation here
+16 |         open ShowerComponent;
+   |              ^^^^^^^^^^^^^^^ conflicting implementation for `ReportApp`
+   |
+   = note: downstream crates may implement trait `cgp::macro_prelude::IsProviderFor<ShowerComponent, _, _>` for type `cgp::macro_prelude::RedirectLookup<ReportApp, cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Nil>>>>, cgp::macro_prelude::PathCons<ShowerComponent, cgp::macro_prelude::Nil>>>`
+
+error[E0119]: conflicting implementations of trait `DelegateComponent<ShowerComponent>` for type `ReportApp`
+  --> tests/compile_fail/concepts/namespaces_one_entry_for_a_whole_path_open.rs:16:14
+   |
+15 |         namespace DefaultNamespace;
+   |                   ---------------- first implementation here
+16 |         open ShowerComponent;
+   |              ^^^^^^^^^^^^^^^ conflicting implementation for `ReportApp`

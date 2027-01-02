@@ -41,9 +41,9 @@ the [tutorials](/docs/tutorials/hello) and the [Concepts](/docs/concepts) pages.
 ## How the CGP project uses AI
 
 AI agents write most of CGP's documentation and most of `cargo-cgp`, maintain much of its test
-suite, and help implement parts of the library. The author designs every CGP construct and writes
-the core library almost entirely by hand. The following pages explain who does this work and how
-it is checked:
+suite, and assist with the implementation of the library. The author designs every CGP construct,
+and directs and reviews the work on the library. The following pages explain who does this work and
+how it is checked:
 
 - **Which parts of the project do agents write, and who reviews them?** Read [How AI Is Used in the
   CGP Project](/docs/ai/disclaimer). Pages written with an agent's help link to it from a note at

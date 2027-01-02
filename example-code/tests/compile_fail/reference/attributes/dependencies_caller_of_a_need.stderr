@@ -1,0 +1,32 @@
+error[E0599]: the method `area` exists for reference `&T`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/attributes/dependencies_caller_of_a_need.rs:18:10
+   |
+18 |     room.area()
+   |          ^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `AreaCalculator`
+  --> tests/compile_fail/reference/attributes/dependencies_caller_of_a_need.rs:8:5
+   |
+ 8 |     fn area(&self) -> f64;
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+note: the following trait bounds were not satisfied:
+      `&T: AreaCalculator<&T>`
+      `T: AreaCalculator<T>`
+  --> tests/compile_fail/reference/attributes/dependencies_caller_of_a_need.rs:6:1
+   |
+ 6 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 7 | pub trait CanCalculateArea {
+   |           ^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+18 -     room.area()
+18 +     T::area()
+   |
+help: the following trait defines an item `area`, perhaps you need to restrict type parameter `T` with it:
+   |
+17 | pub fn area_of<T: CarpetCost + CanCalculateArea>(room: &T) -> f64 {
+   |                              ++++++++++++++++++

@@ -1,0 +1,5 @@
+error[E0107]: trait takes 2 generic arguments but 3 generic arguments were supplied
+  --> tests/compile_fail/reference/attributes/default_impl_errors_table_in_the_attribute.rs:16:26
+   |
+16 | #[default_impl(String in DefaultImpls1<ShowerComponent, App>)]
+   |                          ^^^^^^^^^^^^^ expected 2 generic arguments

@@ -1,0 +1,28 @@
+error[E0599]: the method `downcast` exists for enum `__PartialEvent<IsVoid, IsVoid, IsPresent>`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/traits/can_downcast_fields_errors_downcast_on_rest.rs:32:18
+   |
+10 | pub enum Event {
+   | -------------- method `downcast` not found for this enum because it doesn't satisfy `<_ as HasExtractor>::Extractor = _`, `_: CanDowncast<_>` or `_: HasExtractor`
+...
+31 |             let MouseEvent::Click(_) = rest
+32 |                 .downcast(PhantomData::<MouseEvent>)
+   |                  ^^^^^^^^
+   |
+   = note: the following trait bounds were not satisfied:
+           `<__PartialEvent<IsVoid, IsVoid, IsPresent> as HasExtractor>::Extractor = _`
+           which is required by `__PartialEvent<IsVoid, IsVoid, IsPresent>: CanDowncast<_>`
+           `__PartialEvent<IsVoid, IsVoid, IsPresent>: HasExtractor`
+           which is required by `__PartialEvent<IsVoid, IsVoid, IsPresent>: CanDowncast<_>`
+           `<&__PartialEvent<IsVoid, IsVoid, IsPresent> as HasExtractor>::Extractor = _`
+           which is required by `&__PartialEvent<IsVoid, IsVoid, IsPresent>: CanDowncast<_>`
+           `&__PartialEvent<IsVoid, IsVoid, IsPresent>: HasExtractor`
+           which is required by `&__PartialEvent<IsVoid, IsVoid, IsPresent>: CanDowncast<_>`
+           `<&mut __PartialEvent<IsVoid, IsVoid, IsPresent> as HasExtractor>::Extractor = _`
+           which is required by `&mut __PartialEvent<IsVoid, IsVoid, IsPresent>: CanDowncast<_>`
+           `&mut __PartialEvent<IsVoid, IsVoid, IsPresent>: HasExtractor`
+           which is required by `&mut __PartialEvent<IsVoid, IsVoid, IsPresent>: CanDowncast<_>`
+note: the trait `HasExtractor` must be implemented
+  --> $CARGO/cgp-field-$VERSION/src/traits/extract_field.rs
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `downcast`, perhaps you need to implement it:
+           candidate #1: `CanDowncast`

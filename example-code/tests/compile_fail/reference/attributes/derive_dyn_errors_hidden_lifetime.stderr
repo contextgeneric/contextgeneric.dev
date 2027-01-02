@@ -1,0 +1,47 @@
+error: lifetime may not live long enough
+ --> tests/compile_fail/reference/attributes/derive_dyn_errors_hidden_lifetime.rs:5:1
+  |
+5 | #[cgp_component(NameReader)]
+  | -^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  | |
+  | let's call the lifetime of this reference `'2`
+  | method was supposed to return data with lifetime `'2` but it is returning data with lifetime `'1`
+...
+8 |     fn name(&self) -> Cow<str>;
+  |             - let's call the lifetime of this reference `'1`
+  |
+  = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider introducing a named lifetime parameter and update trait if needed
+  |
+8 |     fn name<'a>(&'a self) -> Cow<'a, str>;
+  |            ++++  ++              +++
+
+error[E0311]: the parameter type `__Value__` may not live long enough
+ --> tests/compile_fail/reference/attributes/derive_dyn_errors_hidden_lifetime.rs:5:1
+  |
+5 | #[cgp_component(NameReader)]
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ ...so that the type `__Value__` will meet its required lifetime bounds
+...
+8 |     fn name(&self) -> Cow<str>;
+  |             - the parameter type `__Value__` must be valid for the anonymous lifetime defined here...
+  |
+  = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider adding an explicit lifetime bound
+  |
+8 |     fn name<'a>(&'a self) -> Cow<'a, str> where __Value__: 'a;
+  |            ++++  ++              +++      +++++++++++++++++++
+
+error[E0311]: the parameter type `__Dyn__` may not live long enough
+ --> tests/compile_fail/reference/attributes/derive_dyn_errors_hidden_lifetime.rs:5:1
+  |
+5 | #[cgp_component(NameReader)]
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ ...so that the type `__Dyn__` will meet its required lifetime bounds
+...
+8 |     fn name(&self) -> Cow<str>;
+  |             - the parameter type `__Dyn__` must be valid for the anonymous lifetime defined here...
+  |
+  = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider adding an explicit lifetime bound
+  |
+8 |     fn name<'a>(&'a self) -> Cow<'a, str> where __Dyn__: 'a;
+  |            ++++  ++              +++      +++++++++++++++++

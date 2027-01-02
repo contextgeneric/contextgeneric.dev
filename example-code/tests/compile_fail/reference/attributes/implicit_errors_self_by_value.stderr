@@ -1,0 +1,14 @@
+error[E0308]: mismatched types
+ --> tests/compile_fail/reference/attributes/implicit_errors_self_by_value.rs:6:1
+  |
+6 | #[cgp_fn]
+  | ^^^^^^^^^
+  | |
+  | expected `&__Context__`, found type parameter `__Context__`
+  | arguments to this function are incorrect
+  |
+  = note:   expected reference `&__Context__`
+          found type parameter `__Context__`
+note: associated function defined here
+ --> $CARGO/cgp-field-$VERSION/src/traits/value_getter.rs
+  = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)

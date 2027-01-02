@@ -1,13 +1,44 @@
-//! Code from `docs/reference/providers/with_field.md` — *`WithField`*.
+//! Code from `docs/reference/wiring/with_field.md` — *`WithField`*.
 //!
-//! Pins that the `WithField<Symbol!("first_name")>` alias wires a `name` getter to read the
-//! `first_name` field, the same as the plain `UseField`, and gives a `#[cgp_type]` component a
-//! field's type, which the plain `UseField` cannot; the bare `UseField` on that component is a trybuild
-//! fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::impls::WithField;
+    use cgp::prelude::*;
+
+    #[cgp_type]
+    pub trait HasScalarType {
+        type Scalar;
+    }
+
+    #[derive(HasField)]
+    pub struct Window {
+        pub width: f32,
+        pub height: f32,
+    }
+
+    delegate_components! {
+        Window {
+            ScalarTypeProviderComponent: WithField<Symbol!("width")>,
+        }
+    }
+
+    check_components! {
+        Window {
+            ScalarTypeProviderComponent,
+        }
+    }
+
+    #[test]
+    fn the_type_is_that_of_the_field() {
+        let _: <Window as HasScalarType>::Scalar = 1.0f32;
+    }
+}
+
+/// ## Forms: a getter, with and without the alias.
+pub mod a_getter {
+    use cgp::core::field::impls::{UseField, WithField};
     use cgp::prelude::*;
 
     #[cgp_getter]
@@ -26,53 +57,32 @@ pub mod examples {
         }
     }
 
-    check_components! {
-        Person {
-            NameGetterComponent,
-        }
+    #[derive(HasField)]
+    pub struct Pet {
+        pub nickname: String,
     }
 
-    pub fn demo() {
-        let person = Person { first_name: "Alice".to_owned() };
-        assert_eq!(person.name(), "Alice");
+    delegate_components! {
+        Pet {
+            NameGetterComponent: UseField<Symbol!("nickname")>,
+        }
     }
 
     #[test]
-    fn test_demo() {
-        demo();
-    }
-
-    /// The type-component form: `WithField` gives a `#[cgp_type]` component a field's type.
-    pub mod type_component {
-        use core::marker::PhantomData;
-
-        use cgp::core::field::impls::WithField;
-        use cgp::prelude::*;
-
-        #[cgp_type]
-        pub trait HasWidthType {
-            type Width;
-        }
-
-        #[derive(HasField)]
-        pub struct Rectangle {
-            pub width: f32,
-        }
-
-        delegate_components! {
-            Rectangle {
-                WidthTypeProviderComponent: WithField<Symbol!("width")>,
+    fn both_read_the_field() {
+        assert_eq!(
+            Person {
+                first_name: "Ada".to_owned()
             }
-        }
-
-        check_components! {
-            Rectangle {
-                WidthTypeProviderComponent,
+            .name(),
+            "Ada"
+        );
+        assert_eq!(
+            Pet {
+                nickname: "Rex".to_owned()
             }
-        }
-
-        pub fn width_type(width: PhantomData<<Rectangle as HasWidthType>::Width>) -> PhantomData<f32> {
-            width
-        }
+            .name(),
+            "Rex"
+        );
     }
 }

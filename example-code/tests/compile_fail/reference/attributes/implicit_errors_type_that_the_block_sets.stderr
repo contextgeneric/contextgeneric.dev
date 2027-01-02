@@ -1,0 +1,29 @@
+error[E0275]: overflow evaluating the requirement `<ReadCount as Counter<__Context__>>::Output == _`
+  --> tests/compile_fail/reference/attributes/implicit_errors_type_that_the_block_sets.rs:14:1
+   |
+14 | / impl Counter {
+15 | |     type Output = u32;
+   | |     ----------- associated type `<ReadCount as Counter<__Context__>>::Output` is specified here
+16 | |
+17 | |     fn count(&self, #[implicit] count: Self::Output) -> u32 {
+...  |
+20 | | }
+   | |_^
+   |
+note: required for `ReadCount` to implement `Counter<__Context__>`
+  --> tests/compile_fail/reference/attributes/implicit_errors_type_that_the_block_sets.rs:13:1
+   |
+13 | #[cgp_impl(new ReadCount)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: replace the associated type with the type specified in this `impl`
+   |
+17 -     fn count(&self, #[implicit] count: Self::Output) -> u32 {
+17 +     fn count(&self, #[implicit] count: u32) -> u32 {
+   |
+
+error[E0220]: associated type `Output` not found for `Self`
+  --> tests/compile_fail/reference/attributes/implicit_errors_type_that_the_block_sets.rs:17:46
+   |
+17 |     fn count(&self, #[implicit] count: Self::Output) -> u32 {
+   |                                              ^^^^^^ associated type `Output` not found

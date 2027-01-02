@@ -1,0 +1,17 @@
+error[E0277]: the trait bound `Label: HasFields` is not satisfied
+  --> tests/compile_fail/reference/traits/can_build_from_errors_no_shape.rs:23:23
+   |
+23 |     Marker::builder().build_from(label);
+   |                       ^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `HasFields` is not implemented for `Label`
+  --> tests/compile_fail/reference/traits/can_build_from_errors_no_shape.rs:18:1
+   |
+18 | pub struct Label {
+   | ^^^^^^^^^^^^^^^^
+help: the trait `HasFields` is implemented for `Marker`
+  --> tests/compile_fail/reference/traits/can_build_from_errors_no_shape.rs:11:12
+   |
+11 | pub struct Marker {
+   |            ^^^^^^
+   = note: required for `__PartialMarker<IsNothing, IsNothing, IsNothing>` to implement `CanBuildFrom<Label>`

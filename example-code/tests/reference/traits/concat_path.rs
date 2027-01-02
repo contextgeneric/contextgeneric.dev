@@ -1,30 +1,33 @@
-//! Code from `docs/reference/traits/formatting/concat_path.md` — `ConcatPath`.
-//!
-//! Paths are unsized markers, so there is no value to build: the check is a type equality, and the
-//! prelude-only import pins that the trait is re-exported there. `Path!` without its `@` is a
-//! trybuild fixture.
+//! Code from `docs/reference/namespaces/concat_path.md` — *`ConcatPath`*.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::base::traits::ConcatPath;
     use cgp::prelude::*;
 
-    pub type Outer = Path!(@a.b);
-    pub type Inner = Path!(@c.d);
+    // `UserPath<u8>` is the same type as `Path!(@app.user.u8)`.
+    pub type UserPath<Id> = <Path!(@app.user) as ConcatPath<Path!(@Id)>>::Output;
 
-    pub type Joined = <Outer as ConcatPath<Inner>>::Output;
-
-    // Compiles only if the joined path is `@a.b.c.d`.
-    pub fn assert_joined(path: PhantomData<Joined>) -> PhantomData<Path!(@a.b.c.d)> {
+    pub fn same(path: PhantomData<UserPath<u8>>) -> PhantomData<Path!(@app.user.u8)> {
         path
     }
+}
 
-    // A generic signature naming the composed route.
-    pub fn descend<Outer: ?Sized, Inner: ?Sized>(
-    ) -> PhantomData<<Outer as ConcatPath<Inner>>::Output>
+/// ## Forms: the generic function.
+pub mod forms {
+    use cgp::core::base::traits::ConcatPath;
+    use cgp::prelude::*;
+
+    pub fn join<First, Second>() -> PhantomData<<First as ConcatPath<Second>>::Output>
     where
-        Outer: ConcatPath<Inner>,
+        First: ConcatPath<Second> + ?Sized,
+        Second: ?Sized,
     {
         PhantomData
+    }
+
+    #[test]
+    fn the_segments_follow_each_other() {
+        let _: PhantomData<Path!(@a.b.c.d)> = join::<Path!(@a.b), Path!(@c.d)>();
     }
 }

@@ -1,14 +1,14 @@
 error[E0277]: the trait bound `Person: CanUseComponent<GreeterComponent>` is not satisfied
-  --> tests/compile_fail/reference/errors_the_fix_1.rs:36:9
+  --> tests/compile_fail/reference/errors_the_fix_1.rs:34:9
    |
-36 |         GreeterComponent,
+34 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `HasField<Symbol<4, Chars<'n', Chars<'a', Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>` is not implemented for `Person`
       but trait `HasField<Symbol<3, Chars<'a', Chars<'g', Chars<'e', Nil>>>>>` is implemented for it
   --> tests/compile_fail/reference/errors_the_fix_1.rs:23:9
    |
-23 |     pub age: u8,
+23 |     pub age: u8, // `GreetHello` needs a `name`
    |         ^^^
 note: required for `Person` to implement `HasName`
   --> tests/compile_fail/reference/errors_the_fix_1.rs:8:1
@@ -26,12 +26,12 @@ note: required for `GreetHello` to implement `IsProviderFor<GreeterComponent, Pe
    |        ------- unsatisfied trait bound introduced here
    = note: required for `Person` to implement `CanUseComponent<GreeterComponent>`
 note: required by a bound in `__CheckPerson`
-  --> tests/compile_fail/reference/errors_the_fix_1.rs:34:1
+  --> tests/compile_fail/reference/errors_the_fix_1.rs:32:1
    |
-34 | / check_components! {
-35 | |     Person {
-36 | |         GreeterComponent,
-37 | |     }
-38 | | }
+32 | / check_components! {
+33 | |     Person {
+34 | |         GreeterComponent,
+35 | |     }
+36 | | }
    | |_^ required by this bound in `__CheckPerson`
    = note: this error originates in the attribute macro `cgp_auto_getter` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

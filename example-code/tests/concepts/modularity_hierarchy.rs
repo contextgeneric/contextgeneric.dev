@@ -1,13 +1,6 @@
 //! Code from `docs/concepts/modularity-hierarchy.md` — *Modularity Hierarchy*.
-//!
-//! One module per tier. The page walks the five tiers on one running operation — encoding a value —
-//! so each module encodes the same kind of thing with more modularity than the one before it. The
-//! `CanEncode` / `Encoder` / `EncodeAsText` names are the site's shared encoding example, carried over
-//! from the front page and *Bypassing coherence*.
 
-/// ## Tier 1: one implementation for every type
-///
-/// A blanket implementation: one body that applies everywhere the bound holds, with no alternative.
+/// ## Tier 1: one implementation for matching types
 pub mod tier_1 {
     pub trait CanEncode {
         fn encode(&self) -> Vec<u8>;
@@ -18,11 +11,15 @@ pub mod tier_1 {
             self.as_ref().to_vec()
         }
     }
+
+    #[test]
+    fn both_types_are_encoded_as_their_bytes() {
+        assert_eq!("ab".to_owned().encode(), b"ab");
+        assert_eq!(vec![1_u8, 2].encode(), [1, 2]);
+    }
 }
 
 /// ## Tier 2: one implementation per type
-///
-/// A plain trait: a different body per type, and coherence allows only one of them.
 pub mod tier_2 {
     pub trait CanEncode {
         fn encode(&self) -> Vec<u8>;
@@ -39,12 +36,15 @@ pub mod tier_2 {
             self.clone()
         }
     }
+
+    #[test]
+    fn each_type_has_its_body() {
+        assert_eq!(23_u32.encode(), b"23");
+        assert_eq!(vec![1_u8, 2].encode(), [1, 2]);
+    }
 }
 
 /// ## Tier 3: one provider per wired type
-///
-/// The self-targeted component, wired on a value context (`u32`) and on an environmental context
-/// (`App` / `TestApp`). The page shows the two shapes this tier holds.
 pub mod tier_3 {
     use cgp::prelude::*;
 
@@ -64,24 +64,23 @@ pub mod tier_3 {
     #[cgp_impl(new EncodeSelfAsBytes)]
     #[uses(AsRef<[u8]>)]
     impl SelfEncoder {
-        // The page elides this body.
         fn encode(&self) -> Vec<u8> {
             self.as_ref().to_vec()
         }
     }
 
     delegate_components! {
-        u32 {
+        String {
             SelfEncoderComponent: EncodeSelfAsText,
         }
     }
 
-    mod check_u32 {
-        use super::*;
-        check_components! { u32 { SelfEncoderComponent } }
+    check_components! {
+        String {
+            SelfEncoderComponent,
+        }
     }
 
-    // The application shape: the wired type stands for the application, not for data.
     #[cgp_component(StorageObjectFetcher)]
     pub trait CanFetchStorageObject {
         fn fetch_storage_object(&self, object_id: &str) -> anyhow::Result<Vec<u8>>;
@@ -89,42 +88,56 @@ pub mod tier_3 {
 
     #[cgp_impl(new FetchS3Object)]
     impl StorageObjectFetcher {
-        // The page elides this body as `/* fetch the object from Amazon S3 */`.
-        fn fetch_storage_object(&self, object_id: &str) -> anyhow::Result<Vec<u8>> {
+        // The page leaves this body out.
+        fn fetch_storage_object(&self, _object_id: &str) -> anyhow::Result<Vec<u8>> {
             Ok(Vec::new())
         }
     }
 
     #[cgp_impl(new FetchLocalObject)]
     impl StorageObjectFetcher {
-        // The page elides this body as `/* read the object from a test's folder */`.
-        fn fetch_storage_object(&self, object_id: &str) -> anyhow::Result<Vec<u8>> {
+        // The page leaves this body out.
+        fn fetch_storage_object(&self, _object_id: &str) -> anyhow::Result<Vec<u8>> {
             Ok(Vec::new())
         }
     }
 
-    pub struct App;
-    pub struct TestApp;
-
-    delegate_components! { App     { StorageObjectFetcherComponent: FetchS3Object } }
-    delegate_components! { TestApp { StorageObjectFetcherComponent: FetchLocalObject } }
-
-    mod check_app {
-        use super::*;
-        check_components! { App { StorageObjectFetcherComponent } }
+    delegate_components! {
+        App {
+            StorageObjectFetcherComponent: FetchS3Object,
+        }
     }
 
-    mod check_test_app {
-        use super::*;
-        check_components! { TestApp { StorageObjectFetcherComponent } }
+    delegate_components! {
+        TestApp {
+            StorageObjectFetcherComponent: FetchLocalObject,
+        }
+    }
+
+    pub struct App;
+
+    pub struct TestApp;
+
+    check_components! {
+        #[check_trait(CheckApp)]
+        App {
+            StorageObjectFetcherComponent,
+        }
+
+        #[check_trait(CheckTestApp)]
+        TestApp {
+            StorageObjectFetcherComponent,
+        }
+    }
+
+    #[test]
+    fn the_entry_chooses_the_provider() {
+        assert_eq!(CanEncodeSelf::encode(&"ab".to_owned()), b"ab");
     }
 }
 
-/// ## Tier 4: one provider per target type
-///
-/// The parameter-targeted component: two application contexts encode the same foreign type
-/// (`String`) differently.
-pub mod tier_4 {
+/// ## Tier 4: one provider per target type, and ## Tier 5: an inner provider chosen locally
+pub mod tiers_4_and_5 {
     use cgp::prelude::*;
 
     #[cgp_component(Encoder)]
@@ -132,22 +145,16 @@ pub mod tier_4 {
         fn encode(&self, value: &Value) -> Vec<u8>;
     }
 
+    // The page names these providers and does not show them.
     #[cgp_impl(new EncodeAsText)]
-    impl<Value> Encoder<Value>
-    where
-        Value: core::fmt::Display,
-    {
+    impl<Value: core::fmt::Display> Encoder<Value> {
         fn encode(&self, value: &Value) -> Vec<u8> {
             value.to_string().into_bytes()
         }
     }
 
     #[cgp_impl(new EncodeAsHex)]
-    impl<Value> Encoder<Value>
-    where
-        Value: AsRef<[u8]>,
-    {
-        // The page elides this body as `/* hex-encode the bytes */`.
+    impl<Value: AsRef<[u8]>> Encoder<Value> {
         fn encode(&self, value: &Value) -> Vec<u8> {
             value
                 .as_ref()
@@ -158,11 +165,15 @@ pub mod tier_4 {
     }
 
     pub struct ApiServer;
+
     pub struct Firmware;
+
+    pub struct App;
 
     delegate_components! {
         ApiServer {
             open EncoderComponent;
+
             @EncoderComponent.String: EncodeAsText,
         }
     }
@@ -170,32 +181,12 @@ pub mod tier_4 {
     delegate_components! {
         Firmware {
             open EncoderComponent;
+
             @EncoderComponent.String: EncodeAsHex,
         }
     }
 
-    mod check_api_server {
-        use super::*;
-        check_components! { ApiServer { EncoderComponent: String } }
-    }
-
-    mod check_firmware {
-        use super::*;
-        check_components! { Firmware { EncoderComponent: String } }
-    }
-}
-
-/// ## Tier 5: many implementations, per type per provider
-///
-/// A higher-order provider, built on tier 4's `Encoder` component. It encodes a `Vec` by encoding
-/// each element through an inner provider, which defaults to the context.
-pub mod tier_5 {
-    use core::marker::PhantomData;
-
     use cgp::core::component::UseContext;
-    use cgp::prelude::*;
-
-    use super::tier_4::{EncodeAsHex, EncodeAsText, Encoder, EncoderComponent};
 
     pub struct EncodeVecWith<Inner = UseContext>(pub PhantomData<Inner>);
 
@@ -210,28 +201,33 @@ pub mod tier_5 {
         }
     }
 
-    pub struct App;
-
     delegate_components! {
         App {
             open EncoderComponent;
+
             @EncoderComponent.u32: EncodeAsText,
             @EncoderComponent.Vec<u32>: EncodeVecWith,
             @EncoderComponent.Vec<Vec<u8>>: EncodeVecWith<EncodeAsHex>,
         }
     }
 
-    // Calling the consumer trait forces the whole wiring chain to resolve at compile time, which a
-    // `delegate_components!` entry does not do on its own. The `Vec<u32>` call exercises the
-    // `UseContext` default, and the `Vec<Vec<u8>>` call exercises the pinned inner provider.
+    check_components! {
+        App {
+            EncoderComponent: [u32, Vec<u32>, Vec<Vec<u8>>],
+        }
+    }
+
     #[test]
-    fn app_encodes_nested_collections() {
-        use super::tier_4::CanEncodeValue;
+    fn each_application_encodes_a_string_in_its_way() {
+        let text = "ab".to_owned();
 
-        let flat = <App as CanEncodeValue<Vec<u32>>>::encode(&App, &vec![1, 2, 3]);
-        assert_eq!(flat, b"123");
+        assert_eq!(ApiServer.encode(&text), b"ab");
+        assert_eq!(Firmware.encode(&text), b"6162");
+    }
 
-        let nested = <App as CanEncodeValue<Vec<Vec<u8>>>>::encode(&App, &vec![vec![0xab]]);
-        assert_eq!(nested, b"ab");
+    #[test]
+    fn the_entry_chooses_the_inner_provider() {
+        assert_eq!(App.encode(&vec![1_u32, 23]), b"123");
+        assert_eq!(App.encode(&vec![vec![0xab_u8]]), b"ab");
     }
 }

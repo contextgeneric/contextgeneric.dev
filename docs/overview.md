@@ -2,41 +2,37 @@
 title: 'Overview of the features, with examples'
 sidebar_label: 'Overview'
 sidebar_position: 3
-description: 'Explore Context-Generic Programming through Rust examples, from choosing implementations to checking wiring and abstracting over dependencies.'
+description: 'A tour of Context-Generic Programming in Rust examples: choose implementations, check them, handle errors, log, and pick a provider at runtime.'
 ---
 
 # Overview
 
-When deployments and tests need different implementations of the same interface, sharing code can
-become difficult. [Context-Generic Programming](/docs/) (CGP) is a language extension for Rust, with
-pluggable trait implementations at compile-time. The examples below show how those choices work, how
-the compiler checks them, and where the approach has limits.
+An application fetches its files from Amazon S3, and its tests should read them from a folder. The
+rest of the code should be the same in both cases. [Context-Generic Programming](/docs/) (CGP) is a
+language extension for Rust, with pluggable trait implementations at compile-time. This page shows
+what that choice looks like, and what else you can build on it.
 
-If you are new to CGP, you can begin with its simplest form under
-[*Still Ordinary Rust*](#still-ordinary-rust), or run a program with the
-[Quickstart](/docs/quickstart).
+If you are new to CGP, you can begin with its simplest form under [*Still Ordinary
+Rust*](#still-ordinary-rust), or run a program with the [Quickstart](/docs/quickstart).
 
-The examples follow an application that fetches users' profile pictures from object storage, as in
-the [`cgp` README](https://github.com/contextgeneric/cgp/blob/main/README.md). Each is a fragment of
-a program that compiles against `cgp` 0.8.0. To focus on how the code fits together, the fragments
-omit imports, supporting definitions, and requests to the storage services. They also omit the
-context checks explained under [*Type-Safe Wiring*](#type-safe-wiring). To keep the fragments
-short, the methods are synchronous, although a real storage client would be async, as
-[Swap a Storage Backend per Application](/docs/tutorials/storage-backend) shows.
+The examples are parts of programs that compile. They leave out imports, supporting definitions, and
+the requests to the storage services. The first ones follow an application that fetches pictures
+from object storage. Their methods are synchronous to keep them short. A real storage client would
+be async, as [Swap a Storage Backend per Application](/docs/tutorials/storage-backend) shows.
 
 ## Key features
 
 ### One Interface, Many Implementations
 
-Suppose one deployment stores its pictures in Amazon S3, another uses Google Cloud Storage, and
-tests read from a local folder. In plain Rust, each application type can implement a fetching trait
-itself, but then the S3 code belongs to that one type. To share that code, you might try writing a
-blanket implementation for every type with an S3 client and another for every type with a Google
-Cloud client. Rust rejects that pair, because one type could have both clients.
+Suppose that one application stores its pictures in Amazon S3, another one in Google Cloud Storage,
+and that tests read them from a folder. In plain Rust, each application type can implement a trait
+for this, but then the S3 code belongs to that one type. To share it, you could write a blanket
+implementation for every type with an S3 client, and another for every type with a Google Cloud
+client. Rust rejects that pair, because one type could have both clients.
 
-CGP avoids the conflict by giving each implementation a type of its own, called a **provider**.
-Because the providers are different types, their implementations never overlap. Here is the
-interface, defined as a CGP **component**, and the provider that fetches from S3:
+With CGP, each implementation gets a type of its own, called a **provider**. The providers are
+different types, so their implementations do not overlap. Here is the interface, defined as a CGP
+**component**, and the provider that fetches from S3:
 
 ```rust
 #[cgp_component(StorageObjectFetcher)]
@@ -57,15 +53,13 @@ impl StorageObjectFetcher {
 }
 ```
 
-The `#[cgp_component]` attribute keeps `CanFetchStorageObject` as the trait that callers use, and it
-generates `StorageObjectFetcher`, the trait that each provider implements. The `#[implicit]`
-arguments read the client and the bucket from the fields of whichever type uses the provider, so a
-caller passes only the object's ID.
+Callers use the trait `CanFetchStorageObject`. `#[cgp_component]` generates a second one,
+`StorageObjectFetcher`, for the providers to implement. The `#[implicit]` arguments come from the
+fields of the type that uses the provider, so a caller passes only the object's ID.
 
-Two more providers follow the same pattern: `FetchGCloudObject` reads a Google Cloud `Storage`
-client from the same `storage_client` field, and `FetchLocalObject` reads files from a `local_dir`
-field for tests. Each application type, which CGP calls a **context**, then chooses one provider in
-its **wiring**:
+Two more providers have the same form. `FetchGCloudObject` reads a Google Cloud client from the
+field `storage_client`, and `FetchLocalObject` a folder from `local_dir`. Each application type,
+which CGP calls a **context**, then chooses one provider in its **wiring**:
 
 ```rust
 delegate_components! {
@@ -87,18 +81,15 @@ delegate_components! {
 }
 ```
 
-Code that calls `fetch_storage_object` stays the same in all three contexts. Rust's coherence rules
-still apply to everything the macros generate. CGP only arranges the implementations so that they no
-longer conflict.
-[Bypassing coherence](/docs/concepts/coherence) explains the rules, and
-[Consumer and provider traits](/docs/concepts/consumer-and-provider-traits) shows how a call reaches
-the chosen provider.
+Code that calls `fetch_storage_object` is the same for all three. [Bypassing
+coherence](/docs/concepts/coherence) explains why Rust rejects the blanket implementations and
+accepts the providers. [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits)
+shows how a call reaches the chosen provider.
 
 ### Zero-Cost Abstraction
 
-Choosing a provider adds no runtime overhead because the compiler resolves the wiring into a direct
-call. For `App`, the wiring above amounts to this implementation, which you could also write by
-hand:
+The compiler reads the wiring while it compiles the program, and turns each call into a direct one.
+For `App`, the table above amounts to this implementation, which you could also write by hand:
 
 ```rust
 impl CanFetchStorageObject for App {
@@ -108,22 +99,18 @@ impl CanFetchStorageObject for App {
 }
 ```
 
-Here, `StorageObjectFetcher<App>` is the provider trait with `App` as its context parameter.
-That parameter lets one provider serve many contexts. The call names the provider directly,
-without a runtime registry, reflection, or a virtual method table, and the provider itself is never
-instantiated: it exists only as a type.
+The call names the provider, and passes the application to it. The running program has no registry
+to search and no virtual method table, and it never creates a value of `FetchS3Object`. The work
+inside the provider, such as the request to S3, keeps its usual cost.
 
-The work inside the provider, such as the request to S3, still has its usual runtime cost.
-Generic code can also increase compile time and code size. To inspect the generated code, use
-[`cargo cgp expand`](/docs/tooling/cargo-cgp/expand). For a comparison with `dyn Trait`, see
-[Dynamic dispatch](/docs/comparisons/dynamic-dispatch).
+[`cargo cgp expand`](/docs/tooling/cargo-cgp/expand) prints the code that the macros generate. For a
+comparison with `dyn Trait`, see [Dynamic dispatch](/docs/comparisons/dynamic-dispatch).
 
 ### Type-Safe Wiring
 
-A provider needs more than a place in the wiring table: its context must supply the fields and
-traits it uses. The compiler checks those requirements when you use the component or check its
-wiring explicitly. For example, `FetchS3Object` needs a `bucket_id` field. This context lacks that
-field, so `check_components!` produces a compile error:
+A provider works only if its context has the fields and traits that it uses. `FetchS3Object` needs a
+field `bucket_id`, and this context lacks it. `check_components!` makes the compiler check this, and
+the build fails:
 
 ```rust
 #[derive(HasField)]
@@ -144,9 +131,8 @@ check_components! {
 }
 ```
 
-[cargo-cgp](/docs/tooling/cargo-cgp), CGP's error toolchain, reports the missing field first, followed by
-the chain of requirements that led to it. Here is its report, without the source excerpt that points
-at the check:
+[cargo-cgp](/docs/tooling/cargo-cgp), CGP's error toolchain, names the missing field first, and then
+who needs it. This is its report, without the source lines:
 
 ```text
 error[E0277]: [CGP-E001] missing field `bucket_id` on `App`
@@ -158,69 +144,69 @@ error[E0277]: [CGP-E001] missing field `bucket_id` on `App`
    = help: add the field `bucket_id` to `App`
 ```
 
-Because wiring alone does not check those requirements, check each context where you assemble it.
-For a simple context,
-[`delegate_and_check_components!`](/docs/reference/macros/delegate_and_check_components) wires each
-entry and checks it in the same step. Even then, the check establishes that the components fit
-together, not that the application is correct.
+A table alone is not checked until something uses the component, so check each context where you
+write its table. For a simple one,
+[`delegate_and_check_components!`](/docs/reference/macros/delegate_and_check_components) does both
+in one step.
 
-Without cargo-cgp, this error takes more effort to read: the raw compiler message is longer and
-represents the field's name as a nested type. `cargo cgp check` leads with the root cause for the
-classes it recognizes. [Check traits](/docs/concepts/check-traits) explains the checks, the
-[checking tutorial](/docs/tutorials/area-calculation/checking) walks through a mis-wiring, and
-[Dependency injection](/docs/comparisons/dependency-injection) compares wiring with a container.
+`cargo cgp check` leads with the root cause for the classes it recognizes. [Checking your
+wiring](/docs/concepts/check-traits) explains the checks, and the [checking
+tutorial](/docs/tutorials/area-calculation/checking) repairs a wrong table. [Dependency
+injection](/docs/comparisons/dependency-injection) compares wiring with a container.
 
 ### Abstract Over Every Dependency
 
-So far the component has returned `anyhow::Result`, which ties every implementation to one error
-type. To let each context choose its own error type, the component can declare that dependency
-without naming a concrete type. Here the same component uses the context's
-error type instead of `anyhow::Error`, and a provider declares the conversion it needs with
-`#[uses]`, without adding it to the interface:
+The component so far returns an `anyhow::Result`, which fixes the error type for every application.
+A function that logs with `tracing` fixes the logging library in the same way. In CGP, a function
+can leave both to its context. This one parses a port, with two attributes that provide its calls:
 
 ```rust
-#[cgp_component(StorageObjectFetcher)]
-#[use_type(HasErrorType.Error)]
-pub trait CanFetchStorageObject {
-    fn fetch_storage_object(&self, object_id: &str) -> Result<Vec<u8>, Error>;
-}
+#[cgp_fn]
+#[handle_error]
+#[handle_log]
+pub fn parse_port(&self, raw: &str) -> Result<u16, Error> {
+    if raw.is_empty() {
+        return Err(raise_error!("no port given"));
+    }
 
-#[cgp_impl(new FetchLocalObject)]
-#[uses(CanRaiseError<std::io::Error>)]
-#[use_type(HasErrorType.Error)]
-impl StorageObjectFetcher {
-    fn fetch_storage_object(
-        &self,
-        #[implicit] local_dir: &str,
-        object_id: &str,
-    ) -> Result<Vec<u8>, Error> {
-        std::fs::read(format!("{local_dir}/{object_id}")).map_err(Self::raise_error)
+    let port = raw
+        .parse::<u16>()
+        .raise_and_wrap_error::<ParseIntError>("invalid port {raw:?}")?;
+
+    log_info!(port = port; "parsed the port");
+    Ok(port)
+}
+```
+
+It reads like code for `anyhow` and `tracing`, and names neither. `Error` stands for the error type
+of the context. An application names both libraries in its wiring, in one entry each:
+
+```rust
+pub struct App;
+
+delegate_components! {
+    App {
+        namespace DefaultNamespace;
+
+        @cgp.core.error: UseAnyhowError,
+        @cgp.core.log: LogToTracingComponents,
     }
 }
 ```
 
-This definition of `CanFetchStorageObject` replaces the earlier one. Its `#[use_type]` attribute
-lets the trait and the provider write `Error` for whatever error type the context chooses. The
-provider's `#[uses]` attribute requires a conversion from a file error into that type. The call to
-`Self::raise_error` performs that conversion.
+`App.parse_port("80a")` then returns an `anyhow::Error`. Another application can name other
+libraries, or an error type of its own, for the same function. The tutorial [Handle Errors and
+Log](/docs/tutorials/errors-and-logging) builds a program in this way. [Modular error
+handling](/docs/concepts/modular-error-handling) and [Modular
+logging](/docs/concepts/modular-logging) show the choice between libraries.
 
-The S3 and Google Cloud providers change in the same way: each returns `Error` and declares, with
-`#[uses]`, the conversion it needs from its client's error. A context then chooses its error type in
-a single wiring entry, such as `ErrorTypeProviderComponent: UseType<anyhow::Error>`, next to the
-providers that convert each source error into it. Another context can choose an error enum of its
-own without touching this code, as long as it supplies those conversions as well.
-
-The same arrangement works for other dependencies, such as an async runtime, and it lets a core
-library stay `no_std` as long as the providers chosen for it are `no_std` too. A provider that reads
-files, like this one, still needs `std`.
-[Modular error handling](/docs/concepts/modular-error-handling) explains how a context chooses its
-error type, and [Impl-side dependencies](/docs/concepts/impl-side-dependencies) explains how a
-provider keeps its needs out of the interface.
+Other dependencies work the same way, such as an async runtime. A core library can also stay
+`no_std`, as long as the providers chosen for it are `no_std` too.
 
 ### Still Ordinary Rust
 
-CGP is a library on stable Rust, and you can use it without defining providers or wiring at all.
-Its simplest form is a function whose `#[implicit]` arguments come from the context's fields:
+CGP is a library on stable Rust, and its simplest form needs neither providers nor wiring. It is a
+function whose `#[implicit]` arguments come from the fields of the context:
 
 ```rust
 #[cgp_fn]
@@ -233,69 +219,185 @@ pub fn get_user(
 }
 ```
 
-`#[cgp_fn]` turns the function into a trait with a
-[blanket implementation](/docs/reference/glossary#blanket-implementation), so any context with a
-`PgPool` field named `database` gains `get_user`, with no wiring at all. The rest of CGP stays close
-to ordinary Rust too. Providers use familiar `impl` syntax, and the trait that callers use remains
-an ordinary trait, so the hand-written implementation under *Zero-Cost Abstraction* is a valid way
-to implement it directly. This is why you can adopt CGP one component at a time. The price is
-learning the provider model and maintaining the wiring.
-[Implicit arguments](/docs/concepts/implicit-arguments) explains the field reads, and
-[Modularity Hierarchy](/docs/concepts/modularity-hierarchy) helps you judge how much of CGP a
-problem needs.
+Any type with a `PgPool` in a field `database` now has the method `get_user`. Behind it is a trait
+with a [blanket implementation](/docs/reference/glossary#blanket-implementation), which `#[cgp_fn]`
+writes.
+
+Providers stay close to ordinary Rust as well. They use the familiar `impl` syntax, and the trait
+that callers use is an ordinary trait. The implementation by hand under *Zero-Cost Abstraction* is
+therefore a valid choice too, and you can adopt CGP one trait at a time. [Implicit
+arguments](/docs/concepts/implicit-arguments) explains the field reads, and [Modularity
+Hierarchy](/docs/concepts/modularity-hierarchy) helps you judge how much of CGP a problem needs.
 
 ## Beyond choosing implementations
 
-Once you are comfortable choosing implementations, you can use the same mechanisms to share types,
-work over the shape of data, compose computations and providers, and reuse wiring. These features
-are optional, and the linked pages explain each one with examples:
+The features above choose implementations for a whole application, while it is compiled. The next
+four cover other parts of a program.
 
-- **Abstract types:** a context chooses types as well as implementations. When several traits import
-  the context's error type, they all agree on it, so a function that uses them needs no bound to
-  equate their errors, and the error type stops being a parameter that every layer has to carry.
-  [Abstract types](/docs/concepts/abstract-types) explains how.
-- **Extensible records and variants:** a derive exposes a struct's fields or an enum's variants to
-  the trait system, so generic code can build a record from separate pieces, or call a trait on an
-  enum through whichever variant it holds without writing a `match`.
-  [Extensible records](/docs/concepts/extensible-records),
-  [Extensible variants](/docs/concepts/extensible-variants), and
-  [Dispatching](/docs/concepts/dispatching) cover the patterns.
-- **Composable handlers:** components for synchronous or async computations that may be fallible
-  or infallible. Their providers form pipelines that a context selects in its wiring.
-  [Handlers](/docs/concepts/handlers) covers the family.
-- **Namespaces:** a wiring table that several contexts share, so each context lists only the entries
-  where it differs. [Namespaces](/docs/concepts/namespaces) explains them, along with the lighter
-  `open` statement for choosing a provider per type.
-- **Higher-order providers:** a provider that takes another provider as a parameter, such as a
-  wrapper that scales whatever area its inner provider computes.
-  [Higher-order providers](/docs/concepts/higher-order-providers) shows how they compose.
+### A provider from a configuration file
+
+Sometimes one program has to work with either of two implementations, and a file says which. The
+component then gets the attribute `#[derive_dyn]`, and the application holds the chosen provider in
+a field:
+
+```rust
+#[cgp_component(Notifier)]
+#[derive_dyn]
+#[use_type(HasErrorType.Error)]
+pub trait CanNotify {
+    fn notify(&self, recipient: &str, message: &str) -> Result<String, Error>;
+}
+
+#[derive(HasField)]
+pub struct App {
+    pub smtp_relay: String,
+    pub slack_channel: String,
+    pub notifier: Arc<dyn DynNotifier<App> + Send + Sync>,
+}
+
+delegate_components! {
+    App {
+        namespace DefaultNamespace;
+
+        @cgp.core.error: UseAnyhowError,
+        NotifierComponent: UseDyn<Symbol!("notifier")>,
+    }
+}
+```
+
+Each call of `app.notify(..)` goes to the provider in the field `notifier`, through a virtual method
+table. The providers are written as before, and a test can put a value of its own into the field.
+[Choosing a provider at runtime](/docs/concepts/runtime-choice) explains the design, and a
+[tutorial](/docs/tutorials/configuration-file) builds the program with its file.
+
+### An application built from functions
+
+A constructor that sets up every part of an application grows with each part. With `#[builder]`, one
+function sets up one field, and reads the fields that it needs:
+
+```rust
+#[cgp_fn]
+#[builder(cache => build_cache)]
+pub fn open_cache(&self, #[implicit] config: &Config) -> Cache {
+    Cache {
+        capacity: config.cache_size,
+    }
+}
+```
+
+A chain of such steps builds the application, or another one with some of the same fields:
+
+```rust
+let app = App::init_config(name, cache_size)?
+    .build_database()
+    .build_cache()
+    .finalize_build();
+```
+
+`init_config` starts the chain, which compiles only if it sets every field, each one after the
+fields that it reads. [Application builders](/docs/concepts/application-builders) has the other
+steps.
+
+### A struct with types from the application
+
+An amount of money has a currency and a quantity, and applications store them in different types. In
+plain Rust, `Amount` takes two type parameters, which every function around it repeats. A
+`#[cgp_module]` imports the types once, for the struct and its functions:
+
+```rust
+#[cgp_module]
+#[use_type(HasCurrencyType.Currency, HasQuantityType.Quantity)]
+pub mod transfers {
+    use super::{HasCurrencyType, HasQuantityType};
+
+    pub struct Amount {
+        pub currency: Currency,
+        pub quantity: Quantity,
+    }
+
+    pub fn within_limit(&self, #[implicit] max_quantity: &Quantity, amount: &Amount) -> bool {
+        amount.quantity <= *max_quantity
+    }
+}
+```
+
+The application names the two types in its wiring. [CGP modules](/docs/concepts/cgp-modules) shows
+how, and how code outside of the module uses the struct.
+
+### A provider for each enum variant
+
+A `match` over an enum holds the code of every variant in one place. With `#[derive_dispatch]`, each
+variant gets a provider of its own, and the table connects the enum with them:
+
+```rust
+#[cgp_component(AreaCalculator)]
+#[derive_dispatch]
+pub trait CanCalculateArea<Shape> {
+    fn area(&self, #[dispatch] shape: &Shape) -> f64;
+}
+
+#[derive(CgpData)]
+pub enum AnyShape {
+    Circle(Circle),
+    Rectangle(Rectangle),
+}
+
+delegate_components! {
+    DrawingApp {
+        open AreaCalculatorComponent;
+
+        @AreaCalculatorComponent.Circle: CircleArea,
+        @AreaCalculatorComponent.Rectangle: RectangleArea,
+        @AreaCalculatorComponent.AnyShape: UseDispatch,
+    }
+}
+```
+
+Another application can use the same providers for another enum, or another provider for circles.
+[Dispatching on enum variants](/docs/concepts/dispatching) explains how the compiler still finds a
+missing variant.
+
+### More to explore
+
+- **[Abstract types](/docs/concepts/abstract-types):** a context chooses types as well as
+  implementations. A type such as the error stops being a parameter that every layer has to declare.
+- **[Extensible records](/docs/concepts/extensible-records) and
+  [variants](/docs/concepts/extensible-variants):** a derive gives generic code access to the fields
+  or variants of a type, so that the code can work on any struct or enum.
+- **[Handlers](/docs/concepts/handlers):** each step of a computation has the same interface, so a
+  context can chain steps in its wiring.
+- **[Namespaces](/docs/concepts/namespaces):** several contexts share a table, and each lists only
+  what it adds.
+- **[Higher-order providers](/docs/concepts/higher-order-providers):** a provider takes another one
+  as a parameter, such as one that scales the area that the other calculates.
 
 ## The problems it solves
 
-CGP helps most when a program already needs several implementations or repeats dependencies
-through its signatures. If those problems sound familiar, these concept pages explain how CGP
-addresses them:
+If one of these problems sounds familiar, the page beside it explains what CGP does about it:
 
 | Problem | Explained in |
 | --- | --- |
 | Rust rejects two implementations of a trait for the same type | [Bypassing coherence](/docs/concepts/coherence) |
 | A trait for a type you do not own needs a newtype | [Bypassing coherence](/docs/concepts/coherence) |
 | Tests need a different implementation from production | [Consumer and provider traits](/docs/concepts/consumer-and-provider-traits) |
+| A configuration file should choose the implementation | [Choosing a provider at runtime](/docs/concepts/runtime-choice) |
 | Feature flags already select between backends | [Modularity Hierarchy](/docs/concepts/modularity-hierarchy) |
 | Changing the error type or runtime touches every layer | [Modular error handling](/docs/concepts/modular-error-handling) |
+| A library that logs picks `tracing` or `log` for its users | [Modular logging](/docs/concepts/modular-logging) |
+| A constructor gains a parameter with every new part | [Application builders](/docs/concepts/application-builders) |
 | A trait has grown until no implementation needs all of it | [Modularity Hierarchy](/docs/concepts/modularity-hierarchy) |
 | An implementation's dependencies leak into the public interface | [Impl-side dependencies](/docs/concepts/impl-side-dependencies) |
 | Generic parameters and their bounds repeat through every layer | [Abstract types](/docs/concepts/abstract-types) |
+| Every new enum variant extends the same `match` | [Dispatching on enum variants](/docs/concepts/dispatching) |
 | Generic code needs to work over any struct or enum | [Extensible records](/docs/concepts/extensible-records) |
-| A wiring error buries its cause in generated types | [Check traits](/docs/concepts/check-traits) |
+| A wiring error buries its cause in generated types | [Checking your wiring](/docs/concepts/check-traits) |
 
 ## Where to go next
 
-To try these patterns in your own code or learn how they work, continue with these pages:
-
-- **Run code:** the [Quickstart](/docs/quickstart), then the
-  [Hello World tutorial](/docs/tutorials/hello), or build this page's storage example step by step
-  in [Swap a Storage Backend per Application](/docs/tutorials/storage-backend).
+- **Run code:** the [Quickstart](/docs/quickstart), then the [Hello World
+  tutorial](/docs/tutorials/hello). [Swap a Storage Backend per
+  Application](/docs/tutorials/storage-backend) builds a storage example like this page's, step by
+  step.
 - **Understand the mechanism:** the [Concepts](/docs/concepts), starting with
   [Bypassing coherence](/docs/concepts/coherence).
 - **Compare with what you know:** the [Comparisons](/docs/comparisons).

@@ -1,71 +1,55 @@
-//! Code from `docs/reference/traits/type-level/map_type_ref.md` — `MapTypeRef`.
-//!
-//! Pins the Examples program: what each standard marker stores at a lifetime, checked as type
-//! equalities, and the two borrowed extractors whose outer marker is `IsRef` or `IsMut`.
+//! Code from `docs/reference/extensible-data/maps/map_type_ref.md` — *`MapTypeRef`*.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::impls::IsMut;
-    use cgp::core::field::impls::IsOwned;
-    use cgp::core::field::impls::IsRef;
-    use cgp::core::field::traits::ExtractField;
-    use cgp::core::field::traits::HasExtractorMut;
-    use cgp::core::field::traits::HasExtractorRef;
+/// The example at the top of the page.
+pub mod example {
+    use cgp::core::field::impls::{IsMut, IsRef};
     use cgp::core::field::traits::MapTypeRef;
+
+    pub type Shared<'a> = <IsRef as MapTypeRef>::Map<'a, String>; // &'a String
+    pub type Mutable<'a> = <IsMut as MapTypeRef>::Map<'a, String>; // &'a mut String
+
+    #[test]
+    fn each_name_is_the_type_beside_it() {
+        let mut text = "a".to_owned();
+        let mutable: Mutable = &mut text;
+        mutable.push('b');
+        let shared: Shared = &text;
+
+        assert_eq!(shared, "ab");
+    }
+}
+
+/// ## Forms: the marker in the type of each extractor.
+pub mod forms {
+    use cgp::core::field::impls::{IsMut, IsPresent, IsRef, IsVoid};
+    use cgp::core::field::traits::{ExtractField, HasExtractorMut, HasExtractorRef};
     use cgp::prelude::*;
 
-    pub fn by_ref<'a>(value: <IsRef as MapTypeRef>::Map<'a, String>) -> &'a String {
-        value
+    #[derive(ExtractField)]
+    pub enum Download {
+        Done(u64),
+        Failed(String),
     }
 
-    pub fn by_mut<'a>(value: <IsMut as MapTypeRef>::Map<'a, String>) -> &'a mut String {
-        value
-    }
-
-    pub fn owned<'a>(value: <IsOwned as MapTypeRef>::Map<'a, String>) -> String {
-        value
-    }
-
-    #[derive(Debug, PartialEq)]
-    pub struct Circle {
-        pub radius: f64,
-    }
-
-    #[derive(Debug, PartialEq)]
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-    }
-
-    #[derive(Debug, PartialEq, ExtractField)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
-    }
-
-    pub fn demo() {
-        let mut shape = Shape::Circle(Circle { radius: 1.0 });
-
-        // The outer marker is `IsRef`, so the payload comes out as `&Circle`.
-        let radius = shape
+    pub fn rest(download: &Download) -> Option<__PartialRefDownload<'_, IsRef, IsVoid, IsPresent>> {
+        download
             .extractor_ref()
-            .extract_field(PhantomData::<Symbol!("Circle")>)
-            .map(|circle| circle.radius)
-            .ok();
-        assert_eq!(radius, Some(1.0));
+            .extract_field(PhantomData::<Symbol!("Done")>)
+            .err()
+    }
 
-        // The outer marker is `IsMut`, so the payload comes out as `&mut Circle`.
-        if let Ok(circle) = shape
-            .extractor_mut()
-            .extract_field(PhantomData::<Symbol!("Circle")>)
-        {
-            circle.radius = 5.0;
-        }
-        assert_eq!(shape, Shape::Circle(Circle { radius: 5.0 }));
+    pub fn start(download: &mut Download) -> __PartialRefDownload<'_, IsMut, IsPresent, IsPresent> {
+        download.extractor_mut()
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_failure_is_the_rest() {
+        let mut download = Download::Failed(String::new());
+
+        assert!(rest(&download).is_some());
+        assert!(matches!(
+            start(&mut download),
+            __PartialRefDownload::Failed(_)
+        ));
     }
 }

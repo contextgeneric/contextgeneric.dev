@@ -1,0 +1,68 @@
+error[E0277]: the trait bound `Same: IsProviderFor<ComputerComponent, App, ((), u8)>` is not satisfied
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_async_as_computer.rs:25:9
+   |
+25 |         ComputerComponent: ((), u8),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ComputerComponent, App, ((), u8)>` is not implemented for `Same`
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_async_as_computer.rs:9:14
+   |
+ 9 | pub async fn same(value: u8) -> u8 {
+   |              ^^^^
+help: `Same` implements trait `IsProviderFor<Component, Context, Params>`
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_async_as_computer.rs:8:1
+   |
+ 8 | #[cgp_computer]
+   | ^^^^^^^^^^^^^^^
+   | |
+   | `IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__>`
+   | `IsProviderFor<HandlerComponent, __Context__, __Params__>`
+   | `IsProviderFor<HandlerRefComponent, __Context__, __Params__>`
+ 9 | pub async fn same(value: u8) -> u8 {
+   |              ^^^^ `IsProviderFor<AsyncComputerComponent, __Context__, (__Code__, u8)>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), u8)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), u8)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_async_as_computer.rs:23:1
+   |
+23 | / check_components! {
+24 | |     App {
+25 | |         ComputerComponent: ((), u8),
+26 | |     }
+27 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_computer` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Same: DelegateComponent<ComputerComponent>` is not satisfied
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_async_as_computer.rs:25:9
+   |
+25 |         ComputerComponent: ((), u8),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<ComputerComponent>` is not implemented for `Same`
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_async_as_computer.rs:9:14
+   |
+ 9 | pub async fn same(value: u8) -> u8 {
+   |              ^^^^
+help: `Same` implements trait `DelegateComponent<Key>`
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_async_as_computer.rs:8:1
+   |
+ 8 | #[cgp_computer]
+   | ^^^^^^^^^^^^^^^
+   | |
+   | `DelegateComponent<AsyncComputerRefComponent>`
+   | `DelegateComponent<HandlerComponent>`
+   | `DelegateComponent<HandlerRefComponent>`
+   = note: required for `Same` to implement `Computer<App, (), u8>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), u8)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), u8)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/macros/cgp_computer_errors_async_as_computer.rs:23:1
+   |
+23 | / check_components! {
+24 | |     App {
+25 | |         ComputerComponent: ((), u8),
+26 | |     }
+27 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_computer` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

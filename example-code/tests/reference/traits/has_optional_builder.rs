@@ -1,48 +1,38 @@
-//! Code from `docs/reference/traits/optional/has_optional_builder.md` — `HasOptionalBuilder`.
-//!
-//! Pins the Examples program: an all-optional builder set in any order, finished by each of the two
-//! endings.
+//! Code from `docs/reference/extensible-data/optional-fields/has_optional_builder.md` — *`HasOptionalBuilder`*.
 
-/// ## Examples
-pub mod examples {
-    use cgp::extra::field::impls::{
-        CanFinalizeWithDefault, FinalizeOptional, HasOptionalBuilder, SetOptional,
-    };
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::field::impls::{CanFinalizeWithDefault, HasOptionalBuilder, SetOptional};
     use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq, CgpData)]
-    pub struct Context {
-        pub foo: String,
-        pub bar: u64,
+    #[derive(CgpData)]
+    pub struct Config {
+        pub host: String,
+        pub port: u16,
     }
 
-    pub fn demo() {
-        let context = Context::optional_builder()
-            .set(PhantomData::<Symbol!("bar")>, 42)
-            .set(PhantomData::<Symbol!("foo")>, "foo".to_owned())
-            .finalize_optional();
-        assert_eq!(
-            context,
-            Ok(Context {
-                foo: "foo".to_owned(),
-                bar: 42,
-            })
-        );
+    pub fn config(host: String, port: Option<u16>) -> Config {
+        let mut builder = Config::optional_builder().set(PhantomData::<Symbol!("host")>, host);
 
-        // The same kind of builder, with `bar` left unset, finalized each way.
-        let defaulted = Context::optional_builder()
-            .set(PhantomData::<Symbol!("foo")>, "foo".to_owned())
-            .finalize_with_default();
-        assert_eq!(defaulted.bar, 0);
+        if let Some(port) = port {
+            builder = builder.set(PhantomData::<Symbol!("port")>, port);
+        }
 
-        let missing = Context::optional_builder()
-            .set(PhantomData::<Symbol!("foo")>, "foo".to_owned())
-            .finalize_optional();
-        assert_eq!(missing, Err("bar"));
+        builder.finalize_with_default()
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_port_is_optional() {
+        assert_eq!(config("a".to_owned(), Some(80)).port, 80);
+        assert_eq!(config("a".to_owned(), None).port, 0);
+        assert_eq!(config("a".to_owned(), None).host, "a");
+    }
+
+    #[test]
+    fn a_field_is_read_as_an_option() {
+        let builder = Config::optional_builder().set(PhantomData::<Symbol!("port")>, 80);
+
+        assert_eq!(builder.port, Some(80));
+        assert_eq!(builder.host, None);
     }
 }

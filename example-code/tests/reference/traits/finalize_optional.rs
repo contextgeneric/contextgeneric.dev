@@ -1,43 +1,63 @@
-//! Code from `docs/reference/traits/optional/finalize_optional.md` — `FinalizeOptional`.
+//! Code from `docs/reference/extensible-data/optional-fields/finalize_optional.md` — *`FinalizeOptional`*.
 //!
-//! Pins the Examples program: success, one missing field, and two missing fields, which report the
-//! last in declaration order. Finalizing a core builder this way is a trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::extra::field::impls::{FinalizeOptional, HasOptionalBuilder, SetOptional};
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::field::impls::{
+        FinalizeOptional, HasOptionalBuilder, MissingField, SetOptional,
+    };
     use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq, CgpData)]
-    pub struct Context {
-        pub foo: String,
-        pub bar: u64,
+    #[derive(CgpData)]
+    pub struct Login {
+        pub host: String,
+        pub user: String,
     }
 
-    pub fn demo() {
-        let complete = Context::optional_builder()
-            .set(PhantomData::<Symbol!("foo")>, "foo".to_owned())
-            .set(PhantomData::<Symbol!("bar")>, 42)
-            .finalize_optional();
-        assert_eq!(
-            complete,
-            Ok(Context {
-                foo: "foo".to_owned(),
-                bar: 42,
-            })
-        );
-
-        let missing_bar = Context::optional_builder()
-            .set(PhantomData::<Symbol!("foo")>, "foo".to_owned())
-            .finalize_optional();
-        assert_eq!(missing_bar, Err("bar"));
-
-        // With both unset, the walk from the last field back stops at `bar`.
-        assert_eq!(Context::optional_builder().finalize_optional(), Err("bar"));
+    pub fn login_without_user(host: String) -> Result<Login, MissingField> {
+        Login::optional_builder()
+            .set(PhantomData::<Symbol!("host")>, host)
+            .finalize_optional()
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_user_is_missing() {
+        let Err(error) = login_without_user("a".to_owned()) else {
+            panic!("the user is missing")
+        };
+
+        assert_eq!(error.name, "user");
+    }
+}
+
+/// ## Forms: the order of the check, and the error.
+pub mod forms {
+    use cgp::extra::field::impls::{FinalizeOptional, HasOptionalBuilder, MissingField};
+
+    use super::example::Login;
+
+    pub fn empty_login() -> anyhow::Result<Login> {
+        Ok(Login::optional_builder().finalize_optional()?)
+    }
+
+    #[test]
+    fn the_first_field_is_named() {
+        let Err(error) = Login::optional_builder().finalize_optional() else {
+            panic!("both fields are missing")
+        };
+        let MissingField { name, .. } = error;
+
+        assert_eq!(name, "host");
+        assert_eq!(error, MissingField::new("host"));
+    }
+
+    #[test]
+    fn the_question_mark_converts_it() {
+        let Err(error) = empty_login() else {
+            panic!("both fields are missing")
+        };
+
+        assert_eq!(error.to_string(), "missing field: host");
     }
 }

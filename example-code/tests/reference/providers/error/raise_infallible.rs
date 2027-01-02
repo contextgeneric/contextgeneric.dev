@@ -1,61 +1,55 @@
 //! Code from `docs/reference/providers/error/raise_infallible.md` — `RaiseInfallible`.
-//!
-//! Pins the Examples program: a provider raises an `Infallible` error uniformly, and the context fills
-//! that raiser slot with `RaiseInfallible`. The value is never constructed, so the raise path is wired
-//! but never taken.
 
-/// ## Examples
-pub mod examples {
+pub mod example {
     use core::convert::Infallible;
+    use core::num::TryFromIntError;
 
-    use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
+    use cgp::core::error::{
+        ErrorRaiserComponent, ErrorRaiserWithContextComponent, RaiseErrorWithoutContext,
+        error_type_provider,
+    };
     use cgp::extra::error::{RaiseFrom, RaiseInfallible};
     use cgp::prelude::*;
 
-    #[cgp_component(Runner)]
-    #[use_type(HasErrorType.Error)]
-    pub trait CanRun {
-        fn run(&self) -> Result<(), Error>;
+    #[derive(Debug)]
+    pub enum AppError {
+        OutOfRange,
     }
 
-    #[cgp_impl(new RunInfallibly)]
-    #[uses(CanRaiseError<Infallible>)]
-    #[use_type(HasErrorType.Error)]
-    impl Runner {
-        fn run(&self) -> Result<(), Error> {
-            // A step that cannot fail, raised the same way a fallible step would be.
-            let outcome: Result<(), Infallible> = Ok(());
-            outcome.map_err(Self::raise_error)?;
-            Ok(())
+    impl From<TryFromIntError> for AppError {
+        fn from(_: TryFromIntError) -> Self {
+            Self::OutOfRange
         }
+    }
+
+    #[cgp_fn]
+    #[handle_error(Number::Error)]
+    pub fn to_port<Number: TryInto<u16>>(&self, number: Number) -> Result<u16, Error> {
+        number.try_into().raise_error()
     }
 
     pub struct App;
 
     delegate_components! {
         App {
-            open ErrorRaiserComponent;
+            namespace DefaultNamespace;
+            type @cgp.core.error.error_type_provider::Error = AppError;
 
-            ErrorTypeProviderComponent: UseType<String>,
-            RunnerComponent: RunInfallibly,
-
-            @ErrorRaiserComponent.Infallible: RaiseInfallible,
-            @ErrorRaiserComponent.String: RaiseFrom,
+            @cgp.core.error.raiser.ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+            @cgp.core.error.raiser.ErrorRaiserComponent.TryFromIntError: RaiseFrom,
+            @cgp.core.error.raiser.ErrorRaiserComponent.Infallible: RaiseInfallible,
         }
     }
 
     check_components! {
         App {
-            RunnerComponent,
+            ErrorRaiserWithContextComponent: [TryFromIntError, Infallible],
         }
     }
 
-    pub fn demo() {
-        assert_eq!(App.run(), Ok(()));
-    }
-
     #[test]
-    fn test_demo() {
-        demo();
+    fn both_numbers_convert() {
+        assert_eq!(App.to_port(80u8).unwrap(), 80);
+        assert!(matches!(App.to_port(70_000u32), Err(AppError::OutOfRange)));
     }
 }

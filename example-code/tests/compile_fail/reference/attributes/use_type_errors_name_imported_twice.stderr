@@ -1,0 +1,5 @@
+error: Multiple abstract types cannot share the same identifier or alias
+  --> tests/compile_fail/reference/attributes/use_type_errors_name_imported_twice.rs:17:39
+   |
+17 | #[use_type(HasFooType.Foo, HasBarType.Bar as Foo)]
+   |                                       ^^^

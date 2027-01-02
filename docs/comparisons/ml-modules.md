@@ -195,11 +195,19 @@ pub trait HasErrorType {
 `#[use_type(HasErrorType.Error)]` and use the name `Error`, much as a functor uses `O.t` without
 knowing its representation. Wiring chooses the associated type for a concrete context.
 
-This mechanism does not itself seal the selected type. If wiring exposes an equality with a
-concrete public type, clients can use that equality. Rust's module privacy and types with private
-representations remain available for data abstraction. The
-[Abstract types](/docs/concepts/abstract-types) page distinguishes configuring a type from hiding
-its representation.
+This mechanism does not itself seal the selected type. If wiring exposes an equality with a concrete
+public type, clients can use that equality. Rust's module privacy and types with private
+representations remain available for data abstraction. The [Abstract
+types](/docs/concepts/abstract-types) page distinguishes configuring a type from hiding its
+representation.
+
+A [CGP module](/docs/concepts/cgp-modules) comes closer to an abstract type in a signature. The
+attribute `#[cgp_module]` turns a Rust module into one trait, and the structs in it into associated
+types of that trait. Generic code that imports such a struct with a plain import can hold it and
+pass it on, without access to its fields. An `open` import gives that access. The importing code
+makes this choice, whereas an ML signature lets the author of a module make it. Despite the name, a
+CGP module does not correspond to a structure. It has a single implementation, which wiring does not
+replace.
 
 ### Functors and higher-order providers
 
@@ -236,22 +244,24 @@ A wiring table names the provider for each component without listing those entri
 order. Providers obtain their declared dependencies through the same context:
 
 ```rust
-use cgp::core::error::ErrorTypeProviderComponent;
+use cgp::core::error::error_type_provider;
 
 delegate_components! {
     App {
+        type error_type_provider::Error = anyhow::Error;
+
         StorageObjectFetcherComponent: FetchS3Object,
-        ErrorTypeProviderComponent: UseType<anyhow::Error>,
         // ... further components, in any order
     }
 }
 ```
 
-`App` is an **[environmental context](/docs/reference/glossary#environmental-context)** representing the application. Its `storage_client` and `bucket_id` fields supply
-the runtime data used by `FetchS3Object`, while the table selects behavior and the error type. The
-entry order has no execution meaning: the table does not construct objects or schedule startup.
-This is the part of functor assembly that the comparison covers, rather than all of Functoria's
-configuration and build functions.
+`App` is an **[environmental context](/docs/reference/glossary#environmental-context)** representing
+the application. Its `storage_client` and `bucket_id` fields supply the runtime data used by
+`FetchS3Object`, while the table selects behavior and the error type. The `type` statement stands
+before the entries, and their order has no execution meaning: the table does not construct objects
+or schedule startup. This is the part of functor assembly that the comparison covers, rather than
+all of Functoria's configuration and build functions.
 
 Concrete wiring needs a dependency check as well as a provider selection. Rust checks each provider
 body against its declared bounds; [`check_components!`](/docs/reference/macros/check_components)
@@ -281,21 +291,26 @@ functors adds another type-level concern. Tools such as Functoria organize that 
 
 CGP moves many assembly choices into a context, at the cost of generated traits and indirect
 dependency resolution. A reader may need to follow the wiring to find an implementation, and a
-failed bound can produce a long diagnostic. [`cargo cgp check`](/docs/tooling/cargo-cgp/check) helps explain
-the error classes it recognizes. [Monomorphization](/docs/reference/glossary#monomorphization) can also increase compile time and generated code;
-static provider selection permits direct calls but does not guarantee that every call is inlined.
+failed bound can produce a long diagnostic. [`cargo cgp check`](/docs/tooling/cargo-cgp/check) leads
+with the root cause for the classes it recognizes, and the tool does not yet reshape every class.
+[Monomorphization](/docs/reference/glossary#monomorphization) can also increase compile time and
+generated code; static provider selection permits direct calls but does not guarantee that every
+call is inlined.
 
-CGP wiring supplies neither ML sealing nor runtime module selection. Rust's ordinary abstraction
-and runtime-polymorphism tools can coexist with CGP, but they address those needs separately. The
-[Modularity Hierarchy](/docs/concepts/modularity-hierarchy) helps decide when the wiring machinery
-is worth introducing.
+CGP wiring does not supply ML sealing, which Rust's module privacy addresses separately. It chooses
+providers at compile time, unless a component is wired to
+[`UseDyn`](/docs/reference/providers/use_dyn), which calls a provider that a field of the context
+holds. The [Modularity Hierarchy](/docs/concepts/modularity-hierarchy) helps decide when the wiring
+machinery is worth introducing.
 
 ## Where ML modules are the better choice
 
 ML modules fit programs whose design relies on signature sealing, precise control of module type
 equalities, or explicit module application. In OCaml, first-class modules also package an
-implementation for use as a runtime value. Those are native module-system features, and CGP does
-not reproduce them as a bundle.
+implementation for use as a runtime value. CGP has a narrower counterpart in a [provider chosen at
+runtime](/docs/concepts/runtime-choice), which covers the methods of one component. ML has sealing,
+type equalities, and explicit application in one module system, and CGP does not reproduce them as a
+bundle.
 
 CGP is useful in Rust when many providers share a context and applications need to vary the
 implementation choices independently. For a smaller Rust interface, ordinary traits and generic
@@ -329,9 +344,9 @@ These pages expand the constructs and comparisons used here:
 
 ## Sources
 
-The OCaml snippets were compiled with OCaml 5.5.0; the modular-implicits snippet follows the proposal
-paper, since the extension has not shipped. The CGP snippets were compiled against `cgp`
-`0.8.0` with a `check_components!` assertion per wired context.
+The OCaml snippets were compiled with OCaml 5.5.0; the modular-implicits snippet follows the
+proposal paper, since the extension has not shipped. The CGP snippets were compiled against `cgp`
+`0.9.0` with a `check_components!` assertion per wired context.
 
 These references support the module semantics and comparison:
 

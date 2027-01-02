@@ -1,0 +1,5 @@
+error: expected `,`
+  --> tests/compile_fail/reference/macros/cgp_namespace_errors_const_parameter.rs:42:12
+   |
+42 |         [u8; N]: ShowWithDebug,
+   |            ^

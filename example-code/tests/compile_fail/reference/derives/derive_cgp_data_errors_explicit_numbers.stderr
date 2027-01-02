@@ -1,0 +1,7 @@
+error[E0732]: `#[repr(inttype)]` must be specified for enums with explicit discriminants and non-unit variants
+ --> tests/compile_fail/reference/derives/derive_cgp_data_errors_explicit_numbers.rs:7:1
+  |
+7 | pub enum Code {
+  | ^^^^^^^^^^^^^
+8 |     A = 1,
+  |         - explicit discriminant on non-unit variant specified here

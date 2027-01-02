@@ -1,0 +1,5 @@
+error: expected `,`
+  --> tests/compile_fail/reference/macros/check_components_errors_array.rs:30:37
+   |
+30 |         AreaCalculatorComponent: [u8; 4],
+   |                                     ^

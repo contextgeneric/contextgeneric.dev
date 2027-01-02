@@ -1,0 +1,23 @@
+error[E0659]: `__has_scalar_type` is ambiguous
+  --> tests/compile_fail/reference/macros/cgp_type_errors_glob_import.rs:14:5
+   |
+14 |     #[cgp_type]
+   |     ^^^^^^^^^^^ ambiguous name
+   |
+   = note: ambiguous because of a conflict between a name from a glob import and a macro-expanded name in the same module during import or macro resolution
+note: `__has_scalar_type` could refer to the module defined here
+  --> tests/compile_fail/reference/macros/cgp_type_errors_glob_import.rs:15:15
+   |
+14 |     #[cgp_type]
+   |     ----------- in this attribute macro expansion
+15 |     pub trait HasScalarType {
+   |               ^^^^^^^^^^^^^
+   = help: use `self::__has_scalar_type` to refer to this module unambiguously
+note: `__has_scalar_type` could also refer to the module imported here
+  --> tests/compile_fail/reference/macros/cgp_type_errors_glob_import.rs:12:9
+   |
+12 |     use super::*;
+   |         ^^^^^^^^
+   = help: consider adding an explicit import of `__has_scalar_type` to disambiguate
+   = help: or use `self::__has_scalar_type` to refer to this module unambiguously
+   = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)

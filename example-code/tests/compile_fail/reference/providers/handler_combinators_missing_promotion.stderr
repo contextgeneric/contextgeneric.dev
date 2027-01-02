@@ -1,0 +1,69 @@
+error[E0277]: the trait bound `Calibrate: IsProviderFor<HandlerComponent, Station, ((), f64)>` is not satisfied
+  --> tests/compile_fail/reference/providers/handler_combinators_missing_promotion.rs:45:9
+   |
+45 |         HandlerComponent: ((), String),
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<HandlerComponent, Station, ((), f64)>` is not implemented for `Calibrate`
+      but trait `IsProviderFor<ComputerComponent, Station, ((), f64)>` is implemented for it
+  --> tests/compile_fail/reference/providers/handler_combinators_missing_promotion.rs:20:1
+   |
+20 | / impl<Code> Computer<Code, f64> {
+21 | |     type Output = f64;
+22 | |
+23 | |     fn compute(&self, _code: PhantomData<Code>, celsius: f64, #[implicit] offset: f64) -> f64 {
+...  |
+26 | | }
+   | |_^
+   = help: for that trait implementation, expected `ComputerComponent`, found `HandlerComponent`
+   = note: required for `ComposeHandlers<ParseCelsius, Calibrate>` to implement `IsProviderFor<HandlerComponent, Station, ((), String)>`
+   = note: 3 redundant requirements hidden
+   = note: required for `RedirectLookup<Station, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<HandlerComponent, Nil>>>>>` to implement `IsProviderFor<HandlerComponent, Station, ((), String)>`
+   = note: required for `Station` to implement `CanUseComponent<HandlerComponent, ((), String)>`
+note: required by a bound in `__CheckStation`
+  --> tests/compile_fail/reference/providers/handler_combinators_missing_promotion.rs:43:1
+   |
+43 | / check_components! {
+44 | |     Station {
+45 | |         HandlerComponent: ((), String),
+46 | |     }
+47 | | }
+   | |_^ required by this bound in `__CheckStation`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Calibrate: DelegateComponent<HandlerComponent>` is not satisfied
+  --> tests/compile_fail/reference/providers/handler_combinators_missing_promotion.rs:45:9
+   |
+45 |         HandlerComponent: ((), String),
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<HandlerComponent>` is not implemented for `Calibrate`
+  --> tests/compile_fail/reference/providers/handler_combinators_missing_promotion.rs:19:16
+   |
+19 | #[cgp_impl(new Calibrate)]
+   |                ^^^^^^^^^
+   = help: the following other types implement trait `DelegateComponent<Key>`:
+             BuildAndMergeOutputs<Output, Handlers>
+             ParseCelsius
+             PipeMonadic<M1, ProvidersA>
+             PromoteAsyncComputer<Provider>
+             PromoteComputer<Provider>
+             PromoteHandler<Provider>
+             PromoteProducer<Provider>
+             PromoteTryComputer<Provider>
+           and $N others
+   = note: required for `Calibrate` to implement `Handler<Station, (), f64>`
+   = note: required for `ComposeHandlers<ParseCelsius, Calibrate>` to implement `IsProviderFor<HandlerComponent, Station, ((), String)>`
+   = note: 3 redundant requirements hidden
+   = note: required for `RedirectLookup<Station, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<HandlerComponent, Nil>>>>>` to implement `IsProviderFor<HandlerComponent, Station, ((), String)>`
+   = note: required for `Station` to implement `CanUseComponent<HandlerComponent, ((), String)>`
+note: required by a bound in `__CheckStation`
+  --> tests/compile_fail/reference/providers/handler_combinators_missing_promotion.rs:43:1
+   |
+43 | / check_components! {
+44 | |     Station {
+45 | |         HandlerComponent: ((), String),
+46 | |     }
+47 | | }
+   | |_^ required by this bound in `__CheckStation`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,31 @@
+error[E0599]: the method `parse_address` exists for struct `App`, but its trait bounds were not satisfied
+  --> tests/compile_fail/tutorials/errors_and_logging_missing_entry.rs:45:28
+   |
+32 | pub struct App;
+   | -------------- method `parse_address` not found for this struct because it doesn't satisfy `App: CanFilterLog<LevelInfo>`, `App: ParseAddress` or `_: CanLogWithContext<LevelInfo, LogEvent<'__log>>`
+...
+45 |     let (host, port) = App.parse_address(&raw)?;
+   |                            ^^^^^^^^^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `App: CanFilterLog<LevelInfo>`
+      `App: CanLogWithContext<LevelInfo, LogEvent<'__log>>`
+  --> tests/compile_fail/tutorials/errors_and_logging_missing_entry.rs:27:13
+   |
+17 | #[cgp_fn]
+   | ---------
+...
+21 | pub fn parse_address(&self, raw: &str) -> Result<(String, u16), Error> {
+   |        -------------
+...
+27 |     log_info!(%host, port = port; "parsed the address");
+   |             ^ unsatisfied trait bound introduced here
+note: the trait `CanFilterLog` must be implemented
+  --> $CARGO/cgp-log-extra-$VERSION/src/components.rs
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `ParseAddress` defines an item `parse_address`, perhaps you need to implement it
+  --> tests/compile_fail/tutorials/errors_and_logging_missing_entry.rs:17:1
+   |
+17 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)

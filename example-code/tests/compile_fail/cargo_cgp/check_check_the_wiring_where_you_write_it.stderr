@@ -10,6 +10,8 @@ help: the trait `HasField<Symbol<6, Chars<'h', Chars<'e', Chars<'i', Chars<'g', 
    |
 19 |     pub width: f64,
    |         ^^^^^
+   = note: required for `UseContext` to implement `FieldGetter<Rectangle, Symbol<6, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>`
+   = note: required for `CopyField` to implement `ValueGetter<Rectangle, Symbol<6, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>`
 note: required for `RectangleArea` to implement `IsProviderFor<AreaCalculatorComponent, Rectangle>`
   --> tests/compile_fail/cargo_cgp/check_check_the_wiring_where_you_write_it.rs:10:1
    |

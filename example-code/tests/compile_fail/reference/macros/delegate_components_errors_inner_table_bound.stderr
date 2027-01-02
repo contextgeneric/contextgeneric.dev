@@ -1,0 +1,5 @@
+error: expected `,`
+  --> tests/compile_fail/reference/macros/delegate_components_errors_inner_table_bound.rs:30:42
+   |
+30 |         <T> WidthKey<T>: UseDelegate<new WidthValue<T: Clone> {
+   |                                          ^^^^^^^^^^

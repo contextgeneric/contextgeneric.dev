@@ -1,53 +1,36 @@
 //! Code from `docs/reference/providers/error/discard_detail.md` — `DiscardDetail`.
-//!
-//! Pins the Examples program: an error is raised, wrapped with a detail string, and the wrapper
-//! `DiscardDetail` drops the detail so the base error propagates unchanged.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent, ErrorWrapperComponent};
-    use cgp::extra::error::{DiscardDetail, RaiseFrom};
+pub mod example {
+    use cgp::core::error::{ErrorTypeProviderComponent, ErrorWrapperComponent};
+    use cgp::extra::error::DiscardDetail;
     use cgp::prelude::*;
-
-    #[cgp_component(Loader)]
-    #[use_type(HasErrorType.Error)]
-    pub trait CanLoad {
-        fn load(&self) -> Result<(), Error>;
-    }
-
-    #[cgp_impl(new LoadConfig)]
-    #[uses(CanRaiseError<String>, CanWrapError<String>)]
-    #[use_type(HasErrorType.Error)]
-    impl Loader {
-        fn load(&self) -> Result<(), Error> {
-            let error = Self::raise_error("disk offline".to_owned());
-            Err(Self::wrap_error(error, "while loading config".to_owned()))
-        }
-    }
+    use cgp_error_anyhow::{RaiseAnyhowError, UseAnyhowErrorType};
 
     pub struct App;
 
     delegate_components! {
         App {
-            ErrorTypeProviderComponent: UseType<String>,
-            ErrorRaiserComponent: RaiseFrom,
-            ErrorWrapperComponent: DiscardDetail,
-            LoaderComponent: LoadConfig,
+            namespace DefaultNamespace;
+
+            @cgp.core.error.ErrorTypeProviderComponent: UseAnyhowErrorType,
+            @cgp.core.error.raiser: RaiseAnyhowError,
+            @cgp.core.error.wrapper: DiscardDetail,
         }
     }
+
+    use crate::reference::error_handling::example::ParsePort;
 
     check_components! {
         App {
-            LoaderComponent,
+            ErrorWrapperComponent: [String, FormattedArguments<'static>],
         }
     }
 
-    pub fn demo() {
-        assert_eq!(App.load(), Err("disk offline".to_owned()));
-    }
-
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_detail_is_dropped() {
+        assert_eq!(
+            format!("{:#}", App.parse_port("80a").unwrap_err()),
+            "invalid digit found in string"
+        );
     }
 }

@@ -33,8 +33,10 @@ error[E0277]: [CGP-E001] missing field `height` on `Rectangle`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanCalculateArea` for context `Rectangle`
              └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Rectangle` for provider `RectangleArea`
-               └─ [CGP-E110] missing field `height` on `Rectangle`
-   = help: add the field `height: f64` to `Rectangle`
+               └─ [CGP-E104] trait impl `ValueGetter<Rectangle, Symbol!("height")>` for `CopyField`
+                 └─ [CGP-E104] trait impl `FieldGetter<Rectangle, Symbol!("height")>` for `UseContext`
+                   └─ [CGP-E110] missing field `height` on `Rectangle`
+   = help: add the field `height` to `Rectangle`
 
 For more information about this error, try `rustc --explain E0277`.
 ```
@@ -48,9 +50,11 @@ Read the diagnostic from its headline through the notes and suggested fix:
   cannot use a consumer trait, and the rest of the line says why.
 - **The `root cause:` line:** it repeats the cause under the code of its own kind, so `[CGP-E110]` is a
   missing field. When the causes are of different kinds, this line lists them and the headline counts them.
-- **The dependency chain:** it shows how the requirement reached the cause, one step per line, read from the
-  top. `[CGP-E101]` is the context's consumer trait, `[CGP-E102]` is the provider wired for it, and the last
-  line repeats the root cause where the chain ends.
+- **The dependency chain:** it shows how the requirement reached the cause, one step per line, read
+  from the top. `[CGP-E101]` is the context's consumer trait, and `[CGP-E102]` is the provider wired
+  for it. `[CGP-E104]` is any other trait on the way. The two such lines here come from the
+  `height: f64` argument, whose value `CopyField` copies from the field that `UseContext` finds. The
+  last line repeats the root cause where the chain ends.
 - **The `help` line:** it names a fix, when the tool can confirm one.
 
 When the caret is far from the cause, follow the chain before applying the suggested fix.
@@ -89,9 +93,13 @@ error[E0277]: [CGP-E001] missing fields `width` and `height` on `Rectangle`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanCalculateArea` for context `Rectangle`
              └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Rectangle` for provider `RectangleArea`
-               ├─ [CGP-E110] missing field `width` on `Rectangle`
-               └─ [CGP-E110] missing field `height` on `Rectangle`
-   = help: add the fields `width: f64` and `height: f64` to `Rectangle`
+               ├─ [CGP-E104] trait impl `ValueGetter<Rectangle, Symbol!("width")>` for `CopyField`
+               │ └─ [CGP-E104] trait impl `FieldGetter<Rectangle, Symbol!("width")>` for `UseContext`
+               │   └─ [CGP-E110] missing field `width` on `Rectangle`
+               └─ [CGP-E104] trait impl `ValueGetter<Rectangle, Symbol!("height")>` for `CopyField`
+                 └─ [CGP-E104] trait impl `FieldGetter<Rectangle, Symbol!("height")>` for `UseContext`
+                   └─ [CGP-E110] missing field `height` on `Rectangle`
+   = help: add the fields `width` and `height` to `Rectangle`
 
 For more information about this error, try `rustc --explain E0277`.
 ```
@@ -100,9 +108,10 @@ Both missing fields are visible here, so you can address them together before ch
 Plain `cargo check` reports only `width` for this program; fixing that alone would expose
 `height` on a later run.
 
-Several components can also fail because of one shared dependency. If three providers read the
-same missing field, the tool reports the mistake once. It marks the first check entry with the
-caret, labels the others “also required here”, and includes a chain for each component.
+Several components can also fail because of one shared dependency. If three providers read the same
+missing field, the tool reports the mistake once. It marks the first check entry with the caret,
+labels the others “also required here”, and includes a chain for each component. A step that ends in
+`(*)` was shown in full earlier in the same tree.
 
 ## Missing wiring
 
@@ -142,10 +151,13 @@ error[E0277]: [CGP-E001] missing wiring for `FarewellComponent` on `App`
 For more information about this error, try `rustc --explain E0277`.
 ```
 
-Because no provider was selected, this chain has no `[CGP-E102]` step. Add the missing wiring
-entry, or remove the check if the context should not supply this component. If a namespace or
-`open` statement routes the lookup, a `[CGP-E103]` step shows that path and the chain ends at the
-missing path entry instead.
+Because no provider was selected, this chain has no `[CGP-E102]` step. Add the missing wiring entry,
+or remove the check if the context should not supply this component. If a namespace or `open`
+statement routes the lookup, a `[CGP-E103]` step shows that path and the chain ends at the missing
+path entry instead. Sometimes the table has the entry, and lacks the statement that leads to it. The
+`help` then asks for that statement, such as `open ShowerComponent;` or
+`namespace DefaultNamespace;`. Add it alone, because an entry for the component itself would
+conflict with it.
 
 ## A field with the wrong type
 
@@ -202,7 +214,8 @@ where
 
 delegate_components! {
     App {
-        ScalarTypeProviderComponent: UseType<f64>,
+        type scalar_type_provider::Scalar = f64;
+
         ScalarEqualityComponent: CompareScalars,
     }
 }
@@ -210,9 +223,9 @@ delegate_components! {
 
 ```text
 error[E0277]: the trait bound `f64: Eq` is not satisfied
-  --> src/lib.rs:36:9
+  --> src/lib.rs:37:9
    |
-36 |         ScalarEqualityComponent,
+37 |         ScalarEqualityComponent,
    |         ^^^^^^^^^^^^^^^^^^^^^^^ the trait `Eq` is not implemented for `f64`
    |
    = note: this is required through the dependency chain:
@@ -232,8 +245,9 @@ error[E0599]: [CGP-E001] the trait bound `f64: Eq` is not satisfied
 ```
 
 To satisfy this requirement, select a scalar type that implements `Eq`, or relax the provider's
-bound if its work does not need equality. The message identifies `f64`, but leaves you to trace
-that choice back to the `UseType<f64>` wiring entry.
+bound if its work does not need equality. The message identifies `f64`, but leaves you to trace that
+choice back to the `type` statement in the wiring. When two checked components lack the same trait,
+each has an error of its own.
 
 ## Conflicting entries
 
@@ -344,9 +358,9 @@ help: import the component
 
 The `help` shows the line it would insert, marked `+`, rather than describing it. Because the edit
 travels with the error, an editor running `cargo cgp check` offers it as a quick fix on the trait's
-name, as [Editor integration](./editor-integration.md#importing-a-component-key) describes.
-[`[CGP-E070]`](./error-codes.md#cgp-e070)'s fix, which names a component in the provider's attribute,
-works the same way.
+name, as [Editor integration](./editor-integration.md#importing-a-component-key) describes. The fix
+of [`[CGP-E042]`](./error-codes.md#cgp-e042), which replaces a misspelled name in the wiring, works
+the same way.
 
 ## Errors that pass through unchanged
 
@@ -355,9 +369,6 @@ every class. An error with no `[CGP-Exxx]` code anywhere in it, in the headline 
 it, is one the tool passed through, so read it as the compiler wrote it. These are the ones you are most likely
 to meet:
 
-- **An unconstrained lifetime or blanket key:** a per-entry lifetime the provider uses, or a blanket entry keyed
-  by its own parameter, keeps the compiler's `E0207`, whose suggested fixes do not compile. See
-  [A generic that reaches nothing](/docs/reference/errors#a-generic-that-reaches-nothing).
 - **Errors in code a macro generated:** a shorthand that lowers to an unsized type, such as a getter returning
   `Option<&Path>`, lands on the macro's attribute. See
   [Rejected macro output](/docs/reference/errors#rejected-macro-output).
@@ -367,8 +378,12 @@ to meet:
 - **An undeclared trait called on a generic parameter other than the context:** for `value.describe()` on a
   `value: &Value` argument, the fix is a bound on `Value` rather than a `#[uses(...)]` attribute, which only
   bounds the context. So the tool leaves the compiler's message, which names `Value`, as it is.
-- **A lifetime requirement on a check entry:** a bare `E0477` gives the tool no chain to follow to the bound that
-  demands `'static`.
+- **A lifetime requirement on a check entry:** an `E0477` says that a type "does not fulfill the
+  required lifetime". The tool has no chain to follow from it to the bound that demands `'static`.
+- **A check of a context with a type parameter:** for `check_components! { <T> Shape<T> { … } }`,
+  the tool cannot put the cause into the headline. The headline names the provider or the check, and
+  the missing field appears in the lines below it. Check a concrete type, such as `Shape<f64>`, to
+  get the usual form.
 
 Errors in crates outside your workspace also pass through, because the tool reshapes only your workspace's own
 crates. For any error that arrives raw, the [compile-errors reference](/docs/reference/errors) starts from the

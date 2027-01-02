@@ -1,34 +1,22 @@
-//! Code from `docs/reference/components/handler/handler_ref.md` — `HandlerRef`.
-//!
-//! Pins the `NonEmptyLength` provider from the page's Examples, an async, fallible computation over a
-//! borrowed input, wired onto a context that supplies its error type and raiser.
+//! Code from `docs/reference/handlers/components/handler_ref.md` — *`HandlerRef`*.
 
-/// ## Examples
-pub mod examples {
-    use core::marker::PhantomData;
+/// The example at the top of the page.
+pub mod example {
+    use std::io;
 
-    use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
-    use cgp::extra::error::RaiseFrom;
-    use cgp::extra::handler::HandlerRefComponent;
-    use cgp::extra::handler::{CanHandleRef, HandlerRef};
+    use cgp::extra::handler::{CanHandleRef, HandlerRef, HandlerRefComponent};
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
-    #[cgp_impl(new NonEmptyLength)]
-    #[uses(CanRaiseError<String>)]
-    #[use_type(HasErrorType.Error)]
-    impl<Code> HandlerRef<Code, String> {
-        type Output = usize;
+    #[cgp_impl(new ReadSensor)]
+    #[handle_error]
+    impl<Code> HandlerRef<Code, str> {
+        type Output = String;
 
-        async fn handle_ref(
-            &self,
-            _code: PhantomData<Code>,
-            input: &String,
-        ) -> Result<Self::Output, Error> {
-            if input.is_empty() {
-                return Err(Self::raise_error("empty request".to_owned()));
-            }
-
-            Ok(input.len())
+        async fn handle_ref(&self, _tag: PhantomData<Code>, path: &str) -> Result<String, Error> {
+            tokio::fs::read_to_string(path)
+                .await
+                .raise_and_wrap_error::<io::Error>("cannot read the sensor {path}")
         }
     }
 
@@ -36,30 +24,21 @@ pub mod examples {
 
     delegate_components! {
         App {
-            ErrorTypeProviderComponent: UseType<String>,
-            ErrorRaiserComponent: RaiseFrom,
-            HandlerRefComponent: NonEmptyLength,
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.HandlerRefComponent: ReadSensor,
         }
     }
 
-    check_components! {
-        App {
-            HandlerRefComponent: ((), String),
-        }
+    pub async fn read(path: &str) -> Result<String, anyhow::Error> {
+        App.handle_ref(PhantomData::<()>, path).await
     }
 
-    pub async fn demo() {
-        let request = "GET /".to_owned();
+    #[tokio::test]
+    async fn the_error_has_the_path() {
+        let error = read("/no/such/file").await.unwrap_err();
 
-        assert_eq!(App.handle_ref(PhantomData::<()>, &request).await, Ok(5));
-        assert_eq!(
-            App.handle_ref(PhantomData::<()>, &String::new()).await,
-            Err("empty request".to_owned())
-        );
-    }
-
-    #[test]
-    fn test_demo() {
-        futures::executor::block_on(demo());
+        assert_eq!(error.to_string(), "cannot read the sensor /no/such/file");
     }
 }

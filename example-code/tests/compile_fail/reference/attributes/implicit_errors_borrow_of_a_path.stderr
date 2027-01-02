@@ -1,0 +1,25 @@
+error[E0599]: the method `is_absolute` exists for reference `&File`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/attributes/implicit_errors_borrow_of_a_path.rs:18:10
+   |
+13 | pub struct File {
+   | --------------- doesn't satisfy `<_ as HasField<Symbol<4, Chars<'p', Chars<'a', Chars<'t', Chars<'h', Nil>>>>>>>::Value = Path` or `File: IsAbsolute`
+...
+18 |     file.is_absolute()
+   |          ^^^^^^^^^^^ method cannot be called on `&File` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `<&File as cgp::macro_prelude::HasField<Symbol<4, cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', Nil>>>>>>>::Value = Path`
+      `<File as cgp::macro_prelude::HasField<Symbol<4, cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', Nil>>>>>>>::Value = Path`
+  --> tests/compile_fail/reference/attributes/implicit_errors_borrow_of_a_path.rs:7:1
+   |
+ 7 | #[cgp_fn]
+   | ^^^^^^^^^
+ 8 | pub fn is_absolute(&self, #[implicit] path: &Path) -> bool {
+   |        ^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `IsAbsolute` defines an item `is_absolute`, perhaps you need to implement it
+  --> tests/compile_fail/reference/attributes/implicit_errors_borrow_of_a_path.rs:7:1
+   |
+ 7 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)

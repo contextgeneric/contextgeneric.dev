@@ -1,0 +1,14 @@
+error[E0425]: cannot find type `Output` in this scope
+  --> tests/compile_fail/reference/attributes/use_type_errors_own_associated_type.rs:20:23
+   |
+20 |     fn make(&self) -> Output;
+   |                       ^^^^^^
+   |
+help: you might have meant to use the associated type
+   |
+20 |     fn make(&self) -> Self::Output;
+   |                       ++++++
+help: consider importing this struct
+   |
+ 4 + use std::process::Output;
+   |

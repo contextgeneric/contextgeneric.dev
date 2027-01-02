@@ -1,0 +1,21 @@
+[package]
+name = "cgp-website-example-code-v0-8"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "Compiled counterparts of the site's snippets for projects that use cgp 0.8.0. Not part of the site."
+
+[dependencies]
+# The release that `cgp-serde` 0.3.0 and Hypershell 0.2.0 depend on.
+cgp = { version = "0.8.0", features = ["alloc"] }
+
+[dev-dependencies]
+anyhow = "1.0.104"
+cgp-error-anyhow = "0.8.0"
+cgp-serde = "0.3.0"
+cgp-serde-json = "0.3.0"
+hypershell = "0.2.0"
+serde = { version = "1.0.229", features = ["derive"] }
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
+trybuild = "1.0.125"
+typed-arena = "2.0.2"

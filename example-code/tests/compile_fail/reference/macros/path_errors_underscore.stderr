@@ -1,0 +1,10 @@
+error[E0425]: cannot find type `_app` in this scope
+ --> tests/compile_fail/reference/macros/path_errors_underscore.rs:5:25
+  |
+5 | pub type Route = Path!(@_app);
+  |                         ^^^^ not found in this scope
+  |
+help: you might be missing a type parameter
+  |
+5 | pub type Route<_app> = Path!(@_app);
+  |               ++++++

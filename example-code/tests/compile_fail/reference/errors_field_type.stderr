@@ -1,0 +1,30 @@
+error[E0271]: type mismatch resolving `<App as HasField<Symbol<8, Chars<'d', Chars<'a', Chars<'t', Chars<'a', Chars<'b', Chars<'a', Chars<'s', Chars<'e', Nil>>>>>>>>>>>::Value == Pool<Postgres>`
+  --> tests/compile_fail/reference/errors_field_type.rs:35:9
+   |
+35 |         UserCounterComponent: CountInDatabase,
+   |         ^^^^^^^^^^^^^^^^^^^^ type mismatch resolving `<App as HasField<Symbol<8, Chars<'d', Chars<'a', Chars<'t', Chars<'a', Chars<'b', Chars<'a', Chars<'s', Chars<'e', Nil>>>>>>>>>>>::Value == Pool<Postgres>`
+   |
+note: expected this to be `Pool<Postgres>`
+  --> tests/compile_fail/reference/errors_field_type.rs:28:19
+   |
+28 |     pub database: Pool<Sqlite>,
+   |                   ^^^^^^^^^^^^
+   = note: expected struct `Pool<Postgres>`
+              found struct `Pool<Sqlite>`
+note: required for `CountInDatabase` to implement `IsProviderFor<UserCounterComponent, App>`
+  --> tests/compile_fail/reference/errors_field_type.rs:17:1
+   |
+17 | #[cgp_impl(new CountInDatabase)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+   = note: required for `App` to implement `CanUseComponent<UserCounterComponent>`
+note: required by a bound in `__CanUseApp`
+  --> tests/compile_fail/reference/errors_field_type.rs:31:1
+   |
+31 | / delegate_and_check_components! {
+32 | |     App {
+33 | |         type db_type_provider::Db = Postgres;
+...  |
+37 | | }
+   | |_^ required by this bound in `__CanUseApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

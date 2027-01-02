@@ -1,0 +1,10 @@
+error[E0618]: expected function, found `u8`
+ --> tests/compile_fail/reference/macros/cgp_computer_errors_hidden_name.rs:7:8
+  |
+6 | #[cgp_computer]
+  | --------------- call expression requires function
+7 | pub fn arg_0(value: u8) -> u8 {
+  | -------^^^^^-----------------
+  | |            |
+  | |            `arg_0` has type `u8`
+  | this function of the same name is available here, but it's shadowed by the local binding

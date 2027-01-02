@@ -1,0 +1,5 @@
+error: Multiple `#[check_trait]` attributes found. Expected at most one.
+  --> tests/compile_fail/reference/macros/check_components_errors_attribute_twice.rs:22:5
+   |
+22 |     #[check_trait(CheckPersonAgain)]
+   |     ^

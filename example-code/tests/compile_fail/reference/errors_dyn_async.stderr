@@ -1,0 +1,56 @@
+error[E0038]: the trait `DynFetcher` is not dyn compatible
+  --> tests/compile_fail/reference/errors_dyn_async.rs:12:22
+   |
+12 |     pub fetcher: Box<dyn DynFetcher<App>>,
+   |                      ^^^^^^^^^^^^^^^^^^^ `DynFetcher` is not dyn compatible
+   |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+  --> tests/compile_fail/reference/errors_dyn_async.rs:7:14
+   |
+ 3 | #[cgp_component(Fetcher)]
+   |                 ------- this trait is not dyn compatible...
+...
+ 7 |     async fn fetch(&self, key: &str) -> String;
+   |              ^^^^^ ...because method `fetch` is `async`
+   = help: consider moving `fetch` to another trait
+
+error[E0038]: the trait `DynFetcher` is not dyn compatible
+  --> tests/compile_fail/reference/errors_dyn_async.rs:12:22
+   |
+12 |     pub fetcher: Box<dyn DynFetcher<App>>,
+   |                      ^^^^^^^^^^^^^^^^^^^ `DynFetcher` is not dyn compatible
+   |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+  --> tests/compile_fail/reference/errors_dyn_async.rs:7:14
+   |
+ 3 | #[cgp_component(Fetcher)]
+   |                 ------- this trait is not dyn compatible...
+...
+ 7 |     async fn fetch(&self, key: &str) -> String;
+   |              ^^^^^ ...because method `fetch` is `async`
+   = help: consider moving `fetch` to another trait
+help: you might have meant to use `Self` to refer to the implementing type
+   |
+12 -     pub fetcher: Box<dyn DynFetcher<App>>,
+12 +     pub fetcher: Box<Self>,
+   |
+
+error[E0038]: the trait `DynFetcher` is not dyn compatible
+  --> tests/compile_fail/reference/errors_dyn_async.rs:10:10
+   |
+10 | #[derive(HasField)]
+   |          ^^^^^^^^ `DynFetcher` is not dyn compatible
+   |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+  --> tests/compile_fail/reference/errors_dyn_async.rs:7:14
+   |
+ 3 | #[cgp_component(Fetcher)]
+   |                 ------- this trait is not dyn compatible...
+...
+ 7 |     async fn fetch(&self, key: &str) -> String;
+   |              ^^^^^ ...because method `fetch` is `async`
+   = help: consider moving `fetch` to another trait
+   = note: this error originates in the derive macro `HasField` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,94 @@
+error[E0277]: the trait bound `ComposeHandlers<Altitude, ShowFeet>: Computer<App, (), ()>` is not satisfied
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_producer.rs:37:9
+   |
+37 |         ComputerComponent: ((), ()),
+   |         ^^^^^^^^^^^^^^^^^ the trait `Computer<App, (), ()>` is not implemented for `ComposeHandlers<Altitude, ShowFeet>`
+   |
+help: the trait `Computer<Context, Code, Input>` is conditionally implemented for `ComposeHandlers<ProviderA, ProviderB>`
+  --> $CARGO/cgp-handler-$VERSION/src/providers/compose.rs
+  ::: $CARGO/cgp-handler-$VERSION/src/providers/compose.rs
+   |
+   = note: unsatisfied requirement introduced here: `Altitude: Computer<App, (), ()>`
+   |
+   = note: unsatisfied requirement introduced here: `Altitude: Computer<App, (), ()>`
+   = note: required for `PipeHandlers<Cons<Altitude, Cons<ShowFeet, Nil>>>` to implement `Computer<App, (), ()>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), ())>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), ())>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_producer.rs:35:1
+   |
+35 | / check_components! {
+36 | |     App {
+37 | |         ComputerComponent: ((), ()),
+38 | |     }
+39 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Altitude: IsProviderFor<ComputerComponent, App, ((), ())>` is not satisfied
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_producer.rs:37:9
+   |
+37 |         ComputerComponent: ((), ()),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ComputerComponent, App, ((), ())>` is not implemented for `Altitude`
+      but trait `IsProviderFor<ProducerComponent, App, ((), ())>` is implemented for it
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_producer.rs:9:1
+   |
+ 9 | / impl<Code> Producer<Code> {
+10 | |     type Output = f64;
+11 | |
+12 | |     fn produce(&self, _code: PhantomData<Code>, #[implicit] altitude: f64) -> f64 {
+...  |
+15 | | }
+   | |_^
+   = help: for that trait implementation, expected `ProducerComponent`, found `ComputerComponent`
+   = note: required for `ComposeHandlers<Altitude, ShowFeet>` to implement `IsProviderFor<ComputerComponent, App, ((), ())>`
+   = note: 2 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), ())>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), ())>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_producer.rs:35:1
+   |
+35 | / check_components! {
+36 | |     App {
+37 | |         ComputerComponent: ((), ()),
+38 | |     }
+39 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Altitude: DelegateComponent<ComputerComponent>` is not satisfied
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_producer.rs:37:9
+   |
+37 |         ComputerComponent: ((), ()),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<ComputerComponent>` is not implemented for `Altitude`
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_producer.rs:8:16
+   |
+ 8 | #[cgp_impl(new Altitude)]
+   |                ^^^^^^^^
+   = help: the following other types implement trait `DelegateComponent<Key>`:
+             BuildAndMergeOutputs<Output, Handlers>
+             MatchWithFieldHandlersRef<Provider>
+             MatchWithValueHandlersMut<Provider>
+             MatchWithValueHandlersRef<Provider>
+             PipeMonadic<M, Providers>
+             PromoteProducer<Provider>
+             PromoteTryProducer<Provider>
+   = note: required for `Altitude` to implement `Computer<App, (), ()>`
+   = note: required for `ComposeHandlers<Altitude, ShowFeet>` to implement `IsProviderFor<ComputerComponent, App, ((), ())>`
+   = note: 2 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), ())>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), ())>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/pipe_handlers_errors_producer.rs:35:1
+   |
+35 | / check_components! {
+36 | |     App {
+37 | |         ComputerComponent: ((), ()),
+38 | |     }
+39 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

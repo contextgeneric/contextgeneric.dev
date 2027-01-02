@@ -1,0 +1,5 @@
+error: unsupported attribute: allow
+  --> tests/compile_fail/reference/macros/delegate_components_errors_attribute.rs:27:9
+   |
+27 |         #[allow(unused)]
+   |         ^

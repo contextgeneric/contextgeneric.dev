@@ -217,3 +217,71 @@ pub mod verifying_a_bundle {
         }
     }
 }
+
+/// ## A bundle for a whole path
+pub mod a_bundle_for_a_whole_path {
+    use cgp::prelude::*;
+
+    #[cgp_component(AreaCalculator)]
+    #[prefix(@app.geometry in DefaultNamespace)]
+    pub trait CanCalculateArea {
+        fn area(&self) -> f64;
+    }
+
+    #[cgp_component(PerimeterCalculator)]
+    #[prefix(@app.geometry in DefaultNamespace)]
+    pub trait CanCalculatePerimeter {
+        fn perimeter(&self) -> f64;
+    }
+
+    #[cgp_impl(new RectangleArea)]
+    impl AreaCalculator {
+        fn area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
+            width * height
+        }
+    }
+
+    #[cgp_impl(new RectanglePerimeter)]
+    impl PerimeterCalculator {
+        fn perimeter(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
+            2.0 * (width + height)
+        }
+    }
+
+    delegate_components! {
+        new GeometryComponents {
+            AreaCalculatorComponent: RectangleArea,
+            PerimeterCalculatorComponent: RectanglePerimeter,
+        }
+    }
+
+    #[derive(HasField)]
+    pub struct Picture {
+        pub width: f64,
+        pub height: f64,
+    }
+
+    delegate_components! {
+        Picture {
+            namespace DefaultNamespace;
+
+            @app.geometry: GeometryComponents,
+        }
+    }
+
+    check_components! {
+        Picture {
+            [AreaCalculatorComponent, PerimeterCalculatorComponent],
+        }
+    }
+
+    #[test]
+    fn one_entry_serves_both_components() {
+        let picture = Picture {
+            width: 2.0,
+            height: 3.0,
+        };
+        assert_eq!(picture.area(), 6.0);
+        assert_eq!(picture.perimeter(), 10.0);
+    }
+}

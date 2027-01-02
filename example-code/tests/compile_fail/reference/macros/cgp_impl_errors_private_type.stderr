@@ -1,0 +1,21 @@
+error[E0446]: private type `Row` in public interface
+  --> tests/compile_fail/reference/macros/cgp_impl_errors_private_type.rs:17:5
+   |
+ 6 | struct Row;
+   | ---------- `Row` declared as private
+...
+17 |     type Row = Row;
+   |     ^^^^^^^^ can't leak private type
+
+warning: type `Row` is more private than the item `<ReadEmptyRow as RowReader<__Context__>>::read_row`
+  --> tests/compile_fail/reference/macros/cgp_impl_errors_private_type.rs:19:5
+   |
+19 |     fn read_row(&self) -> Row {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^ associated function `<ReadEmptyRow as RowReader<__Context__>>::read_row` is reachable at visibility `pub`
+   |
+note: but type `Row` is only usable at visibility `pub(crate)`
+  --> tests/compile_fail/reference/macros/cgp_impl_errors_private_type.rs:6:1
+   |
+ 6 | struct Row;
+   | ^^^^^^^^^^
+   = note: `#[warn(private_interfaces)]` on by default

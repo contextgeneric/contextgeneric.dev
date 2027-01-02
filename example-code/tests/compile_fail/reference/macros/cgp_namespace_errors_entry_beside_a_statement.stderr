@@ -1,0 +1,10 @@
+error[E0119]: conflicting implementations of trait `AppNamespace<_>` for type `bool`
+  --> tests/compile_fail/reference/macros/cgp_namespace_errors_entry_beside_a_statement.rs:44:9
+   |
+42 |         namespace DefaultShowers;
+   |                   -------------- first implementation here
+43 |
+44 |         bool: ShowWithDebug,
+   |         ^^^^ conflicting implementation for `bool`
+   |
+   = note: downstream crates may implement trait `DefaultShowers<_>` for type `bool`

@@ -1,0 +1,16 @@
+error[E0599]: no associated function or constant named `area` found for type parameter `InnerCalculator` in the current scope
+  --> tests/compile_fail/reference/errors_inner_provider_not_imported.rs:11:26
+   |
+ 9 | impl<InnerCalculator> AreaCalculator {
+   |      --------------- associated function or constant `area` not found for this type parameter
+10 |     fn area(&self, #[implicit] scale_factor: f64) -> f64 {
+11 |         InnerCalculator::area(self) * scale_factor * scale_factor
+   |                          ^^^^ associated function or constant cannot be called on `InnerCalculator` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `area`, perhaps you need to restrict type parameter `InnerCalculator` with one of them:
+   |
+ 9 | impl<InnerCalculator: AreaCalculator</* __Context__ */>> AreaCalculator {
+   |                     +++++++++++++++++++++++++++++++++++
+ 9 | impl<InnerCalculator: CanCalculateArea> AreaCalculator {
+   |                     ++++++++++++++++++

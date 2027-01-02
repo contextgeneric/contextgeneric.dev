@@ -1,0 +1,5 @@
+error: expect non-empty tuple list of identifiers in use_delegate_spec
+ --> tests/compile_fail/reference/attributes/derive_delegate_errors_empty_tuple.rs:8:32
+  |
+8 | #[derive_delegate(UseDelegate<()>)]
+  |                                ^

@@ -1,0 +1,5 @@
+error: expected one of: `for`, parentheses, `fn`, `unsafe`, `extern`, identifier, `::`, `<`, `dyn`, square brackets, `*`, `&`, `!`, `impl`, `_`, lifetime
+  --> tests/compile_fail/reference/abstract_types_rules_statement_after_an_entry.rs:27:9
+   |
+27 |         type scalar_type_provider::Scalar = f64;
+   |         ^^^^

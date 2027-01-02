@@ -1,0 +1,5 @@
+error: Computer functions cannot return `impl Trait`
+ --> tests/compile_fail/reference/macros/cgp_computer_errors_impl_trait_output.rs:6:27
+  |
+6 | pub fn same(value: u8) -> impl Copy {
+  |                           ^^^^^^^^^

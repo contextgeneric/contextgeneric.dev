@@ -1,0 +1,10 @@
+error[E0425]: cannot find type `GreeterComponent` in this scope
+  --> tests/compile_fail/reference/errors_header_without_key.rs:16:10
+   |
+16 |     impl Greeter {
+   |          ^^^^^^^ not found in this scope
+   |
+help: consider importing this struct
+   |
+11 +     use crate::components::GreeterComponent;
+   |

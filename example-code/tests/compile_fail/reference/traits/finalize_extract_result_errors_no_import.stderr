@@ -1,0 +1,17 @@
+error[E0599]: no method named `finalize_extract_result` found for enum `Result<T, E>` in the current scope
+  --> tests/compile_fail/reference/traits/finalize_extract_result_errors_no_import.rs:20:18
+   |
+18 |             let feet = rest
+19 |                 .extract_field(PhantomData::<Symbol!("Feet")>)
+20 |                 .finalize_extract_result();
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^ method not found in `Result<f64, __PartialLength<IsVoid, IsVoid>>`
+   |
+  --> $CARGO/cgp-field-$VERSION/src/traits/extract_field.rs
+   |
+   = note: the method is available for `Result<f64, __PartialLength<IsVoid, IsVoid>>` here
+   |
+   = help: items from traits can only be used if the trait is in scope
+help: trait `FinalizeExtractResult` which provides `finalize_extract_result` is implemented but not in scope; perhaps you want to import it
+   |
+ 4 + use cgp::cgp_core::cgp_field::traits::FinalizeExtractResult;
+   |

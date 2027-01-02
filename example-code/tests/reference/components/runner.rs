@@ -1,92 +1,100 @@
-//! Code from `docs/reference/components/runner.md` — `CanRun`.
+//! Code from `docs/reference/handlers/components/runner.md` — *`CanRun`*.
 //!
-//! Pins the `SpawnAndRun` provider from the page's Examples, together with the cast the page names but
-//! does not show in full: a base `RunWithFooBar` runner, the Usage section's `open` table routing two
-//! tasks, a `SendRunner` proxy on the concrete context, and a `dummy_spawn` standing in for
-//! `tokio::spawn`. It
-//! follows the library's own async-and-send spawn test. The elided `RunWithFooBar` body is a trivial
-//! success here.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/components/`.
 
-/// ## Examples
-pub mod examples {
-    use core::convert::Infallible;
-    use core::future::Future;
+/// The example at the top of the page.
+pub mod example {
+    use std::io;
 
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::extra::run::{
-        CanRun, CanSendRun, Runner, RunnerComponent, SendRunner, SendRunnerComponent,
-    };
+    use cgp::extra::run::{CanRun, Runner, RunnerComponent};
     use cgp::prelude::*;
-    use futures::executor::block_on;
+    use cgp_error_anyhow::UseAnyhowError;
 
-    // Stands in for `tokio::spawn`: it demands the future be `Send + 'static`.
-    fn dummy_spawn<F>(_future: F)
-    where
-        F: Future + Send + 'static,
-        F::Output: Send + 'static,
-    {
-    }
+    pub struct CleanCache;
 
-    #[cgp_impl(new RunWithFooBar)]
-    #[use_type(HasErrorType.Error)]
+    #[cgp_impl(new RemoveCacheDir)]
+    #[handle_error]
     impl<Code> Runner<Code> {
-        async fn run(&self, _code: PhantomData<Code>) -> Result<(), Error> {
-            // The page's `RunWithFooBar` fetches and acts; its body is elided there, so a trivial
-            // success stands in.
-            Ok(())
+        async fn run(
+            &self,
+            _code: PhantomData<Code>,
+            #[implicit] cache_dir: &str,
+        ) -> Result<(), Error> {
+            tokio::fs::remove_dir_all(cache_dir)
+                .await
+                .raise_and_wrap_error::<io::Error>("cannot remove {cache_dir}")
         }
     }
 
-    #[cgp_impl(new SpawnAndRun<InCode>: RunnerComponent)]
-    #[use_type(HasErrorType.Error)]
-    impl<Code, InCode> Runner<Code>
-    where
-        Self: 'static + Send + Clone + CanSendRun<InCode>,
-    {
-        async fn run(&self, _code: PhantomData<Code>) -> Result<(), Error> {
-            let context = self.clone();
-
-            dummy_spawn(async move {
-                let _ = context.send_run(PhantomData).await;
-            });
-
-            Ok(())
-        }
+    #[derive(Clone, HasField)]
+    pub struct App {
+        pub cache_dir: String,
     }
-
-    #[derive(Clone)]
-    pub struct App;
-
-    pub struct ActionA;
-    pub struct ActionB;
 
     delegate_components! {
         App {
-            open RunnerComponent;
+            namespace DefaultNamespace;
 
-            ErrorTypeProviderComponent: UseType<Infallible>,
-            @RunnerComponent.ActionA: RunWithFooBar,
-            @RunnerComponent.ActionB: SpawnAndRun<ActionA>,
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.run.RunnerComponent.CleanCache: RemoveCacheDir,
         }
     }
 
-    // The `Send` variant is a proxy on the concrete context, forwarding to its own `run`.
-    #[cgp_provider]
-    impl SendRunner<App, ActionA> for App {
-        async fn send_run(context: &App, code: PhantomData<ActionA>) -> Result<(), Infallible> {
-            context.run(code).await
+    pub async fn clean(app: &App) -> Result<(), anyhow::Error> {
+        app.run(PhantomData::<CleanCache>).await
+    }
+
+    #[tokio::test]
+    async fn the_directory_is_removed() {
+        let dir = std::env::temp_dir().join("cgp-website-runner");
+        std::fs::create_dir_all(&dir).unwrap();
+        let app = App {
+            cache_dir: dir.to_str().unwrap().to_owned(),
+        };
+
+        clean(&app).await.unwrap();
+
+        assert!(!dir.exists());
+        assert!(
+            clean(&app)
+                .await
+                .unwrap_err()
+                .to_string()
+                .starts_with("cannot remove")
+        );
+    }
+}
+
+/// ## Forms: a context without the namespace.
+pub mod forms {
+    use cgp::core::error::error_type_provider;
+    use cgp::extra::run::{Runner, RunnerComponent};
+    use cgp::prelude::*;
+
+    use super::example::CleanCache;
+
+    #[cgp_impl(new DoNothing)]
+    #[use_type(HasErrorType.Error)]
+    impl<Code> Runner<Code> {
+        async fn run(&self, _code: PhantomData<Code>) -> Result<(), Error> {
+            Ok(())
+        }
+    }
+
+    pub struct Plain;
+
+    delegate_components! {
+        Plain {
+            open RunnerComponent;
+            type error_type_provider::Error = anyhow::Error;
+
+            @RunnerComponent.CleanCache: DoNothing,
         }
     }
 
     check_components! {
-        App {
-            RunnerComponent: [ActionA, ActionB],
+        Plain {
+            RunnerComponent: CleanCache,
         }
-    }
-
-    #[test]
-    fn spawns_and_runs_a_task() {
-        let app = App;
-        block_on(app.run(PhantomData::<ActionB>)).unwrap();
     }
 }

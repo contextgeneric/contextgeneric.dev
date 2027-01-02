@@ -1,0 +1,34 @@
+error[E0277]: the trait bound `cgp::prelude::UseDelegate<ShowTable>: IsProviderFor<ShowerComponent, App, u8>` is not satisfied
+  --> tests/compile_fail/reference/providers/use_delegate_errors_without_the_attribute.rs:27:9
+   |
+27 |         ShowerComponent: u8,
+   |         ^^^^^^^^^^^^^^^ the trait `IsProviderFor<ShowerComponent, App, u8>` is not implemented for `cgp::prelude::UseDelegate<ShowTable>`
+   |
+   = help: `cgp::prelude::UseDelegate<__Components__>` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+             IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+             IsProviderFor<ErrorWrapperComponent, __Context__, Detail>
+             IsProviderFor<ErrorWrapperWithContextComponent, __Context__, Detail>
+             IsProviderFor<HandlerComponent, __Context__, (Code, Input)>
+             IsProviderFor<HandlerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<ProducerComponent, __Context__, Code>
+             IsProviderFor<RunnerComponent, __Context__, Code>
+             IsProviderFor<SendRunnerComponent, __Context__, Code>
+             IsProviderFor<TryComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<TryComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<TypeProviderComponent, __Context__, Tag>
+   = note: required for `App` to implement `CanUseComponent<ShowerComponent, u8>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/use_delegate_errors_without_the_attribute.rs:25:1
+   |
+25 | / check_components! {
+26 | |     App {
+27 | |         ShowerComponent: u8,
+28 | |     }
+29 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

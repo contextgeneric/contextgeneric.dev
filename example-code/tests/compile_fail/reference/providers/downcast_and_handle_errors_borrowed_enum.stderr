@@ -1,0 +1,152 @@
+error[E0277]: the trait bound `MatchWithHandlersRef<Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<DowncastAndHandle<Alarm, ShowAlarm>, Nil>>>: Computer<App, (), &'a Message>` is not satisfied
+  --> tests/compile_fail/reference/providers/downcast_and_handle_errors_borrowed_enum.rs:52:9
+   |
+52 |         ComputerComponent: <'a> ((), &'a Message),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `Computer<App, (), &'a Message>` is not implemented for `MatchWithHandlersRef<Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<DowncastAndHandle<Alarm, ShowAlarm>, Nil>>>`
+help: the trait `Computer<Context, Code, &Input>` is conditionally implemented for `MatchWithHandlersRef<Handlers>`
+  --> $CARGO/cgp-dispatch-$VERSION/src/providers/with_handlers/match_with_handlers_ref.rs
+  ::: $CARGO/cgp-dispatch-$VERSION/src/providers/with_handlers/match_with_handlers_ref.rs
+   |
+   = note: unsatisfied requirement introduced here: `<PipeMonadic<OrElseMonadic, Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<DowncastAndHandle<Alarm, ShowAlarm>, Nil>>> as Computer<App, (), <Message as HasExtractorRef>::ExtractorRef<'_>>>::Output == Result<_, _>`
+   |
+   = note: unsatisfied requirement introduced here: `<PipeMonadic<OrElseMonadic, Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<DowncastAndHandle<Alarm, ShowAlarm>, Nil>>> as Computer<App, (), <Message as HasExtractorRef>::ExtractorRef<'_>>>::Output == Result<_, _>`
+   |
+   = note: unsatisfied requirement introduced here: `<PipeMonadic<OrElseMonadic, Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<DowncastAndHandle<Alarm, ShowAlarm>, Nil>>> as Computer<App, (), <Message as HasExtractorRef>::ExtractorRef<'_>>>::Output == Result<_, _>`
+   |
+   = note: unsatisfied requirement introduced here: `<PipeMonadic<OrElseMonadic, Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<DowncastAndHandle<Alarm, ShowAlarm>, Nil>>> as Computer<App, (), <Message as HasExtractorRef>::ExtractorRef<'_>>>::Output == Result<_, _>`
+   |
+   = note: unsatisfied requirement introduced here: `<PipeMonadic<OrElseMonadic, Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<DowncastAndHandle<Alarm, ShowAlarm>, Nil>>> as Computer<App, (), <Message as HasExtractorRef>::ExtractorRef<'_>>>::Output == Result<_, _>`
+   |
+   = note: unsatisfied requirement introduced here: `<PipeMonadic<OrElseMonadic, Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<DowncastAndHandle<Alarm, ShowAlarm>, Nil>>> as Computer<App, (), <Message as HasExtractorRef>::ExtractorRef<'_>>>::Output == Result<_, _>`
+   = note: required for `RedirectLookup<App, PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<cgp::macro_prelude::Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), &'a Message)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), &'a Message)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/downcast_and_handle_errors_borrowed_enum.rs:50:1
+   |
+50 | / check_components! {
+51 | |     App {
+52 | |         ComputerComponent: <'a> ((), &'a Message),
+53 | |     }
+54 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `OrElse<IdentMonadic, DowncastAndHandle<Alarm, ShowAlarm>>: Computer<App, (), Result<String, __PartialRefMessage<'a, IsRef, IsVoid, IsPresent, IsPresent>>>` is not satisfied
+  --> tests/compile_fail/reference/providers/downcast_and_handle_errors_borrowed_enum.rs:52:9
+   |
+52 |         ComputerComponent: <'a> ((), &'a Message),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `Computer<App, (), Result<String, __PartialRefMessage<'a, IsRef, IsVoid, IsPresent, IsPresent>>>` is not implemented for `OrElse<IdentMonadic, DowncastAndHandle<Alarm, ShowAlarm>>`
+help: the trait `Computer<Context, Code, Result<T, E1>>` is conditionally implemented for `OrElse<M, Cont>`
+  --> $CARGO/cgp-monad-$VERSION/src/monadic/or_else.rs
+  ::: $CARGO/cgp-monad-$VERSION/src/monadic/or_else.rs
+   |
+   = note: unsatisfied requirement introduced here: `DowncastAndHandle<Alarm, ShowAlarm>: Computer<App, (), __PartialRefMessage<'a, IsRef, IsVoid, IsPresent, IsPresent>>`
+   = note: required for `ComposeHandlers<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, OrElse<IdentMonadic, DowncastAndHandle<Alarm, ShowAlarm>>>` to implement `Computer<App, (), __PartialRefMessage<'a, IsRef, IsPresent, IsPresent, IsPresent>>`
+   = note: 1 redundant requirement hidden
+   = note: required for `PipeMonadic<OrElseMonadic, Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<DowncastAndHandle<Alarm, ShowAlarm>, Nil>>>` to implement `Computer<App, (), __PartialRefMessage<'a, IsRef, IsPresent, IsPresent, IsPresent>>`
+   = note: required for `MatchWithHandlersRef<Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<DowncastAndHandle<Alarm, ShowAlarm>, Nil>>>` to implement `IsProviderFor<ComputerComponent, App, ((), &'a Message)>`
+   = note: 1 redundant requirement hidden
+   = note: required for `RedirectLookup<App, PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<cgp::macro_prelude::Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), &'a Message)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), &'a Message)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/downcast_and_handle_errors_borrowed_enum.rs:50:1
+   |
+50 | / check_components! {
+51 | |     App {
+52 | |         ComputerComponent: <'a> ((), &'a Message),
+53 | |     }
+54 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `DowncastAndHandle<Alarm, ShowAlarm>: Computer<App, (), __PartialRefMessage<'a, IsRef, IsVoid, IsPresent, IsPresent>>` is not satisfied
+  --> tests/compile_fail/reference/providers/downcast_and_handle_errors_borrowed_enum.rs:52:9
+   |
+52 |         ComputerComponent: <'a> ((), &'a Message),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `Computer<App, (), __PartialRefMessage<'a, IsRef, IsVoid, IsPresent, IsPresent>>` is not implemented for `DowncastAndHandle<Alarm, ShowAlarm>`
+help: the trait `Computer<Context, Code, Input>` is conditionally implemented for `DowncastAndHandle<Inner, Provider>`
+  --> $CARGO/cgp-dispatch-$VERSION/src/providers/field_matchers/extract_handle.rs
+  ::: $CARGO/cgp-dispatch-$VERSION/src/providers/field_matchers/extract_handle.rs
+   |
+   = note: unsatisfied requirement introduced here: `<__PartialRefMessage<'a, IsRef, IsVoid, IsPresent, IsPresent> as CanDowncastFields<Alarm>>::Remainder == _`
+   |
+   = note: unsatisfied requirement introduced here: `<__PartialRefMessage<'a, IsRef, IsVoid, IsPresent, IsPresent> as CanDowncastFields<Alarm>>::Remainder == _`
+   = note: required for `OrElse<IdentMonadic, DowncastAndHandle<Alarm, ShowAlarm>>` to implement `Computer<App, (), Result<String, __PartialRefMessage<'a, IsRef, IsVoid, IsPresent, IsPresent>>>`
+   = note: required for `MatchWithHandlersRef<Cons<ExtractFieldAndHandle<cgp::macro_prelude::Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<DowncastAndHandle<Alarm, ShowAlarm>, Nil>>>` to implement `IsProviderFor<ComputerComponent, App, ((), &'a Message)>`
+   = note: 1 redundant requirement hidden
+   = note: required for `RedirectLookup<App, PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<cgp::macro_prelude::Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), &'a Message)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), &'a Message)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/downcast_and_handle_errors_borrowed_enum.rs:50:1
+   |
+50 | / check_components! {
+51 | |     App {
+52 | |         ComputerComponent: <'a> ((), &'a Message),
+53 | |     }
+54 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0271]: type mismatch resolving `<__PartialRefMessage<'a, IsRef, IsVoid, IsPresent, IsPresent> as ExtractField<Symbol<5, Chars<'S', Chars<'t', Chars<'o', Chars<'r', Chars<'m', Nil>>>>>>>>::Value == String`
+  --> tests/compile_fail/reference/providers/downcast_and_handle_errors_borrowed_enum.rs:52:9
+   |
+52 |         ComputerComponent: <'a> ((), &'a Message),
+   |         ^^^^^^^^^^^^^^^^^ type mismatch resolving `<__PartialRefMessage<'a, IsRef, IsVoid, IsPresent, IsPresent> as ExtractField<Symbol<5, Chars<'S', Chars<'t', Chars<'o', Chars<'r', Chars<'m', Nil>>>>>>>>::Value == String`
+   |
+note: expected this to be `String`
+  --> tests/compile_fail/reference/providers/downcast_and_handle_errors_borrowed_enum.rs:11:10
+   |
+11 | #[derive(CgpData)]
+   |          ^^^^^^^
+   = note: required for `Either<cgp::macro_prelude::Field<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'S', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'m', Nil>>>>>>, String>, Either<cgp::macro_prelude::Field<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'F', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'t', Nil>>>>>>, Nil>, Void>>` to implement `cgp::cgp_core::cgp_field::impls::cast::FieldsExtractor<__PartialRefMessage<'a, IsRef, IsVoid, IsPresent, IsPresent>, Alarm>`
+   = note: required for `__PartialRefMessage<'a, IsRef, IsVoid, IsPresent, IsPresent>` to implement `CanDowncastFields<Alarm>`
+   = note: required for `DowncastAndHandle<Alarm, ShowAlarm>` to implement `IsProviderFor<ComputerComponent, App, ((), __PartialRefMessage<'a, IsRef, IsVoid, IsPresent, IsPresent>)>`
+   = note: 5 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<cgp::macro_prelude::Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), &'a Message)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), &'a Message)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/downcast_and_handle_errors_borrowed_enum.rs:50:1
+   |
+50 | / check_components! {
+51 | |     App {
+52 | |         ComputerComponent: <'a> ((), &'a Message),
+53 | |     }
+54 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the derive macro `CgpData` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0271]: type mismatch resolving `<__PartialRefMessage<'a, IsRef, IsVoid, IsVoid, IsPresent> as ExtractField<Symbol<5, Chars<'F', Chars<'r', Chars<'o', Chars<'s', Chars<'t', Nil>>>>>>>>::Value == Nil`
+  --> tests/compile_fail/reference/providers/downcast_and_handle_errors_borrowed_enum.rs:52:9
+   |
+52 |         ComputerComponent: <'a> ((), &'a Message),
+   |         ^^^^^^^^^^^^^^^^^ type mismatch resolving `<__PartialRefMessage<'a, IsRef, IsVoid, IsVoid, IsPresent> as ExtractField<Symbol<5, Chars<'F', Chars<'r', Chars<'o', Chars<'s', Chars<'t', Nil>>>>>>>>::Value == Nil`
+   |
+note: expected this to be `Nil`
+  --> tests/compile_fail/reference/providers/downcast_and_handle_errors_borrowed_enum.rs:11:10
+   |
+11 | #[derive(CgpData)]
+   |          ^^^^^^^
+   = note: required for `Either<cgp::macro_prelude::Field<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'F', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'t', Nil>>>>>>, Nil>, Void>` to implement `cgp::cgp_core::cgp_field::impls::cast::FieldsExtractor<__PartialRefMessage<'a, IsRef, IsVoid, IsVoid, IsPresent>, Alarm>`
+   = note: 1 redundant requirement hidden
+   = note: required for `Either<cgp::macro_prelude::Field<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'S', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'m', Nil>>>>>>, String>, Either<cgp::macro_prelude::Field<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'F', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'t', Nil>>>>>>, Nil>, Void>>` to implement `cgp::cgp_core::cgp_field::impls::cast::FieldsExtractor<__PartialRefMessage<'a, IsRef, IsVoid, IsPresent, IsPresent>, Alarm>`
+   = note: required for `__PartialRefMessage<'a, IsRef, IsVoid, IsPresent, IsPresent>` to implement `CanDowncastFields<Alarm>`
+   = note: required for `DowncastAndHandle<Alarm, ShowAlarm>` to implement `IsProviderFor<ComputerComponent, App, ((), __PartialRefMessage<'a, IsRef, IsVoid, IsPresent, IsPresent>)>`
+   = note: 5 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<cgp::macro_prelude::Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), &'a Message)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), &'a Message)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/downcast_and_handle_errors_borrowed_enum.rs:50:1
+   |
+50 | / check_components! {
+51 | |     App {
+52 | |         ComputerComponent: <'a> ((), &'a Message),
+53 | |     }
+54 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the derive macro `CgpData` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

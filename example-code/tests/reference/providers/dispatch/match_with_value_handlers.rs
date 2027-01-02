@@ -1,279 +1,155 @@
-//! Code from `docs/reference/providers/dispatch/match_with_value_handlers.md` — `MatchWithValueHandlers`.
+//! Code from `docs/reference/handlers/dispatch/match_with_value_handlers.md` — *`MatchWithValueHandlers`*.
 //!
-//! Pins the Examples program, wired by input type with `open`, and the borrowed form from Usage,
-//! which answers both `compute` over `&Shape` and `compute_ref` over `Shape`. A struct input and a
-//! fallible slot on the borrowed form are trybuild fixtures.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Usage
-///
-/// `MatchWithValueHandlersRef` answers `ComputerComponent` over a borrowed enum with a provider over
-/// borrowed payloads, and `ComputerRefComponent` with a `ComputerRef` provider over the payloads.
-pub mod usage {
-    use cgp::extra::dispatch::MatchWithValueHandlersRef;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::ComputerRefComponent;
-    use cgp::extra::handler::{CanCompute, CanComputeRef, ComputerRef};
+/// The example at the top of the page.
+pub mod example {
+    use core::fmt::Display;
+
+    use cgp::extra::dispatch::MatchWithValueHandlers;
+    use cgp::extra::handler::{CanCompute, ComputerComponent};
     use cgp::prelude::*;
 
-    pub struct Circle {
-        pub radius: f64,
-    }
-
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-    }
-
     #[derive(CgpData)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
+    pub enum Reading {
+        Temperature(f64),
+        DewPoint(f64),
+        Humidity(u8),
     }
 
-    #[cgp_new_provider]
-    impl<'a, Context, Code> Computer<Context, Code, &'a Circle> for ComputeAreaOfRef {
-        type Output = f64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, circle: &'a Circle) -> f64 {
-            core::f64::consts::PI * circle.radius * circle.radius
-        }
-    }
-
-    #[cgp_provider]
-    impl<'a, Context, Code> Computer<Context, Code, &'a Rectangle> for ComputeAreaOfRef {
-        type Output = f64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, rectangle: &'a Rectangle) -> f64 {
-            rectangle.width * rectangle.height
-        }
-    }
-
-    #[cgp_new_provider]
-    impl<Context, Code> ComputerRef<Context, Code, Circle> for ComputeAreaByRef {
-        type Output = f64;
-
-        fn compute_ref(_context: &Context, _code: PhantomData<Code>, circle: &Circle) -> f64 {
-            core::f64::consts::PI * circle.radius * circle.radius
-        }
-    }
-
-    #[cgp_provider]
-    impl<Context, Code> ComputerRef<Context, Code, Rectangle> for ComputeAreaByRef {
-        type Output = f64;
-
-        fn compute_ref(_context: &Context, _code: PhantomData<Code>, rectangle: &Rectangle) -> f64 {
-            rectangle.width * rectangle.height
-        }
+    #[cgp_computer]
+    pub fn show<Value: Display>(value: Value) -> String {
+        value.to_string()
     }
 
     pub struct App;
 
     delegate_components! {
         App {
-            ComputerComponent: MatchWithValueHandlersRef<ComputeAreaOfRef>,
-            ComputerRefComponent: MatchWithValueHandlersRef<ComputeAreaByRef>,
-        }
-    }
+            namespace DefaultNamespace;
 
-    check_components! {
-        App {
-            ComputerComponent: <'a> ((), &'a Shape),
-            ComputerRefComponent: ((), Shape),
+            @cgp.extra.handler.ComputerComponent: MatchWithValueHandlers<Show>,
         }
     }
 
     #[test]
-    fn one_matcher_serves_both_borrowed_interfaces() {
-        let code = PhantomData::<()>;
-        let shape = Shape::Rectangle(Rectangle {
-            width: 3.0,
-            height: 4.0,
-        });
-
-        assert_eq!(App.compute(code, &shape), 12.0);
-        assert_eq!(App.compute_ref(code, &shape), 12.0);
+    fn the_payload_is_shown() {
+        assert_eq!(App.compute(PhantomData::<()>, Reading::Humidity(40)), "40");
     }
 }
 
-/// ## Usage: a named provider and the mutable form
-///
-/// A named provider needs no per-type entries, and `MatchWithValueHandlersMut` hands each payload
-/// to a provider over `&mut` payloads, which can change the value in place.
-pub mod usage_named_and_mut {
+/// ## Forms: without a provider, the payload goes back to the context.
+pub mod forms {
     use cgp::extra::dispatch::MatchWithValueHandlers;
+    use cgp::extra::handler::{CanCompute, ComputerComponent};
+    use cgp::prelude::*;
+
+    use super::super::match_with_handlers::example::{Reading, ShowHumidity, ShowTemperature};
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent.<Code> Code.f64: ShowTemperature,
+            @cgp.extra.handler.ComputerComponent.<Code> Code.u8: ShowHumidity,
+            @cgp.extra.handler.ComputerComponent.<Code> Code.Reading: MatchWithValueHandlers,
+        }
+    }
+
+    #[test]
+    fn the_table_chooses() {
+        assert_eq!(
+            App.compute(PhantomData::<()>, Reading::DewPoint(11.5)),
+            "11.5°"
+        );
+    }
+}
+
+/// ### A reference as the input.
+pub mod a_reference_as_the_input {
+    use cgp::prelude::*;
+
+    use super::example::Reading;
+
+    use core::ops::AddAssign;
+
     use cgp::extra::dispatch::MatchWithValueHandlersMut;
-    use cgp::extra::handler::CanCompute;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::prelude::*;
+    use cgp::extra::handler::{CanCompute, ComputerComponent};
 
-    pub struct Circle {
-        pub radius: f64,
+    #[cgp_computer]
+    pub fn double<Value: AddAssign + Copy>(value: &mut Value) {
+        let copy = *value;
+        *value += copy;
     }
 
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-    }
-
-    #[derive(CgpData)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
-    }
-
-    #[cgp_new_provider]
-    impl<Context, Code> Computer<Context, Code, Circle> for ComputeArea {
-        type Output = f64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, circle: Circle) -> f64 {
-            core::f64::consts::PI * circle.radius * circle.radius
-        }
-    }
-
-    #[cgp_provider]
-    impl<Context, Code> Computer<Context, Code, Rectangle> for ComputeArea {
-        type Output = f64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, rectangle: Rectangle) -> f64 {
-            rectangle.width * rectangle.height
-        }
-    }
-
-    #[cgp_new_provider]
-    impl<'a, Context, Code> Computer<Context, Code, &'a mut Circle> for DoubleSize {
-        type Output = ();
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, circle: &'a mut Circle) {
-            circle.radius *= 2.0;
-        }
-    }
-
-    #[cgp_provider]
-    impl<'a, Context, Code> Computer<Context, Code, &'a mut Rectangle> for DoubleSize {
-        type Output = ();
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, rectangle: &'a mut Rectangle) {
-            rectangle.width *= 2.0;
-            rectangle.height *= 2.0;
-        }
-    }
-
-    pub struct Named;
+    pub struct Doubler;
 
     delegate_components! {
-        Named {
-            ComputerComponent: MatchWithValueHandlers<ComputeArea>,
+        Doubler {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent: MatchWithValueHandlersMut<Double>,
         }
     }
 
-    check_components! {
-        Named {
-            ComputerComponent: ((), Shape),
-        }
-    }
-
-    pub struct Mutating;
-
-    delegate_components! {
-        Mutating {
-            ComputerComponent: MatchWithValueHandlersMut<DoubleSize>,
-        }
-    }
-
-    check_components! {
-        Mutating {
-            ComputerComponent: <'a> ((), &'a mut Shape),
-        }
+    pub fn double_reading(reading: &mut Reading) {
+        Doubler.compute(PhantomData::<()>, reading)
     }
 
     #[test]
-    fn the_named_and_mutable_forms_match_each_variant() {
-        let code = PhantomData::<()>;
-        let mut shape = Shape::Rectangle(Rectangle {
-            width: 3.0,
-            height: 4.0,
-        });
+    fn the_payload_changes_in_its_place() {
+        let mut reading = Reading::Humidity(20);
 
-        Mutating.compute(code, &mut shape);
-        assert_eq!(Named.compute(code, shape), 48.0);
+        double_reading(&mut reading);
+
+        assert!(matches!(reading, Reading::Humidity(40)));
     }
 }
 
-/// ## Examples
-pub mod examples {
-    use cgp::extra::dispatch::MatchWithValueHandlers;
-    use cgp::extra::handler::CanCompute;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
+/// ### A reference as the input: the shared one, and an enum that borrows.
+pub mod a_shared_reference {
+    use cgp::extra::dispatch::MatchWithValueHandlersRef;
+    use cgp::extra::handler::{
+        AsyncComputerComponent, AsyncComputerRefComponent, CanCompute, ComputerComponent,
+        ComputerRefComponent,
+    };
     use cgp::prelude::*;
 
-    pub struct Circle {
-        pub radius: f64,
-    }
-
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-    }
+    use super::example::{Reading, Show};
 
     #[derive(CgpData)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
-    }
-
-    #[cgp_new_provider]
-    impl<Context, Code> Computer<Context, Code, Circle> for ComputeArea {
-        type Output = f64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, circle: Circle) -> f64 {
-            core::f64::consts::PI * circle.radius * circle.radius
-        }
-    }
-
-    #[cgp_provider]
-    impl<Context, Code> Computer<Context, Code, Rectangle> for ComputeArea {
-        type Output = f64;
-
-        fn compute(_context: &Context, _code: PhantomData<Code>, rectangle: Rectangle) -> f64 {
-            rectangle.width * rectangle.height
-        }
+    pub enum Token<'a> {
+        Word(&'a str),
     }
 
     pub struct App;
 
     delegate_components! {
         App {
-            open ComputerComponent;
+            namespace DefaultNamespace;
 
-            @ComputerComponent.<Code> Code.[Circle, Rectangle]: ComputeArea,
-            @ComputerComponent.<Code> Code.Shape: MatchWithValueHandlers,
+            @cgp.extra.handler.ComputerComponent: MatchWithValueHandlersRef<Show>,
+            @cgp.extra.handler.AsyncComputerComponent: MatchWithValueHandlersRef<Show>,
+            @cgp.extra.handler.ComputerRefComponent: MatchWithValueHandlersRef<Show>,
+            @cgp.extra.handler.AsyncComputerRefComponent: MatchWithValueHandlersRef<Show>,
         }
     }
 
     check_components! {
         App {
-            ComputerComponent: [((), Circle), ((), Rectangle), ((), Shape)],
+            [ComputerComponent, AsyncComputerComponent]: <'a> ((), &'a Reading),
+            [ComputerRefComponent, AsyncComputerRefComponent]: ((), Reading),
         }
     }
 
-    pub fn demo() {
-        let code = PhantomData::<()>;
-
-        let rectangle = Shape::Rectangle(Rectangle {
-            width: 3.0,
-            height: 4.0,
-        });
-        assert_eq!(App.compute(code, rectangle), 12.0);
-
-        let circle = App.compute(code, Shape::Circle(Circle { radius: 1.0 }));
-        assert!((circle - core::f64::consts::PI).abs() < 1e-9);
+    pub fn show_word(text: &str) -> String {
+        App.compute(PhantomData::<()>, &Token::Word(text))
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_word_can_be_short_lived() {
+        assert_eq!(show_word(&"roof".to_owned()), "roof");
     }
 }

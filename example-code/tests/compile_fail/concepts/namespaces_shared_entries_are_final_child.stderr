@@ -1,0 +1,7 @@
+error[E0119]: conflicting implementations of trait `SilentDefaults<_>` for type `PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<FarewellComponent, _>>`
+  --> tests/compile_fail/concepts/namespaces_shared_entries_are_final_child.rs:68:14
+   |
+67 |     new SilentDefaults: AppDefaults {
+   |                         ----------- first implementation here
+68 |         @app.FarewellComponent: SayNothing,
+   |              ^^^^^^^^^^^^^^^^^ conflicting implementation for `PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<FarewellComponent, _>>`

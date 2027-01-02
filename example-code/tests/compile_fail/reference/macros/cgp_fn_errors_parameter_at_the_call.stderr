@@ -1,0 +1,21 @@
+error[E0107]: method takes 0 generic arguments but 1 generic argument was supplied
+  --> tests/compile_fail/reference/macros/cgp_fn_errors_parameter_at_the_call.rs:13:9
+   |
+13 |     App.show::<u8>(1);
+   |         ^^^^ expected 0 generic arguments
+   |
+note: method defined here, with 0 generic parameters
+  --> tests/compile_fail/reference/macros/cgp_fn_errors_parameter_at_the_call.rs:6:8
+   |
+ 6 | pub fn show<Value: Display>(&self, value: Value) -> String {
+   |        ^^^^
+help: consider moving this generic argument to the `Show` trait, which takes up to 1 argument
+   |
+13 -     App.show::<u8>(1);
+13 +     Show::<u8>::show(App, 1);
+   |
+help: remove the unnecessary generics
+   |
+13 -     App.show::<u8>(1);
+13 +     App.show(1);
+   |

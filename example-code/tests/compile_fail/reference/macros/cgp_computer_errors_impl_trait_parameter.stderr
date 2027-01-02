@@ -1,0 +1,5 @@
+error: Computer function parameters cannot use `impl Trait`; declare a generic parameter instead
+ --> tests/compile_fail/reference/macros/cgp_computer_errors_impl_trait_parameter.rs:6:20
+  |
+6 | pub fn show(value: impl ToString) -> String {
+  |                    ^^^^^^^^^^^^^

@@ -1,0 +1,32 @@
+error[E0599]: the method `finalize_with_default` exists for struct `__PartialServer<IsOptional, IsOptional>`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/traits/can_finalize_with_default_errors_optional_builder.rs:20:10
+   |
+11 | pub struct Server {
+   | ----------------- method `finalize_with_default` not found for this struct because `__PartialServer<IsOptional, IsOptional>` doesn't implement `PartialData` or `TransformMapFields`
+...
+17 |     Server::optional_builder()
+18 |         .set(PhantomData::<Symbol!("host")>, host)
+19 |         .set(PhantomData::<Symbol!("port")>, port)
+20 |         .finalize_with_default()
+   |          ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: the following trait bounds were not satisfied:
+           `__PartialServer<IsOptional, IsOptional>: TransformMapFields<TransformMapDefault, IsPresent>`
+           which is required by `__PartialServer<IsOptional, IsOptional>: CanFinalizeWithDefault`
+           `<&__PartialServer<IsOptional, IsOptional> as PartialData>::Target = _`
+           which is required by `&__PartialServer<IsOptional, IsOptional>: CanFinalizeWithDefault`
+           `&__PartialServer<IsOptional, IsOptional>: PartialData`
+           which is required by `&__PartialServer<IsOptional, IsOptional>: CanFinalizeWithDefault`
+           `&__PartialServer<IsOptional, IsOptional>: TransformMapFields<TransformMapDefault, IsPresent>`
+           which is required by `&__PartialServer<IsOptional, IsOptional>: CanFinalizeWithDefault`
+           `<&mut __PartialServer<IsOptional, IsOptional> as PartialData>::Target = _`
+           which is required by `&mut __PartialServer<IsOptional, IsOptional>: CanFinalizeWithDefault`
+           `&mut __PartialServer<IsOptional, IsOptional>: PartialData`
+           which is required by `&mut __PartialServer<IsOptional, IsOptional>: CanFinalizeWithDefault`
+           `&mut __PartialServer<IsOptional, IsOptional>: TransformMapFields<TransformMapDefault, IsPresent>`
+           which is required by `&mut __PartialServer<IsOptional, IsOptional>: CanFinalizeWithDefault`
+note: the trait `TransformMapFields` must be implemented
+  --> $CARGO/cgp-field-$VERSION/src/traits/transform_map.rs
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `finalize_with_default`, perhaps you need to implement it:
+           candidate #1: `CanFinalizeWithDefault`

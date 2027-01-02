@@ -1,43 +1,68 @@
-//! Code from `docs/reference/providers/handler/compose_handlers.md` — `ComposeHandlers`.
-//!
-//! Pins the Examples program: `Double` then `AddOne`, composed and wired as one computer.
+//! Code from `docs/reference/handlers/combinators/compose_handlers.md` — *`ComposeHandlers`*.
 
-/// ## Examples
-pub mod examples {
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::{CanCompute, ComposeHandlers};
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::handler::{CanCompute, ComposeHandlers, ComputerComponent};
     use cgp::prelude::*;
 
     #[cgp_computer]
-    pub fn double(value: u64) -> u64 {
-        value * 2
+    pub fn to_fahrenheit(celsius: f64) -> f64 {
+        celsius * 1.8 + 32.0
     }
 
     #[cgp_computer]
-    pub fn add_one(value: u64) -> u64 {
-        value + 1
+    pub fn show_degrees(degrees: f64) -> String {
+        format!("{degrees:.1}°")
     }
 
     pub struct App;
 
     delegate_components! {
         App {
-            ComputerComponent: ComposeHandlers<Double, AddOne>,
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ComputerComponent: ComposeHandlers<ToFahrenheit, ShowDegrees>,
+        }
+    }
+
+    pub fn display(celsius: f64) -> String {
+        App.compute(PhantomData::<()>, celsius)
+    }
+
+    #[test]
+    fn the_second_step_gets_the_first_output() {
+        assert_eq!(display(21.5), "70.7°");
+    }
+}
+
+/// ## Forms: each kind.
+pub mod forms {
+    use cgp::extra::handler::{
+        AsyncComputerComponent, ComposeHandlers, ComputerComponent, HandlerComponent,
+        TryComputerComponent,
+    };
+    use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
+
+    use super::example::{ShowDegrees, ToFahrenheit};
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.ComputerComponent: ComposeHandlers<ToFahrenheit, ShowDegrees>,
+            @cgp.extra.handler.TryComputerComponent: ComposeHandlers<ToFahrenheit, ShowDegrees>,
+            @cgp.extra.handler.AsyncComputerComponent: ComposeHandlers<ToFahrenheit, ShowDegrees>,
+            @cgp.extra.handler.HandlerComponent: ComposeHandlers<ToFahrenheit, ShowDegrees>,
         }
     }
 
     check_components! {
         App {
-            ComputerComponent: ((), u64),
+            [ComputerComponent, TryComputerComponent, AsyncComputerComponent, HandlerComponent]: ((), f64),
         }
-    }
-
-    pub fn demo() {
-        assert_eq!(App.compute(PhantomData::<()>, 5), 11); // (5 * 2) + 1
-    }
-
-    #[test]
-    fn test_demo() {
-        demo();
     }
 }

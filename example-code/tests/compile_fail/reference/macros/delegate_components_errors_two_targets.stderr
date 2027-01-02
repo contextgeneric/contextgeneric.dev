@@ -1,0 +1,5 @@
+error: unexpected token
+  --> tests/compile_fail/reference/macros/delegate_components_errors_two_targets.rs:24:5
+   |
+24 |     Other {
+   |     ^^^^^

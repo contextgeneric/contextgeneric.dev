@@ -1,0 +1,12 @@
+error[E0599]: no method named `finalize_build` found for struct `__PartialPerson<__F0__, __F1__>` in the current scope
+  --> tests/compile_fail/reference/traits/take_field_errors_not_put_back.rs:19:10
+   |
+ 9 | pub struct Person {
+   | ----------------- method `finalize_build` not found for this struct
+...
+19 |     rest.finalize_build()
+   |          ^^^^^^^^^^^^^^ method not found in `__PartialPerson<IsNothing, IsPresent>`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `finalize_build`, perhaps you need to implement it:
+           candidate #1: `FinalizeBuild`

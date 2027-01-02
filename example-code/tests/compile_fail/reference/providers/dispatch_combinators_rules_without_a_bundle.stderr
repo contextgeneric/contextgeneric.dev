@@ -1,0 +1,86 @@
+error[E0277]: the trait bound `UseInputDelegate<MatchWithFieldHandlersInputs<HandleFieldValue<Show>>>: TryComputer<App, (), Reading>` is not satisfied
+  --> tests/compile_fail/reference/providers/dispatch_combinators_rules_without_a_bundle.rs:35:9
+   |
+35 |         TryComputerComponent: ((), Reading),
+   |         ^^^^^^^^^^^^^^^^^^^^ the trait `TryComputer<App, (), Reading>` is not implemented for `UseInputDelegate<MatchWithFieldHandlersInputs<HandleFieldValue<Show>>>`
+   |
+help: the trait `TryComputer<__Context__, Code, Input>` is conditionally implemented for `UseInputDelegate<__Components__>`
+  --> $CARGO/cgp-handler-$VERSION/src/components/try_compute.rs
+  ::: $CARGO/cgp-handler-$VERSION/src/components/try_compute.rs
+   |
+   = note: unsatisfied requirement introduced here: `MatchWithHandlers<Cons<ExtractFieldAndHandle<Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<ExtractFieldAndHandle<Symbol<8, cgp::macro_prelude::Chars<'D', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'P', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>>, HandleFieldValue<Show>>, Cons<ExtractFieldAndHandle<Symbol<8, cgp::macro_prelude::Chars<'H', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'y', Nil>>>>>>>>>, HandleFieldValue<Show>>, Nil>>>>: TryComputer<App, (), Reading>`
+   |
+   = note: unsatisfied requirement introduced here: `MatchWithHandlers<Cons<ExtractFieldAndHandle<Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<ExtractFieldAndHandle<Symbol<8, cgp::macro_prelude::Chars<'D', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'P', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>>, HandleFieldValue<Show>>, Cons<ExtractFieldAndHandle<Symbol<8, cgp::macro_prelude::Chars<'H', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'y', Nil>>>>>>>>>, HandleFieldValue<Show>>, Nil>>>>: TryComputer<App, (), Reading>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<TryComputerComponent, Nil>>>>>` to implement `IsProviderFor<TryComputerComponent, App, ((), Reading)>`
+   = note: required for `App` to implement `CanUseComponent<TryComputerComponent, ((), Reading)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/dispatch_combinators_rules_without_a_bundle.rs:33:1
+   |
+33 | / check_components! {
+34 | |     App {
+35 | |         TryComputerComponent: ((), Reading),
+36 | |     }
+37 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `MatchWithHandlers<Cons<ExtractFieldAndHandle<Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<ExtractFieldAndHandle<Symbol<8, cgp::macro_prelude::Chars<'D', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'P', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>>, HandleFieldValue<Show>>, Cons<ExtractFieldAndHandle<Symbol<8, cgp::macro_prelude::Chars<'H', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'y', Nil>>>>>>>>>, HandleFieldValue<Show>>, Nil>>>>: IsProviderFor<TryComputerComponent, App, ((), Reading)>` is not satisfied
+  --> tests/compile_fail/reference/providers/dispatch_combinators_rules_without_a_bundle.rs:35:9
+   |
+35 |         TryComputerComponent: ((), Reading),
+   |         ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `IsProviderFor<TryComputerComponent, App, ((), Reading)>` is not implemented for `MatchWithHandlers<Cons<ExtractFieldAndHandle<Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<ExtractFieldAndHandle<Symbol<8, cgp::macro_prelude::Chars<'D', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'P', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>>, HandleFieldValue<Show>>, Cons<ExtractFieldAndHandle<Symbol<8, cgp::macro_prelude::Chars<'H', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'y', Nil>>>>>>>>>, HandleFieldValue<Show>>, Nil>>>>`
+help: `MatchWithHandlers<Handlers>` implements trait `IsProviderFor<Component, Context, Params>`
+  --> $CARGO/cgp-dispatch-$VERSION/src/providers/with_handlers/match_with_handlers.rs
+  ::: $CARGO/cgp-dispatch-$VERSION/src/providers/with_handlers/match_with_handlers.rs
+   |
+   = note: `IsProviderFor<ComputerComponent, Context, (Code, Input)>`
+  ::: $CARGO/cgp-dispatch-$VERSION/src/providers/with_handlers/match_with_handlers.rs
+   |
+   = note: `IsProviderFor<AsyncComputerComponent, Context, (Code, Input)>`
+   = note: required for `UseInputDelegate<MatchWithFieldHandlersInputs<HandleFieldValue<Show>>>` to implement `IsProviderFor<TryComputerComponent, App, ((), Reading)>`
+   = note: 1 redundant requirement hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<TryComputerComponent, Nil>>>>>` to implement `IsProviderFor<TryComputerComponent, App, ((), Reading)>`
+   = note: required for `App` to implement `CanUseComponent<TryComputerComponent, ((), Reading)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/dispatch_combinators_rules_without_a_bundle.rs:33:1
+   |
+33 | / check_components! {
+34 | |     App {
+35 | |         TryComputerComponent: ((), Reading),
+36 | |     }
+37 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `MatchWithHandlers<Cons<ExtractFieldAndHandle<Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<ExtractFieldAndHandle<Symbol<8, cgp::macro_prelude::Chars<'D', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'P', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>>, HandleFieldValue<Show>>, Cons<ExtractFieldAndHandle<Symbol<8, cgp::macro_prelude::Chars<'H', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'y', Nil>>>>>>>>>, HandleFieldValue<Show>>, Nil>>>>: DelegateComponent<TryComputerComponent>` is not satisfied
+  --> tests/compile_fail/reference/providers/dispatch_combinators_rules_without_a_bundle.rs:35:9
+   |
+35 |         TryComputerComponent: ((), Reading),
+   |         ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `DelegateComponent<TryComputerComponent>` is not implemented for `MatchWithHandlers<Cons<ExtractFieldAndHandle<Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<ExtractFieldAndHandle<Symbol<8, cgp::macro_prelude::Chars<'D', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'P', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>>, HandleFieldValue<Show>>, Cons<ExtractFieldAndHandle<Symbol<8, cgp::macro_prelude::Chars<'H', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'y', Nil>>>>>>>>>, HandleFieldValue<Show>>, Nil>>>>`
+   = help: the following other types implement trait `DelegateComponent<Key>`:
+             BuildAndMergeOutputs<Output, Handlers>
+             PipeMonadic<M1, ProvidersA>
+             PromoteComputer<Provider>
+             PromoteProducer<Provider>
+             PromoteTryComputer<Provider>
+             PromoteTryProducer<Provider>
+             Show
+   = note: required for `MatchWithHandlers<Cons<ExtractFieldAndHandle<Symbol<11, cgp::macro_prelude::Chars<'T', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>>, HandleFieldValue<Show>>, Cons<ExtractFieldAndHandle<Symbol<8, cgp::macro_prelude::Chars<'D', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'P', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>>, HandleFieldValue<Show>>, Cons<ExtractFieldAndHandle<Symbol<8, cgp::macro_prelude::Chars<'H', cgp::macro_prelude::Chars<'u', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'y', Nil>>>>>>>>>, HandleFieldValue<Show>>, Nil>>>>` to implement `TryComputer<App, (), Reading>`
+   = note: required for `UseInputDelegate<MatchWithFieldHandlersInputs<HandleFieldValue<Show>>>` to implement `IsProviderFor<TryComputerComponent, App, ((), Reading)>`
+   = note: 1 redundant requirement hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<TryComputerComponent, Nil>>>>>` to implement `IsProviderFor<TryComputerComponent, App, ((), Reading)>`
+   = note: required for `App` to implement `CanUseComponent<TryComputerComponent, ((), Reading)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/dispatch_combinators_rules_without_a_bundle.rs:33:1
+   |
+33 | / check_components! {
+34 | |     App {
+35 | |         TryComputerComponent: ((), Reading),
+36 | |     }
+37 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

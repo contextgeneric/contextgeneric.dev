@@ -1,0 +1,5 @@
+error: cannot combine #[skip_check] with #[check_params]
+  --> tests/compile_fail/reference/macros/delegate_and_check_components_errors_skip_and_params_on_a_list.rs:35:28
+   |
+35 |             #[check_params(Rectangle)]
+   |                            ^^^^^^^^^

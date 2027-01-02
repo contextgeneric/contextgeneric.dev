@@ -1,0 +1,68 @@
+error[E0369]: binary operation `==` cannot be applied to type `Result<u64, __PartialStatus<IsVoid, IsPresent>>`
+  --> tests/compile_fail/reference/derives/derive_extract_field_errors_compare_the_result.rs:15:5
+   |
+15 | /     assert_eq!(
+16 | |         status
+17 | |             .to_extractor()
+18 | |             .extract_field(PhantomData::<Symbol!("Active")>),
+19 | |         Ok(1)
+20 | |     );
+   | |     ^
+   | |     |
+   | |_____Result<u64, __PartialStatus<IsVoid, IsPresent>>
+   |       Result<u64, __PartialStatus<IsVoid, IsPresent>>
+   |
+note: an implementation of `PartialEq` might be missing for `__PartialStatus<IsVoid, IsPresent>`
+  --> tests/compile_fail/reference/derives/derive_extract_field_errors_compare_the_result.rs:9:1
+   |
+ 9 | pub enum Status {
+   | ^^^^^^^^^^^^^^^ must implement `PartialEq`
+help: consider annotating `__PartialStatus<IsVoid, IsPresent>` with `#[derive(PartialEq)]`
+   |
+ 9 + #[derive(PartialEq)]
+10 | pub enum Status {
+   |
+
+error[E0277]: `__PartialStatus<IsVoid, IsPresent>` doesn't implement `std::fmt::Debug`
+  --> tests/compile_fail/reference/derives/derive_extract_field_errors_compare_the_result.rs:15:5
+   |
+15 | /     assert_eq!(
+16 | |         status
+17 | |             .to_extractor()
+18 | |             .extract_field(PhantomData::<Symbol!("Active")>),
+19 | |         Ok(1)
+20 | |     );
+   | |_____^ the trait `std::fmt::Debug` is not implemented for `__PartialStatus<IsVoid, IsPresent>`
+   |
+help: the trait `std::fmt::Debug` is conditionally implemented for `Result<T, E>`
+  --> $RUST/core/src/result.rs
+  ::: $RUST/core/src/result.rs
+   |
+   = note: unsatisfied requirement introduced here: `__PartialStatus<IsVoid, IsPresent>: std::fmt::Debug`
+help: consider annotating `__PartialStatus<IsVoid, IsPresent>` with `#[derive(Debug)]`
+   |
+ 9 + #[derive(Debug)]
+10 | pub enum Status {
+   |
+
+error[E0277]: `__PartialStatus<IsVoid, IsPresent>` doesn't implement `std::fmt::Debug`
+  --> tests/compile_fail/reference/derives/derive_extract_field_errors_compare_the_result.rs:15:5
+   |
+15 | /     assert_eq!(
+16 | |         status
+17 | |             .to_extractor()
+18 | |             .extract_field(PhantomData::<Symbol!("Active")>),
+19 | |         Ok(1)
+20 | |     );
+   | |_____^ the trait `std::fmt::Debug` is not implemented for `__PartialStatus<IsVoid, IsPresent>`
+   |
+help: the trait `std::fmt::Debug` is conditionally implemented for `Result<T, E>`
+  --> $RUST/core/src/result.rs
+  ::: $RUST/core/src/result.rs
+   |
+   = note: unsatisfied requirement introduced here: `__PartialStatus<IsVoid, IsPresent>: std::fmt::Debug`
+help: consider annotating `__PartialStatus<IsVoid, IsPresent>` with `#[derive(Debug)]`
+   |
+ 9 + #[derive(Debug)]
+10 | pub enum Status {
+   |

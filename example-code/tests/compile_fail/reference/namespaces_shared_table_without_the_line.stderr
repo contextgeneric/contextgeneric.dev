@@ -1,0 +1,67 @@
+error[E0277]: the trait bound `AppComponents: IsProviderFor<GreeterComponent, App>` is not satisfied
+  --> tests/compile_fail/reference/namespaces_shared_table_without_the_line.rs:37:9
+   |
+37 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `AppComponents`
+  --> tests/compile_fail/reference/namespaces_shared_table_without_the_line.rs:20:9
+   |
+20 |     new AppComponents {
+   |         ^^^^^^^^^^^^^
+help: the trait `IsProviderFor<PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<GreeterComponent, __Wildcard__>>, __Context__, __Params__>` is implemented for `AppComponents`
+  --> tests/compile_fail/reference/namespaces_shared_table_without_the_line.rs:21:14
+   |
+21 |         @app.GreeterComponent: GreetHello,
+   |              ^^^^^^^^^^^^^^^^
+note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<GreeterComponent, Nil>>>` to implement `IsProviderFor<GreeterComponent, App>`
+  --> tests/compile_fail/reference/namespaces_shared_table_without_the_line.rs:6:1
+   |
+ 6 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/namespaces_shared_table_without_the_line.rs:35:1
+   |
+35 | / check_components! {
+36 | |     App {
+37 | |         GreeterComponent,
+38 | |     }
+39 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `AppComponents: DelegateComponent<GreeterComponent>` is not satisfied
+  --> tests/compile_fail/reference/namespaces_shared_table_without_the_line.rs:37:9
+   |
+37 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<GreeterComponent>` is not implemented for `AppComponents`
+      but trait `DelegateComponent<PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<GreeterComponent, _>>>` is implemented for it
+  --> tests/compile_fail/reference/namespaces_shared_table_without_the_line.rs:21:14
+   |
+21 |         @app.GreeterComponent: GreetHello,
+   |              ^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<GreeterComponent, _>>`, found `GreeterComponent`
+note: required for `AppComponents` to implement `Greeter<App>`
+  --> tests/compile_fail/reference/namespaces_shared_table_without_the_line.rs:6:1
+   |
+ 6 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<GreeterComponent, Nil>>>` to implement `IsProviderFor<GreeterComponent, App>`
+  --> tests/compile_fail/reference/namespaces_shared_table_without_the_line.rs:6:1
+   |
+ 6 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/namespaces_shared_table_without_the_line.rs:35:1
+   |
+35 | / check_components! {
+36 | |     App {
+37 | |         GreeterComponent,
+38 | |     }
+39 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

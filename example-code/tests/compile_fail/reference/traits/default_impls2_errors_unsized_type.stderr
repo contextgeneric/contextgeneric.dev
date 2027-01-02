@@ -1,0 +1,10 @@
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+  --> tests/compile_fail/reference/traits/default_impls2_errors_unsized_type.rs:12:1
+   |
+12 | #[cgp_impl(new ConvertToStr)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ doesn't have a size known at compile-time
+   |
+   = help: the trait `Sized` is not implemented for `str`
+note: required by an implicit `Sized` bound in `DefaultImpls2`
+  --> $CARGO/cgp-component-$VERSION/src/namespaces.rs
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)

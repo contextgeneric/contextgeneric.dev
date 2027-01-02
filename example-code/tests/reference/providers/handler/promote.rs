@@ -1,67 +1,126 @@
-//! Code from `docs/reference/providers/handler/promote.md` — `Promote`.
-//!
-//! Pins the Examples program: a hand-written `Computer` fills a `TryComputer` slot through
-//! `Promote`, and a `Handler` slot through the two-step `PromoteAsync<Promote<...>>`, and a
-//! hand-written `Producer` fills a `Computer` slot.
+//! Code from `docs/reference/handlers/combinators/promote.md` — *`Promote`*.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::HandlerComponent;
-    use cgp::extra::handler::Producer;
-    use cgp::extra::handler::ProducerComponent;
-    use cgp::extra::handler::TryComputerComponent;
-    use cgp::extra::handler::{CanCompute, CanHandle, CanTryCompute, Promote, PromoteAsync};
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::handler::{
+        CanTryCompute, Computer, ComputerComponent, PipeHandlers, Promote, TryComputerComponent,
+    };
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
-    #[cgp_new_provider]
-    impl<Context, Code> Computer<Context, Code, u64> for Double {
-        type Output = u64;
+    #[cgp_computer]
+    pub fn parse_celsius(text: String) -> Result<f64, anyhow::Error> {
+        Ok(text.trim().parse()?)
+    }
 
-        fn compute(_context: &Context, _code: PhantomData<Code>, input: u64) -> u64 {
-            input * 2
+    #[cgp_impl(new Calibrate)]
+    impl<Code> Computer<Code, f64> {
+        type Output = f64;
+
+        fn compute(&self, _code: PhantomData<Code>, celsius: f64, #[implicit] offset: f64) -> f64 {
+            celsius + offset
         }
     }
 
-    #[cgp_new_provider]
-    impl<Context, Code> Producer<Context, Code> for DefaultPort {
-        type Output = u16;
-
-        fn produce(_context: &Context, _code: PhantomData<Code>) -> u16 {
-            8080
-        }
+    #[derive(HasField)]
+    pub struct Station {
+        pub offset: f64,
     }
-
-    pub struct App;
 
     delegate_components! {
-        App {
-            ErrorTypeProviderComponent: UseType<String>,
-            ComputerComponent: Promote<DefaultPort>,
-            TryComputerComponent: Promote<Double>,
-            HandlerComponent: PromoteAsync<Promote<Double>>,
+        Station {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.TryComputerComponent:
+                PipeHandlers<Product![ParseCelsius, Promote<Calibrate>]>,
         }
     }
 
-    check_components! {
-        App {
-            ComputerComponent: ((), ()),
-            [TryComputerComponent, HandlerComponent]: ((), u64),
-        }
-    }
-
-    pub async fn demo() {
-        let code = PhantomData::<()>;
-
-        assert_eq!(App.compute(code, ()), 8080);
-        assert_eq!(App.try_compute(code, 21), Ok(42));
-        assert_eq!(App.handle(code, 21).await, Ok(42));
+    pub fn correct(station: &Station, text: String) -> Result<f64, anyhow::Error> {
+        station.try_compute(PhantomData::<()>, text)
     }
 
     #[test]
-    fn test_demo() {
-        futures::executor::block_on(demo());
+    fn the_reading_is_corrected() {
+        let station = Station { offset: 0.5 };
+
+        assert_eq!(correct(&station, "21.5".to_owned()).unwrap(), 22.0);
+        assert!(correct(&station, "warm".to_owned()).is_err());
+    }
+}
+
+/// ## Forms: each row of the table, a whole chain, and a `Result`.
+pub mod forms {
+    use cgp::extra::handler::{
+        AsyncComputer, AsyncComputerComponent, CanCompute, CanHandle, CanTryCompute,
+        ComputerComponent, HandlerComponent, PipeHandlers, Producer, ProducerComponent, Promote,
+        PromoteAsync, TryComputerComponent,
+    };
+    use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
+
+    use super::example::Calibrate;
+
+    #[cgp_impl(new Later)]
+    impl<Code> AsyncComputer<Code, f64> {
+        type Output = f64;
+
+        async fn compute_async(&self, _code: PhantomData<Code>, celsius: f64) -> f64 {
+            celsius
+        }
+    }
+
+    #[cgp_impl(new Zero)]
+    impl<Code> Producer<Code> {
+        type Output = f64;
+
+        fn produce(&self, _code: PhantomData<Code>) -> f64 {
+            0.0
+        }
+    }
+
+    #[cgp_computer]
+    pub fn refuse(_celsius: f64) -> Result<f64, anyhow::Error> {
+        Err(anyhow::anyhow!("refused"))
+    }
+
+    pub struct Waited;
+    pub struct Twice;
+    pub struct Chain;
+    pub struct Refused;
+
+    #[derive(HasField)]
+    pub struct App {
+        pub offset: f64,
+    }
+
+    delegate_components! {
+        App {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.HandlerComponent.Waited: Promote<Later>,
+            @cgp.extra.handler.HandlerComponent.Twice: PromoteAsync<Promote<Calibrate>>,
+            @cgp.extra.handler.ComputerComponent: Promote<Zero>,
+            @cgp.extra.handler.TryComputerComponent.Chain:
+                Promote<PipeHandlers<Product![Calibrate, Calibrate]>>,
+            @cgp.extra.handler.TryComputerComponent.Refused: Promote<Refuse>,
+        }
+    }
+
+    #[tokio::test]
+    async fn each_form_serves() {
+        let app = App { offset: 0.5 };
+
+        assert_eq!(app.handle(PhantomData::<Waited>, 1.0).await.unwrap(), 1.0);
+        assert_eq!(app.handle(PhantomData::<Twice>, 1.0).await.unwrap(), 1.5);
+        assert_eq!(app.compute(PhantomData::<()>, "any"), 0.0);
+        assert_eq!(app.try_compute(PhantomData::<Chain>, 1.0).unwrap(), 2.0);
+        assert!(
+            app.try_compute(PhantomData::<Refused>, 1.0)
+                .unwrap()
+                .is_err()
+        );
     }
 }

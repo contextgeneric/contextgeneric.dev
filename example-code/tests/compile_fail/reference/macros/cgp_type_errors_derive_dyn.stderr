@@ -1,0 +1,5 @@
+error: `#[derive_dyn]` does not apply to a `#[cgp_type]` trait, which declares an abstract type and no method to call through a dyn value
+ --> tests/compile_fail/reference/macros/cgp_type_errors_derive_dyn.rs:8:11
+  |
+8 | pub trait HasScalarType {
+  |           ^^^^^^^^^^^^^

@@ -1,0 +1,8 @@
+error[E0119]: conflicting implementations of trait `HasArea` for type `AnyShape`
+  --> tests/compile_fail/reference/macros/cgp_auto_dispatch_errors_impl_for_the_enum.rs:4:11
+   |
+ 4 | pub trait HasArea {
+   |           ^^^^^^^ conflicting implementation for `AnyShape`
+...
+35 | impl HasArea for AnyShape {
+   | ------------------------- first implementation here

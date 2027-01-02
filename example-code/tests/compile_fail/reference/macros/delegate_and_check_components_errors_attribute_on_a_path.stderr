@@ -1,0 +1,5 @@
+error: unsupported attribute: skip_check
+  --> tests/compile_fail/reference/macros/delegate_and_check_components_errors_attribute_on_a_path.rs:29:9
+   |
+29 |         #[skip_check]
+   |         ^

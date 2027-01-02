@@ -1,0 +1,44 @@
+error[E0599]: the method `scalars_equal` exists for struct `App`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/errors_ordinary_bound_call.rs:36:9
+   |
+25 | pub struct App;
+   | -------------- method `scalars_equal` not found for this struct because it doesn't satisfy `App: CanCompareScalars` or `App: ScalarEquality<App>`
+...
+36 |     App.scalars_equal(&1.0, &1.0);
+   |         ^^^^^^^^^^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `ScalarEquality`
+  --> tests/compile_fail/reference/errors_ordinary_bound_call.rs:11:5
+   |
+11 |     fn scalars_equal(&self, a: &Scalar, b: &Scalar) -> bool;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: trait bound `App: ScalarEquality<App>` was not satisfied
+  --> tests/compile_fail/reference/errors_ordinary_bound_call.rs:8:1
+   |
+ 8 | #[cgp_component(ScalarEquality)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 | #[use_type(HasScalarType.Scalar)]
+10 | pub trait CanCompareScalars {
+   |           ^^^^^^^^^^^^^^^^^
+note: the trait `ScalarEquality` must be implemented
+  --> tests/compile_fail/reference/errors_ordinary_bound_call.rs:10:1
+   |
+10 | / pub trait CanCompareScalars {
+11 | |     fn scalars_equal(&self, a: &Scalar, b: &Scalar) -> bool;
+12 | | }
+   | |_^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanCompareScalars` defines an item `scalars_equal`, perhaps you need to implement it
+  --> tests/compile_fail/reference/errors_ordinary_bound_call.rs:10:1
+   |
+10 | / pub trait CanCompareScalars {
+11 | |     fn scalars_equal(&self, a: &Scalar, b: &Scalar) -> bool;
+12 | | }
+   | |_^
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+36 -     App.scalars_equal(&1.0, &1.0);
+36 +     App::scalars_equal(&1.0, &1.0);
+   |

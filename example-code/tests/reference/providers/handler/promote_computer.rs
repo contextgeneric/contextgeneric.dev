@@ -1,141 +1,150 @@
-//! Code from `docs/reference/providers/handler/promote_computer.md` — `PromoteComputer`.
+//! Code from `docs/reference/handlers/combinators/promote_computer.md` — *`PromoteComputer`*.
 //!
-//! Pins the Examples program: a `#[cgp_computer]` provider, wired to `PromoteComputer<Self>` by the
-//! macro, answers the whole family when the context wires the bundle for it. The hand-written base
-//! whose `Handler` entry fails is the C2 fixture
-//! `tests/compile_fail/reference/components/handler_common_mistakes_bundle_on_a_plain_computer.rs`.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::extra::handler::AsyncComputerComponent;
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::HandlerComponent;
-    use cgp::extra::handler::PromoteComputer;
-    use cgp::extra::handler::TryComputerComponent;
-    use cgp::extra::handler::{CanCompute, CanComputeAsync, CanHandle, CanTryCompute};
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::handler::{
+        Computer, ComputerComponent, HandlerComponent, PromoteComputer, TryComputerComponent,
+    };
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
-    #[cgp_computer]
-    pub fn double(value: u64) -> u64 {
-        value * 2
+    #[cgp_impl(new Calibrate)]
+    impl<Code> Computer<Code, f64> {
+        type Output = f64;
+
+        fn compute(&self, _code: PhantomData<Code>, celsius: f64, #[implicit] offset: f64) -> f64 {
+            celsius + offset
+        }
     }
 
-    pub struct App;
+    #[derive(HasField)]
+    pub struct Station {
+        pub offset: f64,
+    }
 
     delegate_components! {
-        App {
-            ErrorTypeProviderComponent: UseType<String>,
-            ComputerComponent: Double,
-            [
-                TryComputerComponent,
-                AsyncComputerComponent,
-                HandlerComponent,
-            ]: PromoteComputer<Double>,
+        Station {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.ComputerComponent: Calibrate,
+            @cgp.extra.handler.[TryComputerComponent, HandlerComponent]: PromoteComputer<Calibrate>,
         }
     }
 
     check_components! {
-        App {
-            [
-                ComputerComponent,
-                TryComputerComponent,
-                AsyncComputerComponent,
-                HandlerComponent,
-            ]: ((), u64),
+        Station {
+            [ComputerComponent, TryComputerComponent, HandlerComponent]: ((), f64),
         }
     }
 
-    pub async fn demo() {
+    #[tokio::test]
+    async fn each_method_runs_the_step() {
+        use cgp::extra::handler::{CanCompute, CanHandle, CanTryCompute};
+
+        let station = Station { offset: 0.5 };
         let code = PhantomData::<()>;
 
-        assert_eq!(App.compute(code, 5), 10);
-        assert_eq!(App.try_compute(code, 5), Ok(10));
-        assert_eq!(App.compute_async(code, 5).await, 10);
-        assert_eq!(App.handle(code, 5).await, Ok(10));
-    }
-
-    #[test]
-    fn test_demo() {
-        futures::executor::block_on(demo());
+        assert_eq!(station.compute(code, 21.5), 22.0);
+        assert_eq!(station.try_compute(code, 21.5).unwrap(), 22.0);
+        assert_eq!(station.handle(code, 21.5).await.unwrap(), 22.0);
     }
 }
 
-/// ## Under the hood
-///
-/// `ComputerRefComponent` is `PromoteRef<P>`, one step from the base, so a hand-written `Computer`
-/// whose input is a borrow answers it.
-pub mod under_the_hood {
-    use cgp::extra::handler::CanComputeRef;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::ComputerRefComponent;
-    use cgp::extra::handler::PromoteComputer;
+/// ## Forms: every entry of the bundle.
+pub mod forms {
+    use cgp::extra::handler::{
+        AsyncComputerComponent, AsyncComputerRefComponent, Computer, ComputerComponent,
+        ComputerRefComponent, HandlerRefComponent, PromoteComputer, TryComputerRefComponent,
+    };
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
-    #[cgp_new_provider]
-    impl<'a, Context, Code> Computer<Context, Code, &'a u64> for DoubleRef {
-        type Output = u64;
+    use super::example::Calibrate;
 
-        fn compute(_context: &Context, _code: PhantomData<Code>, input: &'a u64) -> u64 {
-            input * 2
+    #[cgp_impl(new Highest)]
+    impl<'a, Code> Computer<Code, &'a [f64]> {
+        type Output = f64;
+
+        fn compute(&self, _code: PhantomData<Code>, readings: &'a [f64]) -> f64 {
+            readings.iter().copied().fold(f64::MIN, f64::max)
         }
     }
 
-    pub struct App;
+    #[derive(HasField)]
+    pub struct App {
+        pub offset: f64,
+    }
 
     delegate_components! {
         App {
-            ComputerRefComponent: PromoteComputer<DoubleRef>,
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.AsyncComputerComponent: PromoteComputer<Calibrate>,
+            @cgp.extra.handler.ComputerRefComponent: PromoteComputer<Highest>,
+            @cgp.extra.handler.TryComputerRefComponent: PromoteComputer<Highest>,
+            @cgp.extra.handler.AsyncComputerRefComponent: PromoteComputer<Highest>,
+            @cgp.extra.handler.HandlerRefComponent: PromoteComputer<Highest>,
         }
     }
 
     check_components! {
         App {
-            ComputerRefComponent: ((), u64),
+            AsyncComputerComponent: ((), f64),
+            [ComputerRefComponent, TryComputerRefComponent, AsyncComputerRefComponent, HandlerRefComponent]: ((), [f64]),
         }
-    }
-
-    #[test]
-    fn test_compute_ref() {
-        assert_eq!(App.compute_ref(PhantomData::<()>, &21), 42);
     }
 }
 
-/// ## Common mistakes
-///
-/// The one-step entries work for a hand-written base: `TryComputerComponent` goes to `Promote` and
-/// `AsyncComputerComponent` to `PromoteAsync`, each of which needs only the `Computer`.
-pub mod common_mistakes {
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::extra::handler::AsyncComputerComponent;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::PromoteComputer;
-    use cgp::extra::handler::TryComputerComponent;
+/// ## Forms: a provider with a table of its own.
+pub mod a_table_of_its_own {
+    use cgp::extra::handler::{
+        CanHandle, Computer, ComputerComponent, HandlerComponent, PromoteComputer,
+        TryComputerComponent,
+    };
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
-    #[cgp_new_provider]
-    impl<Context, Code> Computer<Context, Code, u64> for Double {
-        type Output = u64;
+    #[cgp_impl(new Calibrate)]
+    impl<Code> Computer<Code, f64> {
+        type Output = f64;
 
-        fn compute(_context: &Context, _code: PhantomData<Code>, input: u64) -> u64 {
-            input * 2
+        fn compute(&self, _code: PhantomData<Code>, celsius: f64, #[implicit] offset: f64) -> f64 {
+            celsius + offset
         }
     }
 
-    pub struct App;
+    delegate_components! {
+        Calibrate {
+            [TryComputerComponent, HandlerComponent]: PromoteComputer<Calibrate>,
+        }
+    }
+
+    #[derive(HasField)]
+    pub struct App {
+        pub offset: f64,
+    }
 
     delegate_components! {
         App {
-            ErrorTypeProviderComponent: UseType<String>,
-            [TryComputerComponent, AsyncComputerComponent]: PromoteComputer<Double>,
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.HandlerComponent: Calibrate,
         }
     }
 
-    check_components! {
-        App {
-            [TryComputerComponent, AsyncComputerComponent]: ((), u64),
-        }
+    #[tokio::test]
+    async fn the_name_alone_serves() {
+        assert_eq!(
+            App { offset: 0.5 }
+                .handle(PhantomData::<()>, 21.5)
+                .await
+                .unwrap(),
+            22.0
+        );
     }
 }

@@ -1,0 +1,39 @@
+error[E0599]: the method `build_database` exists for struct `__PartialApp<IsNothing, IsNothing>`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/attributes/builder_errors_step_too_early.rs:31:28
+   |
+13 | pub struct App {
+   | -------------- method `build_database` not found for this struct because `__PartialApp<IsNothing, IsNothing>` doesn't implement `BuildField` or `ConnectDatabase`
+...
+31 |     let _ = App::builder().build_database().build_config("main").finalize_build();
+   |                            ^^^^^^^^^^^^^^ method cannot be called on `__PartialApp<IsNothing, IsNothing>` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&__PartialApp<IsNothing, IsNothing>: BuildField<Symbol<8, cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'b', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>`
+      `&__PartialApp<IsNothing, IsNothing>: ConnectDatabase`
+      `&mut __PartialApp<IsNothing, IsNothing>: BuildField<Symbol<8, cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'b', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>`
+      `&mut __PartialApp<IsNothing, IsNothing>: ConnectDatabase`
+      `<&__PartialApp<IsNothing, IsNothing> as BuildField<Symbol<8, cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'b', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>::Output = _`
+      `<&__PartialApp<IsNothing, IsNothing> as BuildField<Symbol<8, cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'b', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>::Value = Database`
+      `<&mut __PartialApp<IsNothing, IsNothing> as BuildField<Symbol<8, cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'b', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>::Output = _`
+      `<&mut __PartialApp<IsNothing, IsNothing> as BuildField<Symbol<8, cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'b', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'e', Nil>>>>>>>>>>>::Value = Database`
+      `__PartialApp<IsNothing, IsNothing>: ConnectDatabase`
+  --> tests/compile_fail/reference/attributes/builder_errors_step_too_early.rs:24:1
+   |
+24 | #[cgp_fn]
+   | ^^^^^^^^^
+25 | #[builder(database => build_database)]
+   |                       ^^^^^^^^^^^^^^
+26 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
+   |        ^^^^^^^^^^^^^^^^ unsatisfied trait bound introduced here
+note: the trait `ConnectDatabase` must be implemented
+  --> tests/compile_fail/reference/attributes/builder_errors_step_too_early.rs:24:1
+   |
+24 | #[cgp_fn]
+   | ^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildDatabase` defines an item `build_database`, perhaps you need to implement it
+  --> tests/compile_fail/reference/attributes/builder_errors_step_too_early.rs:24:1
+   |
+24 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)

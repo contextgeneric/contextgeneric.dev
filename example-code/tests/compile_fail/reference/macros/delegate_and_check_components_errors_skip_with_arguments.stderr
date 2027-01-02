@@ -1,0 +1,5 @@
+error: `#[skip_check]` does not take any arguments
+  --> tests/compile_fail/reference/macros/delegate_and_check_components_errors_skip_with_arguments.rs:27:9
+   |
+27 |         #[skip_check(AreaCalculatorComponent)]
+   |         ^

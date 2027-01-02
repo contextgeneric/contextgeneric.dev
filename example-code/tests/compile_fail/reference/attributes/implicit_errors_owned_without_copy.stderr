@@ -1,0 +1,27 @@
+error[E0599]: the method `greeting` exists for reference `&Person`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/attributes/implicit_errors_owned_without_copy.rs:16:12
+   |
+11 | pub struct Person {
+   | ----------------- doesn't satisfy `Person: Greeting`
+...
+16 |     person.greeting()
+   |            ^^^^^^^^ method cannot be called on `&Person` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `<CopyField as ValueGetter<&Person, Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>>::Value = String`
+      `<CopyField as ValueGetter<Person, Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>>::Value = String`
+      `CopyField: ValueGetter<&Person, Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>`
+      `CopyField: ValueGetter<Person, Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>`
+  --> tests/compile_fail/reference/attributes/implicit_errors_owned_without_copy.rs:5:1
+   |
+ 5 | #[cgp_fn]
+   | ^^^^^^^^^
+ 6 | pub fn greeting(&self, #[implicit] name: String) -> String {
+   |        ^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `Greeting` defines an item `greeting`, perhaps you need to implement it
+  --> tests/compile_fail/reference/attributes/implicit_errors_owned_without_copy.rs:5:1
+   |
+ 5 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)

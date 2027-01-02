@@ -1,0 +1,40 @@
+error[E0277]: the trait bound `Wrap<ReadName>: ReferenceGetter<'_, App, u8>` is not satisfied
+  --> tests/compile_fail/reference/macros/cgp_provider_errors_lifetime_behind_two_wrappers.rs:41:9
+   |
+41 |         ReferenceGetterComponent: (Life<'a>, u8),
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `ReferenceGetter<'_, App, u8>` is not implemented for `Wrap<ReadName>`
+  --> tests/compile_fail/reference/macros/cgp_provider_errors_lifetime_behind_two_wrappers.rs:12:16
+   |
+12 | #[cgp_impl(new Wrap<Inner>)]
+   |                ^^^^
+help: the trait `ReferenceGetter<'_, __Context__, T>` is conditionally implemented for `Wrap<Inner>`
+  --> tests/compile_fail/reference/macros/cgp_provider_errors_lifetime_behind_two_wrappers.rs:14:1
+   |
+13 |   #[use_provider(Inner: ReferenceGetter<'a, T>)]
+   |                         ---------------------- unsatisfied requirement introduced here: `ReadName: ReferenceGetter<'_, App, u8>`
+14 | / impl<'a, T, Inner> ReferenceGetter<'a, T> {
+15 | |     fn reference(&self, value: &'a T) -> &'a T {
+16 | |         Inner::reference(self, value)
+17 | |     }
+18 | | }
+   | |_^
+note: required for `Wrap<Wrap<ReadName>>` to implement `IsProviderFor<ReferenceGetterComponent, App, (Life<'a>, u8)>`
+  --> tests/compile_fail/reference/macros/cgp_provider_errors_lifetime_behind_two_wrappers.rs:12:1
+   |
+12 | #[cgp_impl(new Wrap<Inner>)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 | #[use_provider(Inner: ReferenceGetter<'a, T>)]
+   |                       ---------------------- unsatisfied trait bound introduced here
+   = note: required for `App` to implement `CanUseComponent<ReferenceGetterComponent, (Life<'a>, u8)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/macros/cgp_provider_errors_lifetime_behind_two_wrappers.rs:39:1
+   |
+39 | / check_components! {
+40 | |     <'a> App {
+41 | |         ReferenceGetterComponent: (Life<'a>, u8),
+42 | |     }
+43 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

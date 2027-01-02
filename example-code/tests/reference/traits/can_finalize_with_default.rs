@@ -1,36 +1,53 @@
-//! Code from `docs/reference/traits/optional/can_finalize_with_default.md` — `CanFinalizeWithDefault`.
+//! Code from `docs/reference/extensible-data/optional-fields/can_finalize_with_default.md` — *`CanFinalizeWithDefault`*.
 //!
-//! Pins the Examples program: an optional builder and a core builder, each finalized with the unset
-//! field defaulted. A field whose type has no `Default` is a trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::traits::BuildField;
-    use cgp::core::field::traits::HasBuilder;
-    use cgp::extra::field::impls::{CanFinalizeWithDefault, HasOptionalBuilder, SetOptional};
+/// The example at the top of the page.
+pub mod example {
+    use cgp::core::field::traits::{BuildField, HasBuilder};
+    use cgp::extra::field::impls::CanFinalizeWithDefault;
     use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq, CgpData)]
-    pub struct Context {
-        pub foo: String,
-        pub bar: u64,
+    #[derive(CgpData)]
+    pub struct Config {
+        pub host: String,
+        pub port: u16,
     }
 
-    pub fn demo() {
-        let from_optional = Context::optional_builder()
-            .set(PhantomData::<Symbol!("foo")>, "foo".to_owned())
-            .finalize_with_default();
-        assert_eq!(from_optional.bar, 0);
-
-        // A core builder works too: its absent field is `IsNothing` rather than `None`.
-        let from_core = Context::builder()
-            .build_field(PhantomData::<Symbol!("foo")>, "foo".to_owned())
-            .finalize_with_default();
-        assert_eq!(from_core, from_optional);
+    pub fn config(host: String) -> Config {
+        Config::builder()
+            .build_field(PhantomData::<Symbol!("host")>, host)
+            .finalize_with_default()
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_port_is_zero() {
+        assert_eq!(config("a".to_owned()).port, 0);
+        assert_eq!(config("a".to_owned()).host, "a");
+    }
+}
+
+/// ## Errors: a set field needs no `Default` in a builder from `builder()`.
+pub mod errors {
+    use cgp::core::field::traits::{BuildField, HasBuilder};
+    use cgp::extra::field::impls::CanFinalizeWithDefault;
+    use cgp::prelude::*;
+
+    pub struct Port(pub u16);
+
+    #[derive(CgpData)]
+    pub struct Server {
+        pub host: String,
+        pub port: Port,
+    }
+
+    #[test]
+    fn the_port_is_set() {
+        let server = Server::builder()
+            .build_field(PhantomData::<Symbol!("port")>, Port(80))
+            .finalize_with_default();
+
+        assert_eq!(server.port.0, 80);
+        assert_eq!(server.host, "");
     }
 }

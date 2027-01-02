@@ -1,0 +1,13 @@
+error[E0424]: cannot find value `self` in this scope
+  --> tests/compile_fail/reference/macros/cgp_impl_errors_self_in_a_format_string.rs:16:19
+   |
+15 |     fn label(&self) -> String {
+   |        ----- this function doesn't have a `self` parameter
+16 |         format!("{self}")
+   |                   ^^^^ `self` value is a keyword only available in methods with a `self` parameter
+   |
+   = note: a module named `self` exists in another namespace
+help: add a `self` receiver parameter to make the associated `fn` a method
+   |
+15 |     fn label(&self, &self) -> String {
+   |              ++++++

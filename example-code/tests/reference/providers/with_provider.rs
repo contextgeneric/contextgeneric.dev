@@ -1,106 +1,55 @@
-//! Code from `docs/reference/providers/with_provider.md` — *`WithProvider`*.
+//! Code from `docs/reference/wiring/with_provider.md` — *`WithProvider`*.
 //!
-//! Pins that the `WithField` alias — `WithProvider<UseField<...>>` — wires a getter to a named field
-//! by adapting the foundational field getter, the When to use it claims about `WithField` on a type
-//! component and `WithContext`, and the listings' inputs from Under the hood.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::impls::WithField;
+/// The example at the top of the page.
+pub mod example {
+    use cgp::core::component::WithProvider;
+    use cgp::core::field::traits::FieldGetter;
     use cgp::prelude::*;
 
-    #[cgp_getter]
-    pub trait HasName {
-        fn name(&self) -> &str;
+    pub struct ReadVersion;
+
+    impl<Context, Tag> FieldGetter<Context, Tag> for ReadVersion {
+        type Value = &'static str;
+
+        fn get_field(_context: &Context, _tag: PhantomData<Tag>) -> &&'static str {
+            &env!("CARGO_PKG_VERSION")
+        }
     }
 
-    #[derive(HasField)]
-    pub struct Person {
-        pub first_name: String,
+    #[cgp_getter]
+    pub trait HasVersion {
+        fn version(&self) -> &&'static str;
     }
+
+    pub struct App;
 
     delegate_components! {
-        Person {
-            NameGetterComponent: WithField<Symbol!("first_name")>,
+        App {
+            VersionGetterComponent: WithProvider<ReadVersion>,
         }
     }
 
     check_components! {
-        Person {
-            NameGetterComponent,
+        App {
+            VersionGetterComponent,
         }
-    }
-
-    pub fn demo() {
-        let person = Person { first_name: "Ada".to_owned() };
-        assert_eq!(person.name(), "Ada");
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_getter_reads_the_version() {
+        assert_eq!(*App.version(), env!("CARGO_PKG_VERSION"));
     }
 }
 
-/// ## When to use it
-///
-/// `WithField` gives a `#[cgp_type]` component a field's type, which the bare `UseField` cannot, and
-/// `WithContext` reads the context's `HasType` entry keyed by the component.
-pub mod when_to_use_it {
-    use core::marker::PhantomData;
-
-    use cgp::core::component::WithContext;
-    use cgp::core::field::impls::WithField;
-    use cgp::core::types::TypeProviderComponent;
+/// ## Expansion: the traits whose impls the page shows, for `cargo cgp expand`.
+pub mod expansion {
     use cgp::prelude::*;
 
     #[cgp_type]
-    pub trait HasWidthType {
-        type Width;
-    }
-
-    #[cgp_type]
-    pub trait HasNameType {
-        type Name;
-    }
-
-    #[derive(HasField)]
-    pub struct Rectangle {
-        pub width: f32,
-    }
-
-    delegate_components! {
-        Rectangle {
-            TypeProviderComponent: UseType<String>,
-            WidthTypeProviderComponent: WithField<Symbol!("width")>,
-            NameTypeProviderComponent: WithContext,
-        }
-    }
-
-    check_components! {
-        Rectangle {
-            WidthTypeProviderComponent,
-            NameTypeProviderComponent,
-        }
-    }
-
-    pub fn assert_types(
-        width: PhantomData<<Rectangle as HasWidthType>::Width>,
-        name: PhantomData<<Rectangle as HasNameType>::Name>,
-    ) -> (PhantomData<f32>, PhantomData<String>) {
-        (width, name)
-    }
-}
-
-/// ## Under the hood
-///
-/// The type and getter components whose `WithProvider` impls the page lists, for `cargo cgp expand`.
-pub mod under_the_hood {
-    use cgp::prelude::*;
-
-    #[cgp_type]
-    pub trait HasNameType {
-        type Name;
+    pub trait HasScalarType {
+        type Scalar;
     }
 
     #[cgp_getter]

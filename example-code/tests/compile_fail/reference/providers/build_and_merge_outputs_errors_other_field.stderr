@@ -1,0 +1,72 @@
+error[E0277]: the trait bound `BuildWithHandlers<Settings, Cons<BuildAndMerge<RoofSensor>, Cons<BuildAndMerge<SmallDisplay>, Cons<BuildAndMerge<Tall>, Nil>>>>: Computer<App, (), ()>` is not satisfied
+  --> tests/compile_fail/reference/providers/build_and_merge_outputs_errors_other_field.rs:62:9
+   |
+62 |         ComputerComponent: ((), ()),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `Computer<App, (), ()>` is not implemented for `BuildWithHandlers<Settings, Cons<BuildAndMerge<RoofSensor>, Cons<BuildAndMerge<SmallDisplay>, Cons<BuildAndMerge<Tall>, Nil>>>>`
+help: the trait `Computer<Context, Code, Input>` is conditionally implemented for `BuildWithHandlers<Output, Handlers>`
+  --> $CARGO/cgp-dispatch-$VERSION/src/providers/with_handlers/build_with_handlers.rs
+  ::: $CARGO/cgp-dispatch-$VERSION/src/providers/with_handlers/build_with_handlers.rs
+   |
+   = note: unsatisfied requirement introduced here: `<PipeHandlers<Cons<BuildAndMerge<RoofSensor>, Cons<BuildAndMerge<SmallDisplay>, Cons<BuildAndMerge<Tall>, Nil>>>> as Computer<App, (), __PartialSettings<IsNothing, IsNothing, IsNothing>>>::Output == _`
+   |
+   = note: unsatisfied requirement introduced here: `<PipeHandlers<Cons<BuildAndMerge<RoofSensor>, Cons<BuildAndMerge<SmallDisplay>, Cons<BuildAndMerge<Tall>, Nil>>>> as Computer<App, (), __PartialSettings<IsNothing, IsNothing, IsNothing>>>::Output == _`
+   |
+   = note: unsatisfied requirement introduced here: `<PipeHandlers<Cons<BuildAndMerge<RoofSensor>, Cons<BuildAndMerge<SmallDisplay>, Cons<BuildAndMerge<Tall>, Nil>>>> as Computer<App, (), __PartialSettings<IsNothing, IsNothing, IsNothing>>>::Output == _`
+   |
+   = note: unsatisfied requirement introduced here: `<PipeHandlers<Cons<BuildAndMerge<RoofSensor>, Cons<BuildAndMerge<SmallDisplay>, Cons<BuildAndMerge<Tall>, Nil>>>> as Computer<App, (), __PartialSettings<IsNothing, IsNothing, IsNothing>>>::Output == _`
+   = note: required for `BuildAndMergeOutputs<Settings, Cons<RoofSensor, Cons<SmallDisplay, Cons<Tall, Nil>>>>` to implement `Computer<App, (), ()>`
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), ())>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), ())>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/build_and_merge_outputs_errors_other_field.rs:60:1
+   |
+60 | / check_components! {
+61 | |     App {
+62 | |         ComputerComponent: ((), ()),
+63 | |     }
+64 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__PartialSettings<IsPresent, IsPresent, IsPresent>: UpdateField<Symbol<6, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'t', Nil>>>>>>>, IsPresent>` is not satisfied
+  --> tests/compile_fail/reference/providers/build_and_merge_outputs_errors_other_field.rs:62:9
+   |
+62 |         ComputerComponent: ((), ()),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `UpdateField<Symbol<6, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'t', Nil>>>>>>>, IsPresent>` is not implemented for `__PartialSettings<IsPresent, IsPresent, IsPresent>`
+  --> tests/compile_fail/reference/providers/build_and_merge_outputs_errors_other_field.rs:10:1
+   |
+10 | pub struct Settings {
+   | ^^^^^^^^^^^^^^^^^^^
+help: the following other types implement trait `UpdateField<Tag, M>`
+  --> tests/compile_fail/reference/providers/build_and_merge_outputs_errors_other_field.rs:11:9
+   |
+11 |     pub sensor: String,
+   |         ^^^^^^ `__PartialSettings<__M1__, __F1__, __F2__>` implements `UpdateField<Symbol<6, cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'r', Nil>>>>>>>, __M2__>`
+12 |     pub offset: f64,
+   |         ^^^^^^ `__PartialSettings<__F0__, __M1__, __F2__>` implements `UpdateField<Symbol<6, cgp::macro_prelude::Chars<'o', cgp::macro_prelude::Chars<'f', cgp::macro_prelude::Chars<'f', cgp::macro_prelude::Chars<'s', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'t', Nil>>>>>>>, __M2__>`
+13 |     pub width: usize,
+   |         ^^^^^ `__PartialSettings<__F0__, __F1__, __M1__>` implements `UpdateField<Symbol<5, cgp::macro_prelude::Chars<'w', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'h', Nil>>>>>>, __M2__>`
+   = note: required for `__PartialSettings<IsPresent, IsPresent, IsPresent>` to implement `BuildField<Symbol<6, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>`
+   = note: required for `Cons<cgp::macro_prelude::Field<Symbol<6, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'t', Nil>>>>>>>, usize>, Nil>` to implement `cgp::cgp_core::cgp_field::impls::build_from::FieldsBuilder<__PartialHeightPart<IsPresent>, __PartialSettings<IsPresent, IsPresent, IsPresent>>`
+   = note: required for `__PartialSettings<IsPresent, IsPresent, IsPresent>` to implement `CanBuildFrom<HeightPart>`
+   = note: required for `BuildAndMerge<Tall>` to implement `Computer<App, (), __PartialSettings<IsPresent, IsPresent, IsPresent>>`
+   = note: 3 redundant requirements hidden
+   = note: required for `PipeHandlers<Cons<BuildAndMerge<RoofSensor>, Cons<BuildAndMerge<SmallDisplay>, Cons<BuildAndMerge<Tall>, Nil>>>>` to implement `Computer<App, (), __PartialSettings<IsNothing, IsNothing, IsNothing>>`
+   = note: required for `BuildWithHandlers<Settings, Cons<BuildAndMerge<RoofSensor>, Cons<BuildAndMerge<SmallDisplay>, Cons<BuildAndMerge<Tall>, Nil>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), ())>`
+   = note: 2 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<ComputerComponent, Nil>>>>>` to implement `IsProviderFor<ComputerComponent, App, ((), ())>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), ())>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/providers/build_and_merge_outputs_errors_other_field.rs:60:1
+   |
+60 | / check_components! {
+61 | |     App {
+62 | |         ComputerComponent: ((), ()),
+63 | |     }
+64 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

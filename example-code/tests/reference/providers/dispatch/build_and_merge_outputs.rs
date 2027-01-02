@@ -1,105 +1,123 @@
-//! Code from `docs/reference/providers/dispatch/build_and_merge_outputs.md` — `BuildAndMergeOutputs`.
+//! Code from `docs/reference/handlers/dispatch/build_and_merge_outputs.md` — *`BuildAndMergeOutputs`*.
 //!
-//! Pins the Examples program: the same two sub-record providers as the `BuildAndMerge` page, listed
-//! bare, with `BuildAndMergeOutputs` adding the merge step to each. Wiring a `…Ref` component to it
-//! is a trybuild fixture.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/providers/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::extra::dispatch::BuildAndMergeOutputs;
-    use cgp::extra::handler::CanCompute;
-    use cgp::extra::handler::Computer;
-    use cgp::extra::handler::ComputerComponent;
+    use cgp::extra::handler::{CanTryCompute, TryComputerComponent};
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
-    #[derive(Debug, PartialEq, CgpData)]
-    pub struct App {
-        pub db_url: String,
-        pub max_connections: u32,
-        pub user_agent: String,
+    #[derive(CgpData)]
+    pub struct Settings {
+        pub sensor: String,
+        pub offset: f64,
+        pub width: usize,
     }
 
     #[derive(CgpData)]
-    pub struct DatabaseConfig {
-        pub db_url: String,
-        pub max_connections: u32,
+    pub struct SensorPart {
+        pub sensor: String,
+        pub offset: f64,
     }
 
-    #[derive(HasField)]
-    pub struct AppBuilder {
-        pub db_path: String,
-        pub agent_name: String,
-    }
-
-    #[cgp_impl(new BuildDatabaseConfig)]
-    impl<Code, Input> Computer<Code, Input> {
-        type Output = DatabaseConfig;
-
-        fn compute(
-            &self,
-            _code: PhantomData<Code>,
-            _input: Input,
-            #[implicit] db_path: &str,
-        ) -> DatabaseConfig {
-            DatabaseConfig {
-                db_url: format!("sqlite://{db_path}"),
-                max_connections: 4,
-            }
+    #[cgp_producer]
+    pub fn roof_sensor() -> SensorPart {
+        SensorPart {
+            sensor: "/dev/roof".to_owned(),
+            offset: 0.5,
         }
+    }
+
+    #[cgp_producer]
+    pub fn found_sensor() -> Result<SensorPart, anyhow::Error> {
+        anyhow::bail!("no sensor is connected")
     }
 
     #[derive(CgpData)]
-    pub struct HttpConfig {
-        pub user_agent: String,
+    pub struct DisplayPart {
+        pub width: usize,
     }
 
-    #[cgp_impl(new BuildHttpConfig)]
-    impl<Code, Input> Computer<Code, Input> {
-        type Output = HttpConfig;
-
-        fn compute(
-            &self,
-            _code: PhantomData<Code>,
-            _input: Input,
-            #[implicit] agent_name: &str,
-        ) -> HttpConfig {
-            HttpConfig {
-                user_agent: format!("{agent_name}/1.0"),
-            }
-        }
+    #[cgp_producer]
+    pub fn small_display() -> DisplayPart {
+        DisplayPart { width: 20 }
     }
+
+    pub struct RoofStation;
 
     delegate_components! {
-        AppBuilder {
-            ComputerComponent:
-                BuildAndMergeOutputs<App, Product![BuildDatabaseConfig, BuildHttpConfig]>,
+        RoofStation {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.TryComputerComponent:
+                BuildAndMergeOutputs<Settings, Product![RoofSensor, SmallDisplay]>,
         }
     }
 
-    check_components! {
-        AppBuilder {
-            ComputerComponent: ((), ()),
+    pub struct PortableStation;
+
+    delegate_components! {
+        PortableStation {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.TryComputerComponent:
+                BuildAndMergeOutputs<Settings, Product![FoundSensor, SmallDisplay]>,
         }
-    }
-
-    pub fn demo() {
-        let builder = AppBuilder {
-            db_path: "app.db".to_owned(),
-            agent_name: "reader".to_owned(),
-        };
-
-        assert_eq!(
-            builder.compute(PhantomData::<()>, ()),
-            App {
-                db_url: "sqlite://app.db".to_owned(),
-                max_connections: 4,
-                user_agent: "reader/1.0".to_owned(),
-            },
-        );
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn each_station_has_its_sensor() {
+        let settings = RoofStation.try_compute(PhantomData::<()>, ()).ok().unwrap();
+
+        assert_eq!(
+            (settings.sensor.as_str(), settings.offset, settings.width),
+            ("/dev/roof", 0.5, 20)
+        );
+
+        let error = PortableStation
+            .try_compute(PhantomData::<()>, ())
+            .err()
+            .unwrap();
+
+        assert_eq!(error.to_string(), "no sensor is connected");
+    }
+}
+
+/// ## Forms: an async provider.
+pub mod forms {
+    use cgp::extra::dispatch::BuildAndMergeOutputs;
+    use cgp::extra::handler::{CanHandle, HandlerComponent};
+    use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
+
+    use super::example::{DisplayPart, RoofSensor, Settings};
+
+    #[cgp_computer]
+    pub async fn find_display<Partial>(_partial: Partial) -> Result<DisplayPart, anyhow::Error> {
+        tokio::task::yield_now().await;
+        Ok(DisplayPart { width: 9 })
+    }
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            namespace DefaultNamespace;
+
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.HandlerComponent: BuildAndMergeOutputs<Settings, Product![RoofSensor, FindDisplay]>,
+        }
+    }
+
+    #[tokio::test]
+    async fn the_part_is_awaited() {
+        assert_eq!(
+            App.handle(PhantomData::<()>, ()).await.ok().unwrap().width,
+            9
+        );
     }
 }

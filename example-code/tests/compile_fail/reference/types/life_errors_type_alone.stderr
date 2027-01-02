@@ -1,0 +1,36 @@
+warning: unused import: `cgp::core::field::types::Life`
+ --> tests/compile_fail/reference/types/life_errors_type_alone.rs:6:5
+  |
+6 | use cgp::core::field::types::Life;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0277]: the trait bound `GetConfig: IsProviderFor<ReferenceGetterComponent, App<'a>, Config>` is not satisfied
+  --> tests/compile_fail/reference/types/life_errors_type_alone.rs:37:9
+   |
+37 |         ReferenceGetterComponent: Config,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ReferenceGetterComponent, App<'a>, Config>` is not implemented for `GetConfig`
+      but trait `IsProviderFor<ReferenceGetterComponent, App<'a>, (Life<'_>, Config)>` is implemented for it
+  --> tests/compile_fail/reference/types/life_errors_type_alone.rs:18:1
+   |
+18 | / impl<'a> ReferenceGetter<'a, Config> {
+19 | |     fn get_reference(&self) -> &'a Config {
+20 | |         self.get_field(PhantomData::<Symbol!("config")>)
+21 | |     }
+22 | | }
+   | |_^
+   = help: for that trait implementation, expected `(Life<'_>, Config)`, found `Config`
+   = note: required for `App<'a>` to implement `CanUseComponent<ReferenceGetterComponent, Config>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/types/life_errors_type_alone.rs:35:1
+   |
+35 | / check_components! {
+36 | |     <'a> App<'a> {
+37 | |         ReferenceGetterComponent: Config,
+38 | |     }
+39 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,11 +1,6 @@
-//! Code from `docs/reference/macros/cgp_fn.md` — *`#[cgp_fn]`*.
-//!
-//! The snippets the page rejects live under `tests/compile_fail/reference/macros/`.
+//! Code from `docs/reference/macros/cgp_fn.md` — `#[cgp_fn]`.
 
-/// ## Overview
-///
-/// The opening function, and a context with the two fields it reads.
-pub mod overview {
+pub mod example {
     use cgp::prelude::*;
 
     #[cgp_fn]
@@ -20,249 +15,128 @@ pub mod overview {
     }
 
     #[test]
-    fn any_struct_with_the_fields_gets_the_method() {
-        let rect = Rectangle {
-            width: 2.0,
-            height: 3.0,
-        };
-        assert_eq!(rect.rectangle_area(), 6.0);
+    fn the_function_is_a_method() {
+        let rectangle = Rectangle { width: 2.0, height: 3.0 };
+        assert_eq!(rectangle.rectangle_area(), 6.0);
     }
 }
 
-/// ## Usage
-///
-/// The trait-name override, the receiver-less form the page says the macro accepts, and a
-/// `&mut self` function writing through a mutable implicit argument. The last two are stated in
-/// prose on the page.
-pub mod usage {
+pub mod a_name_of_your_own {
     use cgp::prelude::*;
 
-    #[cgp_fn(CanCalculateRectangleArea)]
-    pub fn rectangle_area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
+    #[cgp_fn(CanCalculateArea)]
+    pub fn area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
         width * height
     }
 
-    #[cgp_fn]
-    pub fn unit_area() -> f64 {
-        1.0
-    }
-
-    #[cgp_fn]
-    pub fn grow(&mut self, #[implicit] width: &mut f64) {
-        *width *= 2.0;
-    }
-
-    #[derive(HasField)]
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
+    fn total<Shape: CanCalculateArea>(shapes: &[Shape]) -> f64 {
+        shapes.iter().map(|shape| shape.area()).sum()
     }
 
     #[test]
-    fn the_forms_behave_as_described() {
-        let mut rect = Rectangle {
-            width: 2.0,
-            height: 3.0,
-        };
-        assert_eq!(CanCalculateRectangleArea::rectangle_area(&rect), 6.0);
-        assert_eq!(<Rectangle as UnitArea>::unit_area(), 1.0);
-        rect.grow();
-        assert_eq!(rect.width, 4.0);
+    fn the_trait_has_the_name() {
+        use super::example::Rectangle;
+        assert_eq!(total(&[Rectangle { width: 2.0, height: 3.0 }]), 6.0);
     }
 }
 
-/// ### Generics and bounds
-///
-/// The `scale` function: `Scalar` lands on the trait, its `where` bound on the impl alone.
 pub mod generics_and_bounds {
+    use core::fmt::Display;
     use core::ops::Mul;
 
     use cgp::prelude::*;
 
     #[cgp_fn]
-    pub fn scale<Scalar>(&self, #[implicit] factor: Scalar) -> Scalar
+    pub fn square<Scalar>(&self, #[implicit] side: Scalar) -> Scalar
     where
         Scalar: Mul<Output = Scalar> + Copy,
     {
-        factor * factor
-    }
-
-    #[derive(HasField)]
-    pub struct Scaled {
-        pub factor: f64,
-    }
-
-    /// A caller bounds on the trait alone, without repeating `Mul`.
-    pub fn squared<Context: Scale<f64>>(context: &Context) -> f64 {
-        context.scale()
-    }
-
-    #[test]
-    fn the_caller_needs_only_the_trait() {
-        assert_eq!(squared(&Scaled { factor: 3.0 }), 9.0);
-    }
-}
-
-/// #### A type the caller should not name
-///
-/// `#[impl_generics(Name: Display)]`: the trait is not generic, and the field fixes `Name`.
-pub mod a_type_the_caller_should_not_name {
-    use core::fmt::Display;
-
-    use cgp::prelude::*;
-
-    #[cgp_fn]
-    #[impl_generics(Name: Display)]
-    pub fn describe(&self, #[implicit] name: &Name) -> String {
-        format!("{name}")
-    }
-
-    #[derive(HasField)]
-    pub struct Labeled {
-        pub name: u32,
-    }
-
-    #[test]
-    fn the_field_type_is_inferred() {
-        assert_eq!(Labeled { name: 7 }.describe(), "7");
-    }
-}
-
-/// ### Companion attributes
-///
-/// `#[async_trait]` beneath `#[cgp_fn]` on an `async fn`, which the page says lands on both
-/// items. The page describes it without a snippet.
-pub mod companion_attributes {
-    use cgp::prelude::*;
-
-    #[cgp_fn]
-    #[async_trait]
-    pub async fn fetch_label(&self, #[implicit] label: &str) -> String {
-        label.to_owned()
-    }
-
-    #[derive(HasField)]
-    pub struct Item {
-        pub label: String,
-    }
-
-    #[test]
-    fn the_async_method_runs() {
-        let item = Item {
-            label: "x".to_owned(),
-        };
-        assert_eq!(futures::executor::block_on(item.fetch_label()), "x");
-    }
-}
-
-/// ## Examples
-///
-/// The page's two functions and the context that gets both without wiring.
-pub mod examples {
-    use cgp::prelude::*;
-
-    #[cgp_fn]
-    pub fn rectangle_area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
-        width * height
-    }
-
-    #[cgp_fn]
-    #[uses(RectangleArea)]
-    pub fn scaled_rectangle_area(&self, #[implicit] scale_factor: f64) -> f64 {
-        self.rectangle_area() * scale_factor * scale_factor
-    }
-
-    #[derive(HasField)]
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-        pub scale_factor: f64,
-    }
-
-    pub fn report(rect: &Rectangle) {
-        println!("base area   = {}", rect.rectangle_area());
-        println!("scaled area = {}", rect.scaled_rectangle_area());
-    }
-
-    #[test]
-    fn both_traits_apply() {
-        let rect = Rectangle {
-            width: 3.0,
-            height: 4.0,
-            scale_factor: 2.0,
-        };
-        report(&rect);
-        assert_eq!(rect.rectangle_area(), 12.0);
-        assert_eq!(rect.scaled_rectangle_area(), 48.0);
-    }
-}
-
-/// ## Under the hood
-///
-/// The order of the impl's `where` clause, with every contributor present, checked with
-/// `cargo cgp expand --item reference::macros::cgp_fn::under_the_hood`. `HasScalarType` and
-/// `HasLabel` are declared here to give `#[use_type]` and `#[uses]` something to import.
-pub mod under_the_hood {
-    use core::fmt::Debug;
-    use core::ops::Mul;
-
-    use cgp::prelude::*;
-
-    #[cgp_type]
-    pub trait HasScalarType {
-        type Scalar: Mul<Output = Self::Scalar> + Copy;
-    }
-
-    #[cgp_auto_getter]
-    pub trait HasLabel {
-        fn label(&self) -> &str;
-    }
-
-    #[cgp_fn]
-    #[extend(Debug)]
-    #[uses(HasLabel)]
-    #[extend_where(Self: Sized)]
-    #[use_type(HasScalarType.Scalar)]
-    pub fn labeled_square<T>(&self, #[implicit] side: Scalar, tag: T) -> (String, Scalar)
-    where
-        T: Debug,
-    {
-        (format!("{}{:?}", self.label(), tag), side * side)
-    }
-
-    #[derive(Debug, HasField)]
-    pub struct Square {
-        pub label: String,
-        pub side: f64,
-    }
-
-    delegate_components! {
-        Square {
-            ScalarTypeProviderComponent: UseType<f64>,
-        }
-    }
-
-    #[test]
-    fn every_contributor_is_satisfied() {
-        let square = Square {
-            label: "s".to_owned(),
-            side: 3.0,
-        };
-        assert_eq!(square.labeled_square(1u8), ("s1".to_owned(), 9.0));
-    }
-
-    /// A private function yields a private trait.
-    #[cgp_fn]
-    fn private_area(&self, #[implicit] side: f64) -> f64 {
         side * side
     }
 
+    #[cgp_fn]
+    pub fn label(&self, #[implicit] name: &str, value: impl Display) -> String {
+        format!("{name}: {value}")
+    }
+
+    #[derive(HasField)]
+    pub struct Tile {
+        pub name: String,
+        pub side: u32,
+    }
+
     #[test]
-    fn the_private_trait_is_usable_here() {
-        let square = Square {
-            label: String::new(),
-            side: 2.0,
-        };
-        assert_eq!(square.private_area(), 4.0);
+    fn the_field_fixes_the_parameter() {
+        let tile = Tile { name: "tile".to_owned(), side: 3 };
+        assert_eq!(tile.square(), 9);
+        assert_eq!(tile.label(1), "tile: 1");
+        assert_eq!(tile.label("large"), "tile: large");
+    }
+}
+
+/// ### Generics and bounds: a named lifetime is a parameter of the trait.
+pub mod a_named_lifetime {
+    use cgp::prelude::*;
+
+    #[cgp_fn]
+    pub fn pick<'a>(&self, #[implicit] first: bool, left: &'a str, right: &'a str) -> &'a str {
+        if first { left } else { right }
+    }
+
+    #[cgp_fn]
+    #[uses(for<'a> Pick<'a>)]
+    pub fn greet(&self) -> String {
+        self.pick("Hello", "Goodbye").to_owned()
+    }
+
+    #[derive(HasField)]
+    pub struct App {
+        pub first: bool,
+    }
+
+    #[test]
+    fn the_caller_asks_for_every_lifetime() {
+        assert_eq!(App { first: true }.greet(), "Hello");
+    }
+}
+
+/// The expansion in the page's simplified form, beside the real one.
+pub mod expansion {
+    use cgp::core::field::impls::CopyField;
+    use cgp::core::field::traits::ValueGetter;
+    use cgp::prelude::*;
+
+    use crate::reference::functions::example::RectangleArea;
+
+    pub trait ScaledRectangleArea {
+        fn scaled_rectangle_area(&self) -> f64;
+    }
+
+    impl<__Context__> ScaledRectangleArea for __Context__
+    where
+        Self: RectangleArea,
+        CopyField: ValueGetter<Self, Symbol!("scale_factor"), Value = f64>,
+    {
+        fn scaled_rectangle_area(&self) -> f64 {
+            let scale_factor: f64 =
+                <CopyField as ValueGetter<Self, Symbol!("scale_factor")>>::get_value(
+                    self,
+                    PhantomData,
+                );
+
+            self.rectangle_area() * scale_factor * scale_factor
+        }
+    }
+
+    use core::marker::PhantomData;
+
+    #[test]
+    fn the_listing_behaves_as_the_macro() {
+        use crate::reference::functions::example::{self, Rectangle};
+        let rectangle = Rectangle { width: 2.0, height: 3.0, scale_factor: 2.0 };
+        assert_eq!(
+            ScaledRectangleArea::scaled_rectangle_area(&rectangle),
+            example::ScaledRectangleArea::scaled_rectangle_area(&rectangle),
+        );
     }
 }

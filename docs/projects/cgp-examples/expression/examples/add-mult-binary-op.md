@@ -19,9 +19,9 @@ small, and it shows how a provider can be generic over the operator it handles.
 ### New to CGP?
 
 [`add_mult`](./add-mult.md) introduces the interpreter, its providers, and its wiring, which this
-page reuses. For CGP itself, the [Hello World tutorial](/docs/tutorials/hello) introduces providers
-and wiring, and [Extensible records](/docs/concepts/extensible-records) explains the field access
-the new provider relies on.
+page reuses. For CGP itself, the [tutorial on storage backends](/docs/tutorials/storage-backend)
+introduces providers and wiring, and [Extensible records](/docs/concepts/extensible-records)
+explains the field access the new provider relies on.
 
 :::
 

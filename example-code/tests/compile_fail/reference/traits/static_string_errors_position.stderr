@@ -1,0 +1,23 @@
+warning: unused import: `cgp::prelude::*`
+ --> tests/compile_fail/reference/traits/static_string_errors_position.rs:3:5
+  |
+3 | use cgp::prelude::*;
+  |     ^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0277]: the trait bound `cgp::macro_prelude::Index<0>: StaticString` is not satisfied
+ --> tests/compile_fail/reference/traits/static_string_errors_position.rs:8:26
+  |
+8 | pub const FIRST: &str = <Index<0> as StaticString>::VALUE;
+  |                          ^^^^^^^^ the trait `cgp::cgp_core::cgp_field::traits::static_string::StaticBytes` is not implemented for `cgp::macro_prelude::Index<0>`
+  |
+help: the following other types implement trait `cgp::cgp_core::cgp_field::traits::static_string::StaticBytes`
+ --> $CARGO/cgp-field-$VERSION/src/traits/static_string.rs
+ ::: $CARGO/cgp-field-$VERSION/src/traits/static_string.rs
+  |
+  = note: `Symbol<LEN, Chars>`
+ ::: $CARGO/cgp-field-$VERSION/src/traits/static_string.rs
+  |
+  = note: `Nil`
+  = note: required for `cgp::macro_prelude::Index<0>` to implement `StaticString`

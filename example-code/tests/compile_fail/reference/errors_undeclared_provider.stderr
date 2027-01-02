@@ -1,0 +1,11 @@
+error[E0425]: cannot find type `GreetHello` in this scope
+ --> tests/compile_fail/reference/errors_undeclared_provider.rs:8:12
+  |
+8 | #[cgp_impl(GreetHello)]
+  |            ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `GreetHello` in this scope
+  --> tests/compile_fail/reference/errors_undeclared_provider.rs:19:27
+   |
+19 |         GreeterComponent: GreetHello,
+   |                           ^^^^^^^^^^ not found in this scope

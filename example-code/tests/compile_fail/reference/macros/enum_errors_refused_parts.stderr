@@ -1,0 +1,41 @@
+error: unsupported attribute: default
+ --> tests/compile_fail/reference/macros/enum_errors_refused_parts.rs:6:30
+  |
+6 | pub type Attribute = Enum! { #[default] A };
+  |                              ^
+
+error: an `Enum!` variant has no visibility; remove it
+ --> tests/compile_fail/reference/macros/enum_errors_refused_parts.rs:8:31
+  |
+8 | pub type Visibility = Enum! { pub A };
+  |                               ^^^
+
+error: an `Enum!` variant has no discriminant; remove the `= …`
+  --> tests/compile_fail/reference/macros/enum_errors_refused_parts.rs:10:35
+   |
+10 | pub type Discriminant = Enum! { A = 1 };
+   |                                   ^
+
+error: duplicate variant `A`
+  --> tests/compile_fail/reference/macros/enum_errors_refused_parts.rs:12:33
+   |
+12 | pub type Duplicate = Enum! { A, A };
+   |                                 ^
+
+error: expected identifier, found keyword `type`
+  --> tests/compile_fail/reference/macros/enum_errors_refused_parts.rs:14:28
+   |
+14 | pub type Keyword = Enum! { type(u8) };
+   |                            ^^^^
+
+error: a variant in braces holds named fields: write each entry as `name: Type`
+  --> tests/compile_fail/reference/macros/enum_errors_refused_parts.rs:16:37
+   |
+16 | pub type TypeInBraces = Enum! { V { u8 } };
+   |                                     ^^
+
+error: a variant in parentheses holds bare types: write named fields in braces, as in `Variant { name: Type }`
+  --> tests/compile_fail/reference/macros/enum_errors_refused_parts.rs:18:40
+   |
+18 | pub type NameInParentheses = Enum! { V(a: u8) };
+   |                                        ^

@@ -1,0 +1,5 @@
+error: invalid impl generics syntax
+  --> tests/compile_fail/reference/macros/delegate_components_errors_default_of_a_parameter.rs:30:9
+   |
+30 |         <T = u32> WidthKey<T>: RectangleArea,
+   |         ^^^^^^^^^

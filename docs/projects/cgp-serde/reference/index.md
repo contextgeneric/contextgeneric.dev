@@ -18,9 +18,9 @@ the context for, which is what a context must also wire.
 ### New to CGP?
 
 A provider page assumes the wiring that [`basic`](../examples/basic.md) walks through. For CGP
-itself, the [Hello World tutorial](/docs/tutorials/hello) introduces contexts, providers, and
-wiring, and the site's [reference](/docs/reference/) documents the CGP constructs these pages link
-to.
+itself, the [tutorial on storage backends](/docs/tutorials/storage-backend) introduces contexts,
+providers, and wiring, and the site's [reference](/docs/reference/) documents the CGP constructs
+these pages link to.
 
 :::
 

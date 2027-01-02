@@ -1,0 +1,8 @@
+{
+  "label": "Logging backends",
+  "position": 2,
+  "link": {
+    "type": "doc",
+    "id": "projects/cgp-crates/logging-backends/index"
+  }
+}

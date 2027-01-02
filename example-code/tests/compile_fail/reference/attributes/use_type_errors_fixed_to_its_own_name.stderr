@@ -1,0 +1,10 @@
+error[E0425]: cannot find type `Foo` in this scope
+  --> tests/compile_fail/reference/attributes/use_type_errors_fixed_to_its_own_name.rs:18:30
+   |
+18 | #[use_type(HasFooType.{Foo = Foo})]
+   |                              ^^^ not found in this scope
+   |
+help: consider importing this type alias
+   |
+ 4 + use crate::foo_type_provider::Foo;
+   |

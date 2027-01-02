@@ -1,0 +1,26 @@
+error[E0599]: the method `finish` exists for struct `__PartialApp<IsNothing, IsNothing>`, but its trait bounds were not satisfied
+  --> tests/compile_fail/reference/attributes/finalize_errors_partial_self.rs:38:28
+   |
+13 | pub struct App {
+   | -------------- method `finish` not found for this struct
+...
+38 |     let _ = App::builder().finish("main");
+   |                            ^^^^^^ method cannot be called on `__PartialApp<IsNothing, IsNothing>` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&__PartialApp<IsNothing, IsNothing>: BuildConfig`
+      `&mut __PartialApp<IsNothing, IsNothing>: BuildConfig`
+      `<&__PartialApp<IsNothing, IsNothing> as BuildConfig>::Output = _`
+      `<&mut __PartialApp<IsNothing, IsNothing> as BuildConfig>::Output = _`
+  --> tests/compile_fail/reference/attributes/finalize_errors_partial_self.rs:30:1
+   |
+30 | #[cgp_builder]
+   | ^^^^^^^^^^^^^^
+...
+33 | pub fn finish(self, name: &str) -> Self {
+   |        ^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following traits define an item `finish`, perhaps you need to implement one of them:
+           candidate #1: `Finish`
+           candidate #2: `Hasher`
+   = note: this error originates in the attribute macro `cgp_builder` (in Nightly builds, run with -Z macro-backtrace for more info)

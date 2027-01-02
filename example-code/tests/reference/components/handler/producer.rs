@@ -1,184 +1,97 @@
-//! Code from `docs/reference/components/handler/producer.md` — `Producer`.
-//!
-//! Pins the `MagicNumber` provider from the page's Examples, wired onto a context and invoked through
-//! `CanProduce`, the `#[cgp_producer]` provider the page's Usage section wires into the input-taking
-//! components, and the pipeline it seeds from When to use it. The hand-written producer behind a bundle, from Common mistakes, is a
-//! trybuild fixture.
+//! Code from `docs/reference/handlers/components/producer.md` — *`Producer`*.
 
-/// ## Usage
-///
-/// A `#[cgp_producer]` provider is wired to its own promotion bundle, so a context can wire it to any
-/// member of the family.
-pub mod usage {
-    use core::marker::PhantomData;
-
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::HandlerComponent;
-    use cgp::extra::handler::{CanCompute, CanHandle};
+/// The example at the top of the page.
+pub mod example {
+    use cgp::extra::handler::{
+        CanCompute, ComputerComponent, PipeHandlers, Producer, ProducerComponent, PromoteProducer,
+    };
     use cgp::prelude::*;
 
-    #[cgp_producer]
-    fn default_port() -> u16 {
-        8080
-    }
+    #[cgp_impl(new StationName)]
+    impl<Code> Producer<Code> {
+        type Output = String;
 
-    pub struct App;
-
-    delegate_components! {
-        App {
-            ErrorTypeProviderComponent: UseType<String>,
-            [ComputerComponent, HandlerComponent]: DefaultPort,
+        fn produce(&self, _code: PhantomData<Code>, #[implicit] name: &str) -> String {
+            name.to_owned()
         }
-    }
-
-    check_components! {
-        App {
-            [ComputerComponent, HandlerComponent]: ((), ()),
-        }
-    }
-
-    #[test]
-    fn the_producer_answers_the_input_taking_members() {
-        assert_eq!(App.compute(PhantomData::<()>, ()), 8080);
-        assert_eq!(
-            futures::executor::block_on(App.handle(PhantomData::<()>, ())),
-            Ok(8080)
-        );
-    }
-}
-
-/// ## Examples
-pub mod examples {
-    use core::marker::PhantomData;
-
-    use cgp::extra::handler::CanProduce;
-    use cgp::extra::handler::Producer;
-    use cgp::extra::handler::ProducerComponent;
-    use cgp::prelude::*;
-
-    #[cgp_new_provider]
-    impl<Context, Code> Producer<Context, Code> for MagicNumber {
-        type Output = u64;
-
-        fn produce(_context: &Context, _code: PhantomData<Code>) -> u64 {
-            42
-        }
-    }
-
-    pub struct App;
-
-    delegate_components! {
-        App {
-            ProducerComponent: MagicNumber,
-        }
-    }
-
-    check_components! {
-        App {
-            ProducerComponent: (),
-        }
-    }
-
-    pub fn demo() {
-        assert_eq!(App.produce(PhantomData::<()>), 42);
-    }
-
-    #[test]
-    fn test_demo() {
-        demo();
-    }
-}
-
-/// ## When to use it
-///
-/// A producer seeds a `PipeHandlers` pipeline, since its promoted computer ignores the input.
-pub mod when_to_use_it {
-    use core::marker::PhantomData;
-
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::{CanCompute, PipeHandlers};
-    use cgp::prelude::*;
-
-    #[cgp_producer]
-    fn default_port() -> u16 {
-        8080
     }
 
     #[cgp_computer]
-    fn next_port(port: u16) -> u16 {
-        port + 1
+    pub fn title(name: String) -> String {
+        format!("Weather at {name}")
     }
 
-    pub struct App;
+    #[derive(HasField)]
+    pub struct Station {
+        pub name: String,
+    }
 
     delegate_components! {
-        App {
-            ComputerComponent: PipeHandlers<Product![DefaultPort, NextPort]>,
+        Station {
+            namespace DefaultNamespace;
+
+            @cgp.extra.handler.ProducerComponent: StationName,
+            @cgp.extra.handler.ComputerComponent:
+                PipeHandlers<Product![PromoteProducer<StationName>, Title]>,
         }
     }
 
-    check_components! {
-        App {
-            ComputerComponent: ((), ()),
-        }
+    pub fn heading(station: &Station) -> String {
+        station.compute(PhantomData::<()>, ())
     }
 
     #[test]
-    fn the_producer_seeds_the_pipeline() {
-        assert_eq!(App.compute(PhantomData::<()>, ()), 8081);
+    fn the_chain_starts_with_the_name() {
+        use cgp::extra::handler::CanProduce;
+
+        let station = Station {
+            name: "Oslo".to_owned(),
+        };
+
+        assert_eq!(heading(&station), "Weather at Oslo");
+        assert_eq!(station.produce(PhantomData::<()>), "Oslo");
     }
 }
 
-/// ## Common mistakes
-///
-/// The fix the page gives: a hand-written producer wired to `PromoteProducer<Self>`, as
-/// `#[cgp_producer]` does, answers the fallible members. The unwired producer behind the bundle is
-/// `tests/compile_fail/reference/components/producer_common_mistakes_bundle_on_a_plain_producer.rs`.
-pub mod common_mistakes {
-    use core::marker::PhantomData;
-
-    use cgp::core::error::ErrorTypeProviderComponent;
-    use cgp::extra::handler::CanTryCompute;
-    use cgp::extra::handler::ComputerComponent;
-    use cgp::extra::handler::Producer;
-    use cgp::extra::handler::ProducerComponent;
-    use cgp::extra::handler::PromoteProducer;
-    use cgp::extra::handler::TryComputerComponent;
+/// ## Forms: a value that can fail.
+pub mod forms {
+    use cgp::extra::handler::{
+        CanTryCompute, PipeHandlers, Producer, ProducerComponent, PromoteTryProducer,
+        TryComputerComponent,
+    };
     use cgp::prelude::*;
+    use cgp_error_anyhow::UseAnyhowError;
 
-    #[cgp_new_provider]
-    impl<Context, Code> Producer<Context, Code> for MagicNumber {
-        type Output = u64;
+    #[cgp_impl(new Missing)]
+    impl<Code> Producer<Code> {
+        type Output = Result<u8, anyhow::Error>;
 
-        fn produce(_context: &Context, _code: PhantomData<Code>) -> u64 {
-            42
+        fn produce(&self, _code: PhantomData<Code>) -> Result<u8, anyhow::Error> {
+            Err(anyhow::anyhow!("missing"))
         }
     }
 
-    delegate_components! {
-        MagicNumber {
-            [ComputerComponent, TryComputerComponent]: PromoteProducer<Self>,
-        }
+    #[cgp_computer]
+    pub fn never(_input: u8) -> u8 {
+        panic!("the step runs")
     }
 
     pub struct App;
 
     delegate_components! {
         App {
-            ErrorTypeProviderComponent: UseType<String>,
-            TryComputerComponent: MagicNumber,
-        }
-    }
+            namespace DefaultNamespace;
 
-    check_components! {
-        App {
-            TryComputerComponent: ((), ()),
+            @cgp.core.error: UseAnyhowError,
+            @cgp.extra.handler.TryComputerComponent:
+                PipeHandlers<Product![PromoteTryProducer<Missing>, Never]>,
         }
     }
 
     #[test]
-    fn the_self_wired_producer_answers_try_compute() {
-        assert_eq!(App.try_compute(PhantomData::<()>, ()), Ok(42));
+    fn the_later_step_does_not_run() {
+        let error = App.try_compute(PhantomData::<()>, ()).unwrap_err();
+
+        assert_eq!(error.to_string(), "missing");
     }
 }

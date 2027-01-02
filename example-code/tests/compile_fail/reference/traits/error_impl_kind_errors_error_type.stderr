@@ -1,0 +1,9 @@
+error[E0119]: conflicting implementations of trait `ErrorImplKind` for type `Rejected`
+  --> tests/compile_fail/reference/traits/error_impl_kind_errors_error_type.rs:17:1
+   |
+17 | impl ErrorImplKind for Rejected {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: conflicting implementation in crate `cgp_base_types`:
+           - impl<T> ErrorImplKind for T
+             where T: std::error::Error;

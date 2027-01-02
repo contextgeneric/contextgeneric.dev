@@ -1,0 +1,11 @@
+error[E0716]: temporary value dropped while borrowed
+ --> tests/compile_fail/reference/types/formatted_arguments_errors_stored_message.rs:7:43
+  |
+7 |     let message = FormattedArguments::new(format_args!("cannot open {file}"));
+  |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ - temporary value is freed at the end of this statement
+  |                                           |
+  |                                           creates a temporary value which is freed while still in use
+8 |     Err(Self::raise_error(message))
+  |                           ------- borrow later used here
+  |
+  = note: consider using a `let` binding to create a longer lived value

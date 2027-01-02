@@ -71,7 +71,7 @@ pub mod abstract_types {
 
 /// ## Assembling with `delegate_components!`
 pub mod assembling_with_delegate_components {
-    use cgp::core::error::ErrorTypeProviderComponent;
+    use cgp::core::error::{ErrorTypeProviderComponent, error_type_provider};
     use cgp::prelude::*;
 
     /// Stand-in for the AWS SDK's S3 client, which the page names as `aws_sdk_s3::Client`.
@@ -108,8 +108,9 @@ pub mod assembling_with_delegate_components {
 
     delegate_components! {
         App {
+            type error_type_provider::Error = anyhow::Error;
+
             StorageObjectFetcherComponent: FetchS3Object,
-            ErrorTypeProviderComponent: UseType<anyhow::Error>,
         }
     }
 

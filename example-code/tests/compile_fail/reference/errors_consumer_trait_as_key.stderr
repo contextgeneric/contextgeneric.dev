@@ -1,0 +1,10 @@
+error[E0782]: expected a type, found a trait
+  --> tests/compile_fail/reference/errors_consumer_trait_as_key.rs:19:9
+   |
+19 |         CanGreet: GreetHello,
+   |         ^^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+19 |         dyn CanGreet: GreetHello,
+   |         +++

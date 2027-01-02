@@ -1,16 +1,11 @@
-//! Code from `docs/reference/types/field.md` — *`Field`*.
+//! Code from `docs/reference/type-level/field.md` — *`Field`*.
 //!
-//! A `Field` pairs a value with a type-level tag. The Examples program reads a struct's shape as a
-//! list of `Field` entries, builds one entry with `.into()`, shows that the tag adds no size and no
-//! output, and shows a one-field tuple struct, whose shape is its field's type with no `Field` around
-//! it.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/types/`.
 
-/// ## Examples
-pub mod examples {
+/// The example at the top of the page.
+pub mod example {
     use cgp::core::field::traits::ToFields;
-    use cgp::core::field::types::Cons;
-    use cgp::core::field::types::Field;
-    use cgp::core::field::types::{Index, Nil};
+    use cgp::core::field::types::{Cons, Field, Nil};
     use cgp::prelude::*;
 
     #[derive(HasFields)]
@@ -19,47 +14,38 @@ pub mod examples {
         pub age: u8,
     }
 
-    #[derive(HasFields)]
-    pub struct Point(pub u32, pub u32);
+    pub fn age(person: Person) -> u8 {
+        let Cons(_name, Cons(age, Nil)) = person.to_fields();
+        let age: Field<Symbol!("age"), u8> = age;
 
-    #[derive(HasFields)]
-    pub struct Meters(pub u32);
-
-    pub fn demo() {
-        // A struct's shape is a list of `Field` entries, each tagged by its name.
-        let fields: Product![Field<Symbol!("name"), String>, Field<Symbol!("age"), u8>] = Person {
-            name: "Alice".to_owned(),
-            age: 30,
-        }
-        .to_fields();
-
-        let Cons(name, Cons(age, Nil)) = fields;
-        assert_eq!(name.value, "Alice");
-        assert_eq!(age.value, 30);
-
-        // A tuple struct's entries are tagged by position.
-        let Cons(x, Cons(y, Nil)): Product![Field<Index<0>, u32>, Field<Index<1>, u32>] =
-            Point(3, 4).to_fields();
-        assert_eq!((x.value, y.value), (3, 4));
-
-        // A one-field tuple struct's shape is the field's type itself.
-        let inner: u32 = Meters(7).to_fields();
-        assert_eq!(inner, 7);
-
-        // One entry, built from its value; the annotation supplies the tag.
-        let entry: Field<Symbol!("name"), String> = "Bob".to_owned().into();
-        assert_eq!(entry.value, "Bob");
-
-        // The tag adds no size, and `Debug` prints the value alone.
-        assert_eq!(
-            core::mem::size_of::<Field<Symbol!("name"), String>>(),
-            core::mem::size_of::<String>()
-        );
-        assert_eq!(format!("{entry:?}"), "\"Bob\"");
+        age.value
     }
 
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_age_is_found() {
+        assert_eq!(
+            age(Person {
+                name: "Ada".to_owned(),
+                age: 36
+            }),
+            36
+        );
+    }
+}
+
+/// ## Forms: build, compare, and print.
+pub mod forms {
+    use cgp::core::field::types::Field;
+    use cgp::prelude::*;
+
+    #[test]
+    fn a_field_is_its_value() {
+        let text = "Ada".to_owned();
+        let name: Field<Symbol!("name"), String> = text.into();
+
+        assert_eq!(name.value, "Ada");
+        assert_eq!(name, Field::from("Ada".to_owned()));
+        assert_eq!(format!("{name:?}"), "\"Ada\"");
+        assert_eq!(size_of_val(&name), size_of::<String>());
     }
 }

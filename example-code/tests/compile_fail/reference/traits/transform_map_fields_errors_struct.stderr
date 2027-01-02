@@ -1,0 +1,37 @@
+error[E0277]: the trait bound `Contact: TransformMapFields<Trim, IsPresent>` is not satisfied
+  --> tests/compile_fail/reference/traits/transform_map_fields_errors_struct.rs:25:65
+   |
+25 |     TransformMapFields::<Trim, IsPresent>::transform_map_fields(contact);
+   |     ----------------------------------------------------------- ^^^^^^^ unsatisfied trait bound
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the trait `PartialData` is not implemented for `Contact`
+  --> tests/compile_fail/reference/traits/transform_map_fields_errors_struct.rs:19:1
+   |
+19 | pub struct Contact {
+   | ^^^^^^^^^^^^^^^^^^
+help: the trait `PartialData` is implemented for `__PartialContact<__F0__, __F1__>`
+  --> tests/compile_fail/reference/traits/transform_map_fields_errors_struct.rs:19:12
+   |
+19 | pub struct Contact {
+   |            ^^^^^^^
+   = note: required for `Contact` to implement `TransformMapFields<Trim, IsPresent>`
+
+error[E0277]: the trait bound `Contact: PartialData` is not satisfied
+  --> tests/compile_fail/reference/traits/transform_map_fields_errors_struct.rs:25:5
+   |
+25 |     TransformMapFields::<Trim, IsPresent>::transform_map_fields(contact);
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `PartialData` is not implemented for `Contact`
+  --> tests/compile_fail/reference/traits/transform_map_fields_errors_struct.rs:19:1
+   |
+19 | pub struct Contact {
+   | ^^^^^^^^^^^^^^^^^^
+help: the trait `PartialData` is implemented for `__PartialContact<__F0__, __F1__>`
+  --> tests/compile_fail/reference/traits/transform_map_fields_errors_struct.rs:19:12
+   |
+19 | pub struct Contact {
+   |            ^^^^^^^
+   = note: required for `Contact` to implement `TransformMapFields<Trim, IsPresent>`

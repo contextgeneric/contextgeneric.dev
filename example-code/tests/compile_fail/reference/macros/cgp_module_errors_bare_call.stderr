@@ -1,0 +1,10 @@
+error[E0425]: cannot find function `new_price` in this scope
+  --> tests/compile_fail/reference/macros/cgp_module_errors_bare_call.rs:23:9
+   |
+23 |         new_price(currency, 0)
+   |         ^^^^^^^^^
+   |
+help: you might have meant to call the associated function
+   |
+23 |         Self::new_price(currency, 0)
+   |         ++++++

@@ -1,0 +1,15 @@
+error[E0599]: no method named `finalize_build` found for struct `__PartialEmployee<__F0__, __F1__, __F2__, __F3__>` in the current scope
+  --> tests/compile_fail/reference/extensible_data_new_field.rs:25:10
+   |
+14 | pub struct Employee {
+   | ------------------- method `finalize_build` not found for this struct
+...
+22 |     Employee::builder()
+23 |         .build_from(person)
+24 |         .build_field(PhantomData::<Symbol!("employee_id")>, employee_id)
+25 |         .finalize_build()
+   |          ^^^^^^^^^^^^^^ method not found in `__PartialEmployee<IsPresent, IsNothing, IsPresent, IsPresent>`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `finalize_build`, perhaps you need to implement it:
+           candidate #1: `FinalizeBuild`

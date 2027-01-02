@@ -1,58 +1,47 @@
-//! Code from `docs/reference/traits/variant/has_extractor.md` — `HasExtractor`.
+//! Code from `docs/reference/extensible-data/extraction/has_extractor.md` — *`HasExtractor`*.
 //!
-//! Pins the Examples program: `to_extractor` starting a chain, and `from_extractor` rebuilding the
-//! enum from an extractor that was not narrowed.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/traits/`.
 
-/// ## Examples
-pub mod examples {
-    use cgp::core::field::traits::ExtractField;
-    use cgp::core::field::traits::FinalizeExtractResult;
-    use cgp::core::field::traits::HasExtractor;
+/// The example at the top of the page.
+pub mod example {
+    use cgp::core::field::traits::{ExtractField, HasExtractor};
     use cgp::prelude::*;
 
-    #[derive(Debug, PartialEq)]
-    pub struct Circle {
-        pub radius: f64,
+    pub fn into_message<Event>(event: Event) -> Option<String>
+    where
+        Event: HasExtractor<Extractor: ExtractField<Symbol!("Failed"), Value = String>>,
+    {
+        event.to_extractor().extract_field(PhantomData).ok()
     }
 
-    #[derive(Debug, PartialEq)]
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
+    #[derive(ExtractField)]
+    pub enum Download {
+        Done(u64),
+        Failed(String),
     }
 
-    #[derive(Debug, PartialEq, ExtractField)]
-    pub enum Shape {
-        Circle(Circle),
-        Rectangle(Rectangle),
+    #[test]
+    fn a_message_is_moved_out() {
+        assert_eq!(
+            into_message(Download::Failed("lost".to_owned())),
+            Some("lost".to_owned())
+        );
+        assert_eq!(into_message(Download::Done(1)), None);
     }
+}
 
-    pub fn area(shape: Shape) -> f64 {
-        match shape.to_extractor().extract_field(PhantomData::<Symbol!("Circle")>) {
-            Ok(circle) => core::f64::consts::PI * circle.radius * circle.radius,
-            Err(remainder) => {
-                let rect = remainder
-                    .extract_field(PhantomData::<Symbol!("Rectangle")>)
-                    .finalize_extract_result();
-                rect.width * rect.height
-            }
-        }
-    }
+/// ## Forms: there and back.
+pub mod forms {
+    use cgp::core::field::traits::HasExtractor;
 
-    // Any extractable enum survives the round trip unchanged.
+    use super::example::Download;
+
     pub fn round_trip<E: HasExtractor>(value: E) -> E {
         E::from_extractor(value.to_extractor())
     }
 
-    pub fn demo() {
-        assert_eq!(area(Shape::Rectangle(Rectangle { width: 3.0, height: 4.0 })), 12.0);
-
-        let shape = Shape::Circle(Circle { radius: 2.0 });
-        assert_eq!(round_trip(shape), Shape::Circle(Circle { radius: 2.0 }));
-    }
-
     #[test]
-    fn test_demo() {
-        demo();
+    fn the_enum_comes_back() {
+        assert!(matches!(round_trip(Download::Done(1)), Download::Done(1)));
     }
 }

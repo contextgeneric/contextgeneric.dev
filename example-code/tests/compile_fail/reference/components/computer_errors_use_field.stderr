@@ -1,0 +1,64 @@
+error[E0277]: the trait bound `UseField<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>: IsProviderFor<TryComputerComponent, App, ((), u64)>` is not satisfied
+  --> tests/compile_fail/reference/components/computer_errors_use_field.rs:42:9
+   |
+42 |         TryComputerComponent: ((), u64),
+   |         ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `IsProviderFor<TryComputerComponent, App, ((), u64)>` is not implemented for `UseField<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>`
+help: the following other types implement trait `IsProviderFor<Component, Context, Params>`
+  --> $CARGO/cgp-field-$VERSION/src/impls/use_field.rs
+  ::: $CARGO/cgp-field-$VERSION/src/impls/use_field.rs
+   |
+   = note: `UseField<FieldTag>` implements `IsProviderFor<TypeProviderComponent, Context, TypeTag>`
+  --> $CARGO/cgp-handler-$VERSION/src/components/async_computer.rs
+  ::: $CARGO/cgp-handler-$VERSION/src/components/async_computer.rs
+   |
+   = note: `UseField<Tag>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Input)>`
+  --> $CARGO/cgp-handler-$VERSION/src/components/computer.rs
+  ::: $CARGO/cgp-handler-$VERSION/src/components/computer.rs
+   |
+   = note: `UseField<Tag>` implements `IsProviderFor<ComputerComponent, Context, (Code, Input)>`
+  --> $CARGO/cgp-runtime-$VERSION/src/traits/has_runtime.rs
+   |
+   = note: `UseField<__Tag__>` implements `IsProviderFor<RuntimeGetterComponent, __Context__>`
+   = note: required for `RedirectLookup<App, PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<cgp::macro_prelude::Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<TryComputerComponent, Nil>>>>>` to implement `IsProviderFor<TryComputerComponent, App, ((), u64)>`
+   = note: required for `App` to implement `CanUseComponent<TryComputerComponent, ((), u64)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/components/computer_errors_use_field.rs:40:1
+   |
+40 | / check_components! {
+41 | |     App {
+42 | |         TryComputerComponent: ((), u64),
+43 | |     }
+44 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_getter` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `UseField<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>: DelegateComponent<TryComputerComponent>` is not satisfied
+  --> tests/compile_fail/reference/components/computer_errors_use_field.rs:42:9
+   |
+42 |         TryComputerComponent: ((), u64),
+   |         ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `DelegateComponent<TryComputerComponent>` is not implemented for `UseField<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>`
+   = help: the following other types implement trait `DelegateComponent<Key>`:
+             BuildAndMergeOutputs<Output, Handlers>
+             Double
+             PipeMonadic<M1, ProvidersA>
+             PromoteComputer<Provider>
+             PromoteProducer<Provider>
+             PromoteTryComputer<Provider>
+             PromoteTryProducer<Provider>
+   = note: required for `UseField<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>` to implement `TryComputer<App, (), u64>`
+   = note: required for `RedirectLookup<App, PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'g', cgp::macro_prelude::Chars<'p', Nil>>>>, PathCons<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'x', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'a', Nil>>>>>>, PathCons<cgp::macro_prelude::Symbol<7, cgp::macro_prelude::Chars<'h', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'l', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'r', Nil>>>>>>>>, PathCons<TryComputerComponent, Nil>>>>>` to implement `IsProviderFor<TryComputerComponent, App, ((), u64)>`
+   = note: required for `App` to implement `CanUseComponent<TryComputerComponent, ((), u64)>`
+note: required by a bound in `__CheckApp`
+  --> tests/compile_fail/reference/components/computer_errors_use_field.rs:40:1
+   |
+40 | / check_components! {
+41 | |     App {
+42 | |         TryComputerComponent: ((), u64),
+43 | |     }
+44 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

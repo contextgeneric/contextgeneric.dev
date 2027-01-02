@@ -1,0 +1,19 @@
+error[E0277]: the trait bound `__PartialOrder<IsPresent, IsPresent>: UpdateField<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'e', Nil>>>>>>, IsPresent>` is not satisfied
+  --> tests/compile_fail/reference/traits/builder_traits_unknown_field.rs:23:10
+   |
+23 |         .build_field(PhantomData::<Symbol!("price")>, 1u64)
+   |          ^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `UpdateField<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'e', Nil>>>>>>, IsPresent>` is not implemented for `__PartialOrder<IsPresent, IsPresent>`
+  --> tests/compile_fail/reference/traits/builder_traits_unknown_field.rs:15:1
+   |
+15 | pub struct Order {
+   | ^^^^^^^^^^^^^^^^
+help: the following other types implement trait `UpdateField<Tag, M>`
+  --> tests/compile_fail/reference/traits/builder_traits_unknown_field.rs:16:9
+   |
+16 |     pub item: String,
+   |         ^^^^ `__PartialOrder<__M1__, __F1__>` implements `UpdateField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'m', Nil>>>>>, __M2__>`
+17 |     pub created_at: u64,
+   |         ^^^^^^^^^^ `__PartialOrder<__F0__, __M1__>` implements `UpdateField<cgp::macro_prelude::Symbol<10, cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', cgp::macro_prelude::Chars<'e', cgp::macro_prelude::Chars<'d', cgp::macro_prelude::Chars<'_', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'t', Nil>>>>>>>>>>>, __M2__>`
+   = note: required for `__PartialOrder<IsPresent, IsPresent>` to implement `cgp::macro_prelude::BuildField<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<'p', cgp::macro_prelude::Chars<'r', cgp::macro_prelude::Chars<'i', cgp::macro_prelude::Chars<'c', cgp::macro_prelude::Chars<'e', Nil>>>>>>>`

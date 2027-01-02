@@ -17,8 +17,9 @@ hold structs, and none of the types derives anything from Serde.
 ### New to CGP?
 
 [`messages`](./messages.md) introduces two applications with their own wiring, which this page
-extends to an enum and to reading. For CGP itself, the [Hello World tutorial](/docs/tutorials/hello)
-shows contexts and wiring with a smaller program. This page can be read without them.
+extends to an enum and to reading. For CGP itself, the [tutorial on storage
+backends](/docs/tutorials/storage-backend) introduces contexts and wiring. This page can be read
+without them.
 
 :::
 

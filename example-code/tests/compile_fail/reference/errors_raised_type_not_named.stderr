@@ -1,0 +1,31 @@
+error[E0277]: the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied
+ --> tests/compile_fail/reference/errors_raised_type_not_named.rs:6:25
+  |
+6 |     text.parse::<u16>().raise_error()
+  |                         ^^^^^^^^^^^ the trait `DelegateComponent<ErrorRaiserWithContextComponent>` is not implemented for `__Context__`
+  |
+  = note: required for `__Context__` to implement `ErrorRaiserWithContext<__Context__, _>`
+  = note: required for `__Context__` to implement `CanRaiseErrorWithContext<_>`
+help: consider further restricting type parameter `__Context__` with trait `DelegateComponent`
+  |
+3 | #[cgp_fn], __Context__: cgp::macro_prelude::DelegateComponent<cgp::cgp_core::cgp_error::ErrorRaiserWithContextComponent>
+  |          +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied
+ --> tests/compile_fail/reference/errors_raised_type_not_named.rs:6:25
+  |
+6 |     text.parse::<u16>().raise_error()
+  |                         ^^^^^^^^^^^ the trait `IsProviderFor<ErrorRaiserWithContextComponent, __Context__, _>` is not implemented for `__Context__`
+  |
+  = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
+            `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
+            `AndThen<M, Cont>` implements `IsProviderFor<ComputerComponent, Context, (Code, Result<T1, E>)>`
+            `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
+            `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
+            `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
+            `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
+            `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<HandlerComponent, __Context__, __Params__>`
+            `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<TryComputerComponent, __Context__, __Params__>`
+          and $N others
+  = note: required for `__Context__` to implement `ErrorRaiserWithContext<__Context__, _>`
+  = note: required for `__Context__` to implement `CanRaiseErrorWithContext<_>`

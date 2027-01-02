@@ -1,14 +1,9 @@
-//! Code from `docs/reference/macros/delegate_components.md` — *`delegate_components!`*.
+//! Code from `docs/reference/wiring/delegate_components.md` — *`delegate_components!`*.
 //!
-//! The snippets the page rejects, and the parse errors it quotes, live under
-//! `tests/compile_fail/reference/macros/`.
+//! The snippets that the page rejects are in `tests/compile_fail/reference/macros/`.
 
-/// ## Overview and Usage
-///
-/// The single-entry table the page opens both sections with. The component, the provider, and the
-/// context it wires appear under *Examples*; they are declared here so the snippet has something
-/// to name.
-pub mod overview {
+/// The example at the top of the page, with its check.
+pub mod example {
     use cgp::prelude::*;
 
     #[cgp_component(AreaCalculator)]
@@ -40,579 +35,104 @@ pub mod overview {
             AreaCalculatorComponent,
         }
     }
-}
-
-/// ### Defining the target at the same time
-///
-/// The aggregate-provider bundle. The page names `PerimeterCalculator` and its provider without
-/// introducing them. No `check_components!` names the bundle, since the page's point is that a
-/// context-side check on it asks the wrong question; `MyApp` verifies it instead.
-pub mod defining_the_target_at_the_same_time {
-    use core::marker::PhantomData;
-
-    use cgp::core::field::types::Life;
-    use cgp::prelude::*;
-
-    pub use super::overview::{AreaCalculatorComponent, CanCalculateArea, RectangleArea};
-
-    #[cgp_component(PerimeterCalculator)]
-    pub trait CanCalculatePerimeter {
-        fn perimeter(&self) -> f64;
-    }
-
-    #[cgp_impl(new RectanglePerimeter)]
-    impl PerimeterCalculator {
-        fn perimeter(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
-            2.0 * (width + height)
-        }
-    }
-
-    delegate_components! {
-        new GeometryComponents {
-            AreaCalculatorComponent: RectangleArea,
-            PerimeterCalculatorComponent: RectanglePerimeter,
-        }
-    }
-
-    #[derive(HasField)]
-    pub struct MyApp {
-        pub width: f64,
-        pub height: f64,
-    }
-
-    delegate_components! {
-        MyApp {
-            [AreaCalculatorComponent, PerimeterCalculatorComponent]: GeometryComponents,
-        }
-    }
-
-    check_components! {
-        MyApp {
-            AreaCalculatorComponent,
-            PerimeterCalculatorComponent,
-        }
-    }
-
-    // The prose's generic target: `new` declares it with a `PhantomData` field over its
-    // parameters, a lifetime lifted into `Life`.
-    delegate_components! {
-        <'a, T> new MyComponents<'a, T> {
-            AreaCalculatorComponent: RectangleArea,
-        }
-    }
-
-    pub fn the_generic_target_has_a_phantom_field(
-        bundle: MyComponents<'static, u32>,
-    ) -> PhantomData<(Life<'static>, u32)> {
-        bundle.0
-    }
-
-    // The prose's const target: the bare `N` takes its kind from the leading list, so the
-    // declared struct is `ArrayTable<const N: usize>`, and its `PhantomData` field leaves `N` out.
-    delegate_components! {
-        <const N: usize> new ArrayTable<N> {
-            AreaCalculatorComponent: RectangleArea,
-        }
-    }
-
-    pub fn the_const_target_leaves_the_constant_out(table: ArrayTable<3>) -> PhantomData<()> {
-        table.0
-    }
 
     #[test]
-    fn the_const_target_is_wired() {
-        super::the_key_forms::delegates_to::<ArrayTable<3>, AreaCalculatorComponent, RectangleArea>();
-    }
-
-    #[test]
-    fn the_bundle_answers_through_the_context() {
-        let app = MyApp {
-            width: 2.0,
-            height: 3.0,
-        };
-        assert_eq!(app.area(), 6.0);
-        assert_eq!(app.perimeter(), 10.0);
+    fn the_entry_gives_the_method() {
+        assert_eq!(
+            Rectangle {
+                width: 2.0,
+                height: 3.0
+            }
+            .area(),
+            6.0
+        );
     }
 }
 
-/// ### One table for a family of types
-///
-/// The page shows only the table; the generic context it wires is declared here with the fields
-/// `RectangleArea` reads, so one check covers every instantiation.
-pub mod one_table_for_a_family_of_types {
-    use core::marker::PhantomData;
-
+/// ## Forms: statements before entries. The page leaves out the definitions.
+pub mod forms {
     use cgp::prelude::*;
 
-    use super::overview::{AreaCalculatorComponent, CanCalculateArea, RectangleArea};
-
-    #[derive(HasField)]
-    pub struct MyContext<T> {
-        pub width: f64,
-        pub height: f64,
-        pub marker: PhantomData<T>,
-    }
-
-    delegate_components! {
-        <T> MyContext<T> {
-            AreaCalculatorComponent: RectangleArea,
-        }
-    }
-
-    check_components! {
-        <T> MyContext<T> {
-            AreaCalculatorComponent,
-        }
-    }
-
-    #[test]
-    fn every_instantiation_is_wired() {
-        let context = MyContext::<String> {
-            width: 2.0,
-            height: 5.0,
-            marker: PhantomData,
-        };
-        assert_eq!(context.area(), 10.0);
-    }
-}
-
-/// ### The operators
-///
-/// The `:`-versus-`->` pair, and the `=>` table pointing two components at one slot. The page
-/// names `ScaledAreaCalculator` and `RectangleGeometry` without declaring them.
-pub mod the_operators {
-    use cgp::prelude::*;
-
-    pub use super::defining_the_target_at_the_same_time::{
-        CanCalculatePerimeter, GeometryComponents, PerimeterCalculator, PerimeterCalculatorComponent,
-    };
-    pub use super::overview::{AreaCalculator, AreaCalculatorComponent, CanCalculateArea, RectangleArea};
-
-    #[cgp_impl(new ScaledAreaCalculator<InnerCalculator>)]
-    #[use_provider(InnerCalculator: AreaCalculator)]
-    impl<InnerCalculator> AreaCalculator {
-        fn area(&self, #[implicit] scale_factor: f64) -> f64 {
-            InnerCalculator::area(self) * scale_factor * scale_factor
-        }
-    }
-
-    delegate_components! {
-        new ScaledGeometryComponents {
-            AreaCalculatorComponent:
-                ScaledAreaCalculator<RectangleArea>,     // the provider *is* this scaled calculator
-            PerimeterCalculatorComponent ->
-                GeometryComponents,     // the provider is whatever GeometryComponents wires for perimeter
-        }
-    }
-
-    #[derive(HasField)]
-    pub struct ScaledRectangle {
-        pub width: f64,
-        pub height: f64,
-        pub scale_factor: f64,
-    }
-
-    delegate_components! {
-        ScaledRectangle {
-            [AreaCalculatorComponent, PerimeterCalculatorComponent]: ScaledGeometryComponents,
-        }
-    }
-
-    check_components! {
-        ScaledRectangle {
-            AreaCalculatorComponent,
-            PerimeterCalculatorComponent,
-        }
-    }
-
-    #[test]
-    fn only_the_named_entry_is_scaled() {
-        let rectangle = ScaledRectangle {
-            width: 2.0,
-            height: 3.0,
-            scale_factor: 2.0,
-        };
-        assert_eq!(rectangle.area(), 24.0);
-        assert_eq!(rectangle.perimeter(), 10.0);
-    }
-
-    #[cgp_impl(new RectangleGeometry)]
-    impl AreaCalculator {
-        fn area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
-            width * height
-        }
-    }
-
-    #[cgp_impl(RectangleGeometry)]
-    impl PerimeterCalculator {
-        fn perimeter(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
-            2.0 * (width + height)
-        }
-    }
-
-    #[derive(HasField)]
-    pub struct App {
-        pub width: f64,
-        pub height: f64,
-    }
-
-    delegate_components! {
-        App {
-            [AreaCalculatorComponent, PerimeterCalculatorComponent] =>
-                @shared,
-
-            @shared: RectangleGeometry,
-        }
-    }
-
-    check_components! {
-        App {
-            AreaCalculatorComponent,
-            PerimeterCalculatorComponent,
-        }
-    }
-
-    #[test]
-    fn one_slot_answers_both_components() {
-        let app = App {
-            width: 2.0,
-            height: 3.0,
-        };
-        assert_eq!(app.area(), 6.0);
-        assert_eq!(app.perimeter(), 10.0);
-    }
-}
-
-/// ### The key forms
-///
-/// The single key with its own generics, the list key, the element generics, and the path keys with
-/// both grouping forms. The page names every component and provider here without declaring them.
-pub mod the_key_forms {
-    use core::marker::PhantomData;
-
-    use cgp::core::component::DelegateComponent;
-    use cgp::core::error::{ErrorRaiserComponent, ErrorWrapperComponent};
-    use cgp::extra::error::RaiseFrom;
-    use cgp::prelude::*;
-
-    pub use super::the_operators::{
-        AreaCalculatorComponent, PerimeterCalculatorComponent, RectangleGeometry,
-    };
-
-    /// `<Shape> ShapeAreaCalculatorComponent<Shape>: SumAreas`: the key's marker carries the
-    /// trait's parameter, so the provider names the component explicitly.
-    #[cgp_component {
-        provider: ShapeAreaCalculator,
-        name: ShapeAreaCalculatorComponent<Shape>,
-    }]
-    pub trait CanCalculateShapeArea<Shape> {
-        fn shape_area(&self, shape: &Shape) -> f64;
-    }
-
-    pub struct Square {
-        pub side: f64,
-    }
-
-    #[cgp_impl(new SumAreas: ShapeAreaCalculatorComponent<Shape>)]
-    impl<Shape> ShapeAreaCalculator<Shape> {
-        fn shape_area(&self, _shape: &Shape) -> f64 {
-            0.0
-        }
-    }
-
-    pub struct ShapeApp;
-
-    delegate_components! {
-        ShapeApp {
-            <Shape> ShapeAreaCalculatorComponent<Shape>: SumAreas,
-        }
-    }
-
-    check_components! {
-        ShapeApp {
-            ShapeAreaCalculatorComponent<Square>: Square,
-        }
-    }
-
-    /// The list-key table. `MyComponents` is not declared with `new` on the page, so it is
-    /// declared here, and a context delegating to it verifies it.
-    #[cgp_component {
-        provider: ColorProvider,
-        name: ColorComponent,
-    }]
-    pub trait HasColor {
-        fn color(&self) -> &'static str;
-    }
-
-    #[cgp_impl(new SolidColor: ColorComponent)]
-    impl ColorProvider {
-        fn color(&self) -> &'static str {
-            "black"
-        }
-    }
-
-    pub struct MyComponents;
-
-    delegate_components! {
-        MyComponents {
-            [
-                AreaCalculatorComponent,
-                PerimeterCalculatorComponent,
-            ]: RectangleGeometry,
-            ColorComponent: SolidColor,
-        }
-    }
-
-    #[derive(HasField)]
     pub struct Rectangle {
         pub width: f64,
         pub height: f64,
     }
 
-    delegate_components! {
-        Rectangle {
-            [
-                AreaCalculatorComponent,
-                PerimeterCalculatorComponent,
-                ColorComponent,
-            ]: MyComponents,
+    pub struct Circle {
+        pub radius: f64,
+    }
+
+    #[cgp_component(AreaCalculator)]
+    pub trait CanCalculateArea<Shape> {
+        fn area(&self, shape: &Shape) -> f64;
+    }
+
+    #[cgp_impl(new RectangleArea)]
+    impl AreaCalculator<Rectangle> {
+        fn area(&self, shape: &Rectangle) -> f64 {
+            shape.width * shape.height
         }
     }
 
-    check_components! {
-        Rectangle {
-            AreaCalculatorComponent,
-            PerimeterCalculatorComponent,
-            ColorComponent,
+    #[cgp_impl(new CircleArea)]
+    impl AreaCalculator<Circle> {
+        fn area(&self, shape: &Circle) -> f64 {
+            3.0 * shape.radius * shape.radius
         }
     }
 
-    /// `[WidthKey<T1>, <T2> HeightKey<T1, T2>]: RectangleValue<T1>`: only the second element
-    /// introduces `T2`. The keys are plain types rather than component markers, and the table's
-    /// `<T1: Clone>` shows a key generic carrying a bound.
-    pub struct WidthKey<T>(pub PhantomData<T>);
-    pub struct HeightKey<T1, T2>(pub PhantomData<(T1, T2)>);
-    pub struct RectangleValue<T>(pub PhantomData<T>);
+    #[cgp_component(Greeter)]
+    pub trait CanGreet {
+        fn greet(&self) -> String;
+    }
 
-    pub struct RectangleValues;
-
-    delegate_components! {
-        <T1: Clone> RectangleValues {
-            [WidthKey<T1>, <T2> HeightKey<T1, T2>]: RectangleValue<T1>,
+    #[cgp_impl(new GreetHello)]
+    impl Greeter {
+        fn greet(&self) -> String {
+            "Hello!".to_owned()
         }
     }
 
-    /// The path keys the section names: a bracketed group continuing into a second group, and the
-    /// braced group of tails joined to a namespace. Nothing redirects into `@app` here, so the
-    /// entries are checked by naming their keys directly.
-    pub struct Tagged;
+    #[cgp_component(Loader)]
+    pub trait CanLoad {
+        fn load(&self) -> String;
+    }
 
-    delegate_components! {
-        Tagged {
-            @app.[AreaCalculatorComponent, PerimeterCalculatorComponent].[u64, String]:
-                RectangleGeometry,
+    #[cgp_component(Saver)]
+    pub trait CanSave {
+        fn save(&self) -> String;
+    }
+
+    pub struct UseFolder;
+
+    #[cgp_impl(UseFolder)]
+    impl Loader {
+        fn load(&self) -> String {
+            "loaded".to_owned()
         }
     }
 
-    pub fn delegates_to<Table, Key, Value>()
-    where
-        Table: DelegateComponent<Key, Delegate = Value>,
-    {
-    }
-
-    #[test]
-    fn a_bracketed_path_expands_to_the_product() {
-        delegates_to::<Tagged, Path!(@app.AreaCalculatorComponent.u64), RectangleGeometry>();
-        delegates_to::<Tagged, Path!(@app.AreaCalculatorComponent.String), RectangleGeometry>();
-        delegates_to::<Tagged, Path!(@app.PerimeterCalculatorComponent.u64), RectangleGeometry>();
-        delegates_to::<Tagged, Path!(@app.PerimeterCalculatorComponent.String), RectangleGeometry>();
-    }
-
-    cgp_namespace! {
-        new ExtendedNamespace: DefaultNamespace {
-            @cgp.core.error =>
-                @app,
+    #[cgp_impl(UseFolder)]
+    impl Saver {
+        fn save(&self) -> String {
+            "saved".to_owned()
         }
+    }
+
+    #[cgp_type]
+    pub trait HasScalarType {
+        type Scalar;
     }
 
     pub struct App;
 
     delegate_components! {
         App {
-            namespace ExtendedNamespace;
-
-            @app.{
-                ErrorRaiserComponent.{&'static str, String},
-                ErrorWrapperComponent,
-            }: RaiseFrom,
-        }
-    }
-
-    #[test]
-    fn a_braced_path_covers_tails_of_different_lengths() {
-        delegates_to::<App, Path!(@app.ErrorRaiserComponent.String), RaiseFrom>();
-        delegates_to::<App, Path!(@app.ErrorWrapperComponent), RaiseFrom>();
-    }
-
-    /// Every list form accepts being empty, and produces no entries.
-    pub struct Empty;
-
-    delegate_components! {
-        Empty {
-            open {};
-
-            []: RectangleGeometry,
-            @AreaCalculatorComponent.{}: RectangleGeometry,
-            @AreaCalculatorComponent.[]: RectangleGeometry,
-        }
-    }
-}
-
-/// ### The value forms
-///
-/// The legacy nested-table value in both shapes the page shows: the `UseDelegate<new … { … }>`
-/// dispatch table, and the form whose inner table name carries generics from a per-entry `<T>` on
-/// the outer key. The page names every type here without declaring it.
-pub mod the_value_forms {
-    use core::marker::PhantomData;
-
-    use cgp::prelude::*;
-
-    // `#[derive_delegate]` generates the `UseDelegate` dispatch impl the wrapper resolves through,
-    // which is the prerequisite the page points out.
-    #[cgp_component(AreaCalculator)]
-    #[derive_delegate(UseDelegate<Shape>)]
-    pub trait CanCalculateArea<Shape> {
-        fn area(&self, shape: &Shape) -> f64;
-    }
-
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-    }
-
-    pub struct Circle {
-        pub radius: f64,
-    }
-
-    #[cgp_impl(new RectangleArea)]
-    impl AreaCalculator<Rectangle> {
-        fn area(&self, shape: &Rectangle) -> f64 {
-            shape.width * shape.height
-        }
-    }
-
-    #[cgp_impl(new CircleArea)]
-    impl AreaCalculator<Circle> {
-        fn area(&self, shape: &Circle) -> f64 {
-            core::f64::consts::PI * shape.radius * shape.radius
-        }
-    }
-
-    pub struct MyApp;
-
-    delegate_components! {
-        MyApp {
-            AreaCalculatorComponent:
-                UseDelegate<new AreaCalculatorComponents {
-                    Rectangle: RectangleArea,
-                    Circle: CircleArea,
-                }>,
-        }
-    }
-
-    check_components! {
-        MyApp {
-            AreaCalculatorComponent: [Rectangle, Circle],
-        }
-    }
-
-    #[test]
-    fn the_inner_table_dispatches_per_shape() {
-        let rectangle = Rectangle {
-            width: 2.0,
-            height: 3.0,
-        };
-        assert_eq!(MyApp.area(&rectangle), 6.0);
-    }
-
-    /// The generic inner table: the entry's `<T>` reaches the outer key, the wrapper, and the
-    /// generated `struct WidthValue<T>` alike.
-    pub struct WidthKey<T>(pub PhantomData<T>);
-    pub struct HeightKey;
-    pub struct HeightValue<T>(pub PhantomData<T>);
-
-    delegate_components! {
-        new MyComponents {
-            <T> WidthKey<T>: UseDelegate<new WidthValue<T> {
-                HeightKey: HeightValue<T>,
-            }>,
-        }
-    }
-
-    pub fn the_inner_table_is_generic(table: WidthValue<u8>) -> PhantomData<u8> {
-        table.0
-    }
-
-    /// The prose's const inner table: its list declares the struct, so the `const` keeps its kind.
-    pub struct ArrayKey<const N: usize>;
-
-    delegate_components! {
-        new ConstComponents {
-            <const N: usize> ArrayKey<N>: UseDelegate<new ArrayTable<const N: usize> {
-                Rectangle: RectangleArea,
-            }>,
-        }
-    }
-
-    #[test]
-    fn the_inner_table_carries_a_const() {
-        super::the_key_forms::delegates_to::<ArrayTable<3>, Rectangle, RectangleArea>();
-        super::the_key_forms::delegates_to::<ConstComponents, ArrayKey<3>, UseDelegate<ArrayTable<3>>>();
-    }
-}
-
-/// ### The `open` statement
-///
-/// The generic component, the `open` header with per-value path keys, and the two-parameter
-/// component dispatched on its input alone and on both parameters. The page names the providers
-/// and shapes without declaring them.
-pub mod the_open_statement {
-    use cgp::prelude::*;
-
-    #[cgp_component(AreaCalculator)]
-    pub trait CanCalculateArea<Shape> {
-        fn area(&self, shape: &Shape) -> f64;
-    }
-
-    pub struct Rectangle {
-        pub width: f64,
-        pub height: f64,
-    }
-
-    pub struct Circle {
-        pub radius: f64,
-    }
-
-    #[cgp_impl(new RectangleArea)]
-    impl AreaCalculator<Rectangle> {
-        fn area(&self, shape: &Rectangle) -> f64 {
-            shape.width * shape.height
-        }
-    }
-
-    #[cgp_impl(new CircleArea)]
-    impl AreaCalculator<Circle> {
-        fn area(&self, shape: &Circle) -> f64 {
-            core::f64::consts::PI * shape.radius * shape.radius
-        }
-    }
-
-    pub struct MyApp;
-
-    delegate_components! {
-        MyApp {
             open AreaCalculatorComponent;
+            type scalar_type_provider::Scalar = f64;
+
+            GreeterComponent: GreetHello,
+            [LoaderComponent, SaverComponent]: UseFolder,
 
             @AreaCalculatorComponent.Rectangle: RectangleArea,
             @AreaCalculatorComponent.Circle: CircleArea,
@@ -620,446 +140,253 @@ pub mod the_open_statement {
     }
 
     check_components! {
-        MyApp {
+        App {
             AreaCalculatorComponent: [Rectangle, Circle],
+            GreeterComponent,
+            LoaderComponent,
+            SaverComponent,
+            ScalarTypeProviderComponent,
         }
     }
 
-    /// The braced spelling of the header is the same statement.
-    pub struct BracedApp;
-
-    delegate_components! {
-        BracedApp {
-            open { AreaCalculatorComponent };
-
-            @AreaCalculatorComponent.Rectangle: RectangleArea,
-        }
-    }
-
-    check_components! {
-        BracedApp {
-            AreaCalculatorComponent: Rectangle,
-        }
-    }
-
-    /// The key-forms section's `@SomeComponent.<'a, T> &'a T: SomeProvider`: a path segment
-    /// carrying its own generics.
-    #[cgp_impl(new AnyReferenceArea)]
-    impl<'a, T> AreaCalculator<&'a T> {
-        fn area(&self, _shape: &&'a T) -> f64 {
-            0.0
-        }
-    }
-
-    pub struct ReferenceApp;
-
-    delegate_components! {
-        ReferenceApp {
-            open AreaCalculatorComponent;
-
-            @AreaCalculatorComponent.<'a, T> &'a T: AnyReferenceArea,
-        }
-    }
-
-    check_components! {
-        ReferenceApp {
-            AreaCalculatorComponent: <'a> &'a Rectangle,
-        }
-    }
-
-    pub mod later_parameters {
-        use cgp::extra::handler::{CanCompute, Computer, ComputerComponent};
-        use cgp::prelude::*;
-
-        pub struct Area;
-        pub struct Perimeter;
-
-        pub struct Circle {
-            pub radius: f64,
-        }
-
-        pub struct Rectangle {
-            pub width: f64,
-            pub height: f64,
-        }
-
-        #[cgp_impl(new DescribeCircle)]
-        impl<Code> Computer<Code, Circle> {
-            type Output = f64;
-
-            fn compute(&self, _code: PhantomData<Code>, circle: Circle) -> f64 {
-                circle.radius
-            }
-        }
-
-        #[cgp_impl(new RectangleArea)]
-        impl Computer<Area, Rectangle> {
-            type Output = f64;
-
-            fn compute(&self, _code: PhantomData<Area>, rectangle: Rectangle) -> f64 {
-                rectangle.width * rectangle.height
-            }
-        }
-
-        #[cgp_impl(new RectanglePerimeter)]
-        impl Computer<Perimeter, Rectangle> {
-            type Output = f64;
-
-            fn compute(&self, _code: PhantomData<Perimeter>, rectangle: Rectangle) -> f64 {
-                2.0 * (rectangle.width + rectangle.height)
-            }
-        }
-
-        pub struct MyApp;
-
-        delegate_components! {
-            MyApp {
-                open ComputerComponent;
-
-                @ComputerComponent.<Code> Code.Circle: DescribeCircle,
-                @ComputerComponent.Area.Rectangle: RectangleArea,
-                @ComputerComponent.Perimeter.Rectangle: RectanglePerimeter,
-            }
-        }
-
-        check_components! {
-            MyApp {
-                ComputerComponent: [
-                    (Area, Circle),
-                    (Perimeter, Circle),
-                    (Area, Rectangle),
-                    (Perimeter, Rectangle),
-                ],
-            }
-        }
-
-        #[test]
-        fn the_input_or_both_parameters_select_the_provider() {
-            let rectangle = || Rectangle {
-                width: 2.0,
-                height: 3.0,
-            };
-
-            assert_eq!(MyApp.compute(PhantomData::<Area>, Circle { radius: 1.5 }), 1.5);
-            assert_eq!(MyApp.compute(PhantomData::<Perimeter>, Circle { radius: 1.5 }), 1.5);
-            assert_eq!(MyApp.compute(PhantomData::<Area>, rectangle()), 6.0);
-            assert_eq!(MyApp.compute(PhantomData::<Perimeter>, rectangle()), 10.0);
-        }
+    #[test]
+    fn each_entry_serves() {
+        assert_eq!(App.area(&Circle { radius: 1.0 }), 3.0);
+        assert_eq!(App.save(), "saved");
     }
 }
 
-/// ### Statement order
-///
-/// The combined block, which is the page's demonstration that the forms mix. It opens the generic
-/// area component while forwarding the plain perimeter component into `GeometryComponents`; the
-/// page names the style components and every provider without declaring them.
-pub mod statement_order {
+/// ### The target: a table for a family of types, and `new` with parameters.
+pub mod the_target {
     use cgp::prelude::*;
 
-    pub use super::defining_the_target_at_the_same_time::{
-        CanCalculatePerimeter, GeometryComponents, PerimeterCalculatorComponent,
-    };
-    use super::the_key_forms::{ColorComponent, ColorProvider};
+    #[cgp_component(Greeter)]
+    pub trait CanGreet {
+        fn greet(&self) -> String;
+    }
+
+    #[cgp_impl(new GreetHello)]
+    impl Greeter {
+        fn greet(&self) -> String {
+            "Hello!".to_owned()
+        }
+    }
+
+    pub struct Stack<T>(pub Vec<T>);
+
+    delegate_components! {
+        <T: Clone> Stack<T> {
+            GreeterComponent: GreetHello,
+        }
+    }
+
+    delegate_components! {
+        <T> new StackComponents<T> {
+            GreeterComponent: GreetHello,
+        }
+    }
+
+    delegate_components! {
+        <const N: usize> new ArrayComponents<N> {
+            GreeterComponent: GreetHello,
+        }
+    }
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            GreeterComponent: StackComponents<u8>,
+        }
+    }
+
+    pub struct Other;
+
+    delegate_components! {
+        Other {
+            GreeterComponent: ArrayComponents<3>,
+        }
+    }
+
+    #[test]
+    fn each_target_greets() {
+        assert_eq!(Stack(vec![1u8]).greet(), "Hello!");
+        assert_eq!(App.greet(), "Hello!");
+        assert_eq!(Other.greet(), "Hello!");
+    }
+}
+
+/// ### A provider for each type: one parameter, with a provider for two shapes.
+pub mod open_with_one_parameter {
+    use cgp::prelude::*;
+
+    pub struct Rectangle {
+        pub width: f64,
+        pub height: f64,
+    }
+
+    pub struct Circle;
+
+    pub struct Ellipse;
 
     #[cgp_component(AreaCalculator)]
     pub trait CanCalculateArea<Shape> {
         fn area(&self, shape: &Shape) -> f64;
     }
 
-    pub struct Rectangle;
-    pub struct Circle;
-    pub struct Square;
-    pub struct Triangle;
+    #[cgp_impl(new RectangleArea)]
+    impl AreaCalculator<Rectangle> {
+        fn area(&self, shape: &Rectangle) -> f64 {
+            shape.width * shape.height
+        }
+    }
 
-    #[cgp_impl(new ShapeArea)]
+    #[cgp_impl(new CurveArea)]
     impl<Shape> AreaCalculator<Shape> {
         fn area(&self, _shape: &Shape) -> f64 {
             1.0
         }
     }
 
-    #[cgp_impl(new PolygonArea)]
-    impl<Shape> AreaCalculator<Shape> {
-        fn area(&self, _shape: &Shape) -> f64 {
-            2.0
-        }
-    }
-
-    #[cgp_component {
-        provider: LabelProvider,
-        name: LabelComponent,
-    }]
-    pub trait HasLabel {
-        fn label(&self) -> &'static str;
-    }
-
-    #[cgp_impl(new DefaultStyle: ColorComponent)]
-    impl ColorProvider {
-        fn color(&self) -> &'static str {
-            "black"
-        }
-    }
-
-    #[cgp_impl(DefaultStyle: LabelComponent)]
-    impl LabelProvider {
-        fn label(&self) -> &'static str {
-            "shape"
-        }
-    }
-
-    #[derive(HasField)]
-    pub struct App {
-        pub width: f64,
-        pub height: f64,
-    }
+    pub struct App;
 
     delegate_components! {
         App {
             open AreaCalculatorComponent;
 
-            PerimeterCalculatorComponent -> GeometryComponents,
-
-            [ColorComponent, LabelComponent]: DefaultStyle,
-
-            @AreaCalculatorComponent.{Rectangle, Circle}:
-                ShapeArea,
-
-            @AreaCalculatorComponent.[Square, Triangle]:
-                PolygonArea,
+            @AreaCalculatorComponent.Rectangle: RectangleArea,
+            @AreaCalculatorComponent.{Circle, Ellipse}: CurveArea,
         }
     }
 
     check_components! {
         App {
-            AreaCalculatorComponent: [Rectangle, Circle, Square, Triangle],
-            PerimeterCalculatorComponent,
-            ColorComponent,
-            LabelComponent,
+            AreaCalculatorComponent: [Rectangle, Circle, Ellipse],
         }
     }
 
     #[test]
-    fn every_form_contributes_to_one_table() {
-        let app = App {
-            width: 2.0,
-            height: 3.0,
-        };
-        assert_eq!(app.area(&Circle), 1.0);
-        assert_eq!(app.area(&Triangle), 2.0);
-        assert_eq!(app.perimeter(), 10.0);
+    fn the_braces_cover_two_shapes() {
+        assert_eq!(App.area(&Ellipse), 1.0);
+        assert_eq!(
+            App.area(&Rectangle {
+                width: 2.0,
+                height: 3.0
+            }),
+            6.0
+        );
     }
 }
 
-/// ## Examples
-///
-/// The two contexts answering one trait through different providers, a function generic over the
-/// trait serving both, and the per-type table on an environmental context.
-pub mod examples {
+/// ### A provider for each type: a trait with two parameters.
+pub mod open_with_two_parameters {
     use cgp::prelude::*;
 
-    #[cgp_component(AreaCalculator)]
-    pub trait CanCalculateArea {
-        fn area(&self) -> f64;
-    }
-
-    #[cgp_impl(new RectangleArea)]
-    impl AreaCalculator {
-        fn area(&self, #[implicit] width: f64, #[implicit] height: f64) -> f64 {
-            width * height
-        }
-    }
-
-    #[derive(HasField)]
     pub struct Rectangle {
         pub width: f64,
         pub height: f64,
     }
 
+    pub struct Circle {
+        pub radius: f64,
+    }
+
+    #[cgp_component(Computer)]
+    pub trait CanCompute<Code, Input> {
+        type Output;
+
+        fn compute(&self, code: PhantomData<Code>, input: Input) -> Self::Output;
+    }
+
+    pub struct Area;
+
+    pub struct Perimeter;
+
+    #[cgp_impl(new DescribeCircle)]
+    impl<Code> Computer<Code, Circle> {
+        type Output = String;
+
+        fn compute(&self, _code: PhantomData<Code>, input: Circle) -> String {
+            format!("a circle of radius {}", input.radius)
+        }
+    }
+
+    #[cgp_impl(new RectangleArea)]
+    impl Computer<Area, Rectangle> {
+        type Output = f64;
+
+        fn compute(&self, _code: PhantomData<Area>, input: Rectangle) -> f64 {
+            input.width * input.height
+        }
+    }
+
+    #[cgp_impl(new RectanglePerimeter)]
+    impl Computer<Perimeter, Rectangle> {
+        type Output = f64;
+
+        fn compute(&self, _code: PhantomData<Perimeter>, input: Rectangle) -> f64 {
+            2.0 * (input.width + input.height)
+        }
+    }
+
+    pub struct App;
+
     delegate_components! {
-        Rectangle {
-            AreaCalculatorComponent: RectangleArea,
+        App {
+            open ComputerComponent;
+
+            @ComputerComponent.<Code> Code.Circle: DescribeCircle,
+            @ComputerComponent.Area.Rectangle: RectangleArea,
+            @ComputerComponent.Perimeter.Rectangle: RectanglePerimeter,
         }
     }
 
     check_components! {
-        Rectangle {
-            AreaCalculatorComponent,
+        App {
+            ComputerComponent: [(Area, Circle), (Perimeter, Circle), (Area, Rectangle), (Perimeter, Rectangle)],
         }
-    }
-
-    pub fn print_area(rect: &Rectangle) {
-        println!("area = {}", rect.area());
-    }
-
-    #[cgp_impl(new SquareArea)]
-    impl AreaCalculator {
-        fn area(&self, #[implicit] side: f64) -> f64 {
-            side * side
-        }
-    }
-
-    #[derive(HasField)]
-    pub struct Square {
-        pub side: f64,
-    }
-
-    delegate_components! {
-        Square {
-            AreaCalculatorComponent: SquareArea,
-        }
-    }
-
-    check_components! {
-        Square {
-            AreaCalculatorComponent,
-        }
-    }
-
-    /// The page's claim that a function generic over the trait serves both contexts.
-    pub fn doubled_area<Shape: CanCalculateArea>(shape: &Shape) -> f64 {
-        shape.area() * 2.0
     }
 
     #[test]
-    fn each_context_answers_through_its_own_provider() {
-        let rectangle = Rectangle {
-            width: 3.0,
-            height: 4.0,
+    fn the_path_has_a_segment_for_each_parameter() {
+        let circle = || Circle { radius: 1.0 };
+        let rectangle = || Rectangle {
+            width: 2.0,
+            height: 3.0,
         };
-        print_area(&rectangle);
 
-        assert_eq!(doubled_area(&rectangle), 24.0);
-        assert_eq!(doubled_area(&Square { side: 5.0 }), 50.0);
-    }
-
-    /// The per-type table. `MyApp` wires the generic `CanCalculateArea<Shape>` from *Usage*, so it
-    /// sits in its own module; the page names the shapes and `CurveArea` without declaring them.
-    pub mod per_type {
-        use cgp::prelude::*;
-
-        #[cgp_component(AreaCalculator)]
-        pub trait CanCalculateArea<Shape> {
-            fn area(&self, shape: &Shape) -> f64;
-        }
-
-        pub struct Rectangle {
-            pub width: f64,
-            pub height: f64,
-        }
-
-        pub struct Circle {
-            pub radius: f64,
-        }
-
-        pub struct Ellipse {
-            pub major: f64,
-            pub minor: f64,
-        }
-
-        pub trait HasSemiAxes {
-            fn semi_axes(&self) -> (f64, f64);
-        }
-
-        impl HasSemiAxes for Circle {
-            fn semi_axes(&self) -> (f64, f64) {
-                (self.radius, self.radius)
-            }
-        }
-
-        impl HasSemiAxes for Ellipse {
-            fn semi_axes(&self) -> (f64, f64) {
-                (self.major, self.minor)
-            }
-        }
-
-        #[cgp_impl(new RectangleArea)]
-        impl AreaCalculator<Rectangle> {
-            fn area(&self, shape: &Rectangle) -> f64 {
-                shape.width * shape.height
-            }
-        }
-
-        #[cgp_impl(new CurveArea)]
-        impl<Shape: HasSemiAxes> AreaCalculator<Shape> {
-            fn area(&self, shape: &Shape) -> f64 {
-                let (a, b) = shape.semi_axes();
-                core::f64::consts::PI * a * b
-            }
-        }
-
-        pub struct MyApp;
-
-        delegate_components! {
-            MyApp {
-                open AreaCalculatorComponent;
-
-                @AreaCalculatorComponent.Rectangle: RectangleArea,
-                @AreaCalculatorComponent.{Circle, Ellipse}: CurveArea,
-            }
-        }
-
-        check_components! {
-            MyApp {
-                AreaCalculatorComponent: [Rectangle, Circle, Ellipse],
-            }
-        }
-
-        #[test]
-        fn each_shape_reaches_its_provider() {
-            let rectangle = Rectangle {
-                width: 2.0,
-                height: 3.0,
-            };
-            assert_eq!(MyApp.area(&rectangle), 6.0);
-            assert_eq!(MyApp.area(&Circle { radius: 1.0 }), core::f64::consts::PI);
-        }
+        assert_eq!(
+            App.compute(PhantomData::<Area>, circle()),
+            "a circle of radius 1"
+        );
+        assert_eq!(
+            App.compute(PhantomData::<Perimeter>, circle()),
+            "a circle of radius 1"
+        );
+        assert_eq!(App.compute(PhantomData::<Area>, rectangle()), 6.0);
+        assert_eq!(App.compute(PhantomData::<Perimeter>, rectangle()), 10.0);
     }
 }
 
-/// ## Under the hood
-///
-/// The contexts whose expansions the page lists, checked with `cargo cgp expand --item` on each
-/// item: `super::overview::Rectangle` for the plain pair, `super::the_key_forms::MyComponents` for
-/// the list key, `super::the_operators::ScaledGeometryComponents` for `->`, `super::the_operators::App`
-/// for `=>`, and the items below for `open`, its `=>` spelling, and the namespace statement.
-pub mod under_the_hood {
+/// ### A provider for each type: the full path, for a component with a prefix.
+pub mod open_and_a_prefix {
     use cgp::prelude::*;
 
-    pub use super::the_open_statement::{
-        AreaCalculatorComponent, Rectangle, RectangleArea,
-    };
-
-    pub struct MyApp;
-
-    delegate_components! {
-        MyApp {
-            open AreaCalculatorComponent;
-
-            @AreaCalculatorComponent.Rectangle: RectangleArea,
-        }
+    pub struct Rectangle {
+        pub width: f64,
+        pub height: f64,
     }
 
-    check_components! {
-        MyApp {
-            AreaCalculatorComponent: Rectangle,
-        }
+    #[cgp_component(AreaCalculator)]
+    #[prefix(@app in DefaultNamespace)]
+    pub trait CanCalculateArea<Shape> {
+        fn area(&self, shape: &Shape) -> f64;
     }
 
-    /// `AreaCalculatorComponent => @AreaCalculatorComponent,`, whose impl the page says is the
-    /// `open` header's byte for byte.
-    pub struct RedirectApp;
-
-    delegate_components! {
-        RedirectApp {
-            AreaCalculatorComponent => @AreaCalculatorComponent,
-
-            @AreaCalculatorComponent.Rectangle: RectangleArea,
-        }
-    }
-
-    check_components! {
-        RedirectApp {
-            AreaCalculatorComponent: Rectangle,
+    #[cgp_impl(new RectangleArea)]
+    impl AreaCalculator<Rectangle> {
+        fn area(&self, shape: &Rectangle) -> f64 {
+            shape.width * shape.height
         }
     }
 
@@ -1068,32 +395,541 @@ pub mod under_the_hood {
     delegate_components! {
         App {
             namespace DefaultNamespace;
+
+            @app.AreaCalculatorComponent.Rectangle: RectangleArea,
+        }
+    }
+
+    check_components! {
+        App {
+            AreaCalculatorComponent: Rectangle,
         }
     }
 }
 
-/// ## Common mistakes
-///
-/// The fix the page gives for a bare `N` in a nested table's list: write the parameter with its
-/// kind. The rejected snippets are the trybuild fixtures.
-pub mod common_mistakes {
+/// ### An abstract type: the error type.
+pub mod the_type_statement {
+    use cgp::core::error::error_type_provider::Error;
     use cgp::prelude::*;
 
-    pub use super::overview::{AreaCalculatorComponent, RectangleArea};
+    pub struct App;
+
+    delegate_components! {
+        App {
+            type Error = anyhow::Error;
+        }
+    }
+
+    #[test]
+    fn the_error_is_set() {
+        let _: <App as HasErrorType>::Error = anyhow::anyhow!("error");
+    }
+}
+
+/// ### An abstract type: each form of the left side.
+pub mod the_left_side_of_type {
+    use cgp::prelude::*;
+
+    use height_type_provider::Height;
+    use width_type_provider::Width;
+
+    use label_type_provider::Label;
+    use value_type_provider::Value;
+
+    #[cgp_type]
+    #[prefix(@app.size in DefaultNamespace)]
+    pub trait HasWidthType {
+        type Width;
+    }
+
+    #[cgp_type]
+    #[prefix(@app.size in DefaultNamespace)]
+    pub trait HasHeightType {
+        type Height;
+    }
+
+    #[cgp_type { name: ValueKey<Tag> }]
+    pub trait HasValueType<Tag> {
+        type Value;
+    }
+
+    pub struct NameTag;
+
+    #[cgp_type]
+    pub trait HasLabelType<Kind> {
+        type Label;
+    }
+
+    pub struct Short;
+
+    delegate_components! {
+        Short {
+            type Width = u32;
+            type HeightTypeProviderComponent = u32;
+        }
+    }
+
+    pub struct Module;
+
+    delegate_components! {
+        Module {
+            type width_type_provider::Width = u32;
+        }
+    }
+
+    pub struct List;
+
+    delegate_components! {
+        List {
+            type [Width, Height] = u32;
+        }
+    }
+
+    pub struct Argument;
+
+    delegate_components! {
+        Argument {
+            type Value<NameTag> = String;
+        }
+    }
+
+    pub struct Parameter;
+
+    delegate_components! {
+        Parameter {
+            type <Tag> Value<Tag> = Vec<Tag>;
+        }
+    }
+
+    use cgp::core::error::error_type_provider::Error;
+
+    pub struct Joined;
+
+    delegate_components! {
+        Joined {
+            namespace DefaultNamespace;
+            type @cgp.core.error.Error = String;
+            type @app.size.{Width, Height} = u32;
+        }
+    }
+
+    pub struct Opened;
+
+    delegate_components! {
+        Opened {
+            open Label;
+            type @Label.u32 = String;
+        }
+    }
+
+    check_components! {
+        Short {
+            WidthTypeProviderComponent,
+            HeightTypeProviderComponent,
+        }
+    }
+
+    check_components! {
+        List {
+            WidthTypeProviderComponent,
+            HeightTypeProviderComponent,
+        }
+    }
+
+    check_components! {
+        Joined {
+            WidthTypeProviderComponent,
+            HeightTypeProviderComponent,
+        }
+    }
+
+    #[test]
+    fn each_form_sets_the_type() {
+        let _: <Module as HasWidthType>::Width = 1u32;
+        let _: <Argument as HasValueType<NameTag>>::Value = String::new();
+        let _: <Parameter as HasValueType<u8>>::Value = vec![1u8];
+        let _: <Joined as HasErrorType>::Error = String::new();
+        let _: <Opened as HasLabelType<u32>>::Label = String::new();
+    }
+}
+
+/// ### An abstract type: the two mistakes that compile.
+pub mod two_mistakes_that_compile {
+    use cgp::prelude::*;
+
+    #[cgp_type]
+    #[prefix(@app.size in DefaultNamespace)]
+    pub trait HasWidthType {
+        type Width;
+    }
+
+    #[cgp_type]
+    #[prefix(@app.size in DefaultNamespace)]
+    pub trait HasHeightType {
+        type Height;
+    }
+
+    use height_type_provider::Height;
+    use width_type_provider::Width;
+
+    pub struct SameWord;
+
+    delegate_components! {
+        SameWord {
+            type Width = Width;
+            type Height = u32;
+        }
+    }
+
+    pub struct Dot;
+
+    delegate_components! {
+        Dot {
+            namespace DefaultNamespace;
+            type @app.size.width_type_provider.Width = u32;
+        }
+    }
+
+    #[test]
+    fn the_type_is_the_key() {
+        let _: <SameWord as HasWidthType>::Width = WidthTypeProviderComponent;
+    }
+}
+
+/// ### Keys: a list, paths with brackets, parameters, an empty list, and a slice.
+pub mod keys {
+    use cgp::prelude::*;
+
+    #[cgp_component(Computer)]
+    pub trait CanCompute<Code, Input> {
+        type Output;
+
+        fn compute(&self, code: PhantomData<Code>, input: Input) -> Self::Output;
+    }
+
+    pub struct Eval;
+
+    pub struct Print;
+
+    #[cgp_impl(new Name)]
+    impl<Code, Input> Computer<Code, Input> {
+        type Output = &'static str;
+
+        fn compute(&self, _code: PhantomData<Code>, _input: Input) -> &'static str {
+            core::any::type_name::<Input>()
+        }
+    }
+
+    pub struct Square;
+
+    delegate_components! {
+        Square {
+            open ComputerComponent;
+
+            []: Name,
+            @ComputerComponent.[Eval, Print].[u8, u16]: Name,
+        }
+    }
+
+    pub struct Curly;
+
+    delegate_components! {
+        Curly {
+            open ComputerComponent;
+
+            @ComputerComponent.{Eval, Print.{u8, u16}}: Name,
+        }
+    }
+
+    #[cgp_component(Shower)]
+    pub trait CanShow<Value: ?Sized> {
+        fn show(&self, value: &Value) -> String;
+    }
+
+    #[cgp_impl(new ShowDebug)]
+    impl<Value: core::fmt::Debug + ?Sized> Shower<Value> {
+        fn show(&self, value: &Value) -> String {
+            format!("{value:?}")
+        }
+    }
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            open ShowerComponent;
+
+            @ShowerComponent.[[u8]]: ShowDebug,
+            @ShowerComponent.<'a, T: ?Sized> &'a T: ShowDebug,
+        }
+    }
+
+    #[test]
+    fn the_keys_serve_their_types() {
+        assert_eq!(Square.compute(PhantomData::<Print>, 1u16), "u16");
+        assert_eq!(Curly.compute(PhantomData::<Eval>, 1u64), "u64");
+        assert_eq!(CanShow::<[u8]>::show(&App, &[1, 2]), "[1, 2]");
+        assert_eq!(App.show(&"x"), "\"x\"");
+    }
+}
+
+/// ### Operators: one entry for two components, `->`, and a redirect of a path.
+pub mod operators {
+    use cgp::prelude::*;
+
+    #[cgp_component(Loader)]
+    pub trait CanLoad {
+        fn load(&self) -> String;
+    }
+
+    #[cgp_component(Saver)]
+    pub trait CanSave {
+        fn save(&self) -> String;
+    }
+
+    pub struct UseFolder;
+
+    #[cgp_impl(UseFolder)]
+    impl Loader {
+        fn load(&self) -> String {
+            "loaded".to_owned()
+        }
+    }
+
+    #[cgp_impl(UseFolder)]
+    impl Saver {
+        fn save(&self) -> String {
+            "saved".to_owned()
+        }
+    }
+
+    #[cgp_component(Greeter)]
+    #[prefix(@app in DefaultNamespace)]
+    pub trait CanGreet {
+        fn greet(&self) -> String;
+    }
+
+    #[cgp_impl(new GreetHello)]
+    impl Greeter {
+        fn greet(&self) -> String {
+            "Hello!".to_owned()
+        }
+    }
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            [LoaderComponent, SaverComponent] => @storage,
+
+            @storage: UseFolder,
+        }
+    }
+
+    delegate_components! {
+        new Storage {
+            LoaderComponent: UseFolder,
+        }
+    }
+
+    pub struct Other;
+
+    delegate_components! {
+        Other {
+            namespace DefaultNamespace;
+
+            LoaderComponent -> Storage,
+
+            @app => @mine,
+
+            @mine.GreeterComponent: GreetHello,
+        }
+    }
+
+    #[test]
+    fn the_lookups_end_at_the_providers() {
+        assert_eq!(App.load(), "loaded");
+        assert_eq!(App.save(), "saved");
+        assert_eq!(Other.load(), "loaded");
+        assert_eq!(Other.greet(), "Hello!");
+    }
+}
+
+/// ### Attributes: the doc comment of a new table.
+pub mod attributes {
+    use cgp::prelude::*;
+
+    #[cgp_component(Greeter)]
+    pub trait CanGreet {
+        fn greet(&self) -> String;
+    }
+
+    #[cgp_impl(new GreetHello)]
+    impl Greeter {
+        fn greet(&self) -> String {
+            "Hello!".to_owned()
+        }
+    }
+
+    delegate_components! {
+        /// The providers for greetings.
+        new GreetingComponents {
+            GreeterComponent: GreetHello,
+        }
+    }
+}
+
+/// ### Nested tables, and a constant as a parameter of the inner table.
+pub mod nested_tables {
+    use cgp::prelude::*;
+
+    pub struct Rectangle {
+        pub width: f64,
+        pub height: f64,
+    }
+
+    pub struct Circle {
+        pub radius: f64,
+    }
+
+    #[cgp_component(AreaCalculator)]
+    #[derive_delegate(UseDelegate<Shape>)]
+    pub trait CanCalculateArea<Shape> {
+        fn area(&self, shape: &Shape) -> f64;
+    }
+
+    #[cgp_impl(new RectangleArea)]
+    impl AreaCalculator<Rectangle> {
+        fn area(&self, shape: &Rectangle) -> f64 {
+            shape.width * shape.height
+        }
+    }
+
+    #[cgp_impl(new CircleArea)]
+    impl AreaCalculator<Circle> {
+        fn area(&self, shape: &Circle) -> f64 {
+            3.0 * shape.radius * shape.radius
+        }
+    }
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            AreaCalculatorComponent: UseDelegate<new AreaComponents {
+                Rectangle: RectangleArea,
+                Circle: CircleArea,
+            }>,
+        }
+    }
+
+    check_components! {
+        App {
+            AreaCalculatorComponent: [Rectangle, Circle],
+        }
+    }
 
     pub struct ArrayKey<const N: usize>;
 
+    pub struct ArrayValue<const N: usize>;
+
+    pub struct Arrays;
+
     delegate_components! {
-        new MyComponents {
+        Arrays {
             <const N: usize> ArrayKey<N>: UseDelegate<new ArrayTable<const N: usize> {
-                u32: RectangleArea,
+                u8: ArrayValue<N>,
             }>,
         }
     }
 
     #[test]
-    fn the_const_inner_table_is_wired() {
-        super::the_key_forms::delegates_to::<ArrayTable<3>, u32, RectangleArea>();
-        super::the_key_forms::delegates_to::<MyComponents, ArrayKey<3>, UseDelegate<ArrayTable<3>>>();
+    fn the_inner_table_chooses() {
+        assert_eq!(App.area(&Circle { radius: 1.0 }), 3.0);
+    }
+}
+
+/// ## Refused forms: what the page proposes for a key from a module called `open`, and for an
+/// associated type.
+pub mod instead_of_refused_forms {
+    use cgp::prelude::*;
+
+    #[cgp_component(Greeter)]
+    pub trait CanGreet {
+        fn greet(&self) -> String;
+    }
+
+    #[cgp_impl(new GreetHello)]
+    impl Greeter {
+        fn greet(&self) -> String {
+            "Hello!".to_owned()
+        }
+    }
+
+    pub mod open {
+        pub use super::GreeterComponent;
+    }
+
+    pub trait HasKey {
+        type Key;
+    }
+
+    pub struct Foo;
+
+    impl HasKey for Foo {
+        type Key = GreeterComponent;
+    }
+
+    type Key = <Foo as HasKey>::Key;
+
+    pub struct App;
+
+    delegate_components! {
+        App {
+            self::open::GreeterComponent: GreetHello,
+        }
+    }
+
+    pub struct Other;
+
+    delegate_components! {
+        Other {
+            Key: GreetHello,
+        }
+    }
+
+    #[test]
+    fn both_keys_work() {
+        assert_eq!(App.greet(), "Hello!");
+        assert_eq!(Other.greet(), "Hello!");
+    }
+}
+
+/// ## Refused forms: the open bug by which `new` declares a parameter called `u8`.
+#[allow(non_camel_case_types)]
+pub mod new_with_an_argument {
+    use cgp::prelude::*;
+
+    #[cgp_component(Greeter)]
+    pub trait CanGreet {
+        fn greet(&self) -> String;
+    }
+
+    #[cgp_impl(new GreetHello)]
+    impl Greeter {
+        fn greet(&self) -> String {
+            "Hello!".to_owned()
+        }
+    }
+
+    delegate_components! {
+        new ByteComponents<u8> {
+            GreeterComponent: GreetHello,
+        }
+    }
+
+    #[test]
+    fn the_struct_takes_any_type() {
+        let _ = ByteComponents::<String>(PhantomData);
     }
 }

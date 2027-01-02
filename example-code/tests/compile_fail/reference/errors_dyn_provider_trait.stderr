@@ -1,0 +1,77 @@
+error[E0038]: the trait `Fetcher` is not dyn compatible
+  --> tests/compile_fail/reference/errors_dyn_provider_trait.rs:11:22
+   |
+11 |     pub fetcher: Box<dyn Fetcher<App>>,
+   |                      ^^^^^^^^^^^^^^^^ `Fetcher` is not dyn compatible
+   |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+  --> tests/compile_fail/reference/errors_dyn_provider_trait.rs:6:8
+   |
+ 3 | #[cgp_component(Fetcher)]
+   |                 ------- this trait is not dyn compatible...
+...
+ 6 |     fn fetch(&self, key: &str) -> String;
+   |        ^^^^^ ...because associated function `fetch` has no `self` parameter
+help: consider turning `fetch` into a method by giving it a `&self` argument, so that it is accessible through the trait object's vtable
+   |
+ 6 |     fn fetch(&self, &self, key: &str) -> String;
+   |              ++++++
+help: alternatively, consider constraining `fetch` so it is explicitly marked as not applying to trait objects
+   |
+ 6 |     fn fetch(&self, key: &str) -> String where Self: Sized;
+   |                                          +++++++++++++++++
+
+error[E0038]: the trait `Fetcher` is not dyn compatible
+  --> tests/compile_fail/reference/errors_dyn_provider_trait.rs:11:22
+   |
+11 |     pub fetcher: Box<dyn Fetcher<App>>,
+   |                      ^^^^^^^^^^^^^^^^ `Fetcher` is not dyn compatible
+   |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+  --> tests/compile_fail/reference/errors_dyn_provider_trait.rs:6:8
+   |
+ 3 | #[cgp_component(Fetcher)]
+   |                 ------- this trait is not dyn compatible...
+...
+ 6 |     fn fetch(&self, key: &str) -> String;
+   |        ^^^^^ ...because associated function `fetch` has no `self` parameter
+help: consider turning `fetch` into a method by giving it a `&self` argument, so that it is accessible through the trait object's vtable
+   |
+ 6 |     fn fetch(&self, &self, key: &str) -> String;
+   |              ++++++
+help: alternatively, consider constraining `fetch` so it is explicitly marked as not applying to trait objects
+   |
+ 6 |     fn fetch(&self, key: &str) -> String where Self: Sized;
+   |                                          +++++++++++++++++
+help: you might have meant to use `Self` to refer to the implementing type
+   |
+11 -     pub fetcher: Box<dyn Fetcher<App>>,
+11 +     pub fetcher: Box<Self>,
+   |
+
+error[E0038]: the trait `Fetcher` is not dyn compatible
+ --> tests/compile_fail/reference/errors_dyn_provider_trait.rs:9:10
+  |
+9 | #[derive(HasField)]
+  |          ^^^^^^^^ `Fetcher` is not dyn compatible
+  |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+ --> tests/compile_fail/reference/errors_dyn_provider_trait.rs:6:8
+  |
+3 | #[cgp_component(Fetcher)]
+  |                 ------- this trait is not dyn compatible...
+...
+6 |     fn fetch(&self, key: &str) -> String;
+  |        ^^^^^ ...because associated function `fetch` has no `self` parameter
+  = note: this error originates in the derive macro `HasField` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider turning `fetch` into a method by giving it a `&self` argument, so that it is accessible through the trait object's vtable
+  |
+6 |     fn fetch(&self, &self, key: &str) -> String;
+  |              ++++++
+help: alternatively, consider constraining `fetch` so it is explicitly marked as not applying to trait objects
+  |
+6 |     fn fetch(&self, key: &str) -> String where Self: Sized;
+  |                                          +++++++++++++++++

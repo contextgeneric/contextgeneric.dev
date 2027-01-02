@@ -1,0 +1,12 @@
+error[E0277]: the size for values of type `[u8]` cannot be known at compilation time
+ --> tests/compile_fail/reference/errors_option_of_path.rs:5:1
+  |
+5 | #[cgp_auto_getter]
+  | ^^^^^^^^^^^^^^^^^^ doesn't have a size known at compile-time
+  |
+  = help: within `Path`, the trait `Sized` is not implemented for `[u8]`
+note: required because it appears within the type `Path`
+ --> $RUST/std/src/path.rs
+note: required by an implicit `Sized` bound in `Option`
+ --> $RUST/core/src/option.rs
+  = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
