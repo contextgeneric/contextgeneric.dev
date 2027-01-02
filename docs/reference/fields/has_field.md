@@ -55,12 +55,13 @@ cannot derive a field with the [same name](./derive_has_field.md#errors) then.
 **A name that does not match.** The compiler prints both names as lists of characters:
 
 ```text
-error[E0277]: the trait bound `Person: cgp::macro_prelude::HasField<cgp::macro_prelude::Symbol<10, cgp::macro_prelude::Chars<'f', cgp::macro_prelude::Chars<'i', ..
+error[E0277]: the trait bound `Person: HasField<Symbol<10, Chars<'f', Chars<'i', Chars<'r', _>>>>>` is not satisfied
 ```
 
-The number is the length of the name that the code asks for, and the `Chars` spell it. For a struct
-with a single field, the error is `E0308` and compares the lengths or two characters, as in
-``expected `4`, found `5` ``. [`cargo cgp check`](/docs/tooling/cargo-cgp/check) prints the name.
+The number is the length of the name that the code asks for, and the `Chars` spell it. A call of
+`get_field` on a struct with a single field fails with `E0308` instead. That error compares the
+lengths or two characters, as in ``expected `4`, found `5` ``. [`cargo cgp
+check`](/docs/tooling/cargo-cgp/check) prints the name.
 
 **A field of a field.** In a provider, `self.get_field(..).get_field(..)` fails with `E0311`,
 ``the parameter type `Config` may not live long enough``, when the type between is a parameter. Use
