@@ -159,7 +159,7 @@ Rust older than 1.96.
 On Windows, a running program cannot be replaced. There the command stops and prints the two
 commands to run by hand.
 
-The command serves only an install by cargo. For a front end from Nix, or from a source build's
+The command updates only an install by cargo. For a front end from Nix, or from a source build's
 `target/debug`, it reports that a newer version exists and installs nothing. On the Nix path, remove
 the tool from the profile and install it again with the new version in the flake reference. In a
 flake that has the tool as an input, change the version in the input's URL.

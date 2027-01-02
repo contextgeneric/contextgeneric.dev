@@ -186,7 +186,7 @@ change them.
 Verification covered the rust-analyzer language server on Linux, started with the configuration VS
 Code would pass. Saving the example produced the rewritten diagnostic, the quoted startup warnings,
 and the observed omission of rust-analyzer's other check options. On crates with a missing key, a
-misspelled one, and a header that cannot derive its key, the quick-fix menus held what this page
+misspelled one, and a header that cannot derive its key, the quick-fix menus had what this page
 describes. The VS Code window itself was not tested. Other rust-analyzer editors can express
 `check.overrideCommand` in their own configuration formats, but those editors, macOS, and Windows
 have not been tried.

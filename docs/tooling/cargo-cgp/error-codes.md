@@ -20,8 +20,8 @@ output](./reading-output.md) explains the parts of a message.
 The code of the compiler stays beside that of the tool. In `error[E0277]: [CGP-E001] …`, `E0277` is
 Rust's own, so `rustc --explain E0277` still works.
 
-**A code below 100 stands in a headline,** and says what kind of error it is. **A code from 101 on
-stands in the tree below,** where it marks one line. `CGP-E101` to `CGP-E105` are steps on the way,
+**A code below 100 appears in a headline,** and says what kind of error it is. **A code from 101 on
+appears in the tree below,** where it marks one line. `CGP-E101` to `CGP-E105` are steps on the way,
 and the codes from `CGP-E110` on are causes. When a message has both kinds, look up the cause, which
 leads to the fix.
 
@@ -40,9 +40,10 @@ the words of the cause's own code. So the fix is in the entry of the last code i
 ```
 
 The context cannot use a component that a check, a call, or a bound expects it to use. Either the
-component has no provider, or its provider needs something that the context lacks. Several causes of
-one kind stand together, as in ``missing fields `first_name` and `last_name` on `Person` ``. Causes
-of different kinds are counted in place of that:
+component has no provider, or its provider needs something that the context lacks. The message lists
+several causes of one kind together, as in
+``missing fields `first_name` and `last_name` on `Person` ``. Causes of different kinds are counted
+in place of that:
 
 ```text
 [CGP-E001] the consumer trait `<Consumer>` is not implemented for context `<Context>`: 2 root causes
@@ -58,12 +59,12 @@ See [Unmet dependencies](/docs/reference/errors#unmet-dependencies).
 
 A provider that you named yourself does not serve the context, because one of its own requirements
 is not met. You named it in `#[check_providers(...)]`, or in a call such as
-`Add::try_compute(&App, …)`. The context's wiring has no part in it. With a single cause, the
+`Add::try_compute(&App, …)`. The context's wiring does not matter for it. With a single cause, the
 headline states that cause in place of this sentence. See [When the provider is a
 stack](/docs/reference/errors#when-the-provider-is-a-stack).
 
 A check of a context with a type parameter, as `<T> Shape<T>`, can give this message as well. The
-cause then stands only in the lines below the headline.
+cause then appears only in the lines below the headline.
 
 ### CGP-E003: another trait not implemented {#cgp-e003}
 
@@ -83,9 +84,9 @@ trait. With a single cause, the headline states that cause.
 ```
 
 The field exists, and a provider reads it as another type. When that type comes from an [abstract
-type](/docs/reference/glossary#abstract-type), the message gives it as written and as what it stands
-for, as in `` `Pool<<App as HasDbType>::Db>` (`Pool<Postgres>`) ``. Change the type of the field, or
-the type that the wiring chooses. See [When a field has another
+type](/docs/reference/glossary#abstract-type), the message gives both the type as written and the
+type that it means, as in `` `Pool<<App as HasDbType>::Db>` (`Pool<Postgres>`) ``. Change the type
+of the field, or the type that the wiring chooses. See [When a field has another
 type](/docs/reference/errors#when-a-field-has-another-type).
 
 ### CGP-E005: abstract type that differs {#cgp-e005}
@@ -112,8 +113,8 @@ sides. Write the path of your own type, as `type Scalar = units::Scalar;`.
 
 ## Conflicting wiring
 
-Two entries collide, and the compiler reports an `E0119`. Its two carets mark the entries. A `<key>`
-in these messages reads as what it is, such as `` component `GreeterComponent` ``,
+Two entries conflict, and the compiler reports an `E0119`. Its two carets mark the entries. A
+`<key>` in these messages reads as what it is, such as `` component `GreeterComponent` ``,
 `` type `String` ``, or `` `@app.GreeterComponent` ``. See [Conflicting
 entries](/docs/reference/errors#conflicting-entries).
 
@@ -143,9 +144,9 @@ binds](/docs/reference/errors#overriding-something-a-namespace-already-binds).
 [CGP-E012] conflicting wiring: `<Context>` joins both `<A>` and `<B>`, but a target type in `delegate_components!` can join only one namespace
 ```
 
-Each of two statements answers every key. They are two joins, or a join and a `for` loop whose key
-is its variable alone. Join one namespace, and let it inherit the other. Put the key of a loop into
-a path. See [Joining more than one
+Each of two statements has an entry for every key. They are two joins, or a join and a `for` loop
+whose key is its variable alone. Join one namespace, and let it inherit the other. Put the key of a
+loop into a path. See [Joining more than one
 namespace](/docs/reference/errors#joining-more-than-one-namespace).
 
 ### CGP-E013: entry beside a redirect {#cgp-e013}
@@ -240,12 +241,12 @@ plain case is a component wired to [`UseContext`](/docs/reference/providers/use_
 context that has no other implementation of it. Wire a provider that does not need the trait that it
 provides.
 
-The `help` names the provider that closes the circle where it can. When it names none, look at these
-places:
+Where it can, the `help` names the provider that leads the lookup back. When it names none, look at
+these places:
 
 - **The inner provider of a higher-order provider,** which can be `UseContext` by default.
 - **The table of a bundle** that an entry names.
-- **A second entry for the same component.** A `[CGP-E010]` then stands beside this message.
+- **A second entry for the same component.** The output then has a `[CGP-E010]` beside this message.
 
 Two namespaces that inherit from each other give this message too, and then the `help` does not
 apply. See [A lookup that never terminates](/docs/reference/errors#a-lookup-that-never-terminates).
@@ -365,7 +366,7 @@ declare](/docs/reference/errors#using-something-you-did-not-declare).
 [CGP-E036] the provider trait `<ProviderTrait>` requires `<Trait>` of the context, but the provider `<Provider>` does not declare it
 ```
 
-The component asks a trait of every context, through
+The component requires a trait of every context, through
 [`#[extend(...)]`](/docs/reference/attributes/extend) or `#[use_type(...)]`. Each provider has to
 declare that trait too, even if its body never uses it. Add `#[uses(...)]`, or `#[use_type(...)]`
 for an abstract type. Without a `help`, the requirement cannot be written as the message prints it.
@@ -423,8 +424,8 @@ Name the component, as `GreeterComponent` for `CanGreet`.
 ```
 
 The component exists, and its key is not imported. A table can name the key, and so can the header
-of a provider, without showing it: `impl Greeter` stands for `GreeterComponent`. Import the key
-beside its trait. An editor offers the import as a fix. The message has three other forms:
+of a provider, without showing it: `impl Greeter` needs `GreeterComponent`. Import the key beside
+its trait. An editor offers the import as a fix. The message has three other forms:
 
 - **`` the abstract type `<Type>` is not in scope ``:** a `type` statement needs the same import.
 - **`` the component `<Component>` is not in module `<module>` ``:** the header names its trait by a
@@ -561,7 +562,7 @@ the bound `Copy` on the trait works too. See
 
 The body of a `#[cgp_builder]` calls a step before the one that it follows in
 [`#[use_builder]`](/docs/reference/attributes/use_builder). Call the producer first. For a step that
-has already run, the message says that it `` is called again ``, and the second call has to go.
+has already run, the message says that it `` is called again ``. Remove the second call.
 
 ### CGP-E073: module type that is not open {#cgp-e073}
 
@@ -595,9 +596,9 @@ These codes concern the calls that [`#[handle_error]`](/docs/reference/attribute
 [CGP-E080] `?` cannot convert a `<Source>` into the context's abstract `Error`
 ```
 
-The function returns the context's `Error`, and `?` stands on a `Result` with another error, such as
-a `ParseIntError`. Raise it, as `.raise_error::<ParseIntError>()?`. For an error that borrows, write
-`.raise_error()?`, and declare the source for every lifetime, as
+The function returns the context's `Error`, and the `?` is applied to a `Result` with another error,
+such as a `ParseIntError`. Raise it, as `.raise_error::<ParseIntError>()?`. For an error that
+borrows, write `.raise_error()?`, and declare the source for every lifetime, as
 `#[uses(for<'a> CanRaiseErrorWithContext<Misread<'a>>)]`.
 
 ### CGP-E081: raised type not named {#cgp-e081}
@@ -639,8 +640,8 @@ the line above it asked for.
 [CGP-E101] consumer trait impl `<Consumer>` for context `<Context>`
 ```
 
-The context has to have this component. A type without wiring of its own stands here without the
-word "context".
+The context needs this component. For a type without wiring of its own, the line leaves out the word
+"context".
 
 ### CGP-E102: provider trait {#cgp-e102}
 
@@ -648,7 +649,7 @@ word "context".
 [CGP-E102] provider trait impl `<ProviderTrait>` with context `<Context>` for provider `<Provider>`
 ```
 
-The wiring chose this provider, and the lines below are what it needs. Above a type that is no
+The wiring names this provider, and the lines below show what it needs. Above a type that is no
 provider, the line reads
 `` provider trait `<ProviderTrait>` required of provider `<Provider>` with context `<Context>` ``.
 
@@ -843,7 +844,7 @@ another crate cannot get one.
 [CGP-E124] variant `<Variant>` of `<Type>` is already extracted
 ```
 
-An earlier step has ruled this variant out. Remove the second one.
+An earlier step has already extracted this variant. Remove the second step.
 
 ### CGP-E125: field that is not optional {#cgp-e125}
 
@@ -921,9 +922,8 @@ another argument keeps its source, as `#[implicit(CloneField in request)]`.
 ```
 
 A provider or a function needs the error kind of a type, which every type with `core::error::Error`
-has. An error backend asks for it when it raises a source error. Implement `core::error::Error` for
-a type of your own. For another type, wire an entry of its own that formats it through `Debug` or
-`Display`.
+has. An error backend needs it to raise a source error. Implement `core::error::Error` for a type of
+your own. For another type, wire an entry of its own that formats it through `Debug` or `Display`.
 
 ### CGP-E133: field held as optional {#cgp-e133}
 
@@ -932,7 +932,7 @@ a type of your own. For another type, wire an entry of its own that formats it t
 ```
 
 An operation of the plain builder is called on an optional one. The message can also say that the
-field has to be set. Stay with the operations of the optional builder, or call this one before
+field has to be set. Use only the operations of the optional builder, or call this one before
 `to_optional`.
 
 ### CGP-E134: abstract type without its bound {#cgp-e134}

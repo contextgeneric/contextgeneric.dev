@@ -111,7 +111,7 @@ Plain `cargo check` reports only `width` for this program; fixing that alone wou
 Several components can also fail because of one shared dependency. If three providers read the same
 missing field, the tool reports the mistake once. It marks the first check entry with the caret,
 labels the others “also required here”, and includes a chain for each component. A step that ends in
-`(*)` stands in full earlier in the same tree.
+`(*)` was shown in full earlier in the same tree.
 
 ## Missing wiring
 
@@ -382,7 +382,7 @@ to meet:
   required lifetime". The tool has no chain to follow from it to the bound that demands `'static`.
 - **A check of a context with a type parameter:** for `check_components! { <T> Shape<T> { … } }`,
   the tool cannot put the cause into the headline. The headline names the provider or the check, and
-  the missing field stands in the lines below it. Check a concrete type, such as `Shape<f64>`, to
+  the missing field appears in the lines below it. Check a concrete type, such as `Shape<f64>`, to
   get the usual form.
 
 Errors in crates outside your workspace also pass through, because the tool reshapes only your workspace's own

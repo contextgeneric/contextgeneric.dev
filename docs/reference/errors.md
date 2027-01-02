@@ -28,7 +28,7 @@ has an entry under [Error codes](/docs/tooling/cargo-cgp/error-codes).
 
 ## Checked and hidden errors
 
-One mistake can produce two different errors, and only one of them holds the cause. The reason is
+One mistake can produce two different errors, and only one of them names the cause. The reason is
 that wiring is lazy. [`delegate_components!`](./wiring/delegate_components.md) records which
 [provider](/docs/reference/glossary#provider) a [context](/docs/reference/glossary#context) uses,
 and does not ask whether that provider has everything it needs. The question comes up later, in one
@@ -170,7 +170,7 @@ satisfied. The cause is the first `help:` below that headline. It says that a `H
 not implemented, and spells the name of the field as a type, `Symbol<4, Chars<'n', …>>`. The
 `required for …` notes after it lead back to the check.
 
-The call is harder, because its message does not hold the cause:
+The message of the call is harder to read, because it leaves out the cause:
 
 ```text
 error[E0599]: the method `greet` exists for struct `Person`, but its trait bounds were not satisfied
@@ -219,8 +219,8 @@ error[E0271]: [CGP-E004] field `database` on `App` has type `Pool<Sqlite>`, but 
 ```
 
 The message gives the required type twice. The first form shows that it comes from the abstract type
-`Db`, and the second what `Db` stands for here. Change the field, or the type that the wiring
-chooses for `Db`.
+`Db`, and the second which type the context chose for `Db`. Change the field, or the type that the
+wiring chooses for `Db`.
 
 An owned argument, as `#[implicit] name: String`, has a rule of its own: it copies the field, so the
 type has to be `Copy`. Plain `cargo check` says only that `String: Copy` is not satisfied:
@@ -521,12 +521,12 @@ a lifetime on the trait and borrow for it, as
 
 ## Structural wiring errors
 
-The errors in this part concern the table itself: two entries that collide, a name that does not
-exist, or a lookup that leads in a circle. Most of their carets stand on the entries at fault.
+The errors in this part concern the table itself: two entries that conflict, a name that does not
+exist, or a lookup that never ends. Most of their carets point at the entries that need the change.
 
 ### Conflicting entries
 
-A table has one provider for each key. Two entries for one key conflict, also when they stand in
+A table has one provider for each key. Two entries for one key conflict, also when they are in
 different blocks:
 
 ```text
@@ -543,7 +543,7 @@ Plain `cargo check` prints this conflict twice, because an entry becomes two imp
 "downstream crates may implement" a trait can follow. It is part of the explanation, and not a
 second mistake.
 
-Keys can also collide without being equal. A path covers every longer path that starts with it, so
+Keys can also conflict without being equal. A path covers every longer path that starts with it, so
 `@AreaCalculatorComponent` and `@AreaCalculatorComponent.Rectangle` cannot both have an entry. That
 conflict is a `[CGP-E011]`. Keep the short one when a single provider serves every type, and the
 long ones otherwise. An entry for a component that `open` already sends to its paths is a
@@ -616,7 +616,8 @@ resolve can cause further errors where the context is used.
 
 ### Joining more than one namespace
 
-A context can join one [namespace](./namespaces/cgp_namespace.md). Two would both answer every key:
+A context can join one [namespace](./namespaces/cgp_namespace.md). Each of two would have an entry
+for every key:
 
 ```text
 error[E0119]: [CGP-E012] conflicting wiring: `App` joins both `NamespaceA` and `NamespaceB`, but a target type in `delegate_components!` can join only one namespace
@@ -626,7 +627,7 @@ Plain `cargo check` shows a `_` where the key would be, as `DelegateComponent<_>
 namespace that inherits one of the two, put the entries of the other into it, and join that one.
 
 A `for` loop over a table counts as a namespace when its key is the loop's variable alone. Put the
-variable into a path, as `@app.ShowerComponent.Key: Value`, and the loop no longer claims every key.
+variable into a path, as `@app.ShowerComponent.Key: Value`, and the loop no longer covers every key.
 
 ### Overriding something a namespace already binds
 
@@ -690,30 +691,30 @@ error[E0275]: [CGP-E020] the wiring for the consumer trait `CanGreet` on context
    = help: wire a provider in place of `UseContext`, which provides `Greeter` for `Person` by requiring `CanGreet` on `Person` again
 ```
 
-Wire a provider that does the work itself. When the circle runs through several components, a change
-to another of their entries can also end it.
+Wire a provider that does the work itself. When the cycle runs through several components, a change
+to another of their entries can also break it.
 
 A lookup can also grow without repeating. A provider of `CanShow<T>` that needs `CanShow<Vec<T>>`
-asks for a longer type at every step:
+leads to a longer type at every step:
 
 ```text
 error[E0275]: [CGP-E021] the wiring for the consumer trait `CanShow<u32>` on context `App` never resolves, because the lookup grows at every step (`CanShow<Vec<u32>>`, …)
 ```
 
 Plain `cargo check` reports both as an overflow, and can advise you to raise the recursion limit. A
-circle and a growing lookup never end, so no limit is high enough for them. The advice is right only
+cycle and a growing lookup never end, so no limit is high enough for them. The advice is right only
 for a lookup that gets shorter at every step, such as one over a very long list. Reached by a method
-call, a circle can appear in plain `cargo check` as the `E0599` of an [unmet
+call, a cycle can appear in plain `cargo check` as the `E0599` of an [unmet
 dependency](#unmet-dependencies).
 
-Two namespaces that inherit from each other are a circle too. Stable Rust rejects their definitions
+Two namespaces that inherit from each other are a cycle too. Stable Rust rejects their definitions
 with an `E0275`. `cargo cgp check` accepts the definitions alone, and reports an error once a
 context joins one of them and is checked. Remove one of the two inheritances.
 
 ### A generic that reaches nothing
 
 An entry can have a generic parameter of its own, as long as the parameter is part of the key. In
-the provider alone, nothing decides what it stands for:
+the provider alone, nothing decides which type it is:
 
 ```text
 error[E0207]: [CGP-E019] the entry for `GreeterComponent` in the wiring of `App` binds `T`, but its key does not use it
@@ -753,14 +754,14 @@ error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
    = help: rename `Scalr` to `Scalar` in the `#[use_type]` import from `HasScalarType` and in each use of `Scalr`
 ```
 
-The caret stands on the signature, but the import needs the change as well. Plain `cargo check`
+The caret points at the signature, but the import needs the change as well. Plain `cargo check`
 suggests the signature alone, which leads to another error.
 
 ### A name the generated code cannot see
 
 A macro can move a name to a place where it is not in scope.
 [`#[impl_generics]`](./dependencies/impl_generics.md) adds a parameter to the generated impl, and
-the generated trait does not have it. A return type stands on both:
+the generated trait does not have it. A return type appears on both:
 
 ```rust
 #[cgp_fn]
@@ -811,7 +812,7 @@ error[E0277]: the size for values of type `[u8]` cannot be known at compilation 
      = help: within `Path`, the trait `Sized` is not implemented for `[u8]`
 ```
 
-The headline names `[u8]`, which is what a `Path` consists of, and the caret stands on the macro.
+The headline names `[u8]`, which is what a `Path` consists of, and the caret points at the macro.
 Read the type that owns the value, as `Option<&PathBuf>`.
 
 ### A trait object that Rust refuses
@@ -987,7 +988,7 @@ error[E0599]: [CGP-E051] field `config` of `App` is not set
 ```
 
 In the body of a [`#[cgp_builder]`](./extensible-data/builder-functions/cgp_builder.md), a step that
-stands out of its chain's order is a `[CGP-E072]`, which names the step to call first.
+is called out of its chain's order is a `[CGP-E072]`, which names the step to call first.
 
 The other messages of this family name the field, the variant, or the type in the same way:
 

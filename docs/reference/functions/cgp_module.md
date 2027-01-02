@@ -275,10 +275,11 @@ CgpModuleArgs -> IDENTIFIER?
 
 ## Errors
 
-**A type name without its context.** `E0284`,
-``cannot infer type for type parameter `Context` ``, has two usual causes. One is a name [inside a macro](#a-type-name-inside-a-macro). The other is a literal outside the module, such as `Amount
-{ .. }` for `Amount::<App> { .. }`. The compile-errors page [shows the
-message](../errors.md#a-type-of-a-cgp-module), and those of a type that is not open.
+**A type name without its context.** `E0284`, ``cannot infer type for type parameter `Context` ``,
+has two usual causes. One is a name [inside a macro](#a-type-name-inside-a-macro). The other is a
+literal outside the module, such as `Amount { .. }` for `Amount::<App> { .. }`. The compile-errors
+page shows [this message, and those of a type that is not
+open](../errors.md#a-type-of-a-cgp-module).
 
 **Too many arguments.** `Amount<Self>` in an attribute of the module fails with `E0107`, and so does
 a path such as `self::Amount`. Write the plain name there. In a module whose struct has a parameter
