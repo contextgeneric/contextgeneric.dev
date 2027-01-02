@@ -381,9 +381,9 @@ to meet:
 - **A lifetime requirement on a check entry:** an `E0477` says that a type "does not fulfill the
   required lifetime". The tool has no chain to follow from it to the bound that demands `'static`.
 - **A check of a context with a type parameter:** for `check_components! { <T> Shape<T> { … } }`,
-  the tool does not trace the cause to the headline. The headline speaks of the provider or of the
-  check, and a missing field stands in the lines below it. Check a concrete type, such as
-  `Shape<f64>`, to get the usual form.
+  the tool cannot put the cause into the headline. The headline names the provider or the check, and
+  the missing field stands in the lines below it. Check a concrete type, such as `Shape<f64>`, to
+  get the usual form.
 
 Errors in crates outside your workspace also pass through, because the tool reshapes only your workspace's own
 crates. For any error that arrives raw, the [compile-errors reference](/docs/reference/errors) starts from the

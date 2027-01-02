@@ -93,10 +93,11 @@ nothing to offer on the header. With the override in place, `cargo cgp check` re
 key as [`[CGP-E041]`](./error-codes.md#cgp-e041) on the provider trait's name and attaches the
 import as a fix. The quick-fix menu on that name, and on a wiring key that names a component the
 module does not import, offers it under the title *import the component*, followed by the `use` line
-it inserts. rust-analyzer marks it as the preferred fix when only one path imports the key. When the
-header cannot derive the key, because the component was given a name of its own, the error is
-[`[CGP-E070]`](./error-codes.md#cgp-e070). Its text says what to write in the attribute, and the
-menu has no fix for it.
+it inserts. rust-analyzer marks it as the preferred fix when only one path imports the key. A
+misspelled wiring key, [`[CGP-E042]`](./error-codes.md#cgp-e042), has a fix in the same menu that
+writes the name of the component. When the header cannot derive the key, because the component was
+given a name of its own, the error is [`[CGP-E070]`](./error-codes.md#cgp-e070). Its text says what
+to write in the attribute, and the menu has no fix for it.
 
 The plain check behaves differently. The compiler's own import suggestion, when it makes one, appears
 as a quick fix only on the module's first `use` line, not on the header, and stable Rust suggests no
@@ -184,10 +185,11 @@ change them.
 
 Verification covered the rust-analyzer language server on Linux, started with the configuration VS
 Code would pass. Saving the example produced the rewritten diagnostic, the quoted startup warnings,
-and the observed omission of rust-analyzer's other check options. On a crate with providers missing
-their keys, the quick-fix menus held the import fixes described above. The VS Code window itself was
-not tested. Other rust-analyzer editors can express `check.overrideCommand` in their own
-configuration formats, but those editors, macOS, and Windows have not been tried.
+and the observed omission of rust-analyzer's other check options. On crates with a missing key, a
+misspelled one, and a header that cannot derive its key, the quick-fix menus held what this page
+describes. The VS Code window itself was not tested. Other rust-analyzer editors can express
+`check.overrideCommand` in their own configuration formats, but those editors, macOS, and Windows
+have not been tried.
 
 ---
 

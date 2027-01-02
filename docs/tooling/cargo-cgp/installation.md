@@ -134,9 +134,9 @@ in your own output. The dates in this example may differ from those in your inst
 
 ## Supported platforms and CGP versions
 
-The whole tool is tested on Linux only. The front end has code of its own for macOS and Windows, and
-the project runs its tests there as well. Nobody has yet tested the driver on either system, so a
-check there may or may not work.
+The whole tool is tested on Linux only. The project also tests the front end on macOS and Windows,
+because parts of its code differ there. Those tests leave out the driver, so running a check is
+untested on both systems.
 
 The tool is built for CGP v0.9. It recognizes CGP by the names of its crates and of the items in
 them. Code on an older CGP still compiles as it would under `cargo check`, but the rewriting of its

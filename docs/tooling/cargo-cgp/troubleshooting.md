@@ -37,10 +37,10 @@ Find the distinctive part of your error in the left column, then read the sectio
 | `unexpected argument` | a flag `cargo check` does not know | [Command failures](#command-failures) |
 | `is cargo on PATH?` | cargo is not installed, or not on `PATH` | [Command failures](#command-failures) |
 | `RUSTC_WORKSPACE_WRAPPER is set` | a compiler wrapper of your own will not run | [Your own compiler wrapper](#your-own-compiler-wrapper) |
-| no error: a check never finishes, or its errors change between runs | a bug under the compiler's parallel front end | [Hangs and unstable output](#a-check-hangs-or-prints-different-output-between-runs) |
 | `caller raced calls to put()` | a known bug in the compiler | [Hangs and unstable output](#a-check-hangs-or-prints-different-output-between-runs) |
 | `does not have an unique index` | files that the same bug left behind | [Hangs and unstable output](#a-check-hangs-or-prints-different-output-between-runs) |
 | `has overflowed its stack` | code too deeply nested for the compiler's stack | [A stack overflow](#a-stack-overflow) |
+| no error: a check never finishes, or its errors change between runs | a bug under the compiler's parallel front end | [Hangs and unstable output](#a-check-hangs-or-prints-different-output-between-runs) |
 
 Some problems print no error at all: a check that disagrees with `cargo check`, and a slow first check.
 Each has a section near the end of the page.
@@ -65,9 +65,10 @@ A failure from an invocation points to the driver or compiler.
 ## Preflight failures
 
 Most failures below can be repaired with `cargo cgp setup`, which installs the pinned nightly and
-replaces a driver that does not match that compiler and the front end. Two cannot: a missing rustup,
-and a driver that you chose yourself through `CARGO_CGP_DRIVER`. Setup does not touch such a driver,
-so a message about it ends without the `help` line. Correct the variable, or unset it.
+replaces a driver that does not match that compiler and the front end. It cannot repair two of them.
+One is a missing rustup, which setup needs too. The other is a driver that you chose yourself
+through `CARGO_CGP_DRIVER`, which setup leaves alone. A message about such a driver ends without the
+`help` line, and the fix is to correct the variable or unset it.
 
 The examples name `nightly-2026-12-18`; your output names your build's pinned nightly. Driver
 messages also show the binary's path and where it was found: through `CARGO_CGP_DRIVER`, beside the
@@ -321,19 +322,19 @@ name the `cgp` subdirectory of yours:
 cargo clean --target-dir target/cgp
 ```
 
-If the problem goes away on one thread, the next question is whether the compiler has it too.
-Run plain `cargo +nightly-YYYY-MM-DD check` without the flags, using the pinned nightly that the
-driver's `--version` names, [run as shown above](#compiler-loading-failures). If that check also
-hangs or crashes, the bug is in the compiler, and the blog post says where to report it. If it does
-not, please report the problem on the
-[issue tracker](https://github.com/contextgeneric/cargo-cgp/issues) with the output of both runs of
-`cargo cgp check`. A plain check that lists its errors in a different order on each run is no sign
-of a bug: the post describes that as expected under the parallel front end.
+If another problem goes away on one thread, find out whether the compiler has it too. Run plain
+`cargo +nightly-YYYY-MM-DD check` without the flags, using the pinned nightly that the driver's
+`--version` names, [run as shown above](#compiler-loading-failures). If that check also hangs or
+crashes, the bug is in the compiler, and the blog post says where to report it. If it does not,
+please report the problem on the [issue tracker](https://github.com/contextgeneric/cargo-cgp/issues)
+with the output of both runs of `cargo cgp check`. A plain check that lists its errors in a
+different order on each run is no sign of a bug: the post describes that as expected under the
+parallel front end.
 
 ## A stack overflow
 
 Very deeply nested types or expressions can use up the stack of the compiler. The check then ends
-with this message:
+with a message like this one, with another number:
 
 ```text
 thread 'rustc' (201892) has overflowed its stack

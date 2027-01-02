@@ -189,8 +189,8 @@ cases that pass through and points to their explanations. Rewriting also applies
 inside your workspace.
 
 Finally, the whole tool is tested on Linux only. On macOS and Windows, the project tests the
-`cargo cgp` command itself, and not the driver that runs inside the compiler. So a check there is
-untested.
+`cargo cgp` command, and leaves out the driver that embeds the compiler. Running a check is
+therefore untested there.
 
 ## Where to go next
 
